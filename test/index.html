@@ -1175,7 +1175,7 @@ const aoN=w=>{const n=w.length,k=Math.ceil(n*.05),s=ok(w).sort((x,y)=>x-y).slice
 const roll=(a,n,fn)=>{if(a.length<n)return[null,null];let b=null,c=null;for(let i=n;i<=a.length;i++){c=fn(a.slice(i-n,i));if(c!=null&&(b==null||c<b))b=c}return[c,b]};
 /* ---- top bar, result row, fab ---- */
 function build(){const v=$("v-timer");if(!v||$("cl-top"))return;
-v.insertAdjacentHTML("afterbegin",`<div id="cl-top"><button data-cl="ev"><small>Event</small><b id="clt-e"></b></button><button data-cl="ss"><small>Session</small><b id="clt-s"></b></button><button data-cl="inp"><small>Input</small><b>Timer</b></button><button class="cl-eye" data-cl="focus" title="Focus mode">${I(IC.eye)}</button><button class="cl-o" data-cl="opts">${I(IC.opts)}</button></div>`);
+v.insertAdjacentHTML("afterbegin",`<div id="cl-top"><button data-cl="ev"><small>Event</small><b id="clt-e"></b></button><button data-cl="ss"><small>Session</small><b id="clt-s"></b></button><button data-cl="inp" class="v59inp" title="Timer input: keyboard or touch, Bluetooth timer, smart cube" aria-label="Timer input"><small>Input</small><b><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 2.5h5M12 2.5V6M18.4 6.6l1.4-1.4"/></svg></b></button><button class="cl-eye" data-cl="focus" title="Focus mode">${I(IC.eye)}</button><button class="cl-o" data-cl="opts">${I(IC.opts)}</button></div>`);
 $("tpad").insertAdjacentHTML("beforeend",`<div id="cl-res"><div class="cl-box"><div><small>AO5</small><b id="clb-a5"></b></div><div><small>AO12</small><b id="clb-a12"></b></div><div><small>BEST</small><b id="clb-b"></b></div><div><small>MEAN</small><b id="clb-m"></b></div></div><div class="cl-goal" data-cl="goal"><span>Solve goal</span><i><u id="clg-u"></u></i><span id="clg-t"></span></div><div class="cl-btns"><button class="ok" data-cl="ok">OK</button><button data-cl="p2">+2</button><button data-cl="dnf">DNF</button><button data-cl="del">${I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>').replace("<svg",'<svg width="16" height="16"')}</button></div><div class="cl-last" id="cl-last"></div></div>`);
 $("cl-res").addEventListener("pointerdown",e=>e.stopPropagation());$("cl-res").addEventListener("pointerup",e=>e.stopPropagation());
 document.body.insertAdjacentHTML("beforeend",`<div id="cl-fab"><button data-cl="tm">\u2039 Timer</button><button data-cl="opts">${I(IC.sess).replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px"')} Options</button></div>`)}
@@ -1610,7 +1610,7 @@ ${an.ph.map(p=>`<div class="an-ph"><u style="background:${p.col}"></u><b>${p.n}<
 <div class="sec">F2L pairs</div>${an.pairs.map((p,i)=>`<div class="an-ph"><u style="background:#22c55e"></u><b>${i+1}. ${esc(p.cols)}</b><span>${p.moves?p.moves+" mv":"free"}</span><span>${fmt2(p.t)}</span><span>${p.name?esc(p.name):""}</span></div>`).join("")}
 <div class="sec">Last layer</div><div class="an-ph"><u style="background:#f59e0b"></u><b>OLL</b><span style="grid-column:3/6;text-align:left;color:var(--tx)">${an.ph[2].moves?(an.oll?an.oll.map(c=>esc(c.n)).join(" / ")+" \u00b7 "+esc(an.oll[0].a):"case not recognised"):"skipped"}</span></div><div class="an-ph"><u style="background:#ff5fa8"></u><b>PLL</b><span style="grid-column:3/6;text-align:left;color:var(--tx)">${an.ph[3].moves?(an.pll?esc(an.pll.n)+" \u00b7 "+esc(an.pll.a):"case not recognised"):"skipped"}</span></div>
 <div class="sec">Coach notes</div>${an.notes.map(n=>`<div class="an-n"><span>${n.i}</span><div>${esc(n.t)}</div></div>`).join("")}<div class="sec">Reconstruction</div><div class="an-rec">${esc("// scramble: "+an.sc+"\n"+an.rec)}</div><button class="chip" data-v4b="copy" style="margin-top:8px">Copy reconstruction</button>`);window.__rec="// scramble: "+an.sc+"\n"+an.rec}
-function lastAn(){const a=sess(),l=[...a].reverse().find(x=>x.mv&&x.sc);if(!l)return toast("Solve with a Bluetooth smart cube to get an automatic analysis \u2013 or use Tools \u203A Solve analyzer");try{report(analyze(l.sc,l.mv),"Last solve")}catch(e){toast("Couldn't analyze that solve")}}
+function lastAn(){const a=sess(),l=[...a].reverse().find(x=>x.mv&&x.sc);if(!l)return toast("Solve with a Bluetooth smart cube to get an automatic analysis \u2013 or use Tools \u203A Solve analyzer");try{report(analyze(l.scx||l.sc,l.mv),"Last solve")}catch(e){toast("Couldn't analyze that solve")}}
 window.clLast=lastAn;
 function solveTool(){openSheet(`<h3>Solve analyzer</h3><p class="mu" style="margin:0 0 8px;font-size:13px">Paste a 3x3 scramble and a solution (rotations are fine). You get the cross, F2L pairs, OLL, PLL and coach notes.</p><textarea class="cl-in" id="sa-sc" placeholder="Scramble">${esc(typeof curSc==="string"?curSc:"")}</textarea><textarea class="cl-in" id="sa-so" placeholder="Solution" style="margin-top:8px"></textarea><button class="pri" data-v4b="runsa" style="width:100%;margin-top:10px">Analyze</button>`)}
 window.clSolveTool=solveTool;
@@ -1621,6 +1621,7 @@ function btl(m){BTL.push(new Date().toLocaleTimeString()+"  "+m);if(BTL.length>6
 window.__btl=btl;btl("Page loaded. Web Bluetooth: "+(navigator.bluetooth?"available":"NOT available")+" · secure page: "+(window.isSecureContext?"yes":"NO (Bluetooth needs https)"));
 const SCs={on:false,pz:null,S:null,ph:"idle",log:[],t0:0,hist:[],esc:"",E:null,kbd:false,lib:null,libp:null,name:""};
 const R24=[];for(const u of[[],[[0,1]],[[0,2]],[[0,3]],[[2,1]],[[2,3]]])for(let r=0;r<4;r++)R24.push([...u,[1,r]]);
+const FN59={U:[0,1,0],D:[0,-1,0],R:[1,0,0],L:[-1,0,0],F:[0,0,1],B:[0,0,-1]};function mapSc59(sc,seq,inv){const P={};for(const f in FN59){let v=FN59[f];for(const[ax,q]of seq)v=NX.rot(v,ax,q);const t=Object.keys(FN59).find(k=>FN59[k].every((c,i)=>Math.round(v[i])===c));if(inv)P[t]=f;else P[f]=t}return String(sc).replace(/[UDLRFB]/g,c=>P[c]||c)}window.__v59R24=R24;window.__v59mapSc=mapSc59;
 const vseq=()=>U().vseq||[];
 function dispState(){const T=clone(SCs.S||run(""));for(const[ax,q]of vseq())for(const s of T){s.p=NX.rot(s.p,ax,q);s.n=NX.rot(s.n,ax,q)}return T}
 const net3=S=>NX.net(S.map(s=>({p:s.p.map(v=>v*2),n:s.n,c:s.c})),PAL);
@@ -1628,13 +1629,13 @@ function centers(){const T=dispState(),g=k=>(T.find(s=>s.p.join()===k)||{}).c;re
 function setView(top,front){for(const seq of R24){const T=clone(run(""));for(const[ax,q]of seq)for(const s of T){s.p=NX.rot(s.p,ax,q);s.n=NX.rot(s.n,ax,q)}const g=k=>(T.find(s=>s.p.join()===k)||{}).c;if(g("0,1,0")===top&&g("0,0,1")===front){U().vseq=seq;sv();return true}}return false}
 function refresh(){try{const e=$("sm-net");if(e)e.innerHTML=net3(dispState());const s=$("sm-st");if(s){s.className="sm-st"+(SCs.on?" on":"");s.innerHTML=`<u></u>${SCs.on?"Connected \u00b7 "+esc(SCs.name):"Not connected"} \u00b7 ${({idle:"waiting",scrambling:"scrambling",ready:"scramble OK \u2013 start solving",solving:"solving"})[SCs.ph]}`}if(SCs.on&&U().live!==0&&typeof curSc==="string")window.sc3d(curSc)}catch(x){}}
 const o3=window.sc3d;window.sc3d=function(sc){if(SCs.on&&U().live!==0&&SCs.S){const e=$("sc3d");if(e){e.innerHTML=net3(dispState());return}}return o3(sc)};
-function onMove(m){try{const now=performance.now();if(typeof curSc==="string"&&curSc!==SCs.esc){SCs.esc=curSc;try{SCs.E=key(run(curSc))}catch(e){SCs.E=null}}
+function onMove(m){try{const now=performance.now();if(typeof curSc==="string"&&curSc!==SCs.esc){SCs.esc=curSc;try{SCs.E=new Map();for(const seq of R24){const k=key(run(mapSc59(curSc,seq)));if(!SCs.E.has(k))SCs.E.set(k,seq)}}catch(e){SCs.E=null}}
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
 if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(typeof startRun==="function")startRun(now)}
 else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S))done(now)}
-else{if(SCs.E&&key(SCs.S)===SCs.E){SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
+else{const k59=SCs.E&&key(SCs.S);if(SCs.E&&SCs.E.has(k59)){SCs.G=SCs.E.get(k59);SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
-function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;try{an=analyze(l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
+function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;{const x59=SCs.G?mapSc59(l.sc,SCs.G):l.sc;if(x59!==l.sc)l.scx=x59}try{an=analyze(l.scx||l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
 const m=U().autoan||"sheet";if(m==="sheet"&&an)setTimeout(()=>report(an,"Solve analysis"),700);else if(m==="toast"&&an&&!an.fail)toast(`\uD83E\uDDE0 ${an.tot} moves \u00b7 OLL ${an.oll?an.oll[0].n:"skip"} \u00b7 PLL ${an.pll?an.pll.n:"skip"} \u2013 Options \u203A Analyze last solve`)}
 async function lib(){if(SCs.lib)return SCs.lib;if(SCs.libp)return SCs.libp;return SCs.libp=(async()=>{let err;for(const u of URLS){try{btl("Loading Bluetooth library: "+u.replace(/^https:\/\//,""));const m=await import(u);if(m&&m.connectSmartPuzzle){btl("Library loaded OK");return SCs.lib=m}btl("Library loaded but has no connectSmartPuzzle")}catch(e){err=e;btl("  failed: "+(e&&e.message||e))}}SCs.libp=null;throw err||new Error("not found")})()}
 async function connect(){try{btl("Connect pressed");const m=await lib();btl("Opening the browser device picker… choose your cube in the list");const pz=await m.connectSmartPuzzle();btl("Cube chosen and connected");SCs.pz=pz;BTN=0;SCs.on=true;SCs.S=run("");SCs.ph="idle";SCs.hist=[];try{SCs.name=(await pz.name())||"cube"}catch(e){SCs.name="cube"}btl("Listening for moves. Turn a face on the cube now.");pz.addAlgLeafListener(e=>{BTN++;btl("Move received: "+e.latestAlgLeaf.toString()+"  (total "+BTN+")");onMove(e.latestAlgLeaf.toString())});try{pz.addEventListener&&pz.addEventListener("disconnect",()=>{btl("Cube DISCONNECTED (it went to sleep or another app took it)");try{disc()}catch(x){}})}catch(x){}try{pz.addOrientationListener&&pz.addOrientationListener(e=>{window.__gyroIn&&window.__gyroIn(e&&e.quaternion,"cubing")})}catch(x){}if(typeof setExt==="function")setExt({name:"Smart cube \u00b7 "+SCs.name,stop:()=>disc()});toast("Smart cube connected \u2013 make sure it is solved, then scramble");refresh()}catch(e){btl("ERROR: "+(e&&(e.name+": "+e.message)||e));if(!/cancel|chooser|denied|dismiss/i.test(String(e&&e.message))){btl("This driver could not talk to this cube. For GAN, MoYu and QiYi cubes use the Connect Bluetooth cube button.");try{document.querySelectorAll("[data-v25=gan]").forEach(g=>{g.classList.add("v61pulse");setTimeout(()=>g.classList.remove("v61pulse"),20000)})}catch(x){}toast("Could not connect. For GAN, MoYu and QiYi cubes use Connect Bluetooth cube");return}toast("Bluetooth: "+(e&&e.message||"couldn't connect")+(SCs.lib?"":" \u2013 couldn't load the Bluetooth library on this page"))}}
@@ -1831,7 +1832,7 @@ document.addEventListener("click",e=>{const h=e.target.closest(".cl-hero>div:fir
 /* ===== 7. AI coach widget ===== */
 let ln=null;function coach(){try{const a=sess();if(ln===null){ln=a.length;return}if(a.length<=ln){ln=a.length;return}ln=a.length;const l=a[a.length-1],t=val(l),v=a.slice(-13,-1).map(val).filter(isFinite),m=v.length?v.reduce((x,y)=>x+y,0)/v.length:null,T=[];
 if(m&&isFinite(t))T.push(t<m?`⚡ ${((m-t)/1000).toFixed(2)}s faster than your recent mean – keep that rhythm.`:`${((t-m)/1000).toFixed(2)}s slower than your recent mean – use full inspection to plan the cross.`);
-let an=null;if(l.mv&&l.sc){try{an=analyze(l.sc,l.mv)}catch(e){}}
+let an=null;if(l.mv&&l.sc){try{an=analyze(l.scx||l.sc,l.mv)}catch(e){}}
 if(an&&!an.fail){const tps=an.tot/(t/1000);T.push(`${an.tot} moves · ${tps.toFixed(1)} TPS${tps<3?" – try smoother, non-stop turning.":" – good turning; work on look-ahead."}`);try{const P=an.ph,tot=P.reduce((s,x)=>s+x.t,0)||1;if(P[1]&&P[1].t/tot>.5)T.push("F2L took over half the solve – practise solving the next pair while inserting the current one.");if(an.oll&&an.oll[0])T.push("OLL case: "+an.oll[0].n+(an.pll?" · PLL: "+an.pll.n:"")+" – drill the one that felt slow.")}catch(e){}}
 else T.push(["Look ahead: find your next pair before the current one is done.","Smooth beats fast – speed comes after accuracy.","Pauses cost more than slow turns. Keep the cube moving."][a.length%3]);
 const c=$("c5coach");c&&(c.innerHTML="<b>🧠 AI Coach</b>"+T.map(x=>`<div>${esc(x)}</div>`).join(""))}catch(e){}}
@@ -5081,16 +5082,16 @@ function ovBody(){const T=OV.tab;
  if(T==="times"){let L=ovList();const q=OV.q.trim().toLowerCase();if(q)L=L.filter(o=>(FM(vv(o.t))+" "+(o.t.sc||"")+" "+(o.t.cm||"")).toLowerCase().includes(q));
   if(OV.f==="dnf")L=L.filter(o=>o.t.d);else if(OV.f==="p2")L=L.filter(o=>o.t.p&&!o.t.d);else if(OV.f==="pb"){let b=Infinity;const pbs=new Set();for(const o of ovList()){const x=vv(o.t);if(isFinite(x)&&x<b){b=x;pbs.add(o.t)}}L=L.filter(o=>pbs.has(o.t))}
   if(DK.inv)L=L.slice();else L=L.slice().reverse();
-  const rows=L.slice(0,400).map(o=>{const t=o.t,x=o.v[o.i],sel=OV.open&&OV.open.t===t;return `<div class="v9or ${sel?"sel":""}"><div class="v9of" data-v9o="open" data-id="${o.id}" data-i="${o.i}"><span>${o.i+1}</span><b class="${t.d?"dn":""}">${FM(x)}${t.p&&!t.d?"+":""}</b><em>${FM(calc(o.v,o.i,"ao5"))}</em><em>${FM(calc(o.v,o.i,"ao12"))}</em><small>${t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small></div>${sel?`<div class="v9od"><div class="v9sc">${esc9(t.sc||"No scramble saved")}</div><input class="cl-in" data-v9o="cm" placeholder="Comment" value="${esc9(t.cm||"")}"><div class="v9pn"><button data-v9o="pen" data-k="ok" class="${!t.p&&!t.d?"on":""}">OK</button><button data-v9o="pen" data-k="p2" class="${t.p&&!t.d?"on":""}">+2</button><button data-v9o="pen" data-k="dnf" class="${t.d?"on":""}">DNF</button><button data-v9o="del" class="del">Delete</button><button data-v9o="cp">Copy scramble</button></div></div>`:""}</div>`}).join("");
+  const rows=L.slice(0,400).map(o=>{const t=o.t,x=o.v[o.i],sel=OV.open&&OV.open.t===t;return `<div class="v9or ${sel?"sel":""}"><div class="v9of" data-v9o="open" data-id="${o.id}" data-i="${o.i}"><span>${o.i+1}</span><b class="${t.d?"dn":""}">${FM(x)}${t.p&&!t.d?"+":""}</b><em>${FM(calc(o.v,o.i,"ao5"))}</em><em>${FM(calc(o.v,o.i,"ao12"))}</em><small>${t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small><button type="button" class="v58del" data-v58del="${o.i}" data-v58k="${esc9(mode+"#"+o.id)}" title="Delete this solve" aria-label="Delete this solve">${v58Tr()}</button></div>${sel?`<div class="v9od"><div class="v9sc">${esc9(t.sc||"No scramble saved")}</div><input class="cl-in" data-v9o="cm" placeholder="Comment" value="${esc9(t.cm||"")}"><div class="v9pn"><button data-v9o="pen" data-k="ok" class="${!t.p&&!t.d?"on":""}">OK</button><button data-v9o="pen" data-k="p2" class="${t.p&&!t.d?"on":""}">+2</button><button data-v9o="pen" data-k="dnf" class="${t.d?"on":""}">DNF</button><button data-v9o="del" class="del">Delete</button><button data-v9o="cp">Copy scramble</button></div></div>`:""}</div>`}).join("");
   return `<div class="v9fl"><input type="search" id="v9q" placeholder="Search times, scrambles, comments" value="${esc9(OV.q)}"><select id="v9f"><option value="all">All</option><option value="pb" ${OV.f==="pb"?"selected":""}>Records</option><option value="p2" ${OV.f==="p2"?"selected":""}>+2</option><option value="dnf" ${OV.f==="dnf"?"selected":""}>DNF</option></select></div>
    <div class="v9fl s"><label><input type="checkbox" id="v9all" ${OV.all?"checked":""}> All sessions of this event</label><label><input type="checkbox" id="v9inv" ${DK.inv?"checked":""}> Oldest first</label></div>
-   <div class="v9oh"><span>#</span><span>Time</span><span>Ao5</span><span>Ao12</span><span>Date</span></div><div class="v9ol">${rows||`<div class="v9em">Nothing here.</div>`}</div>${L.length>400?`<div class="v9ft">Showing 400 of ${L.length}. Use search to narrow it down.</div>`:""}`}
+   <div class="v9oh"><span>#</span><span>Time</span><span>Ao5</span><span>Ao12</span><span>Date</span><span></span></div><div class="v9ol">${rows||`<div class="v9em">Nothing here.</div>`}</div>${L.length>400?`<div class="v9ft">Showing 400 of ${L.length}. Use search to narrow it down.</div>`:""}`}
  if(T==="avgs"){const v=cur().map(vv);return `<div class="v9ol">${KS.map(k=>{const n=k==="mo3"?3:+k.slice(2);if(v.length<n)return`<div class="v9or"><div class="v9of"><b>${KN(k)}</b><em>needs ${n} solves</em></div></div>`;const c=calc(v,v.length-1,k),b=bestOf(v,k);const win=v.slice(b.at-n+1,b.at+1);return `<div class="v9or"><div class="v9of av"><b>${KN(k)}</b><em>Current ${FM(c)}</em><em class="pb">Best ${FM(b.b)}</em></div><div class="v9od"><small>Best ${KN(k)} ended at solve #${b.at+1}</small><div class="v9win">${win.map(x=>`<span>${FM(x)}</span>`).join("")}</div></div></div>`}).join("")}</div>`}
  if(T==="check"){const o=outliers();return o.length?`<p class="mu" style="font-size:13px;margin:0 0 8px">${o.length} solve${o.length===1?"":"s"} look odd. Nothing is changed until you choose.</p><div class="v9ol">${o.map(x=>{const t=cur()[x.i];return `<div class="v9or"><div class="v9of"><span>${x.i+1}</span><b>${FM(vv(t))}${t.p?"+":""}</b><small class="why">${x.why}</small></div><div class="v9pn"><button data-v9o="ck" data-i="${x.i}" data-k="keep">Looks fine</button><button data-v9o="ck" data-i="${x.i}" data-k="dnf">Make DNF</button><button data-v9o="ck" data-i="${x.i}" data-k="del" class="del">Delete</button></div></div>`}).join("")}</div>`:`<div class="v9em big">No outliers found in this session.<br><small class="mu">Checked for glitch times, long pauses and duplicates.</small></div>`}
  if(T==="deleted"){const tr=TRASH();return tr.length?`<p class="mu" style="font-size:13px;margin:0 0 8px">Solves you deleted recently. Restore puts them back in their session.</p><div class="v9ol">${tr.map((x,i)=>`<div class="v9or"><div class="v9of"><b class="${x.t.d?"dn":""}">${FM(vv(x.t))}${x.t.p&&!x.t.d?"+":""}</b><small>${esc9(x.k.split("#")[0])} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small><button data-v9o="rest" data-i="${i}">Restore</button></div></div>`).join("")}</div><button style="margin-top:10px" data-v9o="empty">Empty bin</button>`:`<div class="v9em big">Nothing deleted lately.</div>`}
  return ""}
 function ovOpen(){let o=$("v9ov");if(!o){o=document.createElement("div");o.id="v9ov";document.body.appendChild(o)}o.className="on";ovDraw()}
-function ovDraw(){const o=$("v9ov");if(!o)return;const fp=document.activeElement&&document.activeElement.id==="v9q";o.innerHTML=`<div class="v9mp"><div class="v9mh"><b>All times</b><span>${esc9(evName(mode))} · ${esc9((sl(mode).find(x=>x.id===cid())||{}).name||"")}</span><button data-v9o="close" aria-label="Close">×</button></div><div class="v9mt">${[["times","Times"],["avgs","Averages"],["check","Check"],["deleted","Deleted"]].map(([k,l])=>`<button data-v9o="tab" data-k="${k}" class="${OV.tab===k?"on":""}">${l}${k==="check"&&OV.tab!=="check"?(()=>{try{const n=outliers().length;return n?` <em>${n}</em>`:""}catch(e){return""}})():""}</button>`).join("")}</div><div class="v9mb">${ovBody()}</div></div>`;if(fp){const q=$("v9q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+function ovDraw(){const o=$("v9ov");if(!o)return;const fp=document.activeElement&&document.activeElement.id==="v9q";o.innerHTML=`<div class="v9mp"><div class="v9mh"><b>All times</b><span>${esc9(evName(mode))} · ${esc9((sl(mode).find(x=>x.id===cid())||{}).name||"")}</span><button data-v9o="close" aria-label="Close">×</button></div><div class="v9mt">${[["times","Times"],["avgs","Averages"],["check","Check"],["deleted","Deleted"]].map(([k,l])=>`<button data-v9o="tab" data-k="${k}" class="${OV.tab===k?"on":""}">${l}${k==="check"&&OV.tab!=="check"?(()=>{try{const n=outliers().length;return n?` <em>${n}</em>`:""}catch(e){return""}})():""}</button>`).join("")}</div><div class="v59ob">${ovBody()}</div></div>`;if(fp){const q=$("v9q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
 function delSolve(k,i){const a=S[k];if(!a||!a[i])return;a.splice(i,1);save();afterSolveChange()}
 function afterSolveChange(){try{setView(view)}catch(e){}dkSig="";render(1);if($("v9ov")&&$("v9ov").classList.contains("on"))ovDraw();try{sched()}catch(e){}}
 function setPen(t,k){t.p=k==="p2";t.d=k==="dnf"}
@@ -5107,7 +5108,7 @@ function anDraw(){const o=$("v9an");const a=cur(),v=a.map(vv),all=[];for(const q
  const hr=new Array(24).fill(0);all.forEach(t=>{if(t.ts)hr[new Date(t.ts).getHours()]++});const hm=Math.max(...hr,1);
  // pb timeline
  let pb=Infinity;const pbs=[];all.forEach(t=>{const x=vv(t);if(isFinite(x)&&x<pb){pb=x;pbs.push([t.ts,x])}});
- o.className="on";o.innerHTML=`<div class="v9mp wide"><div class="v9mh"><b>Analytics</b><span>${esc9(evName(mode))} · ${all.length.toLocaleString()} solves</span><button data-v9o="close" aria-label="Close">×</button></div><div class="v9mb">
+ o.className="on";o.innerHTML=`<div class="v9mp wide"><div class="v9mh"><b>Analytics</b><span>${esc9(evName(mode))} · ${all.length.toLocaleString()} solves</span><button data-v9o="close" aria-label="Close">×</button></div><div class="v59ob">
   <div class="v9aks">${g("Best single",f.length?FM(Math.min(...f)):"–")}${g("Best Ao5",b5==null?"–":FM(b5))}${g("Best Ao12",b12==null?"–":FM(b12))}${g("Best Ao50",b50==null?"–":FM(b50))}${g("Best Ao100",b100==null?"–":FM(b100))}${g("Mean",FM(mean(av)))}${g("Median",FM(med(av)))}${g("Std dev",all.length>1?FM(sd(av)):"–")}${g("DNF rate",all.length?pctS(av.filter(x=>!isFinite(x)).length,all.length):"–")}${g("Time solving",fmtT(av.reduce((x,y)=>x+(isFinite(y)?y:0),0)))}</div>
   <h4>Progress</h4>${lineChart(av.slice(-500),{h:170})}<p class="v9ft">Blue is each solve, teal is Ao12, red dashed is the mean, green dots are new records. Last ${Math.min(500,all.length)} solves.</p>
   <h4>Distribution</h4>${histo(av,14)}
@@ -5813,7 +5814,8 @@ function tyFonts(){try{if(!document.getElementById("v9tyall")){const q=[...new S
  <div class="sec">Scramble text</div><div class="v9ctl">
  <label class="v9rg"><span>Scramble font</span><select data-v9ts="sf"><option value="" ${TY.sf?"":"selected"}>Default</option>${sfs}</select></label>
  ${tyRg("ss","Scramble size",70,170,5,TY.ss,"%","ty")}
- <label class="v9rg"><span>Alignment</span><select data-v9p="salign">${[["center","Centre"],["left","Left"],["right","Right"]].map(([k,l])=>`<option value="${k}" ${OP.salign===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+ <label class="v9rg"><span>Alignment</span><select data-v9p="salign">${[["center","Centre"],["left","Left"],["right","Right"]].map(([k,l])=>`<option value="${k}" ${OP.salign===k?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label class="v9rg"><span>Scramble colour</span><input type="color" data-v9ts="scol" value="${/^#[0-9a-f]{6}$/i.test(TY.scol||"")?TY.scol:"#ffffff"}"></label>${window.__v59sbgHTML?window.__v59sbgHTML():""}</div>
  <div class="sec">Menus and buttons</div><div class="v9ctl"><label class="v9rg"><span>Interface font</span><select data-v9ts="ifont">${ifs}</select></label></div>
  <button class="v9go2" data-v9t="rf">Reset fonts</button>`}
 function tyCols(){const col=(k,l,v,src)=>`<label class="v9rg"><span>${l}</span><span class="v9cw"><input type="color" value="${v||"#ffffff"}" data-v9tc="${src}:${k}"><button class="v9x" data-v9t="clr" data-k="${src}:${k}" ${v?"":"disabled"}>Default</button></span></label>`;
@@ -6153,7 +6155,7 @@ function qpDraw(){const p=qpEl(),bd=p.querySelector(".q19bd"),sc=bd?bd.scrollTop
  document.body.classList.toggle("q19bs",QP.m==="style");document.body.classList.toggle("q19bw",QP.m==="widget");
  const nb=p.querySelector(".q19bd");if(nb&&sc)nb.scrollTop=sc;requestAnimationFrame(()=>{qpSize();if(QP&&QP.m==="widget"){const el=document.querySelector(`#mbcar .v9w1[data-q19sel]`);if(el)el.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}})}
 function qpOpen(m,key){try{closeSheet()}catch(e){}QP={m,key};if(m==="widget"&&typeof MBSEL!=="undefined"){MBSEL=key;try{mbCar()}catch(e){}}qpDraw();wsApply()}
-function wsSet(k,f){const st=WS[k]||(WS[k]={});f(st);saveWS();wsApply()}
+function wsSet(k,f){const st=WS[k]||(WS[k]={});f(st);saveWS();wsApply();try{c30fit()}catch(e){}}
 const keyAtSel=()=>QP&&QP.key;
 window.addEventListener("click",e=>{const b=e.target.closest("[data-q19]");
  if(b){e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.q19,k=b.dataset.k;
@@ -6480,7 +6482,7 @@ async function bgColor(){const W=64,H=40,cv=document.createElement("canvas");cv.
   else{const id=LK.pat||(thOf(LK.theme)||{}).pat;if(!id||id==="none"||!PAT[id]){const u=clU&&clU();if(u&&u.scene&&$("cl-scene")&&$("cl-scene").width){x.drawImage($("cl-scene"),0,0,W,H)}else return null}
    else{x.fillStyle="#0b0d12";x.fillRect(0,0,W,H);bgDraw(x,W,H,id,PAT[id].init(W,H),2.4,curCol(),.9)}}
   return domColor(x.getImageData(0,0,W,H).data)}catch(e){return null}}
-async function matchBg(quiet){const hx=await bgColor();if(!hx){if(!quiet)toast("Pick a picture, scene or your own photo first (Customize › Pictures), then match");return}const l=LK.custom&&LK.custom.l?1:0;applyCustom(hx,l);if(!quiet)toast("Theme matched to your background")}
+window.__v59bgColor=()=>bgColor();async function matchBg(quiet){const hx=await bgColor();if(!hx){if(!quiet)toast("Pick a picture, scene or your own photo first (Customize › Pictures), then match");return}const l=LK.custom&&LK.custom.l?1:0;applyCustom(hx,l);if(!quiet)toast("Theme matched to your background")}
 function matchUI(){const c=LK.custom||{c:"#7c6cff",l:0},cur=LK.theme==="custom"?c.c.toLowerCase():"";
  return `<div class="v20m"><div class="v20mh"><b>Theme colours</b><small>Make the whole theme match your background, or build it from a colour you pick</small></div>
  <div class="v20ar"><div><b>Match the theme to my background</b><small>Every time you choose a background, the theme follows it</small></div><label class="v20sw"><input type="checkbox" data-v20c="auto" ${LK.auto?"checked":""}><i></i></label></div>
@@ -6541,8 +6543,9 @@ window.__gyroIn=function(q,src){if(!GY.on||!q)return;const a=Array.isArray(q)?q:
  g25.got++;g25.src=src||"";g25.t=Date.now();
  const n=qN(src==="kbd"?a:G_MAPS[GY.map%G_MAPS.length]({x:a[0],y:a[1],z:a[2],w:a[3]}));
  if(!g25.q0)g25.q0=src==="kbd"?[0,0,0,1]:qC(n);
- const t=qM(g25.q0,n),prev=g25.q;g25.q=prev?qS(prev,t,.6):t;g25sched()};
-function g25cur(){const q=GY.on&&g25.q?g25.q:[0,0,0,1];return qM(G_HOME,q)}
+ const t=qM(g25.q0,n);g25.tq=t;if(!g25.q)g25.q=t;g25sched()};
+function g59step(){const t=g25.tq,c=g25.q,now=performance.now(),dt=Math.min(80,now-(g25.ls||now));g25.ls=now;if(!t||!c){g25.mv=0;return}let d=Math.abs(c[0]*t[0]+c[1]*t[1]+c[2]*t[2]+c[3]*t[3]);d=Math.min(1,d);const ag=2*Math.acos(d)*57.2958;if(ag<.04){g25.q=t;g25.mv=0;return}const tau=ag>10?8:ag>3?18:ag>1?32:55;g25.q=qS(c,t,1-Math.exp(-dt/tau));g25.mv=1}
+function g25cur(){g59step();const q=GY.on&&g25.q?g25.q:[0,0,0,1];return qM(G_HOME,q)}
 function g25sched(){if(g25.raf)return;g25.raf=requestAnimationFrame(()=>{g25.raf=0;g25draw()})}
 const g25shade=(h,k)=>{const n=parseInt(h.slice(1),16);return`rgb(${(n>>16&255)*k|0},${(n>>8&255)*k|0},${(n&255)*k|0})`};
 function g25draw(){const cv=document.querySelector("#sc3d .v25gc");if(!cv)return;const s=sc25();if(!s||!s.SCs.S)return;
@@ -7017,7 +7020,7 @@ function c30themes(){const sv=LAB.f;LAB.f=C30.f;let list;try{list=TH.filter(inF)
  <div class="cz30row"><button class="cz30c" data-v20="match">✨ Match to my background</button>${PALS.slice(0,8).map(p=>`<button class="cz30dot" data-v20="col" data-k="${p}" style="background:${p}" aria-label="${p}"></button>`).join("")}</div>
  <div class="cz30grid">${list.map(t=>`<button class="cz30th ${(LK.theme||"")===t.id?"on":""}" data-cz30="th" data-k="${t.id}" style="background:linear-gradient(160deg,${t.b1},${t.b2});color:${t.tx}"><b>${esc9(t.n)}</b><i style="background:${t.ac}"></i></button>`).join("")}</div>`}
 const c30tile=(k,nm,sub,on)=>`<button class="cz30pt ${on?"on":""}" data-cz30="pat" data-k="${k}">${k==="none"?`<span class="cz30no"></span>`:`<canvas data-pat="${k}" data-col="${curCol()}"></canvas>`}<b>${nm}</b>${sub?`<small>${sub}</small>`:""}</button>`;
-function c30bg(){const ps=((BGCAT.find(c=>c[0]==="Pictures")||BGCAT[0]||[0,[]])[1]).filter(k=>PAT[k]);return `${window.__ubgHTML?window.__ubgHTML():""}<div class="cz30s">Pictures</div><div class="cz30pg">${c30tile("none","None","Plain colour",curPat()==="none")}${ps.map(k=>c30tile(k,esc9(PAT[k].n),"",curPat()===k)).join("")}</div>${bgSec()}`}
+function c30bg(){const ps=((BGCAT.find(c=>c[0]==="Pictures")||BGCAT[0]||[0,[]])[1]).filter(k=>PAT[k]);return `${window.__ubgHTML?window.__ubgHTML():""}<div class="cz30row v59mr"><button class="cz30c" data-v20="match">✨ Match the theme to my background</button></div>${window.__v59bmRow?window.__v59bmRow():""}<div class="cz30s">Pictures</div><div class="cz30pg">${c30tile("none","None","Plain colour",curPat()==="none")}${ps.map(k=>c30tile(k,esc9(PAT[k].n),"",curPat()===k)).join("")}</div>${bgSec()}`}
 function c30scenes(){const ss=((BGCAT.find(c=>c[0]==="Scenes")||BGCAT[1]||[0,[]])[1]).filter(k=>PAT[k]);return `<div class="cz30s">Animated scenes</div><div class="cz30pg">${c30tile("none","No scene","Still background",curPat()==="none")}${ss.map(k=>c30tile(k,esc9(PAT[k].n),"Animated",curPat()===k)).join("")}</div><p class="mu" style="margin:10px 0 0;font-size:12.5px">Scenes pause while a solve is running, so they never slow the timer.</p>`}
 function c30reset(){try{Object.keys(DK).forEach(k=>delete DK[k]);Object.assign(DK,JSON.parse(JSON.stringify(DKD)));saveDK();Object.keys(WS).forEach(k=>delete WS[k]);saveWS();C30.mp={};C30.md={};c30save();LK=Object.assign({},LKD);LK.stream=Object.assign({},LKD.stream);saveLK();LW("v28_min",1);LW("v28_pic",1);LW("v30_c",1);applyLook();try{render(1)}catch(e){}c30apply();c30draw();toast("Back to the Cyrubix defaults")}catch(e){toast("Could not reset")}}
 /* phone: every layout is laid out on the screen (no sliding row); each box can still be dragged and resized */
@@ -7039,11 +7042,11 @@ function c30layout(){const cust=c30on(),q=curQ();
  <div class="cz30s">Timer page</div>
  <div class="cl-s2"><div><b>Minimal view</b><small>Scramble, time and one line of averages</small></div><label class="cl-sw"><input type="checkbox" data-v28c="min" ${M28.on()?"checked":""}><i></i></label></div>
  <div class="cl-s2"><div><b>Boxes under the time</b><small>Show your picture, times list and widgets in minimal view</small></div><label class="cl-sw"><input type="checkbox" data-v28c="pic" ${M28.pic()?"checked":""}><i></i></label></div>
+ ${window.__v59bmRow?window.__v59bmRow():""}
  <div class="cz30s">Start over</div><button class="cz30rs" data-cz30="resetall">Reset look and layout to the Cyrubix defaults</button><p class="mu" style="font-size:12px;margin:6px 0 0">Your solves are never touched.</p>`}
 function c30widgets(){const rows=cz29rows(),cust=c30on();
  const row=([s,k],i)=>`<div class="cz29r"><div class="cz29n"><b>${esc9(wsName(k))}</b><small>${WS[k]?"Custom look":"Default look"}</small></div><div class="cz29b">${cust?"":`<button data-cz30="up" data-k="${k}" ${i&&k!=="pic"?"":"disabled"} aria-label="Move up">↑</button><button data-cz30="dn" data-k="${k}" ${i<rows.length-1&&k!=="pic"?"":"disabled"} aria-label="Move down">↓</button>`}<button class="cz29e" data-cz30="ed" data-k="${k}">Colour and size</button><button data-cz30="rm" data-k="${k}" aria-label="Remove ${esc9(wsName(k))}">✕</button></div></div>`;
- return `<div class="cz30top"><button class="cz30p" data-cz30="add"><b>＋</b>Add widget</button><button data-cz30="mv"><b>✥</b>${cust?"Move and resize":"Place freely"}</button><button data-cz30="tm"><b>⏱</b>Timer and scramble</button></div>
- ${cust?"":`<p class="mu cz30h" style="margin:0 0 6px">Place freely turns on the Custom layout, so every box can go anywhere.</p>`}
+ return `<div class="cz30top"><button class="cz30p" data-cz30="add"><b>＋</b>Add widget</button><button data-cz30="pen"><b>✎</b>Edit layout</button></div>${window.__v59bmRow?window.__v59bmRow():""}
  ${innerWidth>700?"":`<div class="cz30s">Your boxes</div>`}${innerWidth>700?`${boxList()}<div class="v9nx" style="margin-top:10px"><button data-v9d="hr" class="${DK.hideRun?"on":""}">${DK.hideRun?"✓ ":""}Hide boxes while timing</button><button data-v9d="only">Only the timer</button></div><div class="cl-pre" style="margin-top:10px"><button data-v9d="reset">Reset to layout default</button><button data-v9o-open="1">More options</button></div>`:""}${innerWidth>700?"":rows.length?`<div class="cz29l">${rows.map(row).join("")}</div>`:`<p class="mu" style="margin:0">No boxes yet. Tap Add widget.</p>`}`}
 function c30lab(t){try{LAB.tab=t;return `<div class="cz30lab">${labBody()}</div>`}catch(e){return `<p class="mu">Not available.</p>`}}
 function c30body(){return C30.tab==="fonts"?c30lab("font"):C30.tab==="cols"?c30lab("col"):C30.tab==="stream"?c30lab("stream"):C30.tab==="themes"?c30themes():C30.tab==="bg"?c30bg():C30.tab==="scenes"?c30scenes():C30.tab==="layout"?c30layout():c30widgets()}
@@ -7077,16 +7080,16 @@ function c30apply(){const on=c30on(),b=document.body;b.classList.toggle("v30c",o
   if(!el.querySelector(":scope>.v30h")){const h=document.createElement("div");h.className="v30h";el.appendChild(h);for(const[cl,m]of[["v30hr","rw"],["v30hb","rh"]]){const g=document.createElement("div");g.className="v30e2 "+cl;g.dataset.m=m;el.appendChild(g)}}n++});c30fit()}
 /* content follows the box size: zoom the content so it fills the box */
 /* v53: the scramble size slider also grows or shrinks the scramble box, and moves the time down when they would touch */
-function ssBox(o,n){const c=C30.map.scr;if(!c||!o||!n)return;const r=n/o,h=Math.max(7,Math.min(45,c.h*r));c.h=h;const t=C30.map.tm;
+function ssBox(o,n){const c=C30.map.scr;if(!c||!o||!n)return;try{const fz=parseFloat(($("scr")||{}).style.fontSize);if(fz)c.f59=+(fz*n/o).toFixed(2)}catch(e){}const r=n/o,h=Math.max(7,Math.min(45,c.h*r));c.h=h;const t=C30.map.tm;
  if(t&&t.y>=c.y&&t.y<c.y+c.h){t.y=Math.min(100-t.h,c.y+c.h)}try{c30apply()}catch(e){}try{c30save()}catch(e){}}
 function c30fitCore(){c30cores().forEach(([k,el])=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
   if(k==="scr"){const t=$("scr");if(!t)return;const key=w+"x"+h+"|"+t.textContent.length+"|"+(TY.ss||100);if(el.dataset.v34k===key&&t.style.fontSize)return;el.dataset.v34k=key;let f=Math.min(h*.42,w/7,40)*(TY.ss||100)/100;t.style.setProperty("font-size",f+"px","important");t.style.setProperty("max-height","none","important");t.style.setProperty("line-height","1.35","important");
-   for(let i=0;i<30&&f>9&&(t.scrollHeight>h-30||t.scrollWidth>t.clientWidth+1);i++){f*=.92;t.style.setProperty("font-size",f+"px","important")}/* v53: on a computer keep the scramble on one line when a slightly smaller font is enough */if(innerWidth>700&&(TY.ss||100)<=100){const one=g=>t.scrollHeight<=g*1.35*1.5;let g=f;for(let i=0;i<12&&!one(g)&&g>Math.max(17,f*.7);i++){g*=.96;t.style.setProperty("font-size",g+"px","important")}if(!one(g))t.style.setProperty("font-size",f+"px","important")}}
+   const f0=f;for(let i=0;i<30&&f>9&&(t.scrollHeight>h-30||t.scrollWidth>t.clientWidth+1);i++){f*=.92;t.style.setProperty("font-size",f+"px","important")}if((TY.ss||100)>100&&C30.map&&C30.map.scr&&C30.map.scr.f59&&f>C30.map.scr.f59*1.06){f=C30.map.scr.f59;t.style.setProperty("font-size",f+"px","important")}const tg=Math.min(f0,(C30.map&&C30.map.scr&&C30.map.scr.f59)||f0);if((TY.ss||100)>100&&f<tg*.97&&el.dataset.v59g!==TY.ss+"|"+tg){el.dataset.v59g=TY.ss+"|"+tg;try{const c=C30.map&&C30.map.scr,P=el.parentElement,ph=P&&P.clientHeight;if(c&&ph){t.style.setProperty("font-size",tg+"px","important");const need=Math.min(45,(t.scrollHeight+34)/ph*100);if(need>c.h+.3){c.h=need;const tm=C30.map.tm;if(tm&&tm.y<c.y+c.h&&tm.y+tm.h>c.y){tm.y=Math.min(100-tm.h,c.y+c.h)}delete el.dataset.v34k;try{c30apply()}catch(e){}try{c30save()}catch(e){}setTimeout(()=>{try{c30fit()}catch(e){}},40);return}t.style.setProperty("font-size",f+"px","important")}}catch(e){}}/* v53: on a computer keep the scramble on one line when a slightly smaller font is enough */if(innerWidth>700&&(TY.ss||100)<=100){const one=g=>t.scrollHeight<=g*1.35*1.5;let g=f;for(let i=0;i<12&&!one(g)&&g>Math.max(17,f*.7);i++){g*=.96;t.style.setProperty("font-size",g+"px","important")}if(!one(g))t.style.setProperty("font-size",f+"px","important")}}
   else if(k==="tm"){const t=$("tm");if(!t||document.body.classList.contains("run"))return;const ts=Math.max(.3,Math.min(2.5,+cfg.tsize||1)),key=w+"x"+h+"|"+t.textContent.length+"|"+ts;{const cs=$("v34cfit");if(el.dataset.v34k===key&&cs&&cs.textContent)return}el.dataset.v34k=key;
    t.style.setProperty("font-size","100px","important");t.style.setProperty("white-space","nowrap");const m=t.scrollWidth||200;const len=Math.max(4,(t.textContent||"").length);const f=Math.max(20,Math.min(Math.min(h*.72,100*(w*.94)/(m*Math.max(1,5/len)),420)*ts,100*(innerWidth*.96)/(m*Math.max(1,5/len)),Math.max(h*1.2,innerHeight*.3),700));t.style.setProperty("font-size",f+"px","important");let st=$("v34cfit");if(!st){st=document.createElement("style");st.id="v34cfit";document.head.appendChild(st)}st.textContent=`html body.v30c #v-timer #tm#tm{font-size:${Math.round(f)}px!important}`}
   else if(k==="ln"){const key=w+"x"+h;if(el.dataset.v34k===key)return;el.dataset.v34k=key;el.style.setProperty("--cz",Math.max(.5,Math.min(2.2,w/(innerWidth>700?420:376))))}})}
-function c30fit(){c30fitCore();document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const key=w+"x"+h+"|"+el.children.length;if(el.dataset.v33k===key)return;el.dataset.v33k=key;
- if(el.id==="v16pw"){el.style.setProperty("--cz",1);return}if(el.dataset.v30==="rtimes"||el.dataset.v30==="qstats"){el.style.setProperty("--cz",Math.max(.8,Math.min(1.6,w/(innerWidth>700?270:230))));return}let z=Math.max(.55,Math.min(2.2,w/(innerWidth>700?270:230)));const zmin=Math.max(.5,z*.74);el.style.setProperty("--cz",z);
+function c30fit(){c30fitCore();document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const uf=parseFloat(el.style.getPropertyValue("--w19z"))||1,key=w+"x"+h+"|"+el.children.length+"|"+uf;if(el.dataset.v33k===key)return;el.dataset.v33k=key;
+ if(el.id==="v16pw"){el.style.setProperty("--cz",1);return}if(el.dataset.v30==="times"){el.classList.remove("v59ns","v59nf");el.style.setProperty("--cz",Math.max(.6,Math.min(2.2,uf*Math.max(.85,Math.min(1.7,w/(innerWidth>700?260:230))))));const sc=el.querySelector(".w34sc");if(sc&&sc.clientHeight<48){el.classList.add("v59ns");if(sc.clientHeight<48)el.classList.add("v59nf")}return}if(el.dataset.v30==="rtimes"||el.dataset.v30==="qstats"){el.style.setProperty("--cz",Math.max(.6,Math.min(2.2,uf*Math.max(.8,Math.min(1.6,w/(innerWidth>700?270:230))))));return}let z=Math.max(.55,Math.min(2.2,uf*w/(innerWidth>700?270:230)));const zmin=Math.max(.5,z*.74);el.style.setProperty("--cz",z);
  for(let i=0;i<14&&z>zmin;i++){const kids=[...el.children].filter(k=>!k.classList.contains("v30h")&&!k.classList.contains("v30e2")&&!k.classList.contains("v51g")&&!k.classList.contains("v51r"));let need=0;kids.forEach(k=>{need+=k.getBoundingClientRect().height});if(need<=h+1&&el.scrollWidth<=w+2)break;z*=.93;el.style.setProperty("--cz",z)}})}
 function c30tb(){let t=$("v30tb");if(!t){t=document.createElement("div");t.id="v30tb";t.innerHTML=`<span id="v30n">Drag a box to move it</span><div><button data-cz30="tb-col">Colour</button><button data-cz30="tb-sm">−</button><button data-cz30="tb-sp">+</button><button data-cz30="tb-rm">Remove</button><button data-cz30="tb-add">＋</button><button data-cz30="tb-norm">Normal layout</button><button class="ok" data-cz30="tb-done">Done</button></div>`;document.body.appendChild(t)}
  const n=$("v30n");if(n)n.textContent=C30.sel?c30name(C30.sel)+" · drag to move, corner or pinch to resize":"Tap a box, then drag it"}
@@ -7120,6 +7123,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  else if(a==="lay"){if(k==="custom"){LW("v34_pl",0);if(innerWidth<=700&&LS("v34_pp",0)){C30.mp={};LW("v34_pp",0);c30save();document.querySelectorAll(".v34c,.v9w1[data-v30]").forEach(el=>{delete el.dataset.v34k;delete el.dataset.v33k})}c30custom(true);c30edit(true,(cz29rows()[0]||[])[1]);0}else if(innerWidth<=700&&k!=="stream"){applyLay(k);try{render(1)}catch(x){}c30phoneLay(k);c30draw()}else{c30custom(false);applyLay(k);c30draw()}}
  else if(a==="qs"){const o=document.querySelector(`#c5ql [data-k2="${k}"]`);if(o)o.click();setTimeout(()=>{try{render(1)}catch(x){}c30draw()},60)}
  else if(a==="add"){c30close();addSheet()}
+ else if(a==="pen"){if(innerWidth<=700){c30edit(true,(cz29rows()[0]||[])[1])}else{c30close();setTimeout(()=>{const p=$("v53pen");if(p&&!p.classList.contains("on"))p.click()},80)}}
  else if(a==="mv"){c30edit(true,(cz29rows()[0]||[])[1])}
  else if(a==="tm"){c30close();const x=document.createElement("button");x.dataset.c5="edit";x.style.display="none";document.body.appendChild(x);x.click();x.remove()}
  else if(a==="up"||a==="dn"){cz29order(k,a==="up"?-1:1);c30draw()}
@@ -7160,15 +7164,17 @@ const btApi=()=>window.__sc||null;
 const btKey=S=>S.map(x=>x.p.join(",")+"|"+x.n.join(",")).join(";");
 const btInv=m=>m[1]==="2"?m:m[1]==="'"?m[0]:m[0]+"'";
 function btInit(a){const sc=typeof curSc==="string"?curSc:"";if(sc===BT.sc&&BT.keys.length)return true;
- BT.sc=sc;BT.tok=sc.trim().split(/\s+/).filter(Boolean);BT.keys=[];BT.half=[];BT.k=0;BT.st="ok";BT.cur=null;
+ BT.sc=sc;BT.tok=sc.trim().split(/\s+/).filter(Boolean);BT.keys=[];BT.half=[];BT.k=0;BT.st="ok";BT.cur=null;BT.G=[];BT.g=0;
  try{if(!BT.tok.length||!BT.tok.every(t=>/^[UDLRFB][2']?$/.test(t)))throw 0;
-  for(let i=0;i<=BT.tok.length;i++)BT.keys.push(btKey(a.run(BT.tok.slice(0,i).join(" "))));
-  BT.tok.forEach((t,i)=>{const pre=BT.tok.slice(0,i).join(" ");BT.half.push(t[1]==="2"?[btKey(a.run((pre+" "+t[0]).trim())),btKey(a.run((pre+" "+t[0]+"'").trim()))]:[])})}catch(e){BT.keys=[];BT.tok=[];BT.half=[]}
+  const R24=window.__v59R24||[[]],mp=window.__v59mapSc||(x=>x);
+  for(const seq of R24){const t2=mp(BT.tok.join(" "),seq).split(" "),K=[],H=[];for(let i=0;i<=t2.length;i++)K.push(btKey(a.run(t2.slice(0,i).join(" "))));
+   t2.forEach((t,i)=>{const pre=t2.slice(0,i).join(" ");H.push(t[1]==="2"?[btKey(a.run((pre+" "+t[0]).trim())),btKey(a.run((pre+" "+t[0]+"'").trim()))]:[])});BT.G.push({seq,K,H})}
+  BT.keys=BT.G[0].K;BT.half=BT.G[0].H}catch(e){BT.keys=[];BT.tok=[];BT.half=[];BT.G=[]}
  BT.okLen=a.SCs.hist.length;return BT.keys.length>0}
 function btRender(clear){const scr=$("scr");if(!scr)return;const f0=$("v33fix");
  if(clear||!BT.on||!BT.tok.length){if(scr.dataset.v33){scr.textContent=BT.sc||scr.textContent;delete scr.dataset.v33}scr.classList.remove("v33bad");if(f0)f0.remove();return}
  const a=btApi(),n=BT.tok.length;let fix="";
- if(BT.st==="bad"){fix=a.SCs.hist.slice(BT.okLen).reverse().map(btInv).join(" ")}
+ if(BT.st==="bad"){fix=a.SCs.hist.slice(BT.okLen).reverse().map(btInv).join(" ");const g59=BT.G&&BT.G[BT.g];if(g59&&window.__v59mapSc)fix=window.__v59mapSc(fix,g59.seq,1)}
  BT.mine=1;scr.dataset.v33="1";
  scr.innerHTML=BT.tok.map((t,i)=>`<span class="v33t ${i<BT.k?"d":i===BT.k&&BT.k<n?(BT.st==="half"?"h":"c"):""}">${t}</span>`).join(" ");
  scr.classList.toggle("v33bad",BT.st==="bad");
@@ -7178,12 +7184,12 @@ function btRender(clear){const scr=$("scr");if(!scr)return;const f0=$("v33fix");
 function btTick(){const a=btApi();if(!a||!a.SCs.on){if(BT.on){BT.on=0;btRender(true);BT.sc=""}return}
  BT.on=1;const ph=a.SCs.ph;if(ph==="solving"||!btInit(a))return;
  const scr=$("scr");if(scr&&BT.tok.length&&!(scr.firstElementChild&&/v33t/.test(scr.firstElementChild.className||"")))BT.cur=null;
- const cur=btKey(a.SCs.S);if(cur===BT.cur)return;BT.cur=cur;const n=BT.tok.length;let idx=-1;
- for(const c of [BT.k,BT.k+1,BT.k-1])if(c>=0&&c<=n&&BT.keys[c]===cur){idx=c;break}
- if(idx<0)idx=BT.keys.indexOf(cur);
- if(idx>=0){BT.k=idx;BT.st="ok";BT.okLen=a.SCs.hist.length}
- else if(BT.k<n&&BT.half[BT.k]&&BT.half[BT.k].includes(cur))BT.st="half";
- else BT.st="bad";
+ const cur=btKey(a.SCs.S);if(cur===BT.cur)return;BT.cur=cur;const n=BT.tok.length;let idx=-1,gi=BT.g||0;
+ const at=g=>{const K=BT.G[g]?BT.G[g].K:BT.keys;for(const c of [BT.k,BT.k+1,BT.k-1])if(c>=0&&c<=n&&K[c]===cur)return c;return K.indexOf(cur)};
+ idx=at(gi);if(idx<0)for(let g=0;g<BT.G.length;g++){const i2=at(g);if(i2>idx){idx=i2;gi=g}}
+ if(idx>=0){BT.g=gi;if(BT.G[gi]){BT.keys=BT.G[gi].K;BT.half=BT.G[gi].H}BT.k=idx;BT.st="ok";BT.okLen=a.SCs.hist.length}
+ else{let hg=-1;if(BT.k<n)for(let g=0;g<BT.G.length;g++){const h=BT.G[g].H[BT.k];if(h&&h.includes(cur)){hg=g;if(g===BT.g)break}}
+  if(hg>=0){BT.g=hg;BT.keys=BT.G[hg].K;BT.half=BT.G[hg].H;BT.st="half"}else BT.st="bad"}
  btRender()}
 setInterval(()=>{try{btTick()}catch(e){}},90);
 /* quick bar, only while a smart cube is connected */
@@ -7313,7 +7319,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 /* every tap on a solve opens this sheet (times list, last solve, all times) */
 /* all times sheet */
 let TQ33="";
-function times33(){const a=sess(),q=TQ33.trim().toLowerCase();const rows=a.map((t,i)=>({t,i})).filter(o=>!q||(fm33(o.t)+" "+(o.t.sc||"")+" "+(o.t.cm||"")).toLowerCase().includes(q)).reverse();
+function times33(){if(!window.__v59old33){OV.tab="times";return ovOpen()}const a=sess(),q=TQ33.trim().toLowerCase();const rows=a.map((t,i)=>({t,i})).filter(o=>!q||(fm33(o.t)+" "+(o.t.sc||"")+" "+(o.t.cm||"")).toLowerCase().includes(q)).reverse();
  let ov=$("v33tl");if(!ov){ov=document.createElement("div");ov.id="v33tl";document.body.appendChild(ov)}
  const best=Math.min(...a.map(t=>val(t)));
  ov.innerHTML=`<div class="v33th"><b>All times</b><small>${a.length} solves</small><button data-v33x="close" aria-label="Close">✕</button></div><input id="v33q" type="search" placeholder="Search times, scrambles, comments" value="${esc33(TQ33)}">
@@ -7349,7 +7355,7 @@ function m28line(){const host=$("v-timer");if(!host)return;let l=$("v28line");
  const d=m28data();if(!d)return;
  const sig=JSON.stringify(d);if(l.dataset.sig===sig)return;l.dataset.sig=sig;
  l.querySelector(".v28st").innerHTML=`<span><small>ao5</small>${d.ao5}</span><span><small>ao12</small>${d.ao12}</span><span><small>best</small>${d.best}</span><span><small>mean</small>${d.mean}</span>`;
- const ls=l.querySelector(".v28ls");ls.style.display=d.last?"":"none";if(d.last)ls.innerHTML=`Last solve <b>${d.last.d?"DNF":d.last.t}${d.last.p&&!d.last.d?" +2":""}</b> · details ›`;
+ const ls=l.querySelector(".v28ls");ls.style.display=d.last?"":"none";if(d.last)ls.innerHTML=`Last solve <b>${d.last.d?"DNF":d.last.t}${d.last.p&&!d.last.d?" +2":""}</b>${(()=>{try{const t=deltaText({v:sess().map(val)}),m=t.match(/([−+])([0-9.]+) s (.*)$/);return m?` <em class="v59dl ${m[1]==="+"?"up":"dn"}" title="${m[3]}">${m[1]==="+"?"▲":"▼"} ${m[2]}</em>`:""}catch(e){return""}})()} · details ›`;
  document.body.style.setProperty("--v28h",(l.offsetHeight+10)+"px")}
 function m28pen(k){const s=sess(),l=s[s.length-1];if(!l)return;
  if(k==="note"){try{solveD(s.length-1);setTimeout(()=>{const c=$("v33cm");c&&c.focus()},400)}catch(x){}return}
@@ -7583,38 +7589,45 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  const ease=t=>1-Math.pow(1-t,3);
  function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
  function rr(x,pts,r){const n=pts.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];const s=m(pts[n-1],pts[0]);x.moveTo(s[0],s[1]);for(let i=0;i<n;i++){const p=pts[i],q=m(p,pts[(i+1)%n]);x.arcTo(p[0],p[1],q[0],q[1],r)}x.closePath()}
- /* draw a cube state into any canvas; returns true while a turn is still animating */
+ /* draw a cube state into any canvas; returns true while a turn (or the gyro) is still moving.
+    v59: the cube is drawn as solid blocks (the turning layer and the rest), far block first, so a turn never "falls apart";
+    rounded corners are made in the sticker's own plane, so a sticker seen from the side can never stretch out. */
+ const RS=(k,rad)=>{const o=[];[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].forEach(([sa,sb,qd])=>{for(let i=0;i<=3;i++){const t=(qd+i/3)*Math.PI/2;o.push([sa*(k-rad)+rad*Math.cos(t),sb*(k-rad)+rad*Math.sin(t)])}});return o};
+ const SH_PC=RS(.485,.1),SH_ST=RS(.415,.075);
  function draw(cv,S,v,o){o=o||{};const s=window.__sc;if(!cv||!S||!s)return false;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return false;
   const dpr=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(cv.width!==(w*dpr|0)||cv.height!==(h*dpr|0)){cv.width=w*dpr|0;cv.height=h*dpr|0}
   const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);track(v,S);
-  let q=g25cur();if(o.tilt)q=qM(qA([1,0,0],o.tilt),q);if(o.flip)q=qM(qA([1,0,0],180),q);const R=q2m(q),sz=Math.min(w,h)/(o.k||5.6),cx=w/2,cy=h/2,D=10,PAL=s.PAL,Lt=[.35,.75,.55];
+  let q=g25cur();if(o.tilt)q=qM(qA([1,0,0],o.tilt),q);if(o.flip)q=qM(qA([1,0,0],180),q);const R=q2m(q),sz=Math.min(w,h)/(o.k||5.6),cx=w/2,cy=h/2,D=10,PAL=s.PAL;
   const P=u=>{const k=D/(D-u[2]);return[cx+u[0]*sz*k,cy-u[1]*sz*k]};
   let e=1,an=v.an;if(an){const t=(performance.now()-an.t0)/an.d;if(t>=1){v.an=an=null}else e=ease(Math.max(0,t))}
-  /* soft contact shadow */
   if(o.shadow!==false){x.save();const sg=x.createRadialGradient(cx,cy+sz*2.2,0,cx,cy+sz*2.2,sz*1.9);sg.addColorStop(0,"rgba(0,0,0,.42)");sg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sg;x.setTransform(dpr,0,0,dpr*.22,0,dpr*(cy+sz*2.2)*(1-.22));x.beginPath();x.arc(cx,cy+sz*2.2,sz*1.9,0,7);x.fill();x.restore();x.setTransform(dpr,0,0,dpr,0,0)}
-  /* dark core so no light shows between layers while one turns */
-  const C=[];for(const a of[-1.5,1.5])for(const b of[-1.5,1.5])for(const c of[-1.5,1.5])C.push(P(mv3(R,[a,b,c])));const H=hull(C);x.fillStyle="#050507";x.beginPath();H.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();
-  /* light from the upper left, camera in front */
   const nz=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},LL=nz([-.38,.72,.78]),HH=nz([LL[0],LL[1],LL[2]+1]),dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  const F=[];
-  for(const st of S){let p=st.p,n=st.n;const m=an&&an.m[kOf(st)];if(m){p=rot(m.p,an.ax,an.th*e);n=rot(m.n,an.ax,an.th*e)}
-   const nb=m?m.n:n,ax=Math.abs(nb[0])>.5?0:Math.abs(nb[1])>.5?1:2,oo=[0,1,2].filter(i=>i!==ax);let u=[0,0,0],w2=[0,0,0];u[oo[0]]=1;w2[oo[1]]=1;if(m){u=rot(u,an.ax,an.th*e);w2=rot(w2,an.ax,an.th*e)}
-   const n2=mv3(R,n),c0=[p[0]+n[0]*.5,p[1]+n[1]*.5,p[2]+n[2]*.5],c2=mv3(R,c0);if(n2[0]*(0-c2[0])+n2[1]*(0-c2[1])+n2[2]*(D-c2[2])<=0)continue;
-   const u2=mv3(R,u),v2=mv3(R,w2),pt=(a,b,k)=>P([c2[0]+(u2[0]*a+v2[0]*b)*k,c2[1]+(u2[1]*a+v2[1]*b)*k,c2[2]+(u2[2]*a+v2[2]*b)*k]),cor=k=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>pt(a,b,k));
-   /* where the light's reflection sits on this sticker */
-   const lu=dt(LL,u2),lv=dt(LL,v2),df=Math.max(0,dt(n2,LL)),sp=Math.pow(Math.max(0,dt(n2,HH)),26);
-   F.push({z:c2[2],b:cor(.485),s:cor(.415),c:P(c2),hl:pt(Math.max(-.6,Math.min(.6,lu*.5)),Math.max(-.6,Math.min(.6,lv*.5)),.42),col:PAL[st.c]||"#888",df,sp})}
-  F.sort((a,b)=>a.z-b.z);x.lineJoin="round";
-  for(const f of F){const amb=.66+.42*f.df,pc=Math.round(14+26*f.df);
-   /* black plastic piece with a rounded edge; the dark core shows as the gaps */
-   x.fillStyle=`rgb(${pc},${pc},${pc+3})`;x.beginPath();rr(x,f.b,sz*.1);x.fill();
-   x.strokeStyle=`rgba(255,255,255,${.04+.1*f.df})`;x.lineWidth=Math.max(.6,sz*.012);x.stroke();
-   /* sticker */
-   x.fillStyle=g25shade(f.col,Math.min(1.1,amb));x.beginPath();rr(x,f.s,sz*.075);x.fill();
-   const g=x.createLinearGradient(f.s[1][0],f.s[1][1],f.s[3][0],f.s[3][1]);g.addColorStop(0,`rgba(255,255,255,${.06+.14*f.df})`);g.addColorStop(.55,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.12)");x.fillStyle=g;x.fill();
-   if(f.sp>.02){const r=Math.hypot(f.s[0][0]-f.s[2][0],f.s[0][1]-f.s[2][1])*.55,rg=x.createRadialGradient(f.hl[0],f.hl[1],0,f.hl[0],f.hl[1],r);rg.addColorStop(0,`rgba(255,255,255,${Math.min(.55,.6*f.sp)})`);rg.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=rg;x.fill()}
-   x.strokeStyle="rgba(0,0,0,.28)";x.lineWidth=Math.max(.5,sz*.01);x.stroke()}
-  return !!v.an}
+  /* blocks: the whole cube, or (during a turn) the turning layer plus the rest */
+  const ax=an?an.ax:0,ang=an?an.th*e:0;let L=0;if(an){const k0=Object.keys(an.m)[0];L=Math.round(an.m[k0].p[ax])}
+  const box=(a,b,rt)=>{const lo=[-1.5,-1.5,-1.5],hi=[1.5,1.5,1.5];lo[ax]=a;hi[ax]=b;return{lo,hi,rt,mid:(a+b)/2,F:[]}};
+  const B=an?[box(L-.5,L+.5,1)].concat(L-.5>-1.5?[box(-1.5,L-.5,0)]:[],L+.5<1.5?[box(L+.5,1.5,0)]:[]):[box(-1.5,1.5,0)];
+  const camC=[R[2][0]*D,R[2][1]*D,R[2][2]*D];
+  for(const st of S){let p=st.p,n=st.n,nb=st.n,blk=B[0],rU=0;
+   if(an){if(Math.round(st.p[ax])===L){const m=an.m[kOf(st)];if(m){p=m.p;n=m.n;nb=m.n}p=rot(p,ax,ang);n=rot(n,ax,ang);rU=1}else blk=B.find(b=>!b.rt&&st.p[ax]>=b.lo[ax]&&st.p[ax]<=b.hi[ax])||B[B.length-1]}
+   const fa=Math.abs(nb[0])>.5?0:Math.abs(nb[1])>.5?1:2,oo=[0,1,2].filter(i=>i!==fa);let u=[0,0,0],w2=[0,0,0];u[oo[0]]=1;w2[oo[1]]=1;if(rU){u=rot(u,ax,ang);w2=rot(w2,ax,ang)}
+   const n2=mv3(R,n),c2=mv3(R,[p[0]+n[0]*.5,p[1]+n[1]*.5,p[2]+n[2]*.5]),vw=nz([-c2[0],-c2[1],D-c2[2]]);if(dt(n2,vw)<=.035)continue;
+   const u2=mv3(R,u),v2=mv3(R,w2),sh=Z=>Z.map(([a,b])=>P([c2[0]+u2[0]*a+v2[0]*b,c2[1]+u2[1]*a+v2[1]*b,c2[2]+u2[2]*a+v2[2]*b]));
+   const lu=dt(LL,u2),lv=dt(LL,v2),df=Math.max(0,dt(n2,LL)),sp=Math.pow(Math.max(0,dt(n2,HH)),26),cl=t=>Math.max(-.25,Math.min(.25,t));
+   const pa=sh([[-.415,.415],[.415,-.415],[cl(lu*.21),cl(lv*.21)]]);
+   blk.F.push({z:c2[2],b:sh(SH_PC),s:sh(SH_ST),g0:pa[0],g1:pa[1],hl:pa[2],col:PAL[st.c]||"#888",df,sp})}
+  /* far block first */
+  B.forEach(b=>{b.d=Math.abs(camC[ax]-b.mid)});B.sort((a,b)=>b.d-a.d);x.lineJoin="round";
+  for(const b of B){const C=[];for(const a0 of[b.lo[0],b.hi[0]])for(const b0 of[b.lo[1],b.hi[1]])for(const c0 of[b.lo[2],b.hi[2]]){let pnt=[a0,b0,c0];if(b.rt)pnt=rot(pnt,ax,ang);C.push(P(mv3(R,pnt)))}
+   const H=hull(C);x.fillStyle="#060608";x.beginPath();H.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();
+   x.strokeStyle="#060608";x.lineWidth=Math.max(1,sz*.05);x.stroke();
+   b.F.sort((a,c)=>a.z-c.z);
+   for(const f of b.F){const amb=.66+.42*f.df,pc=Math.round(14+26*f.df),poly=Z=>{x.beginPath();Z.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+    x.fillStyle=`rgb(${pc},${pc},${pc+3})`;poly(f.b);x.fill();x.strokeStyle=`rgba(255,255,255,${.03+.08*f.df})`;x.lineWidth=Math.max(.5,sz*.01);x.stroke();
+    x.fillStyle=g25shade(f.col,Math.min(1.1,amb));poly(f.s);x.fill();
+    const g=x.createLinearGradient(f.g0[0],f.g0[1],f.g1[0],f.g1[1]);g.addColorStop(0,`rgba(255,255,255,${.06+.14*f.df})`);g.addColorStop(.55,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.12)");x.fillStyle=g;x.fill();
+    if(f.sp>.02){const rr2=Math.hypot(f.g0[0]-f.g1[0],f.g0[1]-f.g1[1])*.5,rg=x.createRadialGradient(f.hl[0],f.hl[1],0,f.hl[0],f.hl[1],rr2);rg.addColorStop(0,`rgba(255,255,255,${Math.min(.5,.55*f.sp)})`);rg.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=rg;x.fill()}
+    x.strokeStyle="rgba(0,0,0,.3)";x.lineWidth=Math.max(.5,sz*.01);x.stroke()}}
+  return !!v.an||!!g25.mv}
  window.__cube50={draw,view:()=>({sig:"",snap:null,an:null})};
  SM.v=window.__cube50.view();
  /* redraw when the gyroscope moves the cube */
@@ -7657,10 +7670,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  function gestures(){const a=window.__sc,hs=a.SCs.hist;if(hs.length<SM.hl)SM.hl=0;const now=Date.now();while(SM.hl<hs.length){SM.mv.push([hs[SM.hl],now]);SM.hl++}SM.mv=SM.mv.filter(m=>now-m[1]<3000).slice(-4);
   if(SM.mv.length===4&&a.SCs.ph!=="solving"){const f=SM.mv[0][0];if(SM.mv.every(m=>m[0]===f)&&/^[UD]'?$/.test(f)){SM.mv=[];if(f[0]==="U"){SM.flip=0;fire("v33","rv");try{toast("View reset")}catch(e){}}else{fire("v4b","solved")}}}}
  function active(){const v=$("v-timer");return !!(pref()&&typeof g25live==="function"&&g25live()&&v&&v.classList.contains("on")&&!document.body.classList.contains("v30e"))}
- function frame(){SM.loop=0;if(!SM.on)return;const a=window.__sc;try{gestures();scramble();mirror();
-   const cv=$("v50cv");if(cv&&a.SCs.S){let sig="";for(const s of a.SCs.S)sig+=s.p.join()+s.n.join();if(SM.dirty||sig!==SM.v.sig||SM.v.an){SM.dirty=0;draw(cv,a.SCs.S,SM.v,{flip:SM.flip,tilt:12,k:6.4})}}
-   const top=$("cl-top");if(top){const b=Math.round(top.getBoundingClientRect().bottom+6);document.body.style.setProperty("--v50top",b+"px")}
-   const hn=$("v50hint");if(hn){const r=hn.getBoundingClientRect();document.body.style.setProperty("--v50caty",Math.round(r.bottom)+"px")}const ct=$("v45cat");document.body.classList.toggle("v50cat",!!(ct&&ct.classList.contains("on")))}catch(e){}
+ function frame(){SM.loop=0;if(!SM.on)return;const a=window.__sc;try{SM.fc=(SM.fc||0)+1;const hl=(a.SCs.hist||[]).length,slow=SM.fc%6===0||hl!==SM.hl59;SM.hl59=hl;if(slow){gestures();scramble();mirror()}
+   const cv=$("v50cv");if(cv&&a.SCs.S){const DS=a.dispState?a.dispState():a.SCs.S;let sig="";for(const s of DS)sig+=s.p.join()+s.n.join();if(SM.dirty||sig!==SM.v.sig||SM.v.an||g25.mv){SM.dirty=0;draw(cv,DS,SM.v,{flip:SM.flip,tilt:12,k:6.4})}}
+   if(SM.fc%12===1){const top=$("cl-top");if(top){const b=Math.round(top.getBoundingClientRect().bottom+6);if(b!==SM.t59){SM.t59=b;document.body.style.setProperty("--v50top",b+"px")}}
+   const hn=$("v50hint");if(hn){const r=Math.round(hn.getBoundingClientRect().bottom);if(r!==SM.c59){SM.c59=r;document.body.style.setProperty("--v50caty",r+"px")}}const ct=$("v45cat");document.body.classList.toggle("v50cat",!!(ct&&ct.classList.contains("on")))}}catch(e){}
   SM.loop=requestAnimationFrame(frame)}
  /* the cat holds the same cube */
  window.__cube50.live=()=>({S:window.__sc&&window.__sc.SCs.S,flip:SM.flip});
@@ -7792,7 +7805,7 @@ function v58DelLast(){const k=mode+"#"+cid(),a=S[k]||[];if(!a.length){toast("No 
 function v58Undo(){const u=$("v58u");if(u)u.classList.remove("on");if(!V58U){toast("Nothing to bring back");return}const x=V58U;V58U=null;const a=S[x.k]||(S[x.k]=[]);a.splice(Math.min(x.i,a.length),0,x.s);save();afterSolveChange();v58Re();toast("Solve brought back · "+v58F(x.s))}
 window.__v58del=v58Del;window.__v58undo=v58Undo;
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v58del],[data-v58u]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.v58u==="undo")v58Undo();else if(b.dataset.v58u==="x"){const u=$("v58u");u&&u.classList.remove("on")}else v58Del(+b.dataset.v58del)},true);
+ if(b.dataset.v58u==="undo")v58Undo();else if(b.dataset.v58u==="x"){const u=$("v58u");u&&u.classList.remove("on")}else v58Del(+b.dataset.v58del,b.dataset.v58k)},true);
 /* the bin buttons must not start the timer or open the solve */
 ["pointerdown","pointerup"].forEach(t=>window.addEventListener(t,e=>{if(e.target.closest&&e.target.closest("[data-v58del],#v58u,.v58del"))e.stopPropagation()},true));
 
@@ -8180,7 +8193,12 @@ Object.assign(BUD,{
  bunny:()=>FL.make("bunny",{c:["#ffffff","#f6efe8","#d9ccc0"],belly:"#ffffff",ears:"bunny",earIn:"#ffc0cf",iris:["#6b4a3a","#1e120c"],whisk:"#d9ccc0",tail:"pom",yay:"Hop hop!",er:10.5,paw:["#ffffff","#efe6de"]}),
  panda:()=>FL.make("panda",{c:["#ffffff","#f3f3f3","#cfcfd4"],ears:"round",earC:"#1d1b1f",patch:1,iris:["#3a3a40","#0d0d10"],er:6.5,ex:18,nose:"#1d1b1f",arms:"#1d1b1f",yay:"Bamboo time!",line:"#1d1b1f",paw:["#3a383d","#1d1b1f"],bean:"#4a4750"}),
  shiba:()=>FL.make("shiba",{c:["#ffd2a1","#e98f45","#b85f25"],belly:"#fff4e6",cream:"#fff4e6",ears:"shiba",earIn:"#fff1e0",brows:1,iris:["#4a2f20","#140a05"],nose:"#2a1a12",tail:"curl",marks:`<ellipse cx="80" cy="60" rx="13" ry="10" fill="#fff4e6" filter="url(#b53shibaF)"/><ellipse cx="130" cy="60" rx="13" ry="10" fill="#fff4e6" filter="url(#b53shibaF)"/>`,yay:"Much solve!",paw:["#fff4e6","#ffe2c4"]})});
-BUDN.length=0;BUDN.push(["off","Off"],["cat","🐱 Fluffy cat"],["snow","🤍 Snow kitty"],["night","🐈‍⬛ Night cat"],["bunny","🐰 Bunny"],["panda","🐼 Panda"],["shiba","🐕 Shiba"],["penguin","🐧 Penguin"],["samurai","⚔️ Samurai"],["robot","🤖 Robot"]);
+BUDN.length=0;BUDN.push(["off","Off"],["cat","🐱 Fluffy cat"],["snow","🤍 Snow kitty"],["night","🐈‍⬛ Night cat"],["bunny","🐰 Bunny"],["panda","🐼 Panda"],["shiba","🐕 Shiba"],["fox","🦊 Fox"],["bear","🐻 Bear"],["koala","🐨 Koala"],["hamster","🐹 Hamster"],["penguin","🐧 Penguin"],["samurai","⚔️ Samurai"],["robot","🤖 Robot"]);
+Object.assign(BUD,{
+ fox:()=>FL.make("fox",{c:["#ffb878","#f07a2a","#b8501a"],belly:"#fff4e6",cream:"#fff4e6",ears:"shiba",earC:"#e8732a",iris:["#c98a2a","#3a1e05"],slit:1,nose:"#1d1210",tail:"fluffy",whisk:"#fff4e6",marks:`<ellipse cx="80" cy="62" rx="14" ry="11" fill="#fff4e6" filter="url(#b53foxF)"/><ellipse cx="130" cy="62" rx="14" ry="11" fill="#fff4e6" filter="url(#b53foxF)"/>`,yay:"Fox speed!",paw:["#4a2c1c","#24150e"],bean:"#6a4434"}),
+ bear:()=>FL.make("bear",{c:["#c99464","#9a6036","#6a3e20"],belly:"#ecd0a8",ears:"round",earC:"#9a6036",earIn:"#ecd0a8",iris:["#4a2c18","#120804"],er:7.5,nose:"#2a1a10",yay:"Beary fast!",line:"#3a2414",paw:["#ecd0a8","#c99a70"],bean:"#7a4a2a"}),
+ koala:()=>FL.make("koala",{c:["#d3d8e2","#9ea5b2","#6e7584"],belly:"#f3f4f8",ears:"round",earC:"#aab1be",earIn:"#f6dbe3",iris:["#2a2a33","#0a0a0f"],er:7,nose:"#2b2d36",fz:5.5,seed:9,yay:"G'day!",line:"#3a3d48",paw:["#f3f4f8","#cfd4de"],bean:"#55586a"}),
+ hamster:()=>FL.make("hamster",{c:["#ffe2ae","#f0b25a","#c9852e"],belly:"#fff8ea",ears:"round",earC:"#f0b25a",earIn:"#ffc0cf",iris:["#3a2414","#0e0804"],er:8.5,whisk:"#fff3d8",tail:"pom",yay:"Squeak!",paw:["#ffe9ee","#ffc8d4"],bean:"#ff9fb5"})});
 
 /* cuter faces for the first three buddies */
 {const sa=BUD.samurai,ro=BUD.robot,pe=BUD.penguin;
@@ -8242,7 +8260,7 @@ function tick(){const a=window.__sc,f=F();
   else if(state==="win"&&now-winT>2600){state="idle";el.classList.remove("win");show(false);pv=0;plan=null;if(vw){vw.sig="";vw.snap=null}}return}
  const on=!!(f.cat&&a&&a.SCs&&a.SCs.on);
  if(!on){if(el){show(false);el.classList.remove("win")}state="off";return}
- ensure();curS=a.SCs.S;show(true);const ph=a.SCs.ph,n=a.SCs.hist.length,now=Date.now();
+ ensure();curS=a.dispState?a.dispState():a.SCs.S;show(true);const ph=a.SCs.ph,n=a.SCs.hist.length,now=Date.now();
  if(lastN>=0&&n!==lastN)move();
  if(ph==="solving"||ph==="ready"){if(state!=="solve"){state="solve";el.classList.remove("win")}}
  else if(state==="solve"){state="win";winT=now;el.classList.add("win")}
@@ -8256,7 +8274,7 @@ function place(){const b=$("v33bt"),B=document.body,on=!!(b&&B.classList.contain
  const s=$("scrbox");B.style.setProperty("--v45bth","0px");const sr=s?s.getBoundingClientRect().top:0,bb=b.getBoundingClientRect().bottom;B.style.setProperty("--v45bth",Math.max(0,Math.round(bb+4-sr))+"px")}
 setInterval(()=>{try{addBtn();place()}catch(e){}},400);
 function menu(btn){let m=$("v45fun");if(m){m.remove();return}m=document.createElement("div");m.id="v45fun";const f=F();
- m.innerHTML=`<h4>Fun options</h4><div style="padding:4px 8px 8px"><b>Solve buddy</b><small>Holds a copy of your cube and turns the same layers you turn.</small>${budChips()}</div>`;
+ m.innerHTML=`<h4>Fun options</h4><div style="padding:4px 8px 8px"><b>Solve buddy</b><small>Holds a copy of your cube and turns the same layers you turn.</small>${budChips()}${window.__v59budUI?window.__v59budUI():""}</div>`;
  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+"px";m.style.top=(r.bottom+6+scrollY)+"px"}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v45fun]");if(b){e.preventDefault();e.stopPropagation();menu(b);return}
  const m=$("v45fun");if(m&&!e.target.closest("#v45fun"))m.remove()},true);
@@ -8329,6 +8347,7 @@ function shell(title,help){let o=$("v45t");if(!o){o=document.createElement("div"
  o.innerHTML=`<div class="h"><button data-v45x="close">‹ Back</button><b>${esc(title)}</b><button data-v45x="help" title="How it works">?</button></div><div class="bd" id="v45b"></div>`;SID++;o.classList.add("on");o.dataset.help=help||"";return $("v45b")}
 function close(){SID++;const o=$("v45t");if(o)o.classList.remove("on");if(T&&T.stop)T.stop();T=null}
 window.addEventListener("keydown",e=>{const o=$("v45t");if(!o||!o.classList.contains("on"))return;if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+ if(e.code==="ArrowRight"&&T&&T.next){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)T.next();return}
  if(e.code==="Space"||e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();if(e.code==="Escape"){close();return}if(!e.repeat&&T&&T.key)T.key()}},true);
 window.addEventListener("keyup",e=>{const o=$("v45t");if(o&&o.classList.contains("on")&&e.code==="Space"){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* a reusable tap/space stopwatch */
@@ -8394,16 +8413,16 @@ const AUF=["","U ","U' ","U2 "];
 function f2lCases(free){let L=[];try{L=LIB.f2l.filter(c=>c.sc&&(!free||c.tab==="B"))}catch(e){}return L}
 function f2l(free){const key=free?"freepair":"inf",b=shell(free?"Free pair":"Infinite F2L",HELP[key][1]);const L=f2lCases(free);
  if(!L.length){b.innerHTML='<div class="mu">The F2L library is not loaded.</div>';return}
- const ST=LSg("v45_f2"+key,{n:0,sum:0,slow:{}});let c=null,W=null,rev=0,streak=0;
+ const ST=LSg("v45_f2"+key,{n:0,sum:0,slow:{}});let c=null,W=null,rev=0,streak=0,TOFF=+LSg("v59_f2off",0);const next=()=>{W&&W.stop();nw();draw()};
  const nw=()=>{c=pick(L);const a=pick(AUF);c.__sc=(a+c.sc).trim();rev=0};
  const draw=()=>{const sl=Object.entries(ST.slow).sort((x,y)=>y[1]-x[1]).slice(0,5);
   b.innerHTML=`<div class="mu">${esc(c.cat||"")}${c.grp?" · "+esc(c.grp):""} · white cross on the bottom, green in front</div><div class="mv">${esc(c.__sc)}</div><div class="pic">${c.svg||""}</div>
-  <div class="pad" id="v45xp"><div class="big">0.00</div><div class="mu">Set it up, then tap or press space to time the pair</div></div>
-  <div class="row"><button class="chip" data-a="rev">${rev?esc(c.a):"Show the algorithm"}</button><button class="chip" data-a="skip">Skip</button></div>
+  ${TOFF?`<div class="pad v59off" id="v45xp"><div class="big">Next ›</div><div class="mu">Set it up and solve it. Press space or → for the next case</div></div>`:`<div class="pad" id="v45xp"><div class="big">0.00</div><div class="mu">Set it up, then tap or press space to time the pair. → skips to the next case</div></div>`}
+  <div class="row"><button class="chip ${TOFF?"":"on"}" data-a="tmr">⏱ Timer ${TOFF?"off":"on"}</button><button class="chip" data-a="rev">${rev?esc(c.a):"Show the algorithm"}</button><button class="chip" data-a="skip">Skip</button></div>
   <div class="stats"><div><small>Pairs</small><b>${ST.n}</b></div><div><small>Mean</small><b>${ST.n?fm(ST.sum/ST.n):"–"}</b></div><div><small>Streak</small><b>${streak}</b></div></div>
   ${sl.length?`<div class="mu">Slowest so far</div><table>${sl.map(([n,ms])=>`<tr><td>${esc(n)}</td><td style="text-align:right">${fm(ms)}</td></tr>`).join("")}</table>`:""}`;
-  W=watch($("v45xp"),ms=>{ST.n++;ST.sum+=ms;ST.slow[c.n]=Math.max(ST.slow[c.n]||0,ms);LSs("v45_f2"+key,ST);streak++;later(()=>{nw();draw()},700)});T={key:()=>W.toggle(),stop:()=>W.stop()}};
- b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="rev"){rev=1;a.textContent=c.a}else{streak=0;nw();draw()}};nw();draw()}
+  if(TOFF){W={toggle(){},stop(){}};$("v45xp").addEventListener("click",next)}else W=watch($("v45xp"),ms=>{ST.n++;ST.sum+=ms;ST.slow[c.n]=Math.max(ST.slow[c.n]||0,ms);LSs("v45_f2"+key,ST);streak++;later(()=>{nw();draw()},700)});T={key:()=>TOFF?next():W.toggle(),stop:()=>W.stop(),next}};
+ b.onclick=e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="rev"){rev=1;a.textContent=c.a}else if(a.dataset.a==="tmr"){TOFF=TOFF?0:1;LSs("v59_f2off",TOFF);W&&W.stop();draw()}else{streak=0;W&&W.stop();nw();draw()}};nw();draw()}
 /* ---------- Last X edges (Roux) ---------- */
 function lxe(){const b=shell("Last X edges",HELP.lxe[1]);let X=LSg("v45_lxX",6),times=LSg("v45_lxT"+X,[]),sc="";
  const nw=()=>{const n=X===6?16:10;let m;if(X===6)m=rmoves(n,["U","M"],["","'","2"]);else{m=[];while(m.length<n){m.push(pick(["U","U'","U2"]),"M2")}m.push(pick(["U","U'","U2",""]))}sc=m.filter(Boolean).join(" ")};
@@ -9044,7 +9063,7 @@ html body #tm small{opacity:.95}
 window.__v58block=function(ev){const b=document.body.classList;
  if(b.contains("v53edit")||b.contains("c5e")||b.contains("v30e")||b.contains("v51drag"))return true;
  const on=id=>{const x=document.getElementById(id);return !!(x&&x.classList.contains("on"))};
- if(on("sheet")||on("q19p")||on("v33tl")||on("v9ov")||on("v9an"))return true;
+ if(on("sheet")||on("q19p")||on("v33tl")||on("v9ov")||on("v9an")||on("cz30"))return true;
  const t=ev&&ev.target;if(t&&t.closest&&t.closest("button,a,input,select,textarea,label,.v9w1,#v58u"))return true;
  return false};
 
@@ -9074,4 +9093,121 @@ window.__v58block=function(ev){const b=document.body.classList;
  hook();[300,1200,3000,6000].forEach(ms=>setTimeout(hook,ms))})();
 
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<style id="v59css">/* v59 Times widget fills its box; the list scrolls inside */
+.v9w1[data-v30=times]>.v9b{height:calc(100% / var(--cz,1));display:flex;flex-direction:column;overflow:hidden}
+.w34t td.t{font-size:14.5px}
+/* v59 All times window */
+#v9ov .v9mp{width:min(540px,100%);max-height:min(calc(86*var(--vh,1vh)),780px)}
+.v59ob{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 14px 14px;overflow:hidden}
+.v59ob h4{margin:20px 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
+.v59ob>.v9ol{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;margin:0 -6px;padding:0 6px}
+#v9an .v59ob{overflow:auto;display:block}
+#v9ov .v9oh,#v9ov .v9of{grid-template-columns:34px minmax(64px,1.15fr) 1fr 1fr 52px 28px;gap:4px}
+#v9ov .v9oh{padding:4px 8px}
+#v9ov .v9of{padding:7px 8px}
+#v9ov .v9of .v58del{width:26px;height:26px;justify-self:end}
+#v9ov .v9of small:last-of-type{text-align:right}
+#v9ov .v9fl input[type=search],#v9ov .v9fl select{padding:8px 11px}
+@media (hover:hover){#v9ov .v9of .v58del{opacity:0}#v9ov .v9of:hover .v58del,#v9ov .v9of .v58del:focus-visible{opacity:.85}}
+@media (max-width:700px){#v9ov .v9oh,#v9ov .v9of{grid-template-columns:30px minmax(60px,1.2fr) 1fr 1fr 0 28px}#v9ov .v9oh span:nth-child(5),#v9ov .v9of small{display:none}}
+.v9w1.v59ns .w34sum,.v9w1.v59nf .w34ft{display:none}
+#v45t .pad.v59off .big{font-size:clamp(26px,6vw,40px);opacity:.85}
+/* v59 top bar Input = stopwatch icon (computer); the phone bar already shows its own icon */
+@media (min-width:701px){html body #cl-top#cl-top>button.v59inp.v59inp{flex:none!important;width:40px!important;min-width:40px;padding:0!important;justify-content:center;align-items:center}
+html body #cl-top#cl-top>button.v59inp.v59inp small,html body #cl-top#cl-top>button.v59inp.v59inp::after,html body #cl-top#cl-top>button.v59inp.v59inp::before{display:none!important}
+html body #cl-top#cl-top>button.v59inp.v59inp b{display:flex!important;align-items:center;justify-content:center;width:100%}}
+@media (max-width:700px){html body #cl-top>button.v59inp b svg{display:none}}
+/* v59 no text under the timer; faster / slower sits in the bottom line */
+html body #v9d{display:none!important}
+#v28line .v28st span+span{margin-left:12px}
+#v28line .v28st small{margin-right:5px}
+#v28line .v28ls em.v59dl{font-style:normal;font-weight:700;margin-left:6px;font-variant-numeric:tabular-nums}
+#v28line .v28ls em.v59dl.dn{color:#34d399}#v28line .v28ls em.v59dl.up{color:#fb7185}
+/* v59: the thin line on top of every box follows the theme */
+html body .v9b.w34{--wc:var(--ac)!important}
+/* boxes match my background */
+html body.v59bm .v9w1:not([data-w19]) .v9b{background:linear-gradient(160deg,color-mix(in srgb,var(--v59bx,var(--ac)) 30%,rgba(12,14,20,.74)),color-mix(in srgb,var(--v59bx,var(--ac)) 14%,rgba(8,9,14,.8)))!important;border-color:color-mix(in srgb,var(--v59bx,var(--ac)) 42%,transparent)!important}
+html body.v59bm .v9b.w34{--wc:color-mix(in srgb,var(--v59bx,var(--ac)) 65%,#fff)!important}
+.cz30row.v59mr{margin:10px 0 6px}.v59bmr{margin:6px 0 10px}
+/* solve buddy can be moved and resized */
+html body #v45cat.on{pointer-events:auto;cursor:grab;touch-action:none}
+html body #v45cat.on *{pointer-events:none}html body #v45cat.on .v59bz{pointer-events:auto}
+html body #v45cat.v59dg{cursor:grabbing;transition:opacity .35s!important}
+#v45cat .v59bz{position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.88);box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:nwse-resize;opacity:0;transition:opacity .2s;z-index:3}
+#v45cat .v59bz::after{content:"";position:absolute;inset:4px;border-right:2px solid #333;border-bottom:2px solid #333;border-radius:1px}
+#v45cat:hover .v59bz,#v45cat.v59dg .v59bz{opacity:.95}
+@media (hover:none){#v45cat .v59bz{opacity:.7}}
+.v59bu{margin-top:12px;display:grid;gap:6px}.v59bu small{display:block;opacity:.75}.v59bu .v9rg{display:flex;align-items:center;gap:8px}.v59bu .v9rg input{flex:1}
+</style><script id="v59js">(()=>{
+const $=id=>document.getElementById(id);
+const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const LP=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const tst=m=>{try{toast(m)}catch(e){}};
+const refit=()=>{document.querySelectorAll(".v34c,.v9w1[data-v30]").forEach(el=>{delete el.dataset.v34k;delete el.dataset.v33k});try{window.dispatchEvent(new Event("resize"))}catch(e){}};
+
+/* ---- boxes match my background ---- */
+const BM="cyx_v59_boxm";
+window.__v59bmRow=()=>`<div class="cl-s2 v59bmr"><div><b>Boxes match my background</b><small>Every box takes its colour from your picture, scene or theme</small></div><label class="cl-sw"><input type="checkbox" data-v59c="boxm" ${LG(BM,0)?"checked":""}><i></i></label></div>`;
+async function bmApply(){const on=!!LG(BM,0);document.body.classList.toggle("v59bm",on);if(!on)return;let hx=null;
+ try{hx=window.__v59bgColor?await window.__v59bgColor():null}catch(e){}
+ if(!hx)hx=(getComputedStyle(document.body).getPropertyValue("--ac")||"").trim()||"#7c6cff";document.body.style.setProperty("--v59bx",hx)}
+let bmT=0,bmT2=0;const bmLater=()=>{if(!LG(BM,0))return;clearTimeout(bmT);clearTimeout(bmT2);bmT=setTimeout(bmApply,700);bmT2=setTimeout(bmApply,2400)};
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset)return;
+ if(t.dataset.v59c==="boxm"){LP(BM,t.checked?1:0);document.querySelectorAll('[data-v59c="boxm"]').forEach(x=>x.checked=t.checked);bmApply();tst(t.checked?"Boxes now match your background":"Boxes use their own colours again")}
+ if(t.id==="v48file"||t.id==="cl-bgf")bmLater()},true);
+window.addEventListener("pointerup",e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-cz30="pat"],[data-cz30="th"],[data-cz30="resetall"],[data-v20],[data-v48],[data-v4]');if(b)bmLater()},true);
+
+/* ---- scramble background, weight and corners (Style lab › Fonts) ---- */
+const SB="cyx_v59_sbg",sbD={m:"none",c:"#101218",o:45,w:"0",r:14};
+const sbG=()=>Object.assign({},sbD,LG(SB,{}));
+function sbApply(){const o=sbG();let st=$("v59sbgst");if(!st){st=document.createElement("style");st.id="v59sbgst";document.head.appendChild(st)}
+ const a=Math.max(0,Math.min(100,+o.o||0))/100;let bg="";
+ if(o.m==="soft")bg=`rgba(0,0,0,${(a*.85).toFixed(2)})`;
+ else if(o.m==="theme")bg=`color-mix(in srgb,var(--ac) ${Math.round(a*60)}%,transparent)`;
+ else if(o.m==="col"){const h=/^#[0-9a-f]{6}$/i.test(o.c)?o.c:"#101218";bg=`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a.toFixed(2)})`}
+ let css="";
+ if(bg)css+=`html body #scr#scr{background:${bg}!important;padding:.3em .65em!important;border-radius:${+o.r||0}px!important;box-sizing:border-box${o.m==="soft"?";-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)":""}}`;
+ if(+o.w)css+=`html body #scr#scr,html body #scr#scr *{font-weight:${+o.w}!important}`;
+ if(st.textContent!==css){st.textContent=css;refit()}}
+window.__v59sbgHTML=()=>{const o=sbG(),op=(v,l)=>`<option value="${v}" ${String(o.m)===v||String(o.w)===v&&/^\d/.test(v)?"selected":""}>${l}</option>`;
+ return `<label class="v9rg"><span>Scramble background</span><select data-v59s="m">${op("none","None")}${op("soft","Soft dark")}${op("theme","Theme colour")}${op("col","My colour")}</select></label>
+ <label class="v9rg"><span>Background colour</span><input type="color" data-v59s="c" value="${o.c}"></label>
+ <label class="v9rg"><span>Background strength</span><input type="range" min="10" max="100" step="5" value="${o.o}" data-v59s="o"><b>${o.o}%</b></label>
+ <label class="v9rg"><span>Background corners</span><input type="range" min="0" max="30" step="1" value="${o.r}" data-v59s="r"><b>${o.r}px</b></label>
+ <label class="v9rg"><span>Scramble weight</span><select data-v59s="w">${op("0","Normal")}${op("600","Bold")}${op("800","Extra bold")}</select></label>`};
+const sbIn=e=>{const t=e.target,k=t&&t.dataset&&t.dataset.v59s;if(!k)return;const o=sbG();o[k]=t.type==="range"?+t.value:t.value;
+ if(k==="c"&&o.m!=="col"){o.m="col";const s=t.closest(".v9ctl,.cz30b,#cz30");const m=s&&s.querySelector('[data-v59s="m"]');if(m)m.value="col"}
+ LP(SB,o);if(t.type==="range"){const b=t.nextElementSibling;if(b)b.textContent=t.value+(k==="r"?"px":"%")}sbApply()};
+document.addEventListener("input",sbIn,true);document.addEventListener("change",sbIn,true);
+
+/* ---- solve buddy: drag to move, pull the corner (or the slider) to resize ---- */
+const BP="cyx_v59_bud";const bpG=()=>Object.assign({s:1},LG(BP,{}));
+function bpApply(){const o=bpG();let st=$("v59budst");if(!st){st=document.createElement("style");st.id="v59budst";document.head.appendChild(st)}
+ const s=Math.max(.5,Math.min(2.6,+o.s||1)),c=$("v45cat");let css="";
+ if(o.x!=null&&o.y!=null){const r=c&&c.getBoundingClientRect(),w=r&&r.width?r.width:120,h=r&&r.height?r.height:100;
+  const x=Math.max(0,Math.min(innerWidth-Math.min(w,innerWidth),o.x*innerWidth)),y=Math.max(0,Math.min(innerHeight-Math.min(h,innerHeight),o.y*innerHeight));
+  css=`html body #v45cat#v45cat{left:${Math.round(x)}px!important;top:${Math.round(y)}px!important;right:auto!important;bottom:auto!important;scale:${s};transform-origin:0 0}`}
+ else if(s!==1)css=`html body #v45cat#v45cat{scale:${s};transform-origin:100% 100%}`;
+ if(st.textContent!==css)st.textContent=css}
+window.__v59budUI=()=>{const s=Math.round((bpG().s||1)*100);return `<div class="v59bu"><b>Size and place</b><small>Drag the buddy anywhere on the screen. Pull its corner, or use the slider, to make it bigger or smaller.</small>
+ <label class="v9rg"><span>Size</span><input type="range" min="50" max="260" step="5" value="${s}" data-v59b="s"><b>${s}%</b></label>
+ <button type="button" class="chip" data-v59b="reset">Put it back</button></div>`};
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.v59b!=="s")return;const o=bpG();o.s=+t.value/100;LP(BP,o);const b=t.nextElementSibling;if(b)b.textContent=t.value+"%";bpApply()},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v59b="reset"]');if(!b)return;e.preventDefault();e.stopPropagation();LP(BP,{s:1});bpApply();const r=document.querySelector('[data-v59b="s"]');if(r){r.value=100;const l=r.nextElementSibling;if(l)l.textContent="100%"}tst("Buddy is back in its place")},true);
+let dg=null;
+window.addEventListener("pointerdown",e=>{const c=e.target&&e.target.closest&&e.target.closest("#v45cat");if(!c||!c.classList.contains("on"))return;e.preventDefault();e.stopPropagation();
+ const r=c.getBoundingClientRect();dg={rs:!!e.target.closest(".v59bz"),x0:e.clientX,y0:e.clientY,l:r.left,t:r.top,w:r.width,s:+bpG().s||1};c.classList.add("v59dg");try{c.setPointerCapture(e.pointerId)}catch(x){}},true);
+window.addEventListener("pointermove",e=>{if(!dg)return;e.preventDefault();const dx=e.clientX-dg.x0,dy=e.clientY-dg.y0,o=bpG();
+ if(dg.rs){o.s=+Math.max(.5,Math.min(2.6,dg.s*(dg.w+dx)/Math.max(30,dg.w))).toFixed(3);o.x=dg.l/innerWidth;o.y=dg.t/innerHeight}else{o.x=(dg.l+dx)/innerWidth;o.y=(dg.t+dy)/innerHeight}
+ LP(BP,o);bpApply()},true);
+const dgEnd=()=>{if(!dg)return;dg=null;const c=$("v45cat");if(c)c.classList.remove("v59dg")};
+window.addEventListener("pointerup",dgEnd,true);window.addEventListener("pointercancel",dgEnd,true);
+["touchstart","mousedown"].forEach(n=>window.addEventListener(n,e=>{if(e.target&&e.target.closest&&e.target.closest("#v45cat.on"))e.stopPropagation()},true));
+window.addEventListener("wheel",e=>{const c=e.target&&e.target.closest&&e.target.closest("#v45cat.on");if(!c)return;e.preventDefault();const o=bpG();if(o.x==null){const r=c.getBoundingClientRect();o.x=r.left/innerWidth;o.y=r.top/innerHeight}o.s=+Math.max(.5,Math.min(2.6,(+o.s||1)*(e.deltaY<0?1.08:1/1.08))).toFixed(3);LP(BP,o);bpApply()},{passive:false,capture:true});
+setInterval(()=>{const c=$("v45cat");if(c&&!c.querySelector(".v59bz")){const i=document.createElement("i");i.className="v59bz";i.title="Pull to resize";c.appendChild(i)}},700);
+addEventListener("resize",()=>{try{bpApply()}catch(e){}});
+
+const init=()=>{try{bmApply()}catch(e){}try{sbApply()}catch(e){}try{bpApply()}catch(e){}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();setTimeout(init,1800);
+})();
+</script><div id="v58test" aria-hidden="true">TEST PAGE</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
