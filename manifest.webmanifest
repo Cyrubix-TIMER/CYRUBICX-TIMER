@@ -1,0 +1,81 @@
+{
+ "name": "Cyrubix \u2013 speedcubing timer",
+ "short_name": "Cyrubix",
+ "description": "Speedcubing timer with scrambles, stats, trainers, smart cubes and themes.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "window-controls-overlay",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#0d0405",
+ "theme_color": "#0d0405",
+ "categories": [
+  "sports",
+  "games",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "icons/shot-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Timer on a computer"
+  },
+  {
+   "src": "icons/shot-phone.png",
+   "sizes": "412x839",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Timer on a phone"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Timer",
+   "url": "./#timer",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
