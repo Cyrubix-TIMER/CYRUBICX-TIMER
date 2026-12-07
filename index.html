@@ -6567,14 +6567,21 @@ let ganLib=null;
 async function g25lib(){if(ganLib)return ganLib;let err;for(const u of GAN_URLS){try{const m=await import(u);if(m&&m.connectGanCube)return ganLib=m}catch(e){err=e}}throw err||new Error("not found")}
 async function g25gan(){const s=sc25();if(!s)return;const L=m=>{try{window.__btl&&window.__btl("[GAN] "+m)}catch(x){}};L("GAN driver started");let MVN=0;if(!navigator.bluetooth){toast("Bluetooth is not available in this browser. Use Chrome or Edge.");return}
  try{toast("Loading the GAN driver…");const m=await g25lib();L("GAN driver library loaded. A device picker opens now: choose your GAN cube");
-  const mac=async(dev,fallback)=>{if(!fallback&&dev&&typeof dev.watchAdvertisements==="function")return null;L("Asking you for the cube MAC address (needs the Experimental Web Platform flag to be automatic)");return prompt("Type your cube's MAC address (like AA:BB:CC:DD:EE:FF). You can see it in the GAN app, or turn on Chrome's experimental web platform features so it is found by itself.")||null};
+  const mac=async(dev,fallback)=>{if(!fallback&&dev&&typeof dev.watchAdvertisements==="function"&&!localStorage.getItem("cubelab_mac")){L("Trying to read the cube address automatically…");return null}
+   const fmt=v=>{const h=String(v||"").replace(/[^0-9a-fA-F]/g,"").toUpperCase();return h.length===12?h.match(/../g).join(":"):null};
+   let saved=null;try{saved=fmt(localStorage.getItem("cubelab_mac"))}catch(x){}
+   if(saved&&!g25gan.retry){L("Using the saved cube address "+saved);return saved}
+   L("Asking you for the cube address");
+   const v=prompt("Type your cube's MAC address: 12 letters and numbers, like AA:BB:CC:DD:EE:FF (colons are optional).\n\nWindows: Device Manager > Bluetooth > double-click your cube > Details tab > Device instance path. The 12 characters after DEV_ are the address.\nOr see it in the GAN Cube app.",saved||"");
+   const f=fmt(v);if(!f){if(v)toast("That address needs exactly 12 letters and numbers");return null}
+   try{localStorage.setItem("cubelab_mac",f)}catch(x){}L("Address saved: "+f);return f};
   const conn=await m.connectGanCube(mac);let name="GAN cube";
   const sub=conn.events$.subscribe(ev=>{try{if(ev.type==="MOVE"){MVN++;L("Move received: "+ev.move+" (total "+MVN+")");s.onMove(String(ev.move))}else if(ev.type==="GYRO")window.__gyroIn(ev.quaternion,"gan");else if(ev.type==="HARDWARE"&&ev.hardwareName){name=ev.hardwareName;s.SCs.name=name;s.refresh()}else if(ev.type==="DISCONNECT"){s.disc()}}catch(x){}});
   s.SCs.pz={disconnect(){try{sub.unsubscribe()}catch(x){}try{conn.disconnect&&conn.disconnect()}catch(x){}}};s.SCs.on=true;s.SCs.S=s.run("");s.SCs.ph="idle";s.SCs.hist=[];s.SCs.name=name;
   if(typeof setExt==="function")setExt({name:"Smart cube · "+name,stop:()=>s.disc()});
   try{await conn.sendCubeCommand({type:"REQUEST_HARDWARE"})}catch(x){}
   L("Cube connected. Turn a face now.");toast("GAN cube connected. Make sure it is solved, then scramble.");s.refresh();try{s.smart()}catch(x){}
- }catch(e){L("ERROR: "+(e&&(e.name+": "+e.message)||e));if(/user gesture/i.test(String(e&&e.message))){toast("Tap Connect GAN cube once more (the browser needs a fresh tap)");return}toast("GAN connection: "+(e&&e.message||"could not connect")+(ganLib?"":" (could not load the driver on this page)"))}}
+ }catch(e){L("ERROR: "+(e&&(e.name+": "+e.message)||e));if(!/user gesture|cancel|chooser/i.test(String(e&&e.message))){try{localStorage.removeItem("cubelab_mac");L("Saved address cleared, you will be asked again")}catch(x){}}if(/user gesture/i.test(String(e&&e.message))){toast("Tap Connect GAN cube once more (the browser needs a fresh tap)");return}toast("GAN connection: "+(e&&e.message||"could not connect")+(ganLib?"":" (could not load the driver on this page)"))}}
 /* controls inside the Smart cube sheet */
 function g25inject(){const sh=document.getElementById("sheet");if(!sh||document.getElementById("v25gy"))return;const h=sh.querySelector("h3");if(!h||!/^Smart cube/.test(h.textContent))return;const net=document.getElementById("sm-net");if(!net)return;
  try{if(!ganLib)g25lib().then(()=>{try{window.__btl&&window.__btl("[GAN] driver preloaded, ready")}catch(x){}}).catch(e=>{try{window.__btl&&window.__btl("[GAN] driver could not preload: "+(e&&e.message||e))}catch(x){}})}catch(x){}
