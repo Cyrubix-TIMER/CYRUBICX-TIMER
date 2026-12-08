@@ -9921,7 +9921,7 @@ window.__v70cd=S=>{try{if(!drillOn()||!DR.includes(mode)||!S||!S.length)return f
  for(const s of S){const p=R(s.p);if(p.filter(x=>x!==0).length===1&&K(p)===K(s.n))cen[K(s.n)]=s.c}
  const ok=s=>cen[K(s.n)]===s.c;let hit=false;
  if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(tg.sets);let n=0,all=true;
-  for(const k in by){const g=by[k].map(s=>s.c).sort().join(",");if(want.has(g)){n++;if(!by[k].every(ok))all=false}}
+  for(const k in by){const g=by[k].map(s=>s.c).sort().join(",");if(want.has(g)){n++;if(!by[k].every(ok))all=false}else if(by[k].length===2&&by[k].some(s=>s.c===0)&&!by[k].every(ok))all=false}
   if(n===want.size){if(all&&!S.every(ok))setTimeout(()=>tst("Case done ✓"),350);return all}}}
  for(const X of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const ax=X.findIndex(v=>v!==0),sg=X[ax],inL=s=>Math.round(s.p[ax])===sg,up=s=>Math.round(s.n[ax])===sg;
   if(!S.every(s=>inL(s)||ok(s)))continue;
@@ -10325,4 +10325,4 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 /* v73: when the session changes, every widget and stat redraws right away */
 (()=>{let k0=null;setInterval(()=>{try{const k=(typeof key==="function"?key():"")+"|"+(typeof mode!=="undefined"?mode:"");if(k0!==null&&k!==k0){document.dispatchEvent(new CustomEvent("v9:data"));try{stats()}catch(e){}try{recent()}catch(e){}}k0=k}catch(e){}},300)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v80</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v81</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
