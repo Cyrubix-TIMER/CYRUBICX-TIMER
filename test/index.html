@@ -9766,6 +9766,14 @@ body.v83z>*:not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):n
 #v83zen .z85w i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:currentColor;box-shadow:0 0 22px currentColor;animation:z85dt 3.2s ease-in-out infinite}
 @keyframes z85rp{0%{transform:scale(.08);opacity:0}12%{opacity:.95}100%{transform:scale(1);opacity:0}}
 @keyframes z85dt{0%,100%{transform:scale(.75);opacity:.7}10%{transform:scale(1.15);opacity:1}40%{transform:scale(.85)}}
+/* v86: installed app on a computer with the title bar hidden (window controls overlay): keep a strip on top for the window buttons */
+#v86tb{display:none}
+html.v86w #v86tb{display:block;position:fixed;left:0;right:0;top:0;height:var(--wco,0px);z-index:2147483645;-webkit-app-region:drag;app-region:drag}
+html.v86w body{padding-top:var(--wco,0px)!important}
+html.v86w #cl-top{top:calc(12px + var(--wco,0px))!important}
+html.v86w #cl-exit{top:calc(16px + var(--wco,0px))!important}
+html.v86w #cyb-off{top:calc(6px + var(--wco,0px))!important}
+html.v86w :is(#drawer,#c5set,#cz30,#q19p,#v9ov,#v33tl,#v9an,#v53hl){top:var(--wco,0px)!important}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -10429,4 +10437,9 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
    const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||(c.position!=="fixed"&&c.position!=="absolute"))continue;
    const r=e.getBoundingClientRect();const w=Math.max(0,Math.min(W,r.right)-Math.max(0,r.left)),h=Math.max(0,Math.min(H,r.bottom)-Math.max(0,r.top));if(w*h>W*H*.3)return true}return false};
  const ob=window.__v58block;window.__v58block=function(ev){if(ob&&ob(ev))return true;if(document.body.classList.contains("run"))return false;try{return big()}catch(e){return false}}})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v85</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+/* v86: when the installed app hides its title bar, leave room on top for the minimise / maximise / close buttons */
+(()=>{const H=document.documentElement;let t=document.getElementById("v86tb");if(!t){t=document.createElement("div");t.id="v86tb";t.setAttribute("aria-hidden","true");document.body.appendChild(t)}
+ const w=navigator.windowControlsOverlay;
+ const set=()=>{try{const on=!!(w&&w.visible);let h=0;if(on){const r=w.getTitlebarAreaRect();h=Math.max(28,Math.round(r.y+r.height)||0)}H.classList.toggle("v86w",on&&h>0);H.style.setProperty("--wco",(on?h:0)+"px")}catch(e){}};
+ if(w){set();w.addEventListener("geometrychange",set)}})();
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v86</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
