@@ -9482,6 +9482,7 @@ html body.v65dr:not(.v65avg) #v28line#v28line#v28line,html body.v65dr:not(.v65av
 #v65sel i{font-style:normal;color:var(--ac,#7c6cff)}#v65sel:hover{background:#ffffff14}
 html body.v50on #v65sel{height:36px;padding:0 12px;font-size:13px}
 html body.run #v65sel{opacity:0;pointer-events:none}
+#v68bth{margin:10px 0 4px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:var(--mu)}#v68bth summary{cursor:pointer;color:var(--ac,#7c6cff);font-weight:600}#v68bth ol{margin:6px 0 0;padding-left:20px}#v68bth li{margin:3px 0}#v68bth b{color:var(--tx,#eef)}.v68w{color:#fbbf24;margin:0 0 6px;word-break:break-all}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -9555,6 +9556,13 @@ setInterval(()=>{try{fixPic()}catch(e){}},500);addEventListener("resize",()=>set
 setInterval(()=>{document.querySelectorAll('[data-v8e="4x4 BLD"],[data-v8e="5x5 BLD"]').forEach(e=>{if(e.style.display!=="none")e.style.display="none"});
  document.querySelectorAll('.tile[data-ev="4x4 BLD"],.tile[data-ev="5x5 BLD"]').forEach(e=>{const keep=/\bon\b|sel|cur/.test(e.className)||!/^0 solves/.test((e.querySelector("small")||{}).textContent||"0 solves");const d=keep?"":"none";if(e.style.display!==d)e.style.display=d})},400);
 })();
+/* v68: help when the cube does not show up in the Bluetooth list */
+(()=>{const LINK="https://cyrubix-timer.github.io/CYRUBICX-TIMER/";
+ const fileMode=location.protocol!=="https:"&&!/^(localhost|127\.)/.test(location.hostname);
+ setInterval(()=>{const c=document.querySelector('#sheet.on [data-v4b="conn"]');if(!c||document.getElementById("v68bth"))return;const d=document.createElement("details");d.id="v68bth";
+  d.innerHTML=(fileMode?'<p class="v68w">⚠️ Bluetooth only works when you open the app from its website link, not from a downloaded file. Open <b>'+(location.pathname.indexOf("/test")>=0?LINK+"test/":LINK)+'</b></p>':"")+'<summary>Cube not in the list?</summary><ol><li>Wake the cube up: turn any face a few times.</li><li>Close every other app or tab that uses the cube (the GAN / MoYu app, another Cyrubix tab). A cube can only be connected to one at a time.</li><li>Android: turn on <b>Location</b> and allow <b>Nearby devices</b> for your browser (Settings › Apps › your browser › Permissions).</li><li>Use Chrome or Edge. iPhone browsers cannot use Bluetooth.</li><li>Still nothing? Turn the phone\'s Bluetooth off and on, then try again.</li></ol>';
+  if(fileMode)d.open=true;c.after(d)},500);
+ try{const bt=navigator.bluetooth;if(bt&&typeof bt.requestDevice==="function"){const o=bt.requestDevice.bind(bt);bt.requestDevice=function(){const pr=o.apply(null,arguments);pr.catch(e=>{if(e&&e.name==="NotFoundError"){const d=document.getElementById("v68bth");if(d)d.open=true}});return pr}}}catch(e){}})();
 
 /* v65 trainer drills (F2L, OLL, PLL): trainer sessions, settings (selection / training / appearance), case card, big case picture, hint box */
 (()=>{const $=id=>document.getElementById(id);
@@ -9842,4 +9850,4 @@ function fill(){const V=window.__v8;if(!V||!V.SETS8||typeof LIB==="undefined")re
  return true}
 let n=0;const iv=setInterval(()=>{n++;let ok=false;try{ok=fill()}catch(e){}if(ok||n>40)clearInterval(iv)},400);
 })();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v67</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v68</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
