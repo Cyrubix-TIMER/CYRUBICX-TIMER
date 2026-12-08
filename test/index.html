@@ -7983,7 +7983,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  const _d=dump2;dump2=function(){const d=_d.apply(this,arguments);try{d.ls=lsDump();d.lsu=lsu()}catch(e){}return d};
  let busy=0,pend=0;const reloadSoon=()=>{if(busy){setTimeout(reloadSoon,500);return}try{toast("Your name, photo and settings were restored")}catch(e){}setTimeout(()=>location.reload(),1300)};
  function applyLS(o){if(!o||!o.ls||typeof o.ls!=="object")return;if((+o.lsu||0)<=lsu())return;let ch=0;restoring=1;
-  try{for(const k in o.ls){if(!syncable(k))continue;const v=o.ls[k];if(typeof v==="string"&&localStorage.getItem(k)!==v){SI.call(localStorage,k,v);ch++}}SI.call(localStorage,"v53_lsu",String(+o.lsu))}finally{restoring=0}
+  try{for(const k in o.ls){if(!syncable(k))continue;let v=o.ls[k];if(k==="v56_mac"&&typeof v==="string"){try{v=JSON.stringify(Object.assign({},JSON.parse(v)||{},JSON.parse(localStorage.getItem(k)||"{}")||{}))}catch(e){}}if(typeof v==="string"&&localStorage.getItem(k)!==v){SI.call(localStorage,k,v);ch++}}SI.call(localStorage,"v53_lsu",String(+o.lsu))}finally{restoring=0}
   if(ch&&!pend){pend=1;setTimeout(reloadSoon,900)}}
  const _m=mergeInto;mergeInto=function(r,dry){const x=_m.apply(this,arguments);if(!dry)try{applyLS(r)}catch(e){}return x};
  const _r=replaceAll;replaceAll=function(o){const x=_r.apply(this,arguments);try{applyLS(o)}catch(e){}return x};
@@ -9122,7 +9122,7 @@ window.__v56drv=loadDrv;
 /* the cube's Bluetooth address (GAN needs it to read the moves); remembered per cube */
 const MACK="v56_mac";
 const macAll=()=>{try{const o=JSON.parse(localStorage.getItem(MACK)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
-const macGet=d=>{const a=macAll();return(d&&d.id&&a["id:"+d.id])||(d&&d.name&&a["n:"+d.name])||null};
+const macGet=d=>{const a=macAll();let m=(d&&d.id&&a["id:"+d.id])||(d&&d.name&&a["n:"+d.name])||null;if(!m&&d&&/^(GAN|MG|AiCube)/i.test(d.name||"")){for(const k of["cubelab_mac","v78_mac"]){try{m=normMac(localStorage.getItem(k))}catch(e){}if(m)break}}return m||null};
 const macSet=(d,m)=>{if(!d||!m||!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(m))return;const a=macAll();if(d.id)a["id:"+d.id]=m.toUpperCase();if(d.name)a["n:"+d.name]=m.toUpperCase();try{localStorage.setItem(MACK,JSON.stringify(a))}catch(e){}};
 const normMac=v=>{const h=String(v||"").replace(/[^0-9a-f]/gi,"");return h.length===12?h.match(/../g).join(":").toUpperCase():null};
 /* the cube reports its real state: convert it to the app's picture (checked against the driver on random scrambles) */
@@ -9146,7 +9146,7 @@ function macHTML(){const g=BRAND(BT.proto)==="GAN"||/^(GAN|MG|AiCube)/i.test(BT.
  <ol><li>Open a new tab and go to <code>chrome://bluetooth-internals/#devices</code> ${cpBtn("chrome://bluetooth-internals/#devices")}<br><span class="mu">In Edge: <code>edge://bluetooth-internals/#devices</code></span></li>
  <li>Press <b>Start scan</b>, find <b>${esc5(BT.name||"your cube")}</b> in the list and copy its address</li><li>Paste it here and press Connect</li></ol>
  <input id="v56mi" class="cl-in" placeholder="AB:12:CD:34:EF:56" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
- ${BT.macErr?`<small class="v56bad">${esc5(BT.macErr)}</small>`:""}
+ ${BT.macNote?`<small class="v78note">${esc5(BT.macNote)}</small>`:""}${BT.macErr?`<small class="v56bad">${esc5(BT.macErr)}</small>`:""}
  <div class="v53row"><button type="button" class="v53b1" data-v56="macok">Connect</button><button type="button" class="v53b2" data-v56="cancel">Cancel</button></div>
  <details><summary>Other ways to find it</summary><small>On a phone, the cube's own app (GAN Cube Station and others) can show the address in the cube's settings. Or open <code>chrome://flags/#enable-experimental-web-platform-features</code>, set it to Enabled and restart Chrome: then Cyrubix finds the address by itself.</small></details></div>`}
 function onHTML(){const b=BRAND(BT.proto);
@@ -9166,8 +9166,8 @@ function panel(force){const el=$5("v56bt");if(!el)return;let h="";
  el.innerHTML=h}
 function live(){if(BT.st!=="on")return;const n=$5("v56n");if(!n){panel();return}n.textContent=BT.n;const l=$5("v56l");if(l)l.textContent=BT.last||"–";const b=$5("v56b");if(b)b.textContent=BT.bat!=null?" · battery "+BT.bat+"%":"";const h=$5("v56h");if(h){const t=hint();if(h.textContent!==t)h.textContent=t}}
 setInterval(()=>{try{live()}catch(e){}},3000);
-const askMac=d=>new Promise(res=>{LG("The cube "+(d&&d.name||"")+" needs its Bluetooth address. Type it in the box above.");BT.st="mac";BT.macDev=d;BT.macRes=res;BT.macErr="";if(d&&d.name)BT.name=d.name;
- if(!$5("v56bt")){try{window.clSmart&&window.clSmart()}catch(e){}}panel(true);setTimeout(()=>{const i=$5("v56mi");if(i){try{const o=normMac(localStorage.getItem("cubelab_mac"));if(o&&!i.value&&/^GAN|^MG|^AiCube/i.test(d&&d.name||""))i.value=o}catch(e){}try{i.focus()}catch(e){}}},80)});
+const askMac=d=>{const sv=macGet(d),nf=+(sessionStorage.getItem("v78mf")||0);if(sv&&!BT.macTry&&nf<2){BT.macTry=1;try{sessionStorage.setItem("v78mf",String(nf+1))}catch(e){}LG("The cube did not answer yet. Trying its saved address again…");if(BT.st==="connecting"){BT.msg="Connecting to "+(d&&d.name||"your cube")+"…";panel()}return Promise.resolve(sv)}BT.macNote=sv?"Your saved address is filled in. Turn any side to wake the cube, close the cube's app on your phone, then press Connect.":"";return askMac0(d)};const askMac0=d=>new Promise(res=>{LG("The cube "+(d&&d.name||"")+" needs its Bluetooth address. Type it in the box above.");BT.st="mac";BT.macDev=d;BT.macRes=res;BT.macErr="";if(d&&d.name)BT.name=d.name;
+ if(!$5("v56bt")){try{window.clSmart&&window.clSmart()}catch(e){}}panel(true);setTimeout(()=>{const i=$5("v56mi");if(i){try{const o=normMac(macGet(d)||localStorage.getItem("cubelab_mac"));if(o&&!i.value&&/^GAN|^MG|^AiCube/i.test(d&&d.name||""))i.value=o}catch(e){}try{i.focus()}catch(e){}}},80)});
 /* if the sheet is closed while we wait for the address, stop waiting */
 setInterval(()=>{if(BT.st==="mac"&&BT.macRes&&!$5("v56mi")){const sh=$5("sheet");if(!sh||!sh.classList.contains("on")){const r=BT.macRes;BT.macRes=null;BT.st="idle";r(null)}}},800);
 function friendly(msg){const m=String(msg||"");BT.raw=m;
@@ -9184,7 +9184,7 @@ async function v56conn(){const s=window.__sc;if(!s)return;
  if(BT.cube){try{s.disc()}catch(e){}}
  BT.st="loading";BT.msg="";BT.raw="";panel();LG("Connect pressed (built-in GAN / MoYu / QiYi driver)");
  let m;try{m=await loadDrv()}catch(e){BT.st="err";BT.msg="The cube driver could not load.";BT.tips=["Reload the page and try again.","If you uploaded the website yourself, make sure the file cubebt.js is uploaded next to index.html."];BT.raw=String(e&&e.message||e);panel();return}
- BT.st="connecting";BT.msg="Pick your cube in the window that opens.";panel();LG("Opening the browser device picker… choose your cube in the list");
+ BT.macTry=0;BT.macNote="";BT.st="connecting";BT.msg="Pick your cube in the window that opens.";panel();LG("Opening the browser device picker… choose your cube in the list");
  const ac=new AbortController();BT.ac=ac;
  try{const cube=await m.connectSmartCube({getSavedMacAddress:async d=>macGet(d),requestMacAddress:askMac,
    onProgress:t=>{LG(t);if(BT.st==="connecting"){BT.msg=t;panel()}},advertisementTimeoutMs:6000,timeoutMs:20000,signal:ac.signal});
@@ -9195,7 +9195,7 @@ async function v56conn(){const s=window.__sc;if(!s)return;
   BT.st="err";BT.msg=friendly(msg);panel()}}
 window.__v56conn=v56conn;
 function attach(cube,m){const s=window.__sc,SC=s.SCs;BT.cube=cube;BT.n=0;BT.last="";BT.t0=Date.now();BT.proto=cube.protocol||"";BT.name=(cube.device&&cube.device.name)||BRAND(BT.proto);BT.bat=null;BT.diag="";BT.rep="";BT.synced=0;
- macSet(cube.device,cube.macAddress);LG("Connected: "+BT.name+" · "+(BT.proto||"?")+(cube.macAddress?" · address "+cube.macAddress:""));LG("Listening for moves. Turn a face on the cube now.");let st1=0,gy1=0;
+ macSet(cube.device,cube.macAddress);try{sessionStorage.removeItem("v78mf");const mm=normMac(cube.macAddress);if(mm&&/^(GAN|MG|AiCube)/i.test(cube.device&&cube.device.name||"")){localStorage.setItem("cubelab_mac",mm);localStorage.setItem("v78_mac",mm)}}catch(e){}LG("Connected: "+BT.name+" · "+(BT.proto||"?")+(cube.macAddress?" · address "+cube.macAddress:""));LG("Listening for moves. Turn a face on the cube now.");let st1=0,gy1=0;
  const subs=BT.subs=[];const add=(ob,f)=>{if(ob&&typeof ob.subscribe==="function")subs.push(ob.subscribe({next:x=>{try{f(x)}catch(e){console.warn(e)}},error:()=>{}}))};
  SC.on=true;SC.S=s.run("");SC.ph="idle";SC.hist=[];SC.name=BT.name;SC.pz={disconnect(){off(true)}};
  add(cube.events.moves,e=>{const mv=String(e&&e.move||"").trim();if(!/^[URFDLB](2'?|')?$/.test(mv))return;BT.n++;BT.last=mv;LG("Move received: "+mv+"  (total "+BT.n+")");s.onMove(mv);live()});
@@ -9730,6 +9730,7 @@ body.v69se #v59case{z-index:21!important}
 .v69em svg,.v69cube{overflow:visible}
 /* v75: clean logo, no shadows */
 #v69hd .v69cube,.logo.v69lg .v69cube,.v69cube,.v69em svg,.v69wm.v74wm{filter:none!important}
+.v78note{display:block;margin:8px 0 2px;color:#7ee2a8;font-weight:600}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -10324,4 +10325,4 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 /* v73: when the session changes, every widget and stat redraws right away */
 (()=>{let k0=null;setInterval(()=>{try{const k=(typeof key==="function"?key():"")+"|"+(typeof mode!=="undefined"?mode:"");if(k0!==null&&k!==k0){document.dispatchEvent(new CustomEvent("v9:data"));try{stats()}catch(e){}try{recent()}catch(e){}}k0=k}catch(e){}},300)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v77</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v78</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
