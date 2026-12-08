@@ -850,7 +850,7 @@ const hexbody=v=>{const P=(x,y,z)=>{if(v){x=-x;z=-z}return[55+(x-z)*15.6,60+((x+
 let r3mask=null;
 function r3(S,t,ang,col,v){const vw=v?[-1,1,-1]:[1,1,1],rot=(p,a,th)=>{const c=Math.cos(th),s=Math.sin(th),[x,y,z]=p;return a===0?[x,y*c-z*s,y*s+z*c]:a===1?[x*c+z*s,y,-x*s+z*c]:[x*c-y*s,x*s+y*c,z]},
  P=(x,y,z)=>{if(v){x=-x;z=-z}return[55+(x-z)*15.6,60+((x+z)*.5-y)*18]},
- cf=s=>s===r3mask?"#9aa0a6":(col==="f2l"&&window.__r3tg&&s.o[1]<=0&&s.o.filter(x=>x).length>1&&!window.__r3tg.has(s.o.join()))?"#70767f":col==="full"?COL[s.c]:(s.o[1]<=0?COL[s.c]:(s.o.join()=="0,1,0"||(col==="wv"&&s.c===0)?COL[0]:"#70767f")),it=[];
+ cf=s=>s===r3mask?"#9aa0a6":(col==="f2l"&&window.__r3tg&&s.o[1]<=0&&s.p[1]>0&&s.o.filter(x=>x).length>1&&!window.__r3tg.has(s.o.join()))?"#70767f":col==="full"?COL[s.c]:(s.o[1]<=0?COL[s.c]:(s.o.join()=="0,1,0"||(col==="wv"&&s.c===0)?COL[0]:"#70767f")),it=[];
  for(const s of S){const a=s.n.findIndex(x=>x),[b,c]=[0,1,2].filter(i=>i!==a),inl=t&&s.p[t[0]]*t[1]>=t[2]&&s.p[t[0]]*t[1]<=t[3],
   pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const q=s.p.slice();q[a]+=s.n[a]*.5;q[b]+=i*.44;q[c]+=j*.44;return inl?rot(q,t[0],ang):q}),n2=inl?rot(s.n,t[0],ang):s.n;
   if(n2[0]*vw[0]+n2[1]*vw[1]+n2[2]*vw[2]<=.05)continue;it.push({d:pts.reduce((m,q)=>m+q[0]*vw[0]+q[1]*vw[1]+q[2]*vw[2],0),pts,s})}
@@ -10319,4 +10319,4 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 /* v73: when the session changes, every widget and stat redraws right away */
 (()=>{let k0=null;setInterval(()=>{try{const k=(typeof key==="function"?key():"")+"|"+(typeof mode!=="undefined"?mode:"");if(k0!==null&&k!==k0){document.dispatchEvent(new CustomEvent("v9:data"));try{stats()}catch(e){}try{recent()}catch(e){}}k0=k}catch(e){}},300)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v75</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v76</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
