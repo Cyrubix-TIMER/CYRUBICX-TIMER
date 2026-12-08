@@ -947,8 +947,8 @@ function finishRun(ms){if(st!=="run")return;cancelAnimationFrame(raf);st="idle";
 const PHN={2:["Cross + F2L","Last layer"],3:["Cross","F2L","Last layer"],4:["Cross","F2L","OLL","PLL"]};
 function tapRun(){if(st!=="run")return;const e=performance.now()-t0;if(cfg.split>1&&splits.length<cfg.split-1){splits.push(e);toast(PHN[cfg.split][splits.length-1]+" "+fmt(e));return}finishRun(e)}
 function down(ev){if(st==="run"){tapRun();return}if(st==="hold")return;if(window.__v58block&&window.__v58block(ev))return;st="hold";ready=false;if(cfg.ins&&!inspT){ready=true;return}$("tm").className="hd";hold=setTimeout(()=>{ready=true;$("tm").className="rd"},cfg.hold)}
-function up(){if(st!=="hold")return;clearTimeout(hold);
- if(cfg.ins&&!inspT){st="idle";$("tm").className="";inspGo();return}
+function up(ev){if(st!=="hold")return;clearTimeout(hold);
+ if(cfg.ins&&!inspT){st="idle";$("tm").className="";if(ev&&window.__v84tap)window.__v84tap(ev);else inspGo();return}
  if(!ready){st="idle";$("tm").className="";return}
  startRun(performance.now())}
 /* v55 inspection (WCA): counts 15 down to 1, then "+2" (15-17 s) and "DNF" (after 17 s). Esc cancels. */
@@ -965,7 +965,7 @@ function inspStop(){clearInterval(ir);ir=0;inspT=0;inspT0=0;document.body.classL
  try{window.__v55tick&&window.__v55tick(-1,0)}catch(x){}}
 $("tpad").addEventListener("pointerdown",e=>{if(e.target.closest("#recent"))return;if(window.__v58block&&window.__v58block(e))return;e.preventDefault();down(e)});$("tpad").addEventListener("pointerup",up);
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-addEventListener("keydown",e=>{if(typing(e))return;if(e.ctrlKey&&"123".includes(e.key)){const s=sess(),l=s[s.length-1];if(l){e.preventDefault();if(e.key==="1"){l.p=false;l.d=false}if(e.key==="2"){l.p=!l.p;l.d=false}if(e.key==="3"){l.d=!l.d;l.p=false}save();stats();recent()}return}if(e.code==="Space"&&!e.repeat&&view==="timer"&&!$("sheet").classList.contains("on")){e.preventDefault();down()}if(e.code==="Escape")goBack()});addEventListener("keyup",e=>{if(e.code==="Space"&&!typing(e))up()});
+addEventListener("keydown",e=>{if(typing(e))return;if(e.ctrlKey&&"123".includes(e.key)){const s=sess(),l=s[s.length-1];if(l){e.preventDefault();if(e.key==="1"){l.p=false;l.d=false}if(e.key==="2"){l.p=!l.p;l.d=false}if(e.key==="3"){l.d=!l.d;l.p=false}save();stats();recent()}return}if(e.code==="Space"&&!e.repeat&&view==="timer"&&!$("sheet").classList.contains("on")){e.preventDefault();try{const a=document.activeElement;if(a&&a!==document.body&&a.closest&&a.closest("button,a,summary,[role=button]"))a.blur()}catch(x){}down()}if(e.code==="Escape")goBack()});addEventListener("keyup",e=>{if(e.code==="Space"&&!typing(e)){if(view==="timer"&&!$("sheet").classList.contains("on")&&e.target&&e.target.closest&&e.target.closest("button,a,summary,[role=button]"))e.preventDefault();up()}});
 document.addEventListener("pointerdown",e=>{if(st==="run"){e.stopPropagation();e.preventDefault();tapRun()}},true);
 $("bt").onclick=()=>openSheet(`<h3>Connect a timer</h3><p class="mu">${ext?"Connected: "+ext.name+". ":""}Both options are experimental and untested on real hardware. They need Chrome or Edge, and the page may have to be opened directly, not inside another app.</p><div style="display:grid;gap:8px"><button class="pri" data-bt="gan">GAN Halo / GAN Timer (Bluetooth)</button><button class="pri" data-bt="sm">Stackmat (mic / line-in cable)</button>${ext?'<button data-bt="off">Disconnect</button>':""}</div><p class="mu" style="font-size:12px;word-break:break-all">Last timer data: ${dbg||"none yet"}</p>`);
 function setExt(x){ext=x;$("bt").classList.toggle("on",!!x);$("hint").textContent=x?x.name+" connected · start and stop on the timer":"Hold until green, release to start · tap to stop"}
@@ -984,13 +984,13 @@ async function connectGan(){try{if(!navigator.bluetooth)return toast("This brows
  ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
   if(u.length<6||u[0]!==0xFE||(u[u.length-2]|u[u.length-1]<<8)!==crc(u,2,u.length-2))return;
   const s=u[3],tm=$("tm");G.last=s;G.n++;
-  if(s===6){if(st!=="run"&&tm)tm.className="hd"}
-  else if(s===1){if(st!=="run"&&tm)tm.className="rd"}
+  if(s===6){G.hon=performance.now();G.gs=0;if(st!=="run"&&tm)tm.className="hd"}
+  else if(s===1){G.gs=1;if(st!=="run"&&tm)tm.className="rd"}
   else if(s===2){if(st==="run")return;if(tm)tm.className="";
    if(cfg.ins&&!inspT&&view==="timer"&&!(window.__v58block&&window.__v58block()))inspGo()}
   else if(s===3){if(st!=="run")startRun(performance.now())}
   else if(s===4){const ms=u[4]*60000+u[5]*1000+(u[6]|u[7]<<8);if(st!=="run")startRun(performance.now());finishRun(ms)}
-  else if(s===5){if(st!=="run"&&!inspT&&tm){tm.className="";tm.innerHTML=fh(0)}}});
+  else if(s===5){const tap=G.hon&&!G.gs&&performance.now()-G.hon<2500;G.hon=0;if(st!=="run"&&!inspT&&tm){tm.className="";if(tap&&cfg.ins&&view==="timer"&&!(window.__v58block&&window.__v58block()))inspGo();else tm.innerHTML=fh(0)}}});
  await ch.startNotifications();
  setExt({name:dev.name||"GAN timer",stop:()=>{try{dev.gatt.disconnect()}catch(e){}}});
  dev.addEventListener("gattserverdisconnected",()=>{setExt(null);toast("GAN timer disconnected")});
@@ -1451,7 +1451,7 @@ const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const AC=Object.keys(ACCS).map(k=>[k,k]),FT=Object.keys(FONTS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]);
 const ST=[["Global","sound","Sound when a solve finishes","b",0,"u"],["Global","vib","Vibrate when a solve finishes","b",0,"u","Phones only"],["Global","conf","Confetti on a new personal best","b",1,"u"],["Global","fx","Animated background shapes","b",1,"u"],["Global","card","Card style","s",[["glass","Glass"],["solid","Solid"],["outline","Outline"]],"glass","u"],["Global","@v9l","Style Lab: themes, backgrounds, line styles, stream","a","Open"],["Global","@themes","Theme and colours","a","Browse"],["Global","theme","Light or dark mode","s",[["dark","Dark"],["light","Light"]],"dark","c"],["Global","@name","Profile name","a","Change"],["Global","@lang","Language","i","English only for now"],
 ["Display","@lay","Timer layout","a","Choose"],["Display","@themes","Theme and colours","a","Browse"],["Display","@v9l","Style Lab: themes, backgrounds, line styles, stream","a","Open"],["Display","@bg","Background (animated, photo, video)","a","Choose"],["Display","font","Timer font","s",FT,"mono","c"],["Display","tsize","Timer size","r",[.6,1.4,.1],1,"c"],["Display","tcol","Timer colour","k","#f4f6ff","","u"],["Display","rcol","Ready colour (when you hold)","k","#34d399","","u"],
-["Timer","ins","15-second inspection","b",0,"c"],["Timer","hold","Hold to start","s",[[0,"Instant"],[300,"0.3 s"],[550,"0.55 s"],[800,"0.8 s"]],300,"c"],["Timer","dec","Show decimals","b",1,"c"],["Timer","upd","While solving show","s",[["real","Running time"],["sec","Seconds only"],["hide","Nothing"]],"real","u"],["Timer","hint","Show the hint line","b",1,"u"],["Timer","zen","Hide everything while solving","b",0,"u"],["Timer","split","Phase splits","s",[[0,"Off"],[2,"2 phases"],[3,"3 phases"]],0,"c"],["Timer","@v9o","Pro timer options (format, stats, scramble, phone)","a","Open"],
+["Timer","ins","15-second inspection","b",0,"c"],["Timer","hold","Hold to start","s",[[0,"Instant"],[300,"0.3 s"],[550,"0.55 s"],[800,"0.8 s"]],300,"c"],["Timer","dec","Show decimals","b",1,"c"],["Timer","upd","While solving show","s",[["real","Running time"],["sec","Seconds only"],["hide","Nothing"]],"real","u"],["Timer","hint","Show the hint line","b",1,"u"],["Timer","zen","Hide everything while solving","b",0,"u"],["Timer","zens","Solving screen","s",[["text","The word Solving"],["cube","Black & white cube being solved"],["spin","Spinning cube"],["ring","Breathing circle"]],"text","u"],["Timer","split","Phase splits","s",[[0,"Off"],[2,"2 phases"],[3,"3 phases"]],0,"c"],["Timer","@v9o","Pro timer options (format, stats, scramble, phone)","a","Open"],
 ["Scramble","scr","Show scramble text","b",1,"u"],["Scramble","img","Show scramble image (2D)","b",1,"u"],["Scramble","scrz","Scramble text size","r",[.8,1.8,.1],1,"u"],["Scramble","imgz","Scramble image size","r",[.6,1.6,.1],1,"u"],["Scramble","@gen","Scramble generator","a","Open"],
 ["Stats","@pre","","p"],["Stats","boxes","Stat boxes (Ao5, Ao12, Best, Mean)","b",1,"u"],["Stats","goal","Solve-goal bar","b",1,"u"],["Stats","@goaln","Daily solve goal","a","Change"],["Stats","last","Last-solve line","b",1,"u"],["Stats","btns","OK / +2 / DNF buttons","b",1,"u"],["Stats","panels","Statistics, time list and graph","b",0,"u"],["Stats","stats","Classic stats table","b",0,"u"],["Stats","recent","Recent solve chips","b",0,"u"],
 ["Bluetooth","@inp","Input method","a","Choose"],["Bluetooth","autoan","Solve analysis after a smart-cube solve","s",[["sheet","Open automatically"],["toast","Show a notification"],["off","Off"]],"sheet","u"],["Bluetooth","autocoach","AI Coach review","s",[["off","Off"],["bt","After solves from a connected device"],["all","After every solve"]],"bt","u"],["Bluetooth","@smart","Smart cube: connect, align, live view","a","Open"],["Bluetooth","@comp","Competition practice","a","Open"],
@@ -1462,7 +1462,7 @@ const DEF={};ST.forEach(s=>{const t=s[3];if(t==="b"&&s[5]==="u")DEF[s[1]]=s[4];e
 DEF.autocoach="bt";DEF.focus=0;
 const gu=k=>U[k]!==undefined?U[k]:DEF[k];
 function dyn(){let e=$("cl-dyn");if(!e){e=document.createElement("style");e.id="cl-dyn";document.head.appendChild(e)}e.textContent=(U.tcol?`#tm{color:${U.tcol}!important}`:"")+(U.rcol?`#tm.rd{color:${U.rcol}!important}`:"")}
-function applyU(){const b=document.body;["scr","img","boxes","panels","stats","recent","goal","last","btns","hint"].forEach(k=>b.classList.toggle("hx-"+k,!gu(k)));b.classList.toggle("fx-off",!gu("fx"));b.dataset.card=gu("card");b.classList.toggle("u-sec",gu("upd")==="sec");b.classList.toggle("u-hide",gu("upd")==="hide");b.classList.toggle("focus",!!gu("focus"));b.classList.toggle("v83zon",!!gu("zen"));
+function applyU(){const b=document.body;["scr","img","boxes","panels","stats","recent","goal","last","btns","hint"].forEach(k=>b.classList.toggle("hx-"+k,!gu(k)));b.classList.toggle("fx-off",!gu("fx"));b.dataset.card=gu("card");b.classList.toggle("u-sec",gu("upd")==="sec");b.classList.toggle("u-hide",gu("upd")==="hide");b.classList.toggle("focus",!!gu("focus"));b.classList.toggle("v83zon",!!gu("zen"));b.dataset.zs=gu("zens")||"text";
 const r=document.documentElement.style;r.setProperty("--scrz",gu("scrz"));r.setProperty("--imgz",gu("imgz"));window.clNoConf=!gu("conf");dyn()}
 const saveU=()=>{try{localStorage.setItem("cl_ui",JSON.stringify(U))}catch(e){}};
 /* ---------- 2D scramble net ---------- */
@@ -1969,7 +1969,7 @@ const setSkin=n=>{document.body.dataset.skin=n;Sv("cl5_skin",n)};setSkin(L("cl5_
 const skinSheet=()=>openSheet(`<h3>Interface style</h3><div class="c5lay" style="grid-template-columns:1fr">${SK.map(k=>`<button data-c5="skin" data-n="${k[0]}"><b>${k[1]}${document.body.dataset.skin===k[0]?" ✓":""}</b><small>${k[2]}</small></button>`).join("")}</div>`);
 /* ===== v5: settings studio, nav, quick layouts, new trainers ===== */
 const FACES="UDRLFB",rnd=n=>Math.random()*n|0;
-const DS={font:"Font used for the big time",tsize:"Size of the big time only",tcol:"Colour of the time",rcol:"Colour when you hold the timer",ins:"15-second countdown before you start",hold:"How long to hold before it turns green",dec:"Show hundredths of a second",upd:"What the timer shows while you solve",hint:"Small hint line under the timer",zen:"Only the background and the word Solving show until you stop. Normal cube only, not smart cube",split:"Tap during a solve to mark phases",scr:"Scramble text above the timer",img:"2D scramble picture",scrz:"Scramble text size",imgz:"Scramble picture size",boxes:"Ao5, Ao12, Best and Mean boxes",goal:"Daily solve-goal progress bar",last:"Line showing your last solve",btns:"OK, +2 and DNF buttons",panels:"Statistics, time list and graph below the timer",stats:"Classic stats table",recent:"Row of recent solve chips",autoan:"What happens after a smart-cube solve",autocoach:"When the AI coach comments"};
+const DS={font:"Font used for the big time",tsize:"Size of the big time only",tcol:"Colour of the time",rcol:"Colour when you hold the timer",ins:"15-second countdown before you start",hold:"How long to hold before it turns green",dec:"Show hundredths of a second",upd:"What the timer shows while you solve",hint:"Small hint line under the timer",zens:"What shows in the middle while everything is hidden",zen:"Only the background and the word Solving show until you stop. Normal cube only, not smart cube",split:"Tap during a solve to mark phases",scr:"Scramble text above the timer",img:"2D scramble picture",scrz:"Scramble text size",imgz:"Scramble picture size",boxes:"Ao5, Ao12, Best and Mean boxes",goal:"Daily solve-goal progress bar",last:"Line showing your last solve",btns:"OK, +2 and DNF buttons",panels:"Statistics, time list and graph below the timer",stats:"Classic stats table",recent:"Row of recent solve chips",autoan:"What happens after a smart-cube solve",autocoach:"When the AI coach comments"};
 const row=(t,d,c)=>`<div class="c5r"><div><b>${t}</b>${d?`<small>${d}</small>`:""}</div><div class="c5c">${c}</div></div>`;
 const R=k=>{const s=(window.__clST||[]).find(x=>x[1]===k);return s&&window.__clCtl?row(s[2],DS[k],__clCtl(s)):""};
 const Bt=(t,a)=>`<button class="chip" ${a}>${t}</button>`;
@@ -1986,7 +1986,7 @@ layout:()=>{const cl=window.clU?(clU().lay||"normal"):"normal";return sec("Quick
 +sec("On the timer page","Switch each item on or off",R("boxes")+R("goal")+R("last")+R("btns")+R("panels")+R("stats")+R("recent")+R("hint"))
 +sec("Scramble on screen","Text, picture and 3D cube",R("scr")+R("img")+R("scrz")+R("imgz")+row("3D scramble cube","Drag the picture to turn it",`<label class="cl-sw"><input type="checkbox" data-c5="t3" ${on3?"checked":""}><i></i></label>`))
 +sec("Widgets","Drag, resize, add or remove anything",row("Arrange on the timer","Drag and resize each item",Bt("Arrange…",'data-c5="edit"'))+row("Add or remove","Choose which widgets show",Bt("Widgets…",'data-c5="add"')))},
-timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("hold")+R("dec")+R("upd")+R("zen")+R("split"))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
+timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("hold")+R("dec")+R("upd")+R("zen")+R("zens")+row("Try the solving screen","See how it looks",Bt("Preview",'data-v84="zprev"'))+R("split"))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
 scramble:()=>sec("Scrambles","Generate and look at scrambles",row("Scramble generator","Any puzzle",Bt("Open",'data-v3="t-gen"')))+sec("Scramble display","Text, picture and 3D cube live under Layout.",row("Go to display options","",Bt("Layout ›",'data-c5="pg" data-p="layout"'))),
 devices:()=>sec("Connect","Timers and smart cubes",row("Timer input and connections","Touch or keyboard, Bluetooth timer, smart cube, Stackmat and typing a time",Bt("Choose…",'data-cl="inp"')))+sec("After a solve","",R("autoan")+R("autocoach"))+sec("Practice","",row("Competition round","5 solves with inspection",Bt("Start",'data-v3="comp"'))+row("Daily challenge","Today's five scrambles",Bt("Open",'data-cl="daily"'))+row("Analyze last solve","Cross, F2L, OLL, PLL",Bt("Open",'data-c5="clast"'))),
 tools:()=>{const cd=(at,ic,t,d)=>`<button class="v9tk" ${at}><span>${ic}</span><b>${t}</b><small>${d}</small></button>`;return `<section class="c5s v9tp"><h4>Put tools on the timer page</h4><p>Every tool below can also sit on the timer page as a box. Widgets include time trend, distribution, daily stats, confirm time, metronome, statistics report and more.</p><button class="v9tw" data-v9d="arrange"><b>Add or arrange widgets</b><small>Pick what the left, right and under-timer boxes show</small></button></section>
@@ -9735,12 +9735,29 @@ body.v69se #v59case{z-index:21!important}
 #v83zen{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;pointer-events:none}
 body.v83z #v83zen{display:flex}
 body.v83z>*:not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v83zen):not(script):not(style):not(link){opacity:0!important;transition:none!important}
-#v83zen span{font-weight:700;font-size:clamp(30px,7vw,72px);letter-spacing:.14em;opacity:.9;animation:v83p 2.4s ease-in-out infinite}
-#v83zen i{font-style:normal;animation:v83d 1.2s infinite}#v83zen i:nth-child(2){animation-delay:.2s}#v83zen i:nth-child(3){animation-delay:.4s}
-@keyframes v83d{0%,60%,100%{opacity:.15}30%{opacity:1}}@keyframes v83p{0%,100%{opacity:.75}50%{opacity:1}}
 /* v83: cube address box */
 .v83in{display:flex;gap:8px;align-items:stretch}.v83in .cl-in{flex:1;min-width:0}.v83in button{flex:none;padding:0 16px}
 .v83auto{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(126,226,168,.10);border:1px solid rgba(126,226,168,.35)}.v83auto>b{display:block;margin-bottom:4px}
+/* v84: solving screens */
+#v83zen{flex-direction:column;gap:clamp(16px,3vh,28px)}
+#v83zen .z84t{font-weight:300;font-size:clamp(30px,6.4vw,70px);letter-spacing:.5em;margin-right:-.5em;text-transform:uppercase;line-height:1;
+ background:linear-gradient(100deg,color-mix(in srgb,currentColor 28%,transparent) 30%,currentColor 50%,color-mix(in srgb,currentColor 28%,transparent) 70%);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:z84sh 3s linear infinite}
+#v83zen .z84c{font-weight:500;font-size:clamp(12px,1.5vw,15px);letter-spacing:.6em;margin-right:-.6em;text-transform:uppercase;opacity:.75;
+ background:linear-gradient(100deg,color-mix(in srgb,currentColor 35%,transparent) 30%,currentColor 50%,color-mix(in srgb,currentColor 35%,transparent) 70%);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:z84sh 3s linear infinite}
+@keyframes z84sh{from{background-position:100% 0}to{background-position:0 0}}
+#v83zen .z84l{width:min(240px,46vw);height:2px;border-radius:2px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden;position:relative}
+#v83zen .z84l::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:2px;background:linear-gradient(90deg,transparent,currentColor,transparent);animation:z84bar 1.8s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes z84bar{from{transform:translateX(-30%)}to{transform:translateX(260%)}}
+#v83zen canvas{width:min(44vmin,320px);height:min(44vmin,320px)}
+#v83zen .z84r{position:relative;width:min(34vmin,200px);aspect-ratio:1}
+#v83zen .z84r b{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 60%,transparent);box-shadow:0 0 48px color-mix(in srgb,currentColor 22%,transparent),inset 0 0 36px color-mix(in srgb,currentColor 14%,transparent);animation:z84br 4.2s ease-in-out infinite}
+#v83zen .z84r b+b{inset:16%;border-width:1px;opacity:.5;animation-delay:-2.1s}
+#v83zen .z84r i{position:absolute;inset:0;animation:z84or 3.2s linear infinite}#v83zen .z84r i::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor}
+@keyframes z84br{0%,100%{transform:scale(.8);opacity:.45}50%{transform:scale(1);opacity:1}}@keyframes z84or{to{transform:rotate(360deg)}}
+#v83zen.v84pv{display:flex;pointer-events:auto;cursor:pointer;background:rgba(8,8,12,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#v83zen.v84pv.lt{background:rgba(246,246,249,.96)}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -10335,16 +10352,74 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 /* v73: when the session changes, every widget and stat redraws right away */
 (()=>{let k0=null;setInterval(()=>{try{const k=(typeof key==="function"?key():"")+"|"+(typeof mode!=="undefined"?mode:"");if(k0!==null&&k!==k0){document.dispatchEvent(new CustomEvent("v9:data"));try{stats()}catch(e){}try{recent()}catch(e){}}k0=k}catch(e){}},300)})();
-/* v83: hide everything while solving (normal cube only; a smart cube keeps the normal view) */
-(()=>{const B=document.body;let z=document.getElementById("v83zen");if(!z){z=document.createElement("div");z.id="v83zen";z.setAttribute("aria-live","polite");z.innerHTML="<span>Solving<i>.</i><i>.</i><i>.</i></span>";B.appendChild(z)}
+/* v83/v84: hide everything while solving (normal cube only; a smart cube keeps the normal view), with a choice of solving screens */
+(()=>{const B=document.body;let z=document.getElementById("v83zen");if(!z){z=document.createElement("div");z.id="v83zen";z.setAttribute("aria-live","polite");B.appendChild(z)}
  const smart=()=>{try{const s=window.__sc;return !!(s&&s.SCs&&s.SCs.on)}catch(e){return false}};
- const upd=()=>{const want=B.classList.contains("run")&&B.classList.contains("v83zon")&&!smart();if(want===B.classList.contains("v83z"))return;
-  if(want){const c=getComputedStyle(B);z.style.color=c.color;z.style.fontFamily=c.fontFamily}B.classList.toggle("v83z",want)};
- new MutationObserver(upd).observe(B,{attributes:true,attributeFilter:["class"]})})();
+ /* a small black & white cube drawn on a canvas: it gets scrambled and solved again and again ("cube"), or just turns in the air ("spin") */
+ const FC={"0+":"#4b4b4b","0-":"#d2d2d2","1+":"#f6f6f6","1-":"#2c2c2c","2+":"#a2a2a2","2-":"#767676"};
+ const RM=(a,t)=>{const c=Math.cos(t),s=Math.sin(t);return a===0?[1,0,0,0,c,-s,0,s,c]:a===1?[c,0,s,0,1,0,-s,0,c]:[c,-s,0,s,c,0,0,0,1]};
+ const mv=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+ const mm=(a,b)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]);return r};
+ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ let A=null;
+ const mkCube=(cv,mode)=>{const ctx=cv.getContext("2d");let cs=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;const st={};[x,y,z].forEach((v,a)=>{if(v)st[a*2+(v>0?0:1)]=hex(FC[a+(v>0?"+":"-")])});cs.push({p:[x,y,z],q:[1,0,0,0,1,0,0,0,1],st})}
+  const apply=m=>{const R=RM(m.a,m.d*Math.PI/2);for(const c of cs)if(Math.round(c.p[m.a])===m.l){c.p=mv(R,c.p).map(Math.round);c.q=mm(R,c.q).map(Math.round)}};
+  const rnd=n=>{const o=[];let la=-1;while(o.length<n){const a=Math.floor(Math.random()*3);if(a===la)continue;la=a;o.push({a,l:Math.random()<.5?1:-1,d:Math.random()<.5?1:-1})}return o};
+  let Q=[],cur=null,t0=0;
+  const plan=first=>{const s=rnd(11);if(first)s.forEach(apply);else s.forEach(m=>Q.push({...m,dur:150}));Q.push({pause:first?250:380});s.slice().reverse().forEach(m=>Q.push({a:m.a,l:m.l,d:-m.d,dur:380}));Q.push({pause:1300})};
+  if(mode==="cube")plan(true);
+  const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],L=(()=>{const v=[-.35,.75,.6],n=Math.hypot(...v);return v.map(x=>x/n)})();
+  const draw=now=>{const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth||260;if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr)}
+   const S=cv.width;ctx.clearRect(0,0,S,S);
+   let th=0,mvx=null;if(mode==="cube"){if(!cur||now-t0>=(cur.dur||cur.pause)){if(cur&&!cur.pause)apply(cur);cur=Q.shift();if(!cur){plan(false);cur=Q.shift()}t0=now}
+    if(cur&&!cur.pause){let k=Math.min(1,(now-t0)/cur.dur);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;th=cur.d*Math.PI/2*k;mvx=cur}}
+   const yaw=mode==="spin"?now*.00085:-.72+.16*Math.sin(now/2300),tilt=mode==="spin"?.42+.22*Math.sin(now/1900):.5+.05*Math.sin(now/3100);
+   const V=mm(RM(0,tilt),RM(1,yaw)),RT=mvx?RM(mvx.a,th):null,sc=S/(mode==="spin"?5.6:5.2),D=11,cx=S/2,cy=S/2+(mode==="spin"?Math.sin(now/900)*S*.02:0);
+   const P=v=>{const f=D/(D-v[2]);return[cx+v[0]*sc*f,cy-v[1]*sc*f]};
+   const items=cs.map(c=>{const mov=RT&&Math.round(c.p[mvx.a])===mvx.l,M=mov?mm(RT,c.q):c.q,ctr=mov?mv(RT,c.p):c.p,cv2=mv(V,ctr);return{c,M,ctr,z:cv2[2]}}).sort((a,b)=>a.z-b.z);
+   ctx.lineJoin="round";
+   for(const it of items){const VM=mm(V,it.M);
+    for(let f=0;f<6;f++){const n=N[f],nv=mv(VM,n);if(nv[2]<=.02)continue;const a=f>>1,u=N[((a+1)%3)*2],w=N[((a+2)%3)*2];
+     const quad=(h,dep)=>[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>{const pl=[n[0]*dep+u[0]*h*i+w[0]*h*j,n[1]*dep+u[1]*h*i+w[1]*h*j,n[2]*dep+u[2]*h*i+w[2]*h*j];const wv=mv(it.M,pl);return P(mv(V,[it.ctr[0]+wv[0],it.ctr[1]+wv[1],it.ctr[2]+wv[2]]))});
+     const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()};
+     path(quad(.5,.5));ctx.fillStyle="#0b0b0c";ctx.fill();
+     const col=it.c.st[f];if(col){const lt=.62+.42*Math.max(0,nv[0]*L[0]+nv[1]*L[1]+nv[2]*L[2]),c=col.map(x=>Math.min(255,Math.round(x*lt)));
+      path(quad(.4,.502));ctx.fillStyle=ctx.strokeStyle="rgb("+c+")";ctx.lineWidth=sc*.09;ctx.fill();ctx.stroke()}}}};
+  return draw};
+ const stop=()=>{if(A){cancelAnimationFrame(A.raf);A=null}};
+ const build=()=>{stop();const m=B.dataset.zs||"text";
+  if(m==="cube"||m==="spin"){z.innerHTML='<canvas></canvas><div class="z84c">Solving</div>';const d=mkCube(z.querySelector("canvas"),m),a={raf:0};A=a;const f=t=>{if(A!==a)return;try{d(t)}catch(e){}a.raf=requestAnimationFrame(f)};a.raf=requestAnimationFrame(f)}
+  else if(m==="ring")z.innerHTML='<div class="z84r"><b></b><b></b><i></i></div><div class="z84c">Solving</div>';
+  else z.innerHTML='<div class="z84t">Solving</div><div class="z84l"></div>'};
+ const look=()=>{const c=getComputedStyle(B);z.style.color=c.color;z.style.fontFamily=c.fontFamily;const m=String(c.color).match(/\d+/g)||[255,255,255];return(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<128};
+ const upd=()=>{if(z.classList.contains("v84pv"))return;const want=B.classList.contains("run")&&B.classList.contains("v83zon")&&!smart();if(want===B.classList.contains("v83z"))return;
+  if(want){look();build()}else stop();B.classList.toggle("v83z",want)};
+ new MutationObserver(upd).observe(B,{attributes:true,attributeFilter:["class"]});
+ /* Preview button in Settings > Timer */
+ let pvT=0;const pvEnd=()=>{clearTimeout(pvT);z.classList.remove("v84pv","lt");stop();z.innerHTML=""};
+ document.addEventListener("click",e=>{if(z.classList.contains("v84pv")&&!(e.target.closest&&e.target.closest('[data-v84="zprev"]'))){e.preventDefault();e.stopPropagation();pvEnd();return}
+  const b=e.target.closest&&e.target.closest('[data-v84="zprev"]');if(!b)return;e.preventDefault();e.stopPropagation();z.classList.toggle("lt",look());z.classList.add("v84pv");build();clearTimeout(pvT);pvT=setTimeout(pvEnd,5000)},true)})();
+/* v84: a tap only starts inspection when it is on the timer or empty space. A tap on a widget, a button or anything that opens a window does not. */
+(()=>{let T=null;
+ const clickable=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.id==="tm"||e.id==="tpad"||e.id==="v-timer")return false;
+   if(e.matches&&e.matches("button,a,input,select,textarea,label,summary,[role=button],[contenteditable],[data-v8],[onclick]"))return true;
+   try{if(getComputedStyle(e).cursor==="pointer")return true}catch(x){}}return false};
+ window.__v84tap=ev=>{const me={t:performance.now(),bad:false};T=me;setTimeout(()=>{if(T!==me)return;T=null;if(me.bad)return;
+   try{if(window.__v58block&&window.__v58block())return;if(view!=="timer"||inspT||st!=="idle"||document.body.classList.contains("run"))return;inspGo()}catch(e){}},180)};
+ document.addEventListener("click",e=>{if(T&&performance.now()-T.t<700&&clickable(e.target))T.bad=true},true);
+ /* if a window opens while inspection counts down (Customize, Settings, a sheet), the inspection stops */
+ let was=false;setInterval(()=>{try{const on=!!inspT&&!document.body.classList.contains("run");const bl=!!(window.__v58block&&window.__v58block());if(on&&bl&&!was&&typeof inspStop==="function")inspStop();was=bl}catch(e){}},150)})();
 /* v83: Paste button and pasting a whole line fill the cube address and connect */
 (()=>{const mac=v=>{const m=String(v||"").match(/([0-9a-f]{2}[:\-]){5}[0-9a-f]{2}/i),h=(m?m[0]:String(v||"")).replace(/[^0-9a-f]/gi,"");return h.length===12?h.match(/../g).join(":").toUpperCase():null};
  const go=v=>{const i=document.getElementById("v56mi"),m=mac(v);if(!i)return;if(m){i.value=m;const b=document.querySelector('[data-v56="macok"]');if(b)setTimeout(()=>b.click(),150)}else{i.value=String(v||"").trim();i.focus()}};
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v83="paste"]');if(!b)return;e.preventDefault();
   const i=document.getElementById("v56mi");(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(go).catch(()=>{if(i)i.focus();try{toast("Long-press the box (or press Ctrl+V) to paste the address")}catch(x){}})});
  document.addEventListener("paste",e=>{const i=e.target;if(!i||i.id!=="v56mi")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!t)return;e.preventDefault();go(t)},true)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v83</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+/* v84: any open window (Settings, Customize, menus, sheets) blocks the timer and inspection, not only the ones listed before */
+(()=>{const SKIP=new Set(["v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
+ const big=()=>{const W=innerWidth,H=innerHeight;for(const e of document.body.children){if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT|MAIN|HEADER)$/.test(e.tagName))continue;
+   const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||(c.position!=="fixed"&&c.position!=="absolute"))continue;
+   const r=e.getBoundingClientRect();const w=Math.max(0,Math.min(W,r.right)-Math.max(0,r.left)),h=Math.max(0,Math.min(H,r.bottom)-Math.max(0,r.top));if(w*h>W*H*.3)return true}return false};
+ const ob=window.__v58block;window.__v58block=function(ev){if(ob&&ob(ev))return true;if(document.body.classList.contains("run"))return false;try{return big()}catch(e){return false}}})();
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v84</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
