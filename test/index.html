@@ -1740,7 +1740,7 @@ const o3=window.sc3d;window.sc3d=function(sc){if(SCs.on&&U().live!==0&&SCs.S){co
 function onMove(m){try{try{window.__v65mv&&window.__v65mv(m,SCs)}catch(e){}const now=performance.now();if(typeof curSc==="string"&&curSc!==SCs.esc){SCs.esc=curSc;try{SCs.E=new Map();for(const seq of R24){const k=key(run(mapSc59(curSc,seq)));if(!SCs.E.has(k))SCs.E.set(k,seq)}}catch(e){SCs.E=null}}
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
 if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
-else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
+else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)||(window.__v70cd&&window.__v70cd(SCs.S))){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
 else{const k59=SCs.E&&key(SCs.S);if(SCs.E&&SCs.E.has(k59)){SCs.G=SCs.E.get(k59);SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
 function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;{const x59=SCs.G?mapSc59(l.sc,SCs.G):l.sc;if(x59!==l.sc)l.scx=x59}try{an=analyze(l.scx||l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
@@ -9753,7 +9753,7 @@ const UQ={"U":1,"U2":2,"U2'":2,"U'":3};
 const mergeU=(sc,k)=>{const t=String(sc).split(/\s+/).filter(Boolean);let q=k;if(t.length&&UQ[t[t.length-1]]!=null){q=(q+UQ[t.pop()])%4}if(q)t.push(["","U","U2","U'"][q]);return t.join(" ")};
 let lastN=null,toastE=0;const RC={};window.__v65rc=null;
 window.__v65pick=(m,p0)=>{if(!DR.includes(m))return null;let p=poolFor(m);
- if(!p.length){p=(p0&&p0.length)?p0:(LIB[m]||[]);if(Date.now()-toastE>8000){toastE=Date.now();tst("No cases match your trainer selection – using all cases. Tap ✎ to choose.")}}
+ if(!p.length){p=(p0&&p0.length)?p0:(LIB[m]||[]);if(Date.now()-toastE>8000){toastE=Date.now();tst("No cases match your trainer selection – using all cases. Tap ☰ Select cases to choose.")}}
  if(!p.length)return null;const s=sess65(m);let c=null;window.__v65rc=null;
  if(s.order==="recap"){const key=m+"|"+box(m).cur,sig=p.map(x=>x.n).join(",");let r=RC[key];if(!r||r.sig!==sig){r={sig,left:shuf(p.map(x=>x.n)),tot:p.length};RC[key]=r}if(!r.left.length){tst("Recap finished ✓ – starting again");r.left=shuf(p.map(x=>x.n))}const n=r.left.shift();c=p.find(x=>x.n===n)||p[0];window.__v65rc=[r.tot-r.left.length,r.tot]}
  else if(s.order==="smart"){let tot=0,cnt=0;for(const k in CT)if(k.startsWith(m+":")&&CT[k].length){tot+=CT[k].reduce((a,b)=>a+b,0)/CT[k].length;cnt++}const g=cnt?tot/cnt:0;
@@ -9786,9 +9786,23 @@ const smartOn=()=>{try{const s=window.__sc;return !!(s&&s.SCs&&s.SCs.on)}catch(e
 function hintClick(){const s=sess65(mode),tk=toks(cur&&cur.a);if(s.hint==="always"||s.hint==="hide")return;if(s.hint==="all")H.n=H.n?0:1;else H.n=H.n>=tk.length?0:H.n+1;render(1)}
 window.__v65mv=(m,SC)=>{try{if(!drillOn()||!H.T)return;const ph=SC&&SC.ph;if(ph!=="ready"&&ph!=="solving")return;if(H.err||H.i>=H.T.length)return;const r=/^([URFDLB])(2'?|')?$/.exec(String(m).trim());if(!r){H.err=1;return}
  const q=r[2]?(r[2][0]==="2"?2:3):1,t=H.T[H.i];if(r[1]!==t.f){if(H.acc){H.err=1}else H.err=1;return}H.acc=(H.acc+q)%4;if(H.acc===t.q%4){H.i++;H.acc=0}}catch(e){}};
+/* v70: with a smart cube the timer stops when the CASE is done (F2L: first two layers, OLL: top face too, PLL: solved up to a U turn), in any orientation */
+window.__v70cd=S=>{try{if(!drillOn()||!DR.includes(mode)||!S||!S.length)return false;
+ const R=v=>v.map(x=>Math.round(x)),K=v=>R(v).join(","),cen={};
+ for(const s of S){const p=R(s.p);if(p.filter(x=>x!==0).length===1&&K(p)===K(s.n))cen[K(s.n)]=s.c}
+ const ok=s=>cen[K(s.n)]===s.c;let hit=false;
+ for(const X of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const ax=X.findIndex(v=>v!==0),sg=X[ax],inL=s=>Math.round(s.p[ax])===sg,up=s=>Math.round(s.n[ax])===sg;
+  if(!S.every(s=>inL(s)||ok(s)))continue;
+  if(mode==="f2l"){hit=true;break}
+  if(!S.filter(s=>inL(s)&&up(s)).every(ok))continue;
+  if(mode==="oll"){hit=true;break}
+  const rows={};for(const s of S){if(!inL(s)||up(s))continue;const k=K(s.n);(rows[k]||(rows[k]=[])).push(s.c)}
+  if(Object.values(rows).every(r=>r.every(c=>c===r[0]))){hit=true;break}}
+ if(hit&&!S.every(ok))setTimeout(()=>tst("Case done ✓ – solve the rest of the cube, then do the next scramble"),350);
+ return hit}catch(e){return false}};
 /* ---------- header: trainer session chip + settings button ---------- */
 function header(on){const top=$("cl-top");if(!top)return;let a=top.querySelector(".v65ss");if(!on){if(a){a.remove();const e=top.querySelector(".v65ed");if(e)e.remove()}return}
- const nm=box(mode).cur;if(!a){const ev=top.querySelector('[data-cl="ev"]');a=document.createElement("button");a.type="button";a.className="v65ss";a.dataset.v65="ss";a.title="Trainer sessions";a.innerHTML='<small>Trainer</small><b></b><i>▾</i>';const e=document.createElement("button");e.type="button";e.className="v65ed";e.dataset.v65="set";e.title="Trainer settings";e.setAttribute("aria-label","Trainer settings");e.textContent="✎";if(ev){ev.after(a);a.after(e)}else{top.prepend(e);top.prepend(a)}}
+ const nm=box(mode).cur;if(!a){const ev=top.querySelector('[data-cl="ev"]');a=document.createElement("button");a.type="button";a.className="v65ss";a.dataset.v65="ss";a.title="Trainer sessions";a.innerHTML='<small>Trainer</small><b></b><i>▾</i>';const e=document.createElement("button");e.type="button";e.className="v65ed";e.dataset.v65="set";e.title="Trainer settings";e.setAttribute("aria-label","Trainer settings");e.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';if(ev){ev.after(a);a.after(e)}else{top.prepend(e);top.prepend(a)}}
  const b=a.querySelector("b");if(b.textContent!==nm)b.textContent=nm}
 /* ---------- card, middle picture, hint boxes ---------- */
 let lastK="";
@@ -10009,4 +10023,4 @@ let n=0;const iv=setInterval(()=>{n++;let ok=false;try{ok=fill()}catch(e){}if(ok
 
 /* v69: logo font */
 (function(){try{if(![...document.querySelectorAll("link")].some(l=>/Unbounded/.test(l.href))){const k=document.createElement("link");k.rel="stylesheet";k.href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap";document.head.appendChild(k)}}catch(e){}})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v70</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v71</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
