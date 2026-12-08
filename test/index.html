@@ -9474,6 +9474,14 @@ html body .w34tl b{font-size:18px;font-weight:700}
 html body .w34tl small{font-size:9.5px;font-weight:600}
 @media(min-width:701px) and (hover:hover){html body .v9sw1,html body .q19ed{opacity:0!important;transition:opacity .15s}html body .v9w1:hover .v9sw1,html body .v9w1:hover .q19ed{opacity:.7!important}}
 html body.v65dr.v59toff #v50sm .v50tm{visibility:hidden}
+/* v67: card = picture only (smart cube view), averages hidden in drills unless chosen, Select cases button */
+#v59case .v65cn,#v59case .v65cg{display:none!important}
+#v59case .pic{margin-top:2px}#v59case .pic svg{max-width:132px}#v59case .v65ch{min-height:20px}
+html body.v65dr:not(.v65avg) #v28line#v28line#v28line,html body.v65dr:not(.v65avg) #v50sm .v50st{display:none!important}
+#v65sel{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:21;display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:14px;border:1px solid #ffffff22;background:var(--s1,#16161f);color:var(--tx,#eef);font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer}
+#v65sel i{font-style:normal;color:var(--ac,#7c6cff)}#v65sel:hover{background:#ffffff14}
+html body.v50on #v65sel{height:36px;padding:0 12px;font-size:13px}
+html body.run #v65sel{opacity:0;pointer-events:none}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -9559,7 +9567,7 @@ const PLLG=[["Edges only",["ua","ub","h","z"]],["Corners only",["aa","ab","e"]],
 const grps=m=>m==="f2l"?[["B","Basic Cases"],["K","Basic Backslot"],["A","Advanced Cases"],["E","Expert Cases"]]:m==="oll"?OLLG.map((g,i)=>["o"+i,g[0]]):PLLG.map((g,i)=>["p"+i,g[0]]);
 function grpOf(m,c){if(m==="f2l")return c.tab;if(m==="oll"){const k=+String(c.n).replace(/\D/g,"");const i=OLLG.findIndex(g=>g[1].includes(k));return "o"+i}const nm=String(c.n).toLowerCase().replace(/[- ]?perm$/,"").trim();return "p"+PLLG.findIndex(g=>g[1].includes(nm))}
 const grpName=(m,c)=>{const g=grps(m).find(x=>x[0]===grpOf(m,c));return g?g[1]:""};
-const DEF=m=>({sel:"grp",grp:Object.fromEntries(grps(m).map(g=>[g[0],1])),st:{u:1,l:1,f:1},ind:[],timer:1,order:"rand",pu:1,ps:1,slots:{r:1,l:0},auf:0,hint:"all",track:1,pic:m==="f2l"?"3d":"2d",stk:"case",back:0,mz:1,cz:1});
+const DEF=m=>({sel:"grp",grp:Object.fromEntries(grps(m).map(g=>[g[0],1])),st:{u:1,l:1,f:1},ind:[],timer:1,order:"rand",pu:1,ps:1,slots:{r:1,l:0},auf:0,hint:"all",track:1,pic:m==="f2l"?"3d":"2d",stk:"case",back:0,mz:1,cz:1,card:1,avg:0});
 let TR=LSg("cyx_v65_tr",{});const CS=LSg("cyx_v65_cs",{}),CT=LSg("cyx_v65_ct",{});
 const saveTR=()=>LSw("cyx_v65_tr",TR);
 function box(m){if(!TR[m]||!TR[m].S||!Object.keys(TR[m].S).length)TR[m]={cur:"main",S:{main:DEF(m)}};const b=TR[m];if(!b.S[b.cur])b.cur=Object.keys(b.S)[0];return b}
@@ -9627,19 +9635,22 @@ function place(c){const s=sess65(mode);c.style.setProperty("--v65cz",s.cz||1);le
  if(sb){const r=sb.getBoundingClientRect(),w=c.offsetWidth*(s.cz||1);let x=Math.min(innerWidth-w-8,r.right-w),y=r.bottom+8;if(innerWidth<=700){x=innerWidth-w-8}c.style.left=Math.round(Math.max(8,x))+"px";c.style.top=Math.round(Math.max(top0,y))+"px"}else{c.style.left=(innerWidth-c.offsetWidth-12)+"px";c.style.top=(top0+70)+"px"}c.style.right="auto"}
 function render(force){const on=drillOn();document.body.classList.toggle("v65dr",on);header(on);
  let c=$("v59case"),mid=$("v65mid"),h2=$("v65h2");
- if(!on){if(c)c.remove();if(mid)mid.remove();if(h2)h2.remove();lastK="";unfit();return}
- const s=sess65(mode);const tOff=!s.timer;if((localStorage.getItem("v59_toff")==="1")!==tOff)localStorage.setItem("v59_toff",tOff?"1":"0");document.body.classList.toggle("v59toff",tOff);
+ let sb=$("v65sel");if(!on){if(c)c.remove();if(mid)mid.remove();if(h2)h2.remove();if(sb)sb.remove();lastK="";unfit();document.body.classList.remove("v65avg");return}
+ const s=sess65(mode);document.body.classList.toggle("v65avg",!!s.avg);if(!sb){sb=document.createElement("button");sb.type="button";sb.id="v65sel";sb.dataset.v65="sel";sb.innerHTML='<i>☰</i> Select cases';document.body.appendChild(sb)}
+ const wantCard=!!s.card&&document.body.classList.contains("v50on");if(!wantCard&&c){c.remove();c=null}
+ const tOff=!s.timer;if((localStorage.getItem("v59_toff")==="1")!==tOff)localStorage.setItem("v59_toff",tOff?"1":"0");document.body.classList.toggle("v59toff",tOff);
  const k=cur.n+"|"+cur.a+"|"+(typeof curSc==="string"?curSc:"")+"|"+JSON.stringify([s.pic,s.stk,s.back,s.hint]);
  if(k!==lastK){const ck=cur.n+"|"+(typeof curSc==="string"?curSc:"");if(!lastK.startsWith(ck)){H.n=0;H.i=0;H.acc=0;H.err=0}H.T=s.track?trkTargets(cur.a):null;}
- if(!c){c=document.createElement("div");c.id="v59case";c.innerHTML='<div class="v65ch"><i class="v65g" title="Drag to move · double-click to put back">⠿</i><span class="v65rc"></span><button type="button" data-v65="nx" title="Next case (Space or →)" aria-label="Next case">›</button></div><b class="v65cn"></b><button type="button" class="v65cg" data-v65="st" title="Tap to change: Unlearned → Learning → Finished"></button><div class="pic"></div><i class="v65rz" title="Drag to resize"></i>';document.body.appendChild(c)}
+ if(!c&&wantCard){c=document.createElement("div");c.id="v59case";c.innerHTML='<div class="v65ch"><i class="v65g" title="Drag to move · double-click to put back">⠿</i><span class="v65rc"></span><button type="button" data-v65="nx" title="Next case (Space or →)" aria-label="Next case">›</button></div><b class="v65cn"></b><button type="button" class="v65cg" data-v65="st" title="Tap to change: Unlearned → Learning → Finished"></button><div class="pic"></div><i class="v65rz" title="Drag to resize"></i>';document.body.appendChild(c)}
  const tp=$("tpad");if(!mid&&tp){mid=document.createElement("div");mid.id="v65mid";mid.innerHTML='<div class="v65mp"></div><button type="button" class="v65hb" data-v65="hint"></button>';const tm=$("tm");if(tm&&tm.parentElement===tp)tm.after(mid);else tp.appendChild(mid)}
  const sm=$("v50sm");if(sm&&!h2){const cw=sm.querySelector(".v50cw");if(cw){h2=document.createElement("button");h2.type="button";h2.id="v65h2";h2.className="v65hb";h2.dataset.v65="hint";cw.after(h2)}}
- if(k!==lastK||force){lastK=k;const mm=cur.m65||{};c.querySelector(".v65cn").textContent=cur.n+(mm.mir?" (left)":"");c.querySelector(".pic").innerHTML=picHTML(mode,cur,0);
+ if(c&&c.dataset.k!==k){c.dataset.k=k;force=1}if(k!==lastK||force){lastK=k;const mm=cur.m65||{};if(c)c.querySelector(".v65cn").textContent=cur.n+(mm.mir?" (left)":"");if(c)c.querySelector(".pic").innerHTML=picHTML(mode,cur,0);
   if(mid){mid.style.setProperty("--v65mz",s.mz||1);mid.querySelector(".v65mp").innerHTML=picHTML(mode,cur,1)}}
- const st=stOf(mode,(cur.m65&&cur.m65.src?cur.m65.src.n:cur.n)),gl=grpName(mode,cur)+" · "+ST[st];const cg=c.querySelector(".v65cg");if(cg.textContent!==gl){cg.textContent=gl;cg.dataset.s=st}
- const rc=window.__v65rc,rt=rc&&s.order==="recap"?"Recap "+rc[0]+"/"+rc[1]:"";const re=c.querySelector(".v65rc");if(re.textContent!==rt)re.textContent=rt;
+ const st=stOf(mode,(cur.m65&&cur.m65.src?cur.m65.src.n:cur.n)),gl=grpName(mode,cur)+" · "+ST[st];const cg=c&&c.querySelector(".v65cg");if(cg&&cg.textContent!==gl){cg.textContent=gl;cg.dataset.s=st}
+ const rc=window.__v65rc,rt=rc&&s.order==="recap"?"Recap "+rc[0]+"/"+rc[1]:"";const re=c&&c.querySelector(".v65rc");if(re&&re.textContent!==rt)re.textContent=rt;
  const hs=hintState();[mid&&mid.querySelector(".v65hb"),h2].forEach(b=>{if(!b)return;if(!hs){b.hidden=true;return}b.hidden=false;if(b.dataset.k!==hs.k||force){b.dataset.k=hs.k;b.innerHTML=hs.html}});
- place(c);try{fitDrill(mid)}catch(e){}}
+ if(c)place(c);try{fitDrill(mid)}catch(e){}
+ {const sc=document.body.classList.contains("v50on")&&document.querySelector("#v50sm .v50sc");let v="";if(sc){const r=sc.getBoundingClientRect();if(r.width)v=Math.round(r.bottom+8)+"px|"+Math.round(Math.max(8,r.left))+"px"}if(sb.dataset.p!==v){sb.dataset.p=v;const[a,l]=v.split("|");sb.style.top=a||"";sb.style.left=l||"";sb.style.right=v?"auto":"";sb.style.bottom=v?"auto":""}}}
 /* in a drill: smaller timer at the top of the timer area, the case picture uses the space that is left */
 function fitDrill(mid){const tp=$("tpad"),tm=$("tm");if(!tp||!tm||!mid)return;const b=document.body;
  if(!b.classList.contains("run")){const tOn=getComputedStyle(tm).display!=="none";if(tOn){const f=Math.round(Math.max(40,Math.min(innerWidth>700?86:70,innerHeight*.09)))+"px";if(tm.style.fontSize!==f){tm.style.setProperty("font-size",f,"important");tm.dataset.v65f="1"}}}
@@ -9653,12 +9664,12 @@ function unfit(){const tm=$("tm"),sp=$("v65sp");if(sp)sp.remove();if(tm&&tm.data
 setInterval(()=>{try{render()}catch(e){}},250);addEventListener("resize",()=>{try{render(1)}catch(e){}});
 window.__v65render=render;
 /* ---------- clicks ---------- */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v65]");if(!b)return;const a=b.dataset.v65;if(!["ss","set","nx","st","hint"].includes(a))return;e.preventDefault();e.stopPropagation();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v65]");if(!b)return;const a=b.dataset.v65;if(!["ss","set","nx","st","hint","sel"].includes(a))return;e.preventDefault();e.stopPropagation();
  if(a==="nx"){try{nextScr()}catch(x){}}
  else if(a==="hint")hintClick();
  else if(a==="st"){const n=(cur.m65&&cur.m65.src?cur.m65.src.n:cur.n),k=mode+":"+n;CS[k]=((CS[k]||0)+1)%3;LSw("cyx_v65_cs",CS);render(1)}
  else if(a==="ss")sessMenu(b);
- else if(a==="set")openSet()},true);
+ else if(a==="set"||a==="sel")openSet()},true);
 /* dragging the card, resizing it */
 let dg=null;
 window.addEventListener("pointerdown",e=>{const t=e.target;if(!t.closest)return;const g=t.closest("#v59case .v65g,#v59case .v65cn"),rz=t.closest("#v59case .v65rz");if(!g&&!rz)return;e.preventDefault();e.stopPropagation();const c=$("v59case"),r=c.getBoundingClientRect();dg={rz:!!rz,x0:e.clientX,y0:e.clientY,l:r.left,t:r.top,w:r.width,z:sess65(mode).cz||1};try{t.setPointerCapture(e.pointerId)}catch(x){}},true);
@@ -9684,7 +9695,7 @@ function selCount(){const all=LIB[mode]||[];if(D.sel==="ind")return(D.ind||[]).l
 function drawSet(){const o=$("v65set");if(!o||!D)return;const m=mode,all=LIB[m]||[],sc=o.querySelector(".v65sb")?o.querySelector(".v65sb").scrollTop:0;let body="";
  if(TAB==="sel"){body='<div class="v65card'+(D.sel==="grp"?" on":"")+'">'+rad("sel","grp",D.sel,"Group selection")+'<span class="v65cnt">'+selCount()+' cases selected</span><div class="v65in"><div class="v65lb">'+(m==="f2l"?"F2L":m.toUpperCase())+' groups</div>'+grps(m).map(g=>chk("grp."+g[0],D.grp[g[0]],esc(g[1])+' <em>'+all.filter(c=>grpOf(m,c)===g[0]).length+"</em>")).join("")+'<div class="v65lb">Training state</div>'+chk("st.u",D.st.u,"Unlearned")+chk("st.l",D.st.l,"Learning")+chk("st.f",D.st.f,"Finished")+"</div></div>";
   body+='<div class="v65card'+(D.sel==="ind"?" on":"")+'">'+rad("sel","ind",D.sel,"Individual selection")+(D.sel==="ind"?'<span class="v65cnt">'+(D.ind||[]).length+' selected</span><div class="v65in"><div class="v65row"><button type="button" data-v65a="all">Select all</button><button type="button" data-v65a="none">Clear</button></div><p class="v65tip">Tap a case to choose it. Tap the coloured line under it to set Unlearned, Learning or Finished.</p><div class="v65grid">'+all.map(c=>{const on=(D.ind||[]).includes(c.n),st=stOf(m,c.n);return '<div class="v65it'+(on?" on":"")+'" data-v65i="'+esc(c.n)+'"><div class="v65ip">'+(c.svg||"")+'</div><b>'+esc(c.n)+'</b><button type="button" data-v65st="'+esc(c.n)+'" data-s="'+st+'">'+ST[st]+"</button></div>"}).join("")+"</div></div>":"")+"</div>"}
- else if(TAB==="trn"){body='<div class="v65lb">Timer</div>'+chk("timer",D.timer,"Show timer","Off: no time is saved. Space, → or solving the case (smart cube) goes to the next case.")+
+ else if(TAB==="trn"){body='<div class="v65lb">Timer</div>'+chk("timer",D.timer,"Show timer","Off: no time is saved. Space, → or solving the case (smart cube) goes to the next case.")+chk("avg",D.avg,"Show averages","ao5, ao12, best and mean under the timer")+
   '<div class="v65lb">Case order</div>'+rad("order","rand",D.order,"Random")+rad("order","smart",D.order,"Smart frequency","Shows the cases you need most more often")+(D.order==="smart"?'<div class="v65sub">'+chk("pu",D.pu,"Prioritize unlearned")+chk("ps",D.ps,"Prioritize slow cases")+"</div>":"")+rad("order","recap",D.order,"Recap","Every selected case once, then again")+
   (m==="f2l"?'<div class="v65lb">Cube slots</div>'+chk("slots.r",D.slots.r,"Right slot (front right)")+chk("slots.l",D.slots.l,"Left slot (front left, mirrored)"):"")+
   '<div class="v65lb">Setup</div>'+chk("auf",D.auf,"Add random AUF","Adds a random U turn at the end of the scramble, so you also practise the U turn before the algorithm")+
@@ -9692,7 +9703,7 @@ function drawSet(){const o=$("v65set");if(!o||!D)return;const m=mode,all=LIB[m]|
   '<div class="v65lb">Smart cube hint tracking</div><div class="v65g2">'+rad("track","1",String(D.track?1:0),"Smart tracking","Follows your moves and tells you when you go off track")+rad("track","0",String(D.track?1:0),"Manual","Does not follow moves")+"</div>"}
  else{const lz=+(localStorage.getItem("v59_cz")||.8)||.8;let gy=1;try{gy=JSON.parse(localStorage.getItem("v25_gy")||"{}").on!==0}catch(e){}
   body=(m!=="f2l"?'<div class="v65lb">Case picture</div><div class="v65g2">'+rad("pic","2d",D.pic,"2D (top view)")+rad("pic","3d",D.pic,"3D cube")+"</div>":'<div class="v65lb">Stickering</div><div class="v65g2">'+rad("stk","case",D.stk,"F2L stickering","Last layer in grey")+rad("stk","full",D.stk,"Fully stickered")+"</div>")+
-  ((m==="f2l"||D.pic==="3d")?'<div class="v65lb">View options</div>'+chk("back",D.back,"Show back view","A second cube seen from behind"):"")+
+  '<div class="v65lb">Case card</div>'+chk("card",D.card,"Show the case card on the smart cube view","A small picture of the case, top right. It is never shown without a smart cube.")+((m==="f2l"||D.pic==="3d")?'<div class="v65lb">View options</div>'+chk("back",D.back,"Show back view","A second cube seen from behind"):"")+
   '<div class="v65lb">Sizes</div><label class="v65sl"><span>Case picture</span><input type="range" min="0.5" max="2" step="0.05" value="'+(D.mz||1)+'" data-v65k="mz"><b>'+Math.round((D.mz||1)*100)+'%</b></label><label class="v65sl"><span>Case card</span><input type="range" min="0.6" max="2.4" step="0.05" value="'+(D.cz||1)+'" data-v65k="cz"><b>'+Math.round((D.cz||1)*100)+'%</b></label><label class="v65sl"><span>Live 3D cube (smart cube)</span><input type="range" min="0.45" max="1.6" step="0.05" value="'+lz+'" data-v65g="cz"><b>'+Math.round(lz*100)+'%</b></label>'+
   '<div class="v65lb">Smart cube gyroscope</div>'+'<label class="v65ck"><input type="checkbox" data-v65g="gy" '+(gy?"checked":"")+'><i></i><span>Enable gyroscope<small>The live cube turns with your hands (cubes with a gyroscope)</small></span></label><div class="v65row"><button type="button" data-v65a="cal">🧭 Calibrate the gyroscope direction</button></div>'}
  o.innerHTML='<div class="v65pn" role="dialog" aria-label="Trainer settings"><div class="v65hd"><b>'+esc(D.__n)+'</b><button type="button" data-v65a="ren" title="Rename">✎</button><span></span><button type="button" data-v65a="x" aria-label="Close">✕</button></div><div class="v65tb">'+[["sel","Selection"],["trn","Training"],["app","Appearance"]].map(([k,l])=>'<button type="button" data-v65t="'+k+'" class="'+(TAB===k?"on":"")+'">'+l+"</button>").join("")+'</div><div class="v65sb">'+body+'</div><div class="v65ft"><button type="button" class="pri" data-v65a="ok">✓ Update</button><button type="button" data-v65a="x">Cancel ✕</button></div></div>';
@@ -9831,4 +9842,4 @@ function fill(){const V=window.__v8;if(!V||!V.SETS8||typeof LIB==="undefined")re
  return true}
 let n=0;const iv=setInterval(()=>{n++;let ok=false;try{ok=fill()}catch(e){}if(ok||n>40)clearInterval(iv)},400);
 })();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v66</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v67</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
