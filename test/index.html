@@ -1631,9 +1631,9 @@ function refresh(){try{const e=$("sm-net");if(e)e.innerHTML=net3(dispState());co
 const o3=window.sc3d;window.sc3d=function(sc){if(SCs.on&&U().live!==0&&SCs.S){const e=$("sc3d");if(e){e.innerHTML=net3(dispState());return}}return o3(sc)};
 function onMove(m){try{const now=performance.now();if(typeof curSc==="string"&&curSc!==SCs.esc){SCs.esc=curSc;try{SCs.E=new Map();for(const seq of R24){const k=key(run(mapSc59(curSc,seq)));if(!SCs.E.has(k))SCs.E.set(k,seq)}}catch(e){SCs.E=null}}
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
-if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(typeof startRun==="function")startRun(now)}
-else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S))done(now)}
-else{const k59=SCs.E&&key(SCs.S);if(SCs.E&&SCs.E.has(k59)){SCs.G=SCs.E.get(k59);SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
+if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
+else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
+else{const k59=SCs.E&&key(SCs.S);if(SCs.E&&SCs.E.has(k59)){SCs.G=SCs.E.get(k59);SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
 function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;{const x59=SCs.G?mapSc59(l.sc,SCs.G):l.sc;if(x59!==l.sc)l.scx=x59}try{an=analyze(l.scx||l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
 const m=U().autoan||"sheet",trn59=(()=>{try{const o=document.getElementById("v45t");return !!(o&&o.classList.contains("on"))||(typeof isTr==="function"&&isTr())}catch(e){return false}})();if(trn59){}else if(m==="sheet"&&an)setTimeout(()=>{report(an,"Solve analysis");try{window.__v59side&&window.__v59side()}catch(e){}},700);else if(m==="toast"&&an&&!an.fail)toast(`\uD83E\uDDE0 ${an.tot} moves \u00b7 OLL ${an.oll?an.oll[0].n:"skip"} \u00b7 PLL ${an.pll?an.pll.n:"skip"} \u2013 Options \u203A Analyze last solve`)}
@@ -7723,10 +7723,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   const ls=$("v50ls"),l0=document.querySelector("#v28line .v28ls");if(ls){const h=l0&&l0.textContent.trim()?l0.innerHTML:"";if(ls.innerHTML!==h)ls.innerHTML=h;ls.style.visibility=h?"":"hidden"}}
  /* U four times: reset the view. D four times: the cube is solved (not during a solve) */
  function gestures(){const a=window.__sc,hs=a.SCs.hist;if(hs.length<SM.hl)SM.hl=0;const now=Date.now();while(SM.hl<hs.length){SM.mv.push([hs[SM.hl],now]);SM.hl++}SM.mv=SM.mv.filter(m=>now-m[1]<3000).slice(-4);
-  if(SM.mv.length===4&&a.SCs.ph!=="solving"){const f=SM.mv[0][0];if(SM.mv.every(m=>m[0]===f)&&/^[UD]'?$/.test(f)){SM.mv=[];if(f[0]==="U"){SM.flip=0;fire("v33","rv");try{toast("View reset")}catch(e){}}else{fire("v4b","solved")}}}}
+  if(false&&SM.mv.length===4&&a.SCs.ph!=="solving"){const f=SM.mv[0][0];if(SM.mv.every(m=>m[0]===f)&&/^[UD]'?$/.test(f)){SM.mv=[];if(f[0]==="U"){SM.flip=0;fire("v33","rv");try{toast("View reset")}catch(e){}}else{fire("v4b","solved")}}}}
  function active(){const v=$("v-timer");return !!(pref()&&typeof g25live==="function"&&g25live()&&v&&v.classList.contains("on")&&!document.body.classList.contains("v30e"))}
  function frame(){SM.loop=0;if(!SM.on)return;const a=window.__sc;try{SM.fc=(SM.fc||0)+1;const hl=(a.SCs.hist||[]).length,slow=SM.fc%6===0||hl!==SM.hl59;SM.hl59=hl;if(slow){gestures();scramble();mirror()}
-   const cv=$("v50cv");if(cv&&a.SCs.S){const DS=a.dispState?a.dispState():a.SCs.S;let sig="";for(const s of DS)sig+=s.p.join()+s.n.join();if(SM.dirty||sig!==SM.v.sig||SM.v.an||g25.mv){SM.dirty=0;draw(cv,DS,SM.v,{flip:SM.flip,tilt:12,k:6.4})}}
+   const cv=$("v50cv");if(cv&&a.SCs.S){const DS=a.dispState?a.dispState():a.SCs.S;let sig="";for(const s of DS)sig+=s.p.join()+s.n.join();const cz59=Math.max(.45,Math.min(1.6,+(localStorage.getItem("v59_cz")||.8)||.8));sig+="|"+cz59;if(SM.dirty||sig!==SM.v.sig||SM.v.an||g25.mv){SM.dirty=0;draw(cv,DS,SM.v,{flip:SM.flip,tilt:12,k:6.4/cz59})}}
    if(SM.fc%12===1){const top=$("cl-top");if(top){const b=Math.round(top.getBoundingClientRect().bottom+6);if(b!==SM.t59){SM.t59=b;document.body.style.setProperty("--v50top",b+"px")}}
    const hn=$("v50hint");if(hn){const r=Math.round(hn.getBoundingClientRect().bottom);if(r!==SM.c59){SM.c59=r;document.body.style.setProperty("--v50caty",r+"px")}}const ct=$("v45cat");document.body.classList.toggle("v50cat",!!(ct&&ct.classList.contains("on")))}}catch(e){}
   SM.loop=requestAnimationFrame(frame)}
@@ -8337,7 +8337,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-v45fun]");
 /* the same option, always visible on the Smart cube screen (also before a cube is connected) */
 function sheetBox(){const sh=$("sheet");if(!sh||$("v49fun"))return;const h=sh.querySelector("h3");if(!h||!/^Smart cube/.test(h.textContent))return;const f=F();
  const at=$("v26bt")||h;at.insertAdjacentHTML("afterend",`<div id="v49fun" class="v25box"><div class="v25h"><b>🎉 Fun</b><small>Just for fun while you solve</small></div>
- <div class="cl-s2" style="display:block"><div><b>Solve buddy</b><small>A buddy holds a copy of your smart cube and turns the same layers you turn, then cheers when you finish the solve.</small></div>${budChips()}</div>
+ <div class="cl-s2" style="display:block"><div><b>Solve buddy</b><small>A buddy holds a copy of your smart cube and turns the same layers you turn, then cheers when you finish the solve.</small></div>${budChips()}${window.__v59budUI?window.__v59budUI():""}</div>
  <div class="cl-pre"><button data-v49="pv">▶ Preview your buddy</button></div></div>`)}
 new MutationObserver(()=>{try{sheetBox()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v49="pv"]');if(!b)return;e.preventDefault();e.stopPropagation();try{closeSheet()}catch(x){const sh=$("sheet");if(sh)sh.classList.remove("on")}state="idle";pv=Date.now()+350;plan=null},true);
@@ -9208,6 +9208,28 @@ html body #sheet.v59side h3{font-size:16px!important;margin:4px 0 6px!important}
 body.run #v59case{opacity:.25}
 @media (max-width:700px){#v59case{top:auto;bottom:86px;transform:none;left:8px;width:96px;padding:6px}#v59case b{font-size:12px}#v59case .pic svg{max-height:76px}}
 .v59fb{cursor:pointer;text-align:center}
+/* smart cube view: no U4/D4 hint, widgets stay visible */
+html body #v50hint{visibility:hidden!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+html body.v50on .v9w1{visibility:visible!important}
+html body.v50on.v30c .v9w1[data-v30]{z-index:21!important}
+.v59cz{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;z-index:2}.v50cw{position:relative}
+.v59cz button{width:30px;height:30px;border-radius:9px;border:1px solid #ffffff22;background:#ffffff12;color:var(--tx,#fff);font:700 17px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.v59cz button:hover{background:#ffffff22}
+/* case card: movable, hidden solution, timer switch */
+#v59case{pointer-events:auto!important;width:170px}
+#v59case .v59ch{display:flex;align-items:center;gap:6px;justify-content:center;cursor:grab;touch-action:none;user-select:none;margin:-4px -4px 2px;padding:3px;border-radius:8px}
+#v59case .v59ch:hover{background:#ffffff10}#v59case .v59ch i{font-style:normal;opacity:.5}
+#v59case .v59sol{margin-top:6px}#v59case code{display:block;margin-top:5px;font:600 12.5px/1.45 ui-monospace,Menlo,monospace;white-space:normal;word-break:break-word}
+#v59case button{border:1px solid #ffffff1c;background:#ffffff10;color:inherit;border-radius:9px;padding:5px 8px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#v59case button:hover{background:#ffffff20}#v59case button.off{background:color-mix(in srgb,var(--ac,#7c6cff) 35%,transparent)}
+#v59case .v59cb{display:flex;gap:5px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+body.v59toff #tm{opacity:.18}
+@media (max-width:700px){#v59case{width:128px}#v59case button{padding:4px 6px;font-size:11px}}
+/* me buddy controls */
+.v59sw{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}.v59sw span{font-size:12px;opacity:.75;width:52px}
+.v59sw button{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff33;cursor:pointer;padding:0}.v59sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac,#7c6cff)}
+html body #v59case{z-index:26;top:calc(var(--v50top,60px) + 14px);transform:none}
+@media (max-width:700px){html body #v59case{top:auto;bottom:86px}}
 </style><script id="v59js">(()=>{
 const $=id=>document.getElementById(id);
 const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
@@ -9293,28 +9315,68 @@ document.addEventListener("keydown",e=>{if(SD.on&&(e.code==="Space"||e.key==="Es
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v59x]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.v59x==="x")close();else{const sh=$("sheet"),bg=$("sbg");if(sh)sh.classList.remove("v59side");SD.on=0;if(bg)bg.classList.add("on");const h=sh&&sh.querySelector(".v59sh");if(h)h.remove()}},true);
 try{const o=window.openSheet;if(typeof o==="function"&&!o.__v59){const f=function(){const sh=$("sheet");if(sh){sh.classList.remove("v59side");const h=sh.querySelector(".v59sh");if(h)h.remove()}SD.on=0;return o.apply(this,arguments)};f.__v59=1;window.openSheet=f}}catch(e){}
 
-/* ---- trainer drills on the timer (F2L, OLL, PLL): show which case this scramble gives, on the side ---- */
-setInterval(()=>{let on=false,n="",svg="";try{if(typeof isTr==="function"&&isTr()&&typeof cur!=="undefined"&&cur&&cur.n&&["f2l","oll","pll"].includes(mode)){on=true;n=cur.n;svg=cur.svg||""}}catch(e){}
- let c=$("v59case");if(!on||localStorage.getItem("v59_case")==="0"){if(c)c.remove();return}
- if(!c){c=document.createElement("div");c.id="v59case";document.body.appendChild(c)}
- if(c.dataset.k!==n){c.dataset.k=n;c.innerHTML='<small>This scramble gives</small><b></b><div class="pic"></div>';c.querySelector("b").textContent=n;c.querySelector(".pic").innerHTML=svg}},400);
+/* ---- trainer drills on the timer (F2L, OLL, PLL): case card you can move, hidden solution, timer on/off, next case ---- */
+const CP="cyx_v59_casepos",toffOn=()=>localStorage.getItem("v59_toff")==="1";
+function drillOn(){try{return typeof isTr==="function"&&isTr()&&typeof cur!=="undefined"&&!!cur&&!!cur.n&&["f2l","oll","pll"].includes(mode)}catch(e){return false}}
+window.__v59toff=()=>{try{return toffOn()&&typeof isTr==="function"&&isTr()}catch(e){return false}};
+function placeCard(){const c=$("v59case");if(!c)return;let p=null;try{p=JSON.parse(localStorage.getItem(CP)||"null")}catch(e){}
+ if(p&&p.x!=null){c.style.left=Math.round(Math.max(0,Math.min(innerWidth-c.offsetWidth,p.x*innerWidth)))+"px";c.style.top=Math.round(Math.max(0,Math.min(innerHeight-60,p.y*innerHeight)))+"px";c.style.transform="none";c.style.bottom="auto"}else{c.style.left=c.style.top=c.style.transform=c.style.bottom=""}}
+function card(){const on=drillOn();document.body.classList.toggle("v59toff",on&&toffOn());let c=$("v59case");if(!on||localStorage.getItem("v59_case")==="0"){if(c)c.remove();return}
+ if(!c){c=document.createElement("div");c.id="v59case";c.innerHTML='<div class="v59ch" title="Drag to move · double-click to put back"><i>⠿</i><small>This scramble gives</small></div><b></b><div class="pic"></div><div class="v59sol"><button type="button" data-v59c2="sol">Show solution</button><code hidden></code></div><div class="v59cb"><button type="button" data-v59c2="tmr"></button><button type="button" data-v59c2="next">Next ›</button></div>';document.body.appendChild(c);placeCard()}
+ const k=cur.n+"|"+cur.a;if(c.dataset.k!==k){c.dataset.k=k;c.querySelector("b").textContent=cur.n;c.querySelector(".pic").innerHTML=cur.svg||"";const cd=c.querySelector("code");cd.textContent=cur.a||"";cd.hidden=true;c.querySelector('[data-v59c2=sol]').textContent="Show solution"}
+ const tb=c.querySelector('[data-v59c2=tmr]'),tt=toffOn()?"⏱ Timer off":"⏱ Timer on";if(tb.textContent!==tt){tb.textContent=tt;tb.classList.toggle("off",toffOn())}}
+setInterval(card,300);addEventListener("resize",placeCard);
+const nxt=()=>{try{nextScr()}catch(e){}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v59c2]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.v59c2;
+ if(a==="sol"){const cd=$("v59case").querySelector("code");cd.hidden=!cd.hidden;b.textContent=cd.hidden?"Show solution":"Hide solution"}
+ else if(a==="tmr"){localStorage.setItem("v59_toff",toffOn()?"0":"1");card();try{toast(toffOn()?"Timer off: Space, → or solving the case goes to the next case":"Timer on")}catch(x){}}
+ else if(a==="next")nxt()},true);
+let cdg=null;
+window.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("#v59case .v59ch");if(!h)return;e.preventDefault();e.stopPropagation();const c=$("v59case"),r=c.getBoundingClientRect();cdg={x0:e.clientX,y0:e.clientY,l:r.left,t:r.top};try{h.setPointerCapture(e.pointerId)}catch(x){}},true);
+window.addEventListener("pointermove",e=>{if(!cdg)return;const c=$("v59case");if(!c)return;const x=cdg.l+e.clientX-cdg.x0,y=cdg.t+e.clientY-cdg.y0;localStorage.setItem(CP,JSON.stringify({x:x/innerWidth,y:y/innerHeight}));placeCard()},true);
+window.addEventListener("pointerup",()=>{cdg=null},true);
+document.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("#v59case .v59ch")){localStorage.removeItem(CP);placeCard()}},true);
+const typing=t=>t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName||""));
+const kd=e=>{if(!drillOn()||typing(e.target))return;if(e.code==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nxt();return}
+ if(e.code==="Space"&&toffOn()){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&e.type==="keydown")nxt()}};
+window.addEventListener("keydown",kd,true);window.addEventListener("keyup",e=>{if(drillOn()&&toffOn()&&e.code==="Space"&&!typing(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
+["pointerdown","mousedown","touchstart","touchend","mouseup","pointerup"].forEach(n=>window.addEventListener(n,e=>{if(!drillOn()||!toffOn())return;const t=e.target;if(!t||!t.closest||t.closest("button,a,input,select,textarea,label,[role=button],#v59case,.v9w1,#sheet,#sbg,#cz30,#cl-top,#v33bt,#v50sm button,#drawer,#v45t,#v9ov"))return;if(t.closest("#v-timer,#v50sm"))e.stopImmediatePropagation()},true));
 
-/* ---- "Me" buddy: a body and hands that solve, with your own picture as the head ---- */
-const FK="cyx_v59_face",face=()=>{try{return localStorage.getItem(FK)||""}catch(e){return""}};
-window.__v59meSVG=()=>{const img=face(),sk="#e9b892",ln="#7a4a32";
+/* ---- "Me" buddy: body and hands that solve, your own picture as the head; pick the clothes and skin colour ---- */
+const FK="cyx_v59_face",OK="cyx_v59_outfit",SK="cyx_v59_skin",face=()=>{try{return localStorage.getItem(FK)||""}catch(e){return""}};
+const OUTF=["#23252d","#0f0f12","#eceff4","#b3262d","#1f6f43","#6b3fa0","#c9761f","#3d5a99","#d4a017","#e86aa6","#2bb3a3","#7a5230"],SKIN=["#f6d5bd","#e9b892","#c68e64","#9a6440","#5e3b25"];
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c+(a>0?(255-c)*a:c*a))));return"#"+[f(n>>16),f((n>>8)&255),f(n&255)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+window.__v59meSVG=()=>{const img=face(),oc=localStorage.getItem(OK)||OUTF[0],sk=localStorage.getItem(SK)||SKIN[1],ln=shade(sk,-.45),hi=shade(oc,.22),lo=shade(oc,-.3),tr=shade(oc,.55);
  const hand=(c,x)=>`<g class="pw ${c}"><ellipse cx="${x}" cy="98" rx="13" ry="11.5" fill="${sk}" stroke="${ln}" stroke-width="1.5"/><path d="M${x-8} 92q2-6 6-5M${x-2} 90q2-6 6-4M${x+4} 91q3-5 6-2" stroke="${ln}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
- return `<svg viewBox="0 0 210 180"><defs><clipPath id="v59fc"><circle cx="105" cy="44" r="33"/></clipPath><linearGradient id="v59hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5d96"/><stop offset="1" stop-color="#232c4d"/></linearGradient></defs><g class="all">
- <path d="M38 180c2-42 28-68 67-68s65 26 67 68z" fill="url(#v59hd)" stroke="#14151a" stroke-width="2"/><path d="M86 114l19 17 19-17" fill="none" stroke="#c9d2f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ return `<svg viewBox="0 0 210 180"><defs><clipPath id="v59fc"><circle cx="105" cy="44" r="33"/></clipPath><linearGradient id="v59hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs><g class="all">
+ <path d="M38 180c2-42 28-68 67-68s65 26 67 68z" fill="url(#v59hd)" stroke="#14151a" stroke-width="2"/><path d="M86 114l19 17 19-17" fill="none" stroke="${tr}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
  <rect x="96" y="70" width="18" height="18" rx="6" fill="${sk}"/>
  <path d="M50 158C48 132 58 112 74 100M160 158c2-26-8-46-24-58" stroke="url(#v59hd)" stroke-width="21" stroke-linecap="round" fill="none"/>
- <g class="head"><circle cx="105" cy="44" r="36" fill="#2a3150" stroke="#ffffff" stroke-width="3"/>${img?`<image class="v59face" href="${img}" x="72" y="11" width="66" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#v59fc)"/>`:`<circle cx="105" cy="44" r="30" fill="none" stroke="#ffffff88" stroke-width="2" stroke-dasharray="5 5"/><text x="105" y="53" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" opacity=".85">+</text>`}<text class="yay" x="105" y="2" text-anchor="middle">Nice solve!</text></g>
+ <g class="head"><circle cx="105" cy="44" r="36" fill="${lo}" stroke="#ffffff" stroke-width="3"/>${img?`<image class="v59face" href="${img}" x="72" y="11" width="66" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#v59fc)"/>`:`<circle cx="105" cy="44" r="30" fill="none" stroke="#ffffff88" stroke-width="2" stroke-dasharray="5 5"/><text x="105" y="53" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" opacity=".85">+</text>`}<text class="yay" x="105" y="2" text-anchor="middle">Nice solve!</text></g>
  ${hand("pwl",76)}${hand("pwr",134)}</g></svg>`};
-setInterval(()=>{const c=$("v45cat");if(!c||c.dataset.k!=="me")return;const im=c.querySelector("image.v59face"),f=face();if(f&&(!im||im.getAttribute("href")!==f)){const h=c.querySelector("svg .head");if(h){h.innerHTML=window.__v59meSVG().match(/<g class="head">([\s\S]*?)<\/g>\s*<g class="pw/)[1]}}},800);
-const oldUI=window.__v59budUI;window.__v59budUI=()=>`<div class="v59bu"><b>Your own buddy</b><small>A body and hands that solve with you, and your picture as the head.</small><label class="chip v59fb">📷 ${face()?"Change my picture":"Choose my picture"}<input type="file" accept="image/*" id="v59face" hidden></label></div>`+(oldUI?oldUI():"");
+const redrawMe=()=>{const c=$("v45cat");if(c&&c.dataset.k==="me")c.dataset.k="re"};
+let fin=null;const pick=()=>{if(!fin){fin=document.createElement("input");fin.type="file";fin.accept="image/*";fin.id="v59face";fin.hidden=true;document.body.appendChild(fin)}fin.value="";fin.click()};
+const oldUI=window.__v59budUI;
+window.__v59budUI=()=>{const oc=localStorage.getItem(OK)||OUTF[0],sk=localStorage.getItem(SK)||SKIN[1];return `<div class="v59bu v59me"><b>🙂 Me (my picture)</b><small>A body and hands that solve with you, with your picture as the head.</small>
+ <button type="button" class="chip v59fb" data-v59m="pic">📷 ${face()?"Change my picture":"Choose my picture"}</button>${face()?`<button type="button" class="chip" data-v59m="rm">Remove picture</button>`:""}
+ <div class="v59sw"><span>Clothes</span>${OUTF.map(c=>`<button type="button" data-v59m="o" data-c="${c}" class="${c===oc?"on":""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div>
+ <div class="v59sw"><span>Skin</span>${SKIN.map(c=>`<button type="button" data-v59m="s" data-c="${c}" class="${c===sk?"on":""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div></div>`+(oldUI?oldUI():"")};
+const setMe=()=>{const f=JSON.parse(localStorage.getItem("v45_fun")||"{}");f.cat=1;f.b="me";localStorage.setItem("v45_fun",JSON.stringify(f));document.querySelectorAll(".v52b button").forEach(x=>x.classList.toggle("on",x.dataset.v52b==="me"))};
+const refreshUI=()=>{document.querySelectorAll(".v59me").forEach(el=>{const d=document.createElement("div");d.innerHTML=window.__v59budUI();el.replaceWith(d.firstElementChild)});document.querySelectorAll(".v59me+.v59bu+.v59bu").forEach(x=>x.remove())};
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v59m],[data-v52b=me]");if(!b)return;
+ if(b.dataset.v52b==="me"){if(!face())pick();return}
+ e.preventDefault();e.stopPropagation();const a=b.dataset.v59m;
+ if(a==="pic")pick();else if(a==="rm"){localStorage.removeItem(FK);redrawMe();refreshUI()}
+ else{localStorage.setItem(a==="o"?OK:SK,b.dataset.c);b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));setMe();redrawMe()}},true);
 document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="v59face"||!t.files||!t.files[0])return;const f=t.files[0],u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{try{const S=192,cv=document.createElement("canvas");cv.width=cv.height=S;const x=cv.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);
-  localStorage.setItem(FK,cv.toDataURL("image/jpeg",.86));const fn=JSON.parse(localStorage.getItem("v45_fun")||"{}");fn.cat=1;fn.b="me";localStorage.setItem("v45_fun",JSON.stringify(fn));
-  document.querySelectorAll(".v52b button").forEach(x=>x.classList.toggle("on",x.dataset.v52b==="me"));try{toast("Your picture is the buddy's head now")}catch(x){}}catch(err){try{toast("Could not use that picture")}catch(x){}}URL.revokeObjectURL(u)};
+  localStorage.setItem(FK,cv.toDataURL("image/jpeg",.86));setMe();redrawMe();refreshUI();try{toast("Your picture is the buddy's head now")}catch(x){}}catch(err){try{toast("Could not use that picture")}catch(x){}}URL.revokeObjectURL(u)};
  im.onerror=()=>{try{toast("Could not open that picture")}catch(x){}};im.src=u},true);
+
+/* ---- live smart-cube view: make the cube smaller or bigger ---- */
+const czG=()=>Math.max(.45,Math.min(1.6,+(localStorage.getItem("v59_cz")||.8)||.8)),czS=v=>{localStorage.setItem("v59_cz",String(+Math.max(.45,Math.min(1.6,v)).toFixed(2)));const s=window.__sm50;if(s)s.dirty=1};
+setInterval(()=>{const w=document.querySelector("#v50sm .v50cw");if(w&&!w.querySelector(".v59cz")){const d=document.createElement("div");d.className="v59cz";d.innerHTML='<button type="button" data-v59z="-" title="Smaller cube">−</button><button type="button" data-v59z="+" title="Bigger cube">+</button>';w.appendChild(d)}},700);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v59z]");if(!b)return;e.preventDefault();e.stopPropagation();czS(czG()*(b.dataset.v59z==="+"?1.12:1/1.12))},true);
+window.addEventListener("wheel",e=>{if(!(e.target&&e.target.id==="v50cv"))return;e.preventDefault();czS(czG()*(e.deltaY<0?1.06:1/1.06))},{passive:false,capture:true});
 })();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v60</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v61</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
