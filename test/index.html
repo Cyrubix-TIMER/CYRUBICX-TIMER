@@ -990,7 +990,7 @@ async function connectGan(){try{if(!navigator.bluetooth)return toast("This brows
    if(cfg.ins&&!inspT&&view==="timer"&&!(window.__v58block&&window.__v58block()))inspGo()}
   else if(s===3){if(st!=="run")startRun(performance.now())}
   else if(s===4){const ms=u[4]*60000+u[5]*1000+(u[6]|u[7]<<8);if(st!=="run")startRun(performance.now());finishRun(ms)}
-  else if(s===5){if(st!=="run"&&!inspT&&tm)tm.className=""}});
+  else if(s===5){if(st!=="run"&&!inspT&&tm){tm.className="";tm.innerHTML=fh(0)}}});
  await ch.startNotifications();
  setExt({name:dev.name||"GAN timer",stop:()=>{try{dev.gatt.disconnect()}catch(e){}}});
  dev.addEventListener("gattserverdisconnected",()=>{setExt(null);toast("GAN timer disconnected")});
@@ -1451,7 +1451,7 @@ const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const AC=Object.keys(ACCS).map(k=>[k,k]),FT=Object.keys(FONTS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]);
 const ST=[["Global","sound","Sound when a solve finishes","b",0,"u"],["Global","vib","Vibrate when a solve finishes","b",0,"u","Phones only"],["Global","conf","Confetti on a new personal best","b",1,"u"],["Global","fx","Animated background shapes","b",1,"u"],["Global","card","Card style","s",[["glass","Glass"],["solid","Solid"],["outline","Outline"]],"glass","u"],["Global","@v9l","Style Lab: themes, backgrounds, line styles, stream","a","Open"],["Global","@themes","Theme and colours","a","Browse"],["Global","theme","Light or dark mode","s",[["dark","Dark"],["light","Light"]],"dark","c"],["Global","@name","Profile name","a","Change"],["Global","@lang","Language","i","English only for now"],
 ["Display","@lay","Timer layout","a","Choose"],["Display","@themes","Theme and colours","a","Browse"],["Display","@v9l","Style Lab: themes, backgrounds, line styles, stream","a","Open"],["Display","@bg","Background (animated, photo, video)","a","Choose"],["Display","font","Timer font","s",FT,"mono","c"],["Display","tsize","Timer size","r",[.6,1.4,.1],1,"c"],["Display","tcol","Timer colour","k","#f4f6ff","","u"],["Display","rcol","Ready colour (when you hold)","k","#34d399","","u"],
-["Timer","ins","15-second inspection","b",0,"c"],["Timer","hold","Hold to start","s",[[0,"Instant"],[300,"0.3 s"],[550,"0.55 s"],[800,"0.8 s"]],300,"c"],["Timer","dec","Show decimals","b",1,"c"],["Timer","upd","While solving show","s",[["real","Running time"],["sec","Seconds only"],["hide","Nothing"]],"real","u"],["Timer","hint","Show the hint line","b",1,"u"],["Timer","split","Phase splits","s",[[0,"Off"],[2,"2 phases"],[3,"3 phases"]],0,"c"],["Timer","@v9o","Pro timer options (format, stats, scramble, phone)","a","Open"],
+["Timer","ins","15-second inspection","b",0,"c"],["Timer","hold","Hold to start","s",[[0,"Instant"],[300,"0.3 s"],[550,"0.55 s"],[800,"0.8 s"]],300,"c"],["Timer","dec","Show decimals","b",1,"c"],["Timer","upd","While solving show","s",[["real","Running time"],["sec","Seconds only"],["hide","Nothing"]],"real","u"],["Timer","hint","Show the hint line","b",1,"u"],["Timer","zen","Hide everything while solving","b",0,"u"],["Timer","split","Phase splits","s",[[0,"Off"],[2,"2 phases"],[3,"3 phases"]],0,"c"],["Timer","@v9o","Pro timer options (format, stats, scramble, phone)","a","Open"],
 ["Scramble","scr","Show scramble text","b",1,"u"],["Scramble","img","Show scramble image (2D)","b",1,"u"],["Scramble","scrz","Scramble text size","r",[.8,1.8,.1],1,"u"],["Scramble","imgz","Scramble image size","r",[.6,1.6,.1],1,"u"],["Scramble","@gen","Scramble generator","a","Open"],
 ["Stats","@pre","","p"],["Stats","boxes","Stat boxes (Ao5, Ao12, Best, Mean)","b",1,"u"],["Stats","goal","Solve-goal bar","b",1,"u"],["Stats","@goaln","Daily solve goal","a","Change"],["Stats","last","Last-solve line","b",1,"u"],["Stats","btns","OK / +2 / DNF buttons","b",1,"u"],["Stats","panels","Statistics, time list and graph","b",0,"u"],["Stats","stats","Classic stats table","b",0,"u"],["Stats","recent","Recent solve chips","b",0,"u"],
 ["Bluetooth","@inp","Input method","a","Choose"],["Bluetooth","autoan","Solve analysis after a smart-cube solve","s",[["sheet","Open automatically"],["toast","Show a notification"],["off","Off"]],"sheet","u"],["Bluetooth","autocoach","AI Coach review","s",[["off","Off"],["bt","After solves from a connected device"],["all","After every solve"]],"bt","u"],["Bluetooth","@smart","Smart cube: connect, align, live view","a","Open"],["Bluetooth","@comp","Competition practice","a","Open"],
@@ -1462,7 +1462,7 @@ const DEF={};ST.forEach(s=>{const t=s[3];if(t==="b"&&s[5]==="u")DEF[s[1]]=s[4];e
 DEF.autocoach="bt";DEF.focus=0;
 const gu=k=>U[k]!==undefined?U[k]:DEF[k];
 function dyn(){let e=$("cl-dyn");if(!e){e=document.createElement("style");e.id="cl-dyn";document.head.appendChild(e)}e.textContent=(U.tcol?`#tm{color:${U.tcol}!important}`:"")+(U.rcol?`#tm.rd{color:${U.rcol}!important}`:"")}
-function applyU(){const b=document.body;["scr","img","boxes","panels","stats","recent","goal","last","btns","hint"].forEach(k=>b.classList.toggle("hx-"+k,!gu(k)));b.classList.toggle("fx-off",!gu("fx"));b.dataset.card=gu("card");b.classList.toggle("u-sec",gu("upd")==="sec");b.classList.toggle("u-hide",gu("upd")==="hide");b.classList.toggle("focus",!!gu("focus"));
+function applyU(){const b=document.body;["scr","img","boxes","panels","stats","recent","goal","last","btns","hint"].forEach(k=>b.classList.toggle("hx-"+k,!gu(k)));b.classList.toggle("fx-off",!gu("fx"));b.dataset.card=gu("card");b.classList.toggle("u-sec",gu("upd")==="sec");b.classList.toggle("u-hide",gu("upd")==="hide");b.classList.toggle("focus",!!gu("focus"));b.classList.toggle("v83zon",!!gu("zen"));
 const r=document.documentElement.style;r.setProperty("--scrz",gu("scrz"));r.setProperty("--imgz",gu("imgz"));window.clNoConf=!gu("conf");dyn()}
 const saveU=()=>{try{localStorage.setItem("cl_ui",JSON.stringify(U))}catch(e){}};
 /* ---------- 2D scramble net ---------- */
@@ -1969,7 +1969,7 @@ const setSkin=n=>{document.body.dataset.skin=n;Sv("cl5_skin",n)};setSkin(L("cl5_
 const skinSheet=()=>openSheet(`<h3>Interface style</h3><div class="c5lay" style="grid-template-columns:1fr">${SK.map(k=>`<button data-c5="skin" data-n="${k[0]}"><b>${k[1]}${document.body.dataset.skin===k[0]?" ✓":""}</b><small>${k[2]}</small></button>`).join("")}</div>`);
 /* ===== v5: settings studio, nav, quick layouts, new trainers ===== */
 const FACES="UDRLFB",rnd=n=>Math.random()*n|0;
-const DS={font:"Font used for the big time",tsize:"Size of the big time only",tcol:"Colour of the time",rcol:"Colour when you hold the timer",ins:"15-second countdown before you start",hold:"How long to hold before it turns green",dec:"Show hundredths of a second",upd:"What the timer shows while you solve",hint:"Small hint line under the timer",split:"Tap during a solve to mark phases",scr:"Scramble text above the timer",img:"2D scramble picture",scrz:"Scramble text size",imgz:"Scramble picture size",boxes:"Ao5, Ao12, Best and Mean boxes",goal:"Daily solve-goal progress bar",last:"Line showing your last solve",btns:"OK, +2 and DNF buttons",panels:"Statistics, time list and graph below the timer",stats:"Classic stats table",recent:"Row of recent solve chips",autoan:"What happens after a smart-cube solve",autocoach:"When the AI coach comments"};
+const DS={font:"Font used for the big time",tsize:"Size of the big time only",tcol:"Colour of the time",rcol:"Colour when you hold the timer",ins:"15-second countdown before you start",hold:"How long to hold before it turns green",dec:"Show hundredths of a second",upd:"What the timer shows while you solve",hint:"Small hint line under the timer",zen:"Only the background and the word Solving show until you stop. Normal cube only, not smart cube",split:"Tap during a solve to mark phases",scr:"Scramble text above the timer",img:"2D scramble picture",scrz:"Scramble text size",imgz:"Scramble picture size",boxes:"Ao5, Ao12, Best and Mean boxes",goal:"Daily solve-goal progress bar",last:"Line showing your last solve",btns:"OK, +2 and DNF buttons",panels:"Statistics, time list and graph below the timer",stats:"Classic stats table",recent:"Row of recent solve chips",autoan:"What happens after a smart-cube solve",autocoach:"When the AI coach comments"};
 const row=(t,d,c)=>`<div class="c5r"><div><b>${t}</b>${d?`<small>${d}</small>`:""}</div><div class="c5c">${c}</div></div>`;
 const R=k=>{const s=(window.__clST||[]).find(x=>x[1]===k);return s&&window.__clCtl?row(s[2],DS[k],__clCtl(s)):""};
 const Bt=(t,a)=>`<button class="chip" ${a}>${t}</button>`;
@@ -1986,7 +1986,7 @@ layout:()=>{const cl=window.clU?(clU().lay||"normal"):"normal";return sec("Quick
 +sec("On the timer page","Switch each item on or off",R("boxes")+R("goal")+R("last")+R("btns")+R("panels")+R("stats")+R("recent")+R("hint"))
 +sec("Scramble on screen","Text, picture and 3D cube",R("scr")+R("img")+R("scrz")+R("imgz")+row("3D scramble cube","Drag the picture to turn it",`<label class="cl-sw"><input type="checkbox" data-c5="t3" ${on3?"checked":""}><i></i></label>`))
 +sec("Widgets","Drag, resize, add or remove anything",row("Arrange on the timer","Drag and resize each item",Bt("Arrange…",'data-c5="edit"'))+row("Add or remove","Choose which widgets show",Bt("Widgets…",'data-c5="add"')))},
-timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("hold")+R("dec")+R("upd")+R("split"))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
+timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("hold")+R("dec")+R("upd")+R("zen")+R("split"))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
 scramble:()=>sec("Scrambles","Generate and look at scrambles",row("Scramble generator","Any puzzle",Bt("Open",'data-v3="t-gen"')))+sec("Scramble display","Text, picture and 3D cube live under Layout.",row("Go to display options","",Bt("Layout ›",'data-c5="pg" data-p="layout"'))),
 devices:()=>sec("Connect","Timers and smart cubes",row("Timer input and connections","Touch or keyboard, Bluetooth timer, smart cube, Stackmat and typing a time",Bt("Choose…",'data-cl="inp"')))+sec("After a solve","",R("autoan")+R("autocoach"))+sec("Practice","",row("Competition round","5 solves with inspection",Bt("Start",'data-v3="comp"'))+row("Daily challenge","Today's five scrambles",Bt("Open",'data-cl="daily"'))+row("Analyze last solve","Cross, F2L, OLL, PLL",Bt("Open",'data-c5="clast"'))),
 tools:()=>{const cd=(at,ic,t,d)=>`<button class="v9tk" ${at}><span>${ic}</span><b>${t}</b><small>${d}</small></button>`;return `<section class="c5s v9tp"><h4>Put tools on the timer page</h4><p>Every tool below can also sit on the timer page as a box. Widgets include time trend, distribution, daily stats, confirm time, metronome, statistics report and more.</p><button class="v9tw" data-v9d="arrange"><b>Add or arrange widgets</b><small>Pick what the left, right and under-timer boxes show</small></button></section>
@@ -9124,7 +9124,7 @@ const MACK="v56_mac";
 const macAll=()=>{try{const o=JSON.parse(localStorage.getItem(MACK)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
 const macGet=d=>{const a=macAll();let m=(d&&d.id&&a["id:"+d.id])||(d&&d.name&&a["n:"+d.name])||null;if(!m&&d&&/^(GAN|MG|AiCube)/i.test(d.name||"")){for(const k of["cubelab_mac","v78_mac"]){try{m=normMac(localStorage.getItem(k))}catch(e){}if(m)break}}return m||null};
 const macSet=(d,m)=>{if(!d||!m||!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(m))return;const a=macAll();if(d.id)a["id:"+d.id]=m.toUpperCase();if(d.name)a["n:"+d.name]=m.toUpperCase();try{localStorage.setItem(MACK,JSON.stringify(a))}catch(e){}};
-const normMac=v=>{const h=String(v||"").replace(/[^0-9a-f]/gi,"");return h.length===12?h.match(/../g).join(":").toUpperCase():null};
+const normMac=v=>{const mm=String(v||"").match(/([0-9a-f]{2}[:\-]){5}[0-9a-f]{2}/i);const h=(mm?mm[0]:String(v||"")).replace(/[^0-9a-f]/gi,"");return h.length===12?h.match(/../g).join(":").toUpperCase():null};
 /* the cube reports its real state: convert it to the app's picture (checked against the driver on random scrambles) */
 const OFF6={U:0,R:9,F:18,D:27,L:36,B:45},C2L=["U","D","F","B","R","L"],L2C={U:0,D:1,F:2,B:3,R:4,L:5},SOLVEDF="UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
 const fIdx=(p,n)=>{const[x,y,z]=p;if(n[1]===1)return OFF6.U+(z+1)*3+(x+1);if(n[0]===1)return OFF6.R+(1-y)*3+(1-z);if(n[2]===1)return OFF6.F+(1-y)*3+(x+1);if(n[1]===-1)return OFF6.D+(1-z)*3+(x+1);if(n[0]===-1)return OFF6.L+(1-y)*3+(z+1);return OFF6.B+(1-y)*3+(1-x)};
@@ -9142,13 +9142,13 @@ function resync(){const s=window.__sc;if(!s||!BT.cube||!BT.rep||!s.SCs.S)return;
 const cpBtn=t=>`<button type="button" class="v56cp" data-v56="cp" data-t="${esc5(t)}">Copy</button>`;
 function macHTML(){const g=BRAND(BT.proto)==="GAN"||/^(GAN|MG|AiCube)/i.test(BT.name||"");
  return `<div class="v56box v56mac"><b>One more step for ${esc5(BT.name||"your cube")}</b>
- <small>${g?"GAN cubes":"This cube"} need their Bluetooth address to read your moves. Chrome cannot see it by itself, so type it once. Cyrubix remembers it for next time.</small>
+ <small>${g?"GAN cubes":"This cube"} need their Bluetooth address to read your moves. Chrome cannot see it by itself, so paste it once. Cyrubix remembers it for next time.</small><div class="v83auto"><b>Or make it automatic (one time only)</b><small>Open <code>chrome://flags/#enable-experimental-web-platform-features</code> ${cpBtn("chrome://flags/#enable-experimental-web-platform-features")}, set it to <b>Enabled</b> and press <b>Relaunch</b>. After that Cyrubix finds the address by itself every time.</small></div>
  <ol><li>Open a new tab and go to <code>chrome://bluetooth-internals/#devices</code> ${cpBtn("chrome://bluetooth-internals/#devices")}<br><span class="mu">In Edge: <code>edge://bluetooth-internals/#devices</code></span></li>
  <li>Press <b>Start scan</b>, find <b>${esc5(BT.name||"your cube")}</b> in the list and copy its address</li><li>Paste it here and press Connect</li></ol>
- <input id="v56mi" class="cl-in" placeholder="AB:12:CD:34:EF:56" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+ <div class="v83in"><input id="v56mi" class="cl-in" placeholder="AB:12:CD:34:EF:56" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button type="button" class="v53b1" data-v83="paste">Paste</button></div>
  ${BT.macNote?`<small class="v78note">${esc5(BT.macNote)}</small>`:""}${BT.macErr?`<small class="v56bad">${esc5(BT.macErr)}</small>`:""}
  <div class="v53row"><button type="button" class="v53b1" data-v56="macok">Connect</button><button type="button" class="v53b2" data-v56="cancel">Cancel</button></div>
- <details><summary>Other ways to find it</summary><small>On a phone, the cube's own app (GAN Cube Station and others) can show the address in the cube's settings. Or open <code>chrome://flags/#enable-experimental-web-platform-features</code>, set it to Enabled and restart Chrome: then Cyrubix finds the address by itself.</small></details></div>`}
+ <details><summary>Other ways to find it</summary><small>On a phone, the cube's own app (GAN Cube Station and others) can show the address in the cube's settings.</small></details></div>`}
 function onHTML(){const b=BRAND(BT.proto);
  return `<div class="v56box v56on"><div class="v56row"><i class="v56dot"></i><div class="v56nm"><b>${esc5(BT.name||b)}</b><small>${esc5(b)} · connected<span id="v56b">${BT.bat!=null?" · battery "+BT.bat+"%":""}</span></small></div></div>
  <div class="v56live"><div><small>Moves</small><b id="v56n">${BT.n}</b></div><div><small>Last move</small><b id="v56l">${esc5(BT.last||"–")}</b></div></div>
@@ -9731,6 +9731,16 @@ body.v69se #v59case{z-index:21!important}
 /* v75: clean logo, no shadows */
 #v69hd .v69cube,.logo.v69lg .v69cube,.v69cube,.v69em svg,.v69wm.v74wm{filter:none!important}
 .v78note{display:block;margin:8px 0 2px;color:#7ee2a8;font-weight:600}
+/* v83: hide everything while solving */
+#v83zen{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;pointer-events:none}
+body.v83z #v83zen{display:flex}
+body.v83z>*:not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v83zen):not(script):not(style):not(link){opacity:0!important;transition:none!important}
+#v83zen span{font-weight:700;font-size:clamp(30px,7vw,72px);letter-spacing:.14em;opacity:.9;animation:v83p 2.4s ease-in-out infinite}
+#v83zen i{font-style:normal;animation:v83d 1.2s infinite}#v83zen i:nth-child(2){animation-delay:.2s}#v83zen i:nth-child(3){animation-delay:.4s}
+@keyframes v83d{0%,60%,100%{opacity:.15}30%{opacity:1}}@keyframes v83p{0%,100%{opacity:.75}50%{opacity:1}}
+/* v83: cube address box */
+.v83in{display:flex;gap:8px;align-items:stretch}.v83in .cl-in{flex:1;min-width:0}.v83in button{flex:none;padding:0 16px}
+.v83auto{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(126,226,168,.10);border:1px solid rgba(126,226,168,.35)}.v83auto>b{display:block;margin-bottom:4px}
 </style><script id="v65js">/* v65: gyro calibration, smart view taps, cube size on tap, smart cube settings order, picture never covered, floating edit button everywhere */
 (()=>{const $=id=>document.getElementById(id);const tst=m=>{try{toast(m)}catch(e){}};
 /* ---------- 1. gyroscope direction calibration (3 quarter turns find the exact axes of any cube) ---------- */
@@ -10325,4 +10335,16 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 /* v73: when the session changes, every widget and stat redraws right away */
 (()=>{let k0=null;setInterval(()=>{try{const k=(typeof key==="function"?key():"")+"|"+(typeof mode!=="undefined"?mode:"");if(k0!==null&&k!==k0){document.dispatchEvent(new CustomEvent("v9:data"));try{stats()}catch(e){}try{recent()}catch(e){}}k0=k}catch(e){}},300)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v82</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+/* v83: hide everything while solving (normal cube only; a smart cube keeps the normal view) */
+(()=>{const B=document.body;let z=document.getElementById("v83zen");if(!z){z=document.createElement("div");z.id="v83zen";z.setAttribute("aria-live","polite");z.innerHTML="<span>Solving<i>.</i><i>.</i><i>.</i></span>";B.appendChild(z)}
+ const smart=()=>{try{const s=window.__sc;return !!(s&&s.SCs&&s.SCs.on)}catch(e){return false}};
+ const upd=()=>{const want=B.classList.contains("run")&&B.classList.contains("v83zon")&&!smart();if(want===B.classList.contains("v83z"))return;
+  if(want){const c=getComputedStyle(B);z.style.color=c.color;z.style.fontFamily=c.fontFamily}B.classList.toggle("v83z",want)};
+ new MutationObserver(upd).observe(B,{attributes:true,attributeFilter:["class"]})})();
+/* v83: Paste button and pasting a whole line fill the cube address and connect */
+(()=>{const mac=v=>{const m=String(v||"").match(/([0-9a-f]{2}[:\-]){5}[0-9a-f]{2}/i),h=(m?m[0]:String(v||"")).replace(/[^0-9a-f]/gi,"");return h.length===12?h.match(/../g).join(":").toUpperCase():null};
+ const go=v=>{const i=document.getElementById("v56mi"),m=mac(v);if(!i)return;if(m){i.value=m;const b=document.querySelector('[data-v56="macok"]');if(b)setTimeout(()=>b.click(),150)}else{i.value=String(v||"").trim();i.focus()}};
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v83="paste"]');if(!b)return;e.preventDefault();
+  const i=document.getElementById("v56mi");(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(go).catch(()=>{if(i)i.focus();try{toast("Long-press the box (or press Ctrl+V) to paste the address")}catch(x){}})});
+ document.addEventListener("paste",e=>{const i=e.target;if(!i||i.id!=="v56mi")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!t)return;e.preventDefault();go(t)},true)})();
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v83</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
