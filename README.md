@@ -2,7 +2,7 @@
 
 A free speedcubing timer that runs in the browser: WCA scrambles, sessions and stats, 15-second inspection, trainers, Bluetooth smart cubes (GAN, MoYu, QiYi), themes and widgets. It works offline and can be installed like an app.
 
-Live site: https://cyrubix-timer.github.io/CYRUBICX-TIMER/
+Live site: https://cyrubix.com/
 
 ## How the site updates
 

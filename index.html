@@ -9805,7 +9805,7 @@ setInterval(()=>{document.querySelectorAll('[data-v8e="4x4 BLD"],[data-v8e="5x5 
  document.querySelectorAll('.tile[data-ev="4x4 BLD"],.tile[data-ev="5x5 BLD"]').forEach(e=>{const keep=/\bon\b|sel|cur/.test(e.className)||!/^0 solves/.test((e.querySelector("small")||{}).textContent||"0 solves");const d=keep?"":"none";if(e.style.display!==d)e.style.display=d})},400);
 })();
 /* v68: help when the cube does not show up in the Bluetooth list */
-(()=>{const LINK="https://cyrubix-timer.github.io/CYRUBICX-TIMER/";
+(()=>{const LINK="https://cyrubix.com/";
  const fileMode=location.protocol!=="https:"&&!/^(localhost|127\.)/.test(location.hostname);
  setInterval(()=>{const c=document.querySelector('#sheet.on [data-v4b="conn"]');if(!c||document.getElementById("v68bth"))return;const d=document.createElement("details");d.id="v68bth";
   d.innerHTML=(fileMode?'<p class="v68w">⚠️ Bluetooth only works when you open the app from its website link, not from a downloaded file. Open <b>'+(location.pathname.indexOf("/test")>=0?LINK+"test/":LINK)+'</b></p>':"")+'<summary>Cube not in the list?</summary><ol><li>Wake the cube up: turn any face a few times.</li><li>Close every other app or tab that uses the cube (the GAN / MoYu app, another Cyrubix tab). A cube can only be connected to one at a time.</li><li>Android: turn on <b>Location</b> and allow <b>Nearby devices</b> for your browser (Settings › Apps › your browser › Permissions).</li><li>Use Chrome or Edge. iPhone browsers cannot use Bluetooth.</li><li>Still nothing? Turn the phone\'s Bluetooth off and on, then try again.</li></ol>';
