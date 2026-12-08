@@ -7632,7 +7632,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    const BODY=lin("#141519"),I3=[[1,0,0],[0,1,0],[0,0,1]];
    const one=(g,M,col,rough,ao)=>{gl.uniformMatrix4fv(U.uM,false,M);gl.uniform3fv(U.uCol,col);gl.uniform1f(U.uRough,rough);gl.uniform1f(U.uAO,ao);gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0)};
    cv.addEventListener("webglcontextlost",e=>{e.preventDefault();const n=cv.cloneNode();n.__no3d=1;try{cv.replaceWith(n)}catch(x){}});
-   cv.__g={draw(S,v,o){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return false;const dpr=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(cv.width!==(w*dpr|0)||cv.height!==(h*dpr|0)){cv.width=w*dpr|0;cv.height=h*dpr|0}
+   cv.__g={draw(S,v,o){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return false;const dpr=Math.min(devicePixelRatio||1,innerWidth<=700?1.5:2),w=r.width,h=r.height;if(cv.width!==(w*dpr|0)||cv.height!==(h*dpr|0)){cv.width=w*dpr|0;cv.height=h*dpr|0}
     track(v,S);let q=g25cur();if(o.tilt)q=qM(qA([1,0,0],o.tilt),q);if(o.flip)q=qM(qA([1,0,0],180),q);const Rv=q2m(q),PAL=window.__sc.PAL;
     let e=1,an=v.an;if(an){const t=(performance.now()-an.t0)/an.d;if(t>=1){v.an=an=null}else e=ease(Math.max(0,t))}
     const ax=an?an.ax:0,ang=an?an.th*e:0;let L=0;if(an){const k0=Object.keys(an.m)[0];L=Math.round(an.m[k0].p[ax])}
@@ -7724,7 +7724,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  /* U four times: reset the view. D four times: the cube is solved (not during a solve) */
  function gestures(){const a=window.__sc,hs=a.SCs.hist;if(hs.length<SM.hl)SM.hl=0;const now=Date.now();while(SM.hl<hs.length){SM.mv.push([hs[SM.hl],now]);SM.hl++}SM.mv=SM.mv.filter(m=>now-m[1]<3000).slice(-4);
   if(false&&SM.mv.length===4&&a.SCs.ph!=="solving"){const f=SM.mv[0][0];if(SM.mv.every(m=>m[0]===f)&&/^[UD]'?$/.test(f)){SM.mv=[];if(f[0]==="U"){SM.flip=0;fire("v33","rv");try{toast("View reset")}catch(e){}}else{fire("v4b","solved")}}}}
- function active(){const v=$("v-timer");return !!(pref()&&typeof g25live==="function"&&g25live()&&v&&v.classList.contains("on")&&!document.body.classList.contains("v30e"))}
+ function active(){const v=$("v-timer"),t59=$("v45t");if(t59&&t59.classList.contains("on"))return false;return !!(pref()&&typeof g25live==="function"&&g25live()&&v&&v.classList.contains("on")&&!document.body.classList.contains("v30e"))}
  function frame(){SM.loop=0;if(!SM.on)return;const a=window.__sc;try{SM.fc=(SM.fc||0)+1;const hl=(a.SCs.hist||[]).length,slow=SM.fc%6===0||hl!==SM.hl59;SM.hl59=hl;if(slow){gestures();scramble();mirror()}
    const cv=$("v50cv");if(cv&&a.SCs.S){const DS=a.dispState?a.dispState():a.SCs.S;let sig="";for(const s of DS)sig+=s.p.join()+s.n.join();const cz59=Math.max(.45,Math.min(1.6,+(localStorage.getItem("v59_cz")||.8)||.8));sig+="|"+cz59;if(SM.dirty||sig!==SM.v.sig||SM.v.an||g25.mv){SM.dirty=0;draw(cv,DS,SM.v,{flip:SM.flip,tilt:12,k:6.4/cz59})}}
    if(SM.fc%12===1){const top=$("cl-top");if(top){const b=Math.round(top.getBoundingClientRect().bottom+6);if(b!==SM.t59){SM.t59=b;document.body.style.setProperty("--v50top",b+"px")}}
@@ -9210,7 +9210,7 @@ body.run #v59case{opacity:.25}
 .v59fb{cursor:pointer;text-align:center}
 /* smart cube view: no U4/D4 hint, widgets stay visible */
 html body #v50hint{visibility:hidden!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
-html body.v50on .v9w1{visibility:visible!important}
+html body.v50on .v9w1:not(:has(#sc3d)):not(:has(canvas)){visibility:visible!important}html body.v50on .v9w1:has(#sc3d),html body.v50on .v9w1:has(#sc3d) *{visibility:hidden!important}
 html body.v50on.v30c .v9w1[data-v30]{z-index:21!important}
 .v59cz{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;z-index:2}.v50cw{position:relative}
 .v59cz button{width:30px;height:30px;border-radius:9px;border:1px solid #ffffff22;background:#ffffff12;color:var(--tx,#fff);font:700 17px/1 Inter,system-ui,sans-serif;cursor:pointer}
@@ -9392,4 +9392,4 @@ window.addEventListener("wheel",e=>{if(!(e.target&&e.target.id==="v50cv"))return
  if(!f){f=document.createElement("button");f.id="v59tbt";f.type="button";f.setAttribute("aria-label","Edit tools");document.body.appendChild(f)}
  const lab=document.body.classList.contains("v59tbf")?"✎":"✕";if(f.textContent!==lab)f.textContent=lab},250);
  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#v59tbt")){e.preventDefault();e.stopPropagation();document.body.classList.toggle("v59tbf");const f=document.getElementById("v59tbt");if(f)f.textContent=document.body.classList.contains("v59tbf")?"✎":"✕"}},true)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v62</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v63</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
