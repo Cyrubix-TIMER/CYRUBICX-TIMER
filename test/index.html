@@ -11052,10 +11052,14 @@ const MAXP=8,WIN=3,COL=["#a78bfa","#f472b6","#38bdf8","#4ade80","#fbbf24","#fb71
 const IC_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>';
 let F=null,DB=null,UID=null,fbP=null,SKEW=0;
 const R=p=>F.ref(DB,p),now=()=>Date.now()+SKEW;
+let fbI=null;
 function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=95";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
-  const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");const app=X.initializeApp(FBC,"cyrubix-battles");let auth;
-  try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence]})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
-  const emu=localStorage.getItem("v95_emu");const db=X.getDatabase(app);if(emu){try{X.connectAuthEmulator(auth,"http://"+emu+":9099",{disableWarnings:true})}catch(e){}try{X.connectDatabaseEmulator(db,emu,9000)}catch(e){}}
+  const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");
+  if(!fbI){const app=X.initializeApp(FBC,"cyrubix-battles");let auth;
+   try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence]})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
+   const emu=localStorage.getItem("v95_emu");const db0=X.getDatabase(app);if(emu){try{X.connectAuthEmulator(auth,"http://"+emu+":9099",{disableWarnings:true})}catch(e){}try{X.connectDatabaseEmulator(db0,emu,9000)}catch(e){}}
+   fbI={app,auth,db:db0}}
+  const auth=fbI.auth,db=fbI.db;
   const u=await new Promise(r=>{const un=X.onAuthStateChanged(auth,x=>{un();r(x)})});
   UID=u?u.uid:(await X.signInAnonymously(auth)).user.uid;F=X;DB=db;
   try{X.onValue(X.ref(db,".info/serverTimeOffset"),s=>{SKEW=+s.val()||0})}catch(e){}
