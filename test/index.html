@@ -1831,7 +1831,7 @@ window.__v79f2=()=>{try{return mode==="f2l"}catch(e){return false}};function onM
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
 if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
 else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)||(window.__v70cd&&window.__v70cd(SCs.S))){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
-else{const k59=SCs.E&&kq(SCs.S);let g73=null;if(SCs.E&&!SCs.E.has(k59)&&window.__v73rd){try{g73=window.__v73rd(SCs.S,R24.map(q=>run(mapSc59(curSc,q))),R24,R24.map(q=>mapSc59(curSc,q)),SCs.hist)}catch(e){}}if(SCs.E&&(SCs.E.has(k59)||g73)&&!(window.__v95mid&&window.__v95mid(SCs.hist,curSc))){SCs.G=g73||SCs.E.get(k59);try{window.__v73arm&&window.__v73arm(SCs.S)}catch(e){}SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
+else{const k59=SCs.E&&kq(SCs.S);let g73=null;if(SCs.E&&!SCs.E.has(k59)&&window.__v73rd){try{g73=window.__v73rd(SCs.S,R24.map(q=>run(mapSc59(curSc,q))),R24,R24.map(q=>mapSc59(curSc,q)),SCs.hist)}catch(e){}}const mvd=SCs.E&&window.__v95mvDone?window.__v95mvDone(curSc):null;if(SCs.E&&(SCs.E.has(k59)||(g73&&!(window.__v95trk&&window.__v95trk(curSc)))||mvd)&&(mvd||!(window.__v95mid&&window.__v95mid(SCs.hist,curSc)))){SCs.G=g73||SCs.E.get(k59)||mvd;try{window.__v73arm&&window.__v73arm(SCs.S)}catch(e){}SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
 function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;{const x59=SCs.G?mapSc59(l.sc,SCs.G):l.sc;if(x59!==l.sc)l.scx=x59}try{an=analyze(l.scx||l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
 const m=U().autoan||"sheet",trn59=(()=>{try{const o=document.getElementById("v45t");return !!(o&&o.classList.contains("on"))||(typeof isTr==="function"&&isTr())}catch(e){return false}})();if(trn59){}else if(m==="sheet"&&an)setTimeout(()=>{report(an,"Solve analysis");try{window.__v59side&&window.__v59side()}catch(e){}},700);else if(m==="toast"&&an&&!an.fail)toast(`\uD83E\uDDE0 ${an.tot} moves \u00b7 OLL ${an.oll?an.oll[0].n:"skip"} \u00b7 PLL ${an.pll?an.pll.n:"skip"} \u2013 Options \u203A Analyze last solve`)}
@@ -7373,11 +7373,11 @@ function btInit(a){const sc=typeof curSc==="string"?curSc:"";if(sc===BT.sc&&BT.k
   for(const seq of R24){const t2=mp(BT.tok.join(" "),seq).split(" "),K=[],H=[];for(let i=0;i<=t2.length;i++)K.push(btKey(a.run(t2.slice(0,i).join(" "))));
    t2.forEach((t,i)=>{const pre=t2.slice(0,i).join(" ");H.push(t[1]==="2"?[btKey(a.run((pre+" "+t[0]).trim())),btKey(a.run((pre+" "+t[0]+"'").trim()))]:[])});BT.G.push({seq,K,H})}
   BT.keys=BT.G[0].K;BT.half=BT.G[0].H}catch(e){BT.keys=[];BT.tok=[];BT.half=[];BT.G=[]}
- BT.okLen=a.SCs.hist.length;return BT.keys.length>0}
+ BT.okLen=a.SCs.hist.length;BT.fix=null;BT.h0=window.__v95mvN?window.__v95mvN():null;window.__v95h0={sc:BT.sc,h0:BT.h0};return BT.keys.length>0}
 function btRender(clear){const scr=$("scr");if(!scr)return;const f0=$("v33fix");
  if(clear||!BT.on||!BT.tok.length){if(scr.dataset.v33){scr.textContent=BT.sc||scr.textContent;delete scr.dataset.v33}scr.classList.remove("v33bad");if(f0)f0.remove();return}
  const a=btApi(),n=BT.tok.length;let fix="";
- if(BT.st==="bad"){fix=a.SCs.hist.slice(BT.okLen).reverse().map(btInv).join(" ");const g59=BT.G&&BT.G[BT.g];if(g59&&window.__v59mapSc)fix=window.__v59mapSc(fix,g59.seq,1)}
+ if(BT.st==="bad"){fix=BT.fix!=null?BT.fix:a.SCs.hist.slice(BT.okLen).reverse().map(btInv).join(" ");const g59=BT.G&&BT.G[BT.g];if(g59&&window.__v59mapSc)fix=window.__v59mapSc(fix,g59.seq,1)}
  BT.mine=1;scr.dataset.v33="1";
  scr.innerHTML=BT.tok.map((t,i)=>`<span class="v33t ${i<BT.k?"d":i===BT.k&&BT.k<n?(BT.st==="half"?"h":"c"):""}">${t}</span>`).join(" ");
  scr.classList.toggle("v33bad",BT.st==="bad");
@@ -7390,9 +7390,9 @@ function btTick(){const a=btApi();if(!a||!a.SCs.on){if(BT.on){BT.on=0;btRender(t
  const cur=btKey(a.SCs.S);if(cur===BT.cur)return;BT.cur=cur;const n=BT.tok.length;let idx=-1,gi=BT.g||0;
  const at=g=>{const K=BT.G[g]?BT.G[g].K:BT.keys;for(const c of [BT.k,BT.k+1,BT.k-1])if(c>=0&&c<=n&&K[c]===cur)return c;return K.indexOf(cur)};
  idx=at(gi);if(idx<0)for(let g=0;g<BT.G.length;g++){const i2=at(g);if(i2>idx){idx=i2;gi=g}}
- if(idx>=0){BT.g=gi;if(BT.G[gi]){BT.keys=BT.G[gi].K;BT.half=BT.G[gi].H}BT.k=idx;BT.st="ok";BT.okLen=a.SCs.hist.length}
+ if(idx>=0){BT.g=gi;if(BT.G[gi]){BT.keys=BT.G[gi].K;BT.half=BT.G[gi].H}BT.k=idx;BT.st="ok";BT.fix=null;BT.okLen=a.SCs.hist.length}
  else{let hg=-1;if(BT.k<n)for(let g=0;g<BT.G.length;g++){const h=BT.G[g].H[BT.k];if(h&&h.includes(cur)){hg=g;if(g===BT.g)break}}
-  if(hg>=0){BT.g=hg;BT.keys=BT.G[hg].K;BT.half=BT.G[hg].H;BT.st="half"}else BT.st="bad"}
+  if(hg>=0){BT.g=hg;BT.keys=BT.G[hg].K;BT.half=BT.G[hg].H;BT.st="half"}else{const mb=window.__v95mvTrack&&window.__v95mvTrack(BT);if(mb&&mb.ok){BT.g=mb.g;BT.keys=BT.G[mb.g].K;BT.half=BT.G[mb.g].H;BT.k=mb.k;BT.st=mb.half?"half":"ok";BT.fix=null}else{if(mb){BT.g=mb.g;BT.fix=mb.fix}BT.st="bad"}}}
  btRender()}
 setInterval(()=>{try{btTick()}catch(e){}},90);
 /* quick bar, only while a smart cube is connected */
@@ -10033,9 +10033,9 @@ const tail73=(sc,h)=>{const am=x=>{const r=/^([A-Za-z])(2'?|')?$/.exec(String(x)
  const grp=a=>{const o=[];for(const x of a){const m=am(x);if(!m)return null;const l=o[o.length-1];if(l&&l[0]===m[0]){l[1]=(l[1]+m[1])%4;if(!l[1])o.pop()}else o.push(m.slice())}return o};
  const A=grp(String(sc||"").trim().split(/\s+/).filter(Boolean)),B=h&&grp(h.slice(-24));if(!A||!B||!A.length)return false;const n=Math.min(3,A.length);if(B.length<n)return false;
  for(let i=1;i<=n;i++){const a=A[A.length-i],b=B[B.length-i];if(a[0]!==b[0]||a[1]!==b[1])return false}return true};
-window.__v73rd=(S,refs,seqs,scs,hist)=>{if(!drillOn()||mode!=="f2l")return null;const tg=caseTgt(cur);if(!tg||!tg.sets.length)return null;const want=new Set(tg.sets),R=v=>v.map(x=>Math.round(x)).join(),by={};
- for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const ks=Object.keys(by).filter(k=>want.has(by[k].map(s=>s.c).sort().join(",")));if(ks.length!==want.size)return null;
- for(let i=0;i<refs.length;i++){const ref=refs[i],rm={};for(const s of ref)rm[s.o.join()+"|"+s.on.join()]=s;
+window.__v73rd=(S,refs,seqs,scs,hist)=>{if(!drillOn()||mode!=="f2l")return null;const tg=caseTgt(cur);if(!tg||!tg.sets.length)return null;const R=v=>v.map(x=>Math.round(x)).join(),by={};
+ for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const MP=window.__v59mapSc,FC="UDFBRL",T2=[1,0,4,5,2,3],tc={};for(let t=0;t<6;t++)tc[T2[t]]=t;
+ for(let i=0;i<refs.length;i++){let ks;{const cm={};for(let t=0;t<6;t++){const f=FC[t],pf=MP&&seqs&&seqs[i]?MP(f,seqs[i]):f;cm[T2[t]]=FC.indexOf(pf)}const want=new Set(tg.sets.map(x=>String(x).split(",").map(Number).map(c=>cm[c]).sort().join(",")));ks=Object.keys(by).filter(k=>want.has(by[k].map(s=>s.c).sort().join(",")));if(ks.length!==want.size)continue}const ref=refs[i],rm={};for(const s of ref)rm[s.o.join()+"|"+s.on.join()]=s;
   if(ks.every(k=>by[k].every(s=>{const r=rm[s.o.join()+"|"+s.on.join()];return r&&R(r.p)===R(r.o)&&R(r.n)===R(r.on)})))continue;
   if(ks.every(k=>by[k].every(s=>{const r=rm[s.o.join()+"|"+s.on.join()];return r&&R(r.p)===R(s.p)&&R(r.n)===R(s.n)}))&&(!scs||tail73(scs[i],hist)))return seqs[i]}
  return null};
@@ -11331,7 +11331,10 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
  const key=()=>{try{return(cur&&cur.sc||"")+"|"+(cur&&cur.a||"")}catch(e){return""}};
  const mapSet=(str,r)=>{if(!r)return str;return String(str).split(",").map(Number).map(c=>{const i=CYC.indexOf(c);return i<0?c:CYC[(i+r)%4]}).sort((a,b)=>a-b).join(",")};
  const mapArr=(arr,r)=>r?arr.map(x=>mapSet(x,r)):arr;
- window.__v95rmSet=(S,arr)=>{ROT={k:key(),r:0};try{const cen={};for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R0(s.p)===R0(s.n))cen[R0(s.n)]=s.c}
+ const mapCm=(arr,cm)=>arr.map(x=>String(x).split(",").map(Number).map(c=>cm[c]).sort((a,b)=>a-b).join(","));
+ /* exact: how you hold the cube is known from the moves of the scramble you just did */
+ const cmOf=()=>{try{const G=window.__sc&&window.__sc.SCs&&window.__sc.SCs.G,MP=window.__v59mapSc;if(!Array.isArray(G)||!MP)return null;const FC="UDFBRL",T2=[1,0,4,5,2,3],cm={};for(let t=0;t<6;t++){const v=FC.indexOf(MP(FC[t],G));if(v<0)return null;cm[T2[t]]=v}return new Set(Object.values(cm)).size===6?cm:null}catch(e){return null}};
+ window.__v95rmSet=(S,arr)=>{ROT={k:key(),r:0};{const cm=cmOf();if(cm){ROT.cm=cm;return mapCm(arr,cm)}}try{const cen={};for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R0(s.p)===R0(s.n))cen[R0(s.n)]=s.c}
    const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const off=new Set();
    for(const k in by){const g=by[k];if(g.length<2||g.some(s=>s.c===1))continue;if(!g.every(s=>cen[R0(s.n)]===s.c))off.add(g.map(s=>s.c).sort((a,b)=>a-b).join(","))}
    const norm=x=>String(x).split(",").map(Number).sort((a,b)=>a-b).join(",");let best=0,bs=-1;
@@ -11340,9 +11343,9 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
     const want=new Set(arr.map(norm)),bt={};for(const s of S1){const k=s.o.join();(bt[k]||(bt[k]=[])).push(s)}ex=[];for(const k in bt){const g=bt[k];if(!want.has(g.map(s=>T2S[s.c]).sort((a,b)=>a-b).join(",")))continue;ex.push(g.map(s=>[T2S[s.c],cT[R0(s.n)]]))}
     const act=new Set();for(const k in by){const g=by[k];if(g.length<2)continue;act.add(g.map(s=>s.c+"|"+cen[R0(s.n)]).sort().join(";"))}
     const mc=(c,r)=>{const i=CYC.indexOf(c);return i<0||!r?c:CYC[(i+r)%4]};ex=[0,1,2,3].map(r=>ex.filter(g=>act.has(g.map(([c,d])=>mc(c,r)+"|"+mc(d,r)).sort().join(";"))).length)}catch(e){ex=null}
-   for(let r=0;r<4;r++){const m=mapArr(arr.map(norm),r);const sc=m.filter(x=>off.has(x)).length*10+(ex?ex[r]*100:0);if(sc>bs){bs=sc;best=r}}
+   const dbg=[];for(let r=0;r<4;r++){const m=mapArr(arr.map(norm),r);const sc=m.filter(x=>off.has(x)).length*10+(ex?ex[r]*100:0);dbg.push(sc);if(sc>bs){bs=sc;best=r}}ROT.dbg=dbg;
    if(bs>0)ROT.r=best}catch(e){}return mapArr(arr,ROT.r)};
- window.__v95rmMap=arr=>ROT.k===key()&&ROT.r?mapArr(arr,ROT.r):arr;
+ window.__v95rmMap=arr=>ROT.k!==key()?arr:ROT.cm?mapCm(arr,ROT.cm):ROT.r?mapArr(arr,ROT.r):arr;
  window.__v95rot=()=>ROT;
 })();
 /* v95.3: tap the case picture to open that case big, with the pair to solve outlined in white */
@@ -11361,5 +11364,27 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
  /* the case card changes: keep the big view in step */
  let lk="";setInterval(()=>{const c=window.__v95cur&&window.__v95cur(),k=c?c.n+"|"+c.sc:"";if(k!==lk){lk=k;const o=$("v95cz");if(o&&o.classList.contains("on"))open()}},400);
 })();
+/* v95.5: the scramble follows your MOVES (any way you hold the cube), so pieces that were already out of place do not turn it red */
+(()=>{const MV={a:[],b:0};
+ {const o=window.__v65mv;window.__v65mv=(m,SC)=>{try{MV.a.push(String(m).trim());if(MV.a.length>1500){MV.a.splice(0,500);MV.b+=500}}catch(e){}return o&&o(m,SC)}}
+ window.__v95mvN=()=>MV.b+MV.a.length;
+ const pm=x=>{const r=/^([URFDLB])(2'?|')?$/.exec(String(x).trim());return r?[r[1],r[2]?(r[2][0]==="2"?2:3):1]:null};
+ const nm=(f,q)=>f+(q===2?"2":q===3?"'":"");
+ window.__v95trk=sc=>{try{const H=window.__v95h0;return typeof mode!=="undefined"&&mode==="f2l"&&!!H&&H.sc===sc&&H.h0!=null&&H.h0-MV.b>=0}catch(e){return false}};
+ window.__v95mvDone=sc=>{try{if(typeof mode==="undefined"||mode!=="f2l")return null;const H=window.__v95h0;if(!H||H.sc!==sc||H.h0==null)return null;const st=H.h0-MV.b;if(st<0)return null;
+  const M=[];for(const x of MV.a.slice(st)){const m=pm(x);if(!m)return null;const l=M[M.length-1];if(l&&l[0]===m[0]){l[1]=(l[1]+m[1])%4;if(!l[1])M.pop()}else M.push(m.slice())}
+  const R24=window.__v59R24,MP=window.__v59mapSc;if(!R24||!MP||!M.length)return null;
+  for(const q of R24){const T=MP(sc,q).trim().split(/\s+/).map(pm);if(T.length!==M.length||T.some(t=>!t))continue;if(T.every((t,i)=>t[0]===M[i][0]&&t[1]===M[i][1]))return q}return null}catch(e){return null}};
+ window.__v95mvTrack=BT=>{try{if(BT.h0==null||!BT.tok||!BT.tok.length||!BT.G||!BT.G.length)return null;const st=BT.h0-MV.b;if(st<0)return null;
+  const M=[];for(const x of MV.a.slice(st)){const m=pm(x);if(!m)return null;const l=M[M.length-1];if(l&&l[0]===m[0]){l[1]=(l[1]+m[1])%4;if(!l[1])M.pop()}else M.push(m.slice())}
+  const MP=window.__v59mapSc;let best=null,bad=null;
+  for(let g=0;g<BT.G.length;g++){const T=(MP?MP(BT.tok.join(" "),BT.G[g].seq):BT.tok.join(" ")).split(" ").map(pm);if(T.some(t=>!t))continue;
+   let k=0,j=0,half=0,ok=true;
+   for(;j<M.length;j++){if(k>=T.length){ok=false;break}const[f,q]=M[j],[tf,tq]=T[k];if(f!==tf){ok=false;break}if(q===tq){k++;continue}if(tq===2&&j===M.length-1){half=1;continue}ok=false;break}
+   if(ok){const sc=k*2+half;if(!best||sc>best.sc||(sc===best.sc&&g===BT.g))best={ok:1,g,k,half,sc}}
+   else{if(!bad||j>bad.j||(j===bad.j&&g===BT.g))bad={g,j}}}
+  if(best)return best;if(!bad)return null;
+  const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95.4</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95.5</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
