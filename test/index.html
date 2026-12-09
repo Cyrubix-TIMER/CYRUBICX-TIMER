@@ -1657,33 +1657,66 @@ window.clCmd=cmd;
 let comp=null;const ao5=v=>{const s=[...v].sort((a,b)=>a-b).slice(1,4);return s.includes(Infinity)?Infinity:s.reduce((x,y)=>x+y,0)/3},fm=x=>x===null||x===undefined?"\u2013":!isFinite(x)?"DNF":fmt(x);
 const compSig=()=>{try{return(localStorage.getItem("cl_name")||"Cuber").trim().slice(0,22)||"Cuber"}catch(e){return"Cuber"}},compIc=()=>window.__v92cic||"🏆";
 window.__v92need=()=>!!(comp&&comp.need);
-function compBanner(){let e=$("cl-comp");if(!e){e=document.createElement("div");e.id="cl-comp";document.body.appendChild(e)}
- const C=document.body.classList;C.toggle("v92comp",!!comp);C.toggle("v92sign",!!(comp&&comp.need));
- if(!comp){e.style.display="none";e.innerHTML="";return}
- e.style.display="block";const a=sess().slice(comp.start,comp.start+5),nm=compSig(),sg=comp.sig.filter(Boolean).length,at=Math.min(sg+1,5);
- const col=i=>comp.need&&i===comp.n-1?" wait":!comp.need&&i===comp.n?" now":"";
- const res=[0,1,2,3,4].map(i=>{const t=a[i];return `<td class="r${col(i)}${t?"":" dash"}">${t?(t.d?"DNF":esc(fm(val(t)))+(t.p?"<i>+2</i>":"")):!comp.need&&i===comp.n?"…":"—"}</td>`}).join("");
- const jud=[0,1,2,3,4].map(i=>`<td class="${col(i).trim()}">${comp.sig[i]?'<span class="v93st">CYX</span>':""}</td>`).join("");
- const ini=nm.length>7?nm.split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()).join(".")+".":nm;
- const sig=[0,1,2,3,4].map(i=>`<td class="${col(i).trim()}">${comp.sig[i]?`<em>${esc(ini)}</em>`:comp.need&&i===comp.n-1?'<em class="sh">Sign ✕</em>':""}</td>`).join("");
+/* v94: the competition has its own page: lobby → round → result */
+let cpSt="lobby",cpLast=null,cpArm=0;
+const CPEV=["3x3","2x2","4x4","5x5","6x6","7x7","3x3 OH","Pyraminx","Skewb","Megaminx","Clock","Square-1"];
+const cpRounds=()=>{try{return JSON.parse(localStorage.getItem("cl_rounds")||"[]")}catch(e){return[]}};
+const cpF=x=>x==null?"–":isFinite(x)?fm(x):"DNF";
+function cpPg(){let e=$("v94cp");if(!e){e=document.createElement("div");e.id="v94cp";e.setAttribute("aria-label","Competition");document.body.appendChild(e);
+  e.addEventListener("pointerdown",ev=>{const z=ev.target.closest&&ev.target.closest("#v94z");if(!z||ev.target.closest("button,a,input"))return;if(window.__v58block&&window.__v58block(ev)){if(comp&&comp.need)try{toast("Sign your scorecard first")}catch(x){}return}ev.preventDefault();down(ev)});
+  e.addEventListener("pointerup",ev=>{if(ev.target.closest&&ev.target.closest("#v94z"))up(ev)});
+  e.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-v94]");if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.v94;
+   if(k==="exit"){if(comp){if(Date.now()-cpArm<3000){compStop();toast("Round cancelled");cpShow(false)}else{cpArm=Date.now();b.textContent="Tap again to cancel the round";setTimeout(()=>{if(b.isConnected)b.textContent="‹ Leave"},3000)}}else cpShow(false)}
+   else if(k==="ev"){try{mode=b.dataset.e;pool=null;save();nextScr();try{stats();recent()}catch(x){}}catch(x){}cpRender()}
+   else if(k==="go")compGo();else if(k==="lobby"){cpSt="lobby";cpRender()}},true);
+  new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe($("tm"),{childList:true,characterData:true,subtree:true,attributes:true});
+  const sc=$("scr");if(sc)new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe(sc,{childList:true,characterData:true,subtree:true})}
+ return e}
+function cpShow(on){const e=cpPg();e.classList.toggle("on",!!on);document.body.classList.toggle("v94cpon",!!on);if(on){cpRender()}else if(cpSt==="done")cpSt="lobby"}
+function cpSync(){const t=$("v94tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.style.fontFamily=c.fontFamily;t.dataset.c=m.className}
+ const s=$("v94sc"),sc=$("scr");if(s&&sc&&s.textContent!==sc.textContent){s.textContent=sc.textContent;cpFit()}
+ const h=$("v94h");if(h&&comp){const ph=innerWidth<=700;h.textContent=comp.need?"Sign your scorecard to unlock scramble "+Math.min(comp.n+1,5):typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go to start":"Inspecting · hold Space, let go to start"):(ph?"Tap to start the 15 s inspection":"Press Space to start the 15 s inspection")}}
+function cpFit(){const s=$("v94sc");if(!s)return;const box=s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(60,box.clientHeight-34);for(let i=0;i<30&&f>10&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
+function cpHead(sub,right){return `<div class="cph"><button class="cpb" data-v94="exit">${comp?"‹ Leave":"‹ Timer"}</button><div class="cpt"><span class="v92md">${compIc()}</span><div><b>Competition</b><small>${sub}</small></div></div><div class="cpx">${right||""}</div></div>`}
+function cpRender(){const e=cpPg();if(!e.classList.contains("on"))return;if(comp)cpSt="round";e.dataset.st=cpSt;
+ if(cpSt==="round")e.innerHTML=cpRoundHTML();else if(cpSt==="done"&&cpLast)e.innerHTML=cpDoneHTML();else{cpSt="lobby";e.dataset.st="lobby";e.innerHTML=cpLobbyHTML()}
+ cpSync();cpFit()}
+function cpLobbyHTML(){const R=cpRounds(),ev=evName(mode),mine=R.filter(r=>r.sg&&r.ev===ev&&isFinite(r.a)),best=mine.length?Math.min(...mine.map(r=>r.a)):null,next=R.filter(r=>r.ev===ev).length+1,list=R.slice(-6).reverse();
+ return cpHead("Practice like an official round",`<span class="cpchip">${esc(ev)}</span>`)+`<div class="cpm cplob"><div class="cpl"><div class="cphero"><small>Round ${next} · ${esc(ev)}</small><h2>Five solves.<br>One signed average.</h2><p>Inspection is on, every attempt is signed, and best and worst are dropped, just like at a competition.</p>
+<div class="cpevs">${CPEV.map(x=>`<button data-v94="ev" data-e="${esc(x)}" class="${x===ev?"on":""}">${esc(x)}</button>`).join("")}</div>
+<button class="cpgo" data-v94="go">Start round ${next}</button></div>
+<div class="cpst"><div><small>Best official Ao5</small><b>${cpF(best)}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div><div><small>Last round</small><b>${mine.length?cpF(mine[mine.length-1].a):"–"}</b></div></div></div>
+<div class="cpr"><div class="cpcard"><div class="cpch"><b>Round rules</b></div><ol class="cprl"><li><b>15 s inspection.</b> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><b>5 attempts.</b> Best and worst are dropped; the middle three make your average.</li><li><b>Sign every attempt.</b> Check the result, then sign. The next scramble shows only after you sign.</li><li><b>Leaving</b> cancels the round.</li></ol></div>
+<div class="cpcard"><div class="cpch"><b>Recent rounds</b></div>${list.length?list.map(r=>`<div class="cprr"><span>${r.rd?"Round "+r.rd+" · ":""}${esc(r.ev)}<small>${new Date(r.ts).toLocaleDateString()}${r.sg?" · ✓ signed":""}</small></span><b>${cpF(isFinite(r.a)?r.a:Infinity)}</b></div>`).join(""):'<p class="cpmu">No rounds yet.</p>'}</div></div></div>`}
+function cpRoundHTML(){const a=sess().slice(comp.start,comp.start+5),nm=compSig(),sg=comp.sig.filter(Boolean).length,at=Math.min(sg+1,5);
+ const v=a.map(val),done=v.length,bestS=done?Math.min(...v):null,mean=done?(v.includes(Infinity)?Infinity:v.reduce((x,y)=>x+y,0)/done):null;
+ const rows=[0,1,2,3,4].map(i=>{const t=a[i],s=!!comp.sig[i],wait=comp.need&&i===comp.n-1,now=!comp.need&&i===comp.n;
+  return `<li class="${s?"ok":""}${wait?" wait":""}${now?" now":""}"><i>${i+1}</i><b>${t?(t.d?"DNF":esc(fm(val(t)))+(t.p?"<u>+2</u>":"")):now?"next":"—"}</b><em>${s?esc(nm):wait?"sign":""}</em></li>`}).join("");
  const l=comp.need?a[comp.n-1]:null;
- const act=l?`<div class="v93ac"><span>Attempt ${comp.n} <b>${l.d?"DNF":esc(fm(val(l)))}</b></span><div class="v93pen"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div><button class="v93sg" data-v92c="sign">✍ Sign</button></div><p class="v93nt">Check the result, then sign${comp.n<5?" to get scramble "+(comp.n+1):" to finish the round"}.</p>`:`<p class="v93nt">${comp.n?"Signed. ":""}Inspect, then solve attempt ${comp.n+1}.</p>`;
- const dt=new Date(comp.t0||Date.now()).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
- e.innerHTML=`<div class="v93hd"><span class="v93lg">${compIc()}</span><div><b>Cyrubix Practice Competition</b><small>Official scorecard · Round ${comp.rd||1} · attempt ${at} of 5</small></div><button class="v93x" data-v4="compx" aria-label="Cancel the round">Cancel</button></div><div class="v93fd"><span><small>Competitor</small><b>${esc(nm)}</b></span><span><small>Event</small><b>${esc(comp.ev)}</b></span><span><small>Date</small><b>${esc(dt)}</b></span></div><table class="v93tb"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>Result</th>${res}</tr><tr><th>Judge</th>${jud}</tr><tr><th>Comp.</th>${sig}</tr></tbody></table>${act}`}
-function compUI(){const R=JSON.parse(localStorage.getItem("cl_rounds")||"[]"),ev=evName(mode),mine=R.filter(r=>r.sg&&r.ev===ev&&isFinite(r.a)),best=mine.length?Math.min(...mine.map(r=>r.a)):null,list=R.slice(-8).reverse();
- openSheet(`<div class="v92uh"><span class="v93lg big">${compIc()}</span><div><h3>Competition practice</h3><small>Official-style round · ${esc(ev)}</small></div></div><div class="v93rl"><b>Round rules</b><ol><li><span>15 s inspection.</span> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><span>5 attempts.</span> Best and worst are dropped; the middle three make your average.</li><li><span>Sign every attempt.</span> Check the result on your scorecard and sign. The next scramble shows only after you sign.</li><li><span>A cancelled round</span> does not count.</li></ol></div><div class="v92ub"><div><small>Best official Ao5</small><b>${best==null?"–":esc(fm(best))}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div></div><button class="pri" data-v4="compgo" style="width:100%;margin:12px 0">Start round ${R.filter(r=>r.ev===ev).length+1}</button><div class="sec">Recent rounds</div>${list.map(r=>`<div class="cl-r"><span>${r.rd?"Round "+r.rd+" · ":""}${new Date(r.ts).toLocaleDateString()} · ${esc(r.ev)}${r.sg?'<i class="v92ok">✓ signed</i>':""}</span><b>${isFinite(r.a)?fm(r.a):"DNF"}</b></div>`).join("")||'<p class="mu">No rounds yet.</p>'}`)}
-function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=JSON.parse(localStorage.getItem("cl_rounds")||"[]").filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],need:false,rd,t0:Date.now()};cfg.ins=true;save();applyCfg();compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
-function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;compBanner()}
+ const act=l?`<div class="cpact"><div class="cpseg"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div><button class="cpsign" data-v92c="sign">✍ Sign attempt ${comp.n}</button></div>`:"";
+ return cpHead(`${esc(comp.ev)} · Round ${comp.rd||1}`,`<span class="cpchip">Attempt ${at} / 5</span>`)+`<div class="cpm cprnd"><div class="cpl"><div class="cpsc"><small>Scramble ${Math.min(comp.need?comp.n+1:comp.n+1,5)}</small><div id="v94sc"></div></div>
+<div id="v94z"><div id="v94tm">0.00</div><p id="v94h"></p></div></div>
+<div class="cpr"><div class="cpcard"><div class="cpch"><b>Scorecard</b><small>${esc(nm)}</small></div><ol class="cprows">${rows}</ol>
+<div class="cpsum"><div><small>Best</small><b>${cpF(bestS)}</b></div><div><small>${done>=5?"Ao5":"Mean so far"}</small><b>${done>=5?cpF(ao5(v)):cpF(mean)}</b></div></div>${act}</div></div></div>`}
+function cpDoneHTML(){const L=cpLast,f=cpF;return cpHead(`${esc(L.ev)} · Round ${L.rd} complete`,"")+`<div class="cpm cpdone"><div class="cpl"><div class="cpres"><small>Official average of 5</small><div class="cpbig">${f(L.r)}</div>${L.pb?'<span class="cppb">★ New best official Ao5</span>':""}
+<div class="cptimes">${L.a.map((x,i)=>`<span class="${i===L.bi||i===L.wi?"x":""}"><small>${i+1}</small>${i===L.bi||i===L.wi?"("+f(x)+")":f(x)}</span>`).join("")}</div>
+<div class="cpsig"><div><em>${esc(L.nm)}</em><small>Competitor</small></div><div><em>Cyrubix</em><small>Judge</small></div></div><p class="cpmu">${esc(L.dt)}</p></div></div>
+<div class="cpr"><div class="cpcard"><button class="cpgo" data-v94="go">Another round</button><button class="cpb2" data-v94="lobby">Competition home</button><button class="cpb2" data-v94="exit">Back to the timer</button></div></div></div>`}
+function compBanner(){const C=document.body.classList;C.toggle("v92comp",!!comp);C.toggle("v92sign",!!(comp&&comp.need));const o=$("cl-comp");if(o){o.style.display="none";o.innerHTML=""}cpRender()}
+function compUI(){cpSt=comp?"round":"lobby";cpShow(true)}
+function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=cpRounds().filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],need:false,rd,t0:Date.now()};cfg.ins=true;save();applyCfg();cpSt="round";cpShow(true);compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
+function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;if(cpSt==="round")cpSt="lobby";compBanner()}
 function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n)comp.need=true;else{comp.sig.length=Math.min(comp.sig.length,n);comp.need=n>comp.sig.filter(Boolean).length}comp.n=n;compBanner()}}
 function compPen(k){const l=comp&&comp.need&&sess()[comp.start+comp.n-1];if(!l)return;if(k==="p2"){l.p=true;delete l.d}else if(k==="dnf"){l.d=true;delete l.p}else{delete l.p;delete l.d}save();try{stats();recent()}catch(e){}compBanner()}
 function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready")}
-function compDone(){const a=sess().slice(comp.start,comp.start+5).map(val),r=ao5(a),R=JSON.parse(localStorage.getItem("cl_rounds")||"[]"),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
- R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm,rd});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));compStop();const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
+function compDone(){const a=sess().slice(comp.start,comp.start+5).map(val),r=ao5(a),R=cpRounds(),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
+ R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm,rd});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
  let bi=0,wi=0;a.forEach((x,i)=>{if(x<a[bi])bi=i});wi=bi===0?1:0;a.forEach((x,i)=>{if(i!==bi&&x>=a[wi])wi=i});
- const f=x=>isFinite(x)?fm(x):"DNF",D=new Date(),dt=D.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
- openSheet(`<div class="v93ce"><div class="v93ci"><span class="v93lg big">${compIc()}</span><small class="v93co">Cyrubix Practice Competition</small><h4>Certificate of result</h4><p class="v93cn">This certifies that <b>${esc(nm)}</b> completed round ${rd} of <b>${esc(ev)}</b> under competition rules.</p><div class="v93cv"><small>Average of 5</small><b>${f(r)}</b></div><div class="v93cr">${a.map((x,i)=>`<span class="${i===bi||i===wi?"x":""}"><small>${i+1}</small>${i===bi||i===wi?"("+f(x)+")":f(x)}</span>`).join("")}</div><div class="v93cm"><span>Round ${rd}</span><span>${esc(dt)}</span>${isPB?'<span class="pb">★ Best official Ao5</span>':""}</div><div class="v93cs"><div><em>${esc(nm)}</em><small>Competitor</small></div><div><em>Cyrubix</em><small>Judge</small></div></div><div class="v93sp" aria-hidden="true"><b>OFFICIAL</b><small>CYRUBIX · ${D.getFullYear()}</small></div></div></div><button class="pri" data-v4="compgo" style="width:100%">Another round</button>`)}
+ cpLast={a,r,ev,nm,rd,bi,wi,pb:isPB,dt:new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})};cpSt="done";compStop();cpShow(true)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v92c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v92c;
  if(k==="open"){try{const dr=$("drawer");if(dr)dr.classList.remove("on");const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}try{navk("timer")}catch(x){}compUI()}else if(k==="sign")compSign();else compPen(k)},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("v94cpon")&&!comp&&!$("sheet").classList.contains("on")){e.preventDefault();cpShow(false)}},true);
+addEventListener("resize",()=>{try{cpFit()}catch(e){}});
 /* ===== import / export / cloud ===== */
 const rowH=(k,t,s,i)=>`<button class="cl-row" data-v4="${k}"><span>${IC(`<path d="${i}"/>`)}</span><div><b>${t}</b><small>${s}</small></div></button>`;
 function dataUI(){openSheet(`<h3>Import & export</h3><div class="sec" style="margin-top:0">Export</div>${rowH("exj","Download backup","Everything as one .json file","M12 3v12M7 10l5 5 5-5M4 21h16")}${rowH("exc","Export CSV","Every solve with scramble and date","M8 6h13M8 12h13M8 18h13")}${rowH("exs","Export for csTimer","Opens in csTimer's Import","M4 4h16v16H4zM8 12h8")}${rowH("share","Share or save to Drive / Files","Uses your phone's share sheet","M4 12v7h16v-7M12 3v12M8 7l4-4 4 4")}<div class="sec">Import</div><label class="cl-row" style="cursor:pointer"><span>${IC('<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>')}</span><div><b>Import a file</b><small>Cyrubix backup, csTimer export, or a list of times (.json .txt .csv)</small></div><input type="file" id="cl-imp2" accept=".json,.txt,.csv,text/plain" hidden></label><div class="sec">Cloud & accounts</div>${rowH("cloud","Cloud sync, Google Drive, WCA","Back up online and link your WCA ID","M7 18a5 5 0 010-10 6 6 0 0111 2 4 4 0 010 8z")}`)}
@@ -6145,7 +6178,7 @@ function mbEnsure(){const top=$("cl-top");if(!top)return;
  if(!$("mbboxes")){const b=document.createElement("button");b.id="mbboxes";b.setAttribute("aria-label","Customize");b.dataset.mbx="boxes";b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg>';const c=$("mbctl");c?c.before(b):top.appendChild(b)}
  const vt=$("v-timer");if(vt&&!$("mbbxhead")){const h=document.createElement("div");h.id="mbbxhead";h.innerHTML='<button data-mbx="bxdone" class="pri">‹ Timer</button><b>Boxes</b><button data-mbx="arr">Widgets</button>';vt.insertBefore(h,vt.firstChild)}
  const sb=$("scrbox");if(sb&&!sb.querySelector(".mb-sh")){const h=document.createElement("div");h.className="mb-sh";h.innerHTML='<b>Scramble</b><button data-mbx="new" aria-label="New scramble"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg></button>';sb.insertBefore(h,sb.firstChild)}}
-let mbSig="";function mbFit(){const sc=$("scr"),sb=$("scrbox");if(!sc||!sb||innerWidth>700||!sb.offsetParent)return;const sig=sc.textContent+"|"+innerWidth+"x"+innerHeight;if(sig===mbSig)return;mbSig=sig;sc.style.fontSize="";const max=Math.round(innerHeight*.25);let f=parseFloat(getComputedStyle(sc).fontSize);while(sc.scrollHeight>max&&f>10){f-=1;sc.style.fontSize=f+"px"}}
+let mbSig="";function mbFit(){if(document.body.classList.contains("v30c"))return;const sc=$("scr"),sb=$("scrbox");if(!sc||!sb||innerWidth>700||!sb.offsetParent)return;const sig=sc.textContent+"|"+innerWidth+"x"+innerHeight;if(sig===mbSig)return;mbSig=sig;sc.style.fontSize="";const max=Math.round(innerHeight*.25);let f=parseFloat(getComputedStyle(sc).fontSize);while(sc.scrollHeight>max&&f>10){f-=1;sc.style.fontSize=f+"px"}}
 let MBSEL=LS("v20_sel","");
 const mbName=k=>k==="pic"?"Picture":(TOOLS[k]?TOOLS[k][0]:k);
 const MBQA=[];
@@ -6871,7 +6904,7 @@ function coachSheet(){const a=sess();openSheet(`<h3>🧠 AI Coach</h3><p class="
 
 /* v27 long-scramble fit: shrink text of very long scrambles so they never run into the timer */
 let fitT=0;
-function v27fit(){const s=document.getElementById("scr");if(!s)return;const root=document.documentElement;
+function v27fit(){const s=document.getElementById("scr");if(!s)return;if(document.body.classList.contains("v30c")){document.documentElement.style.setProperty("--v27fit","1");return}const root=document.documentElement;
  root.style.setProperty("--v27fit","1");if(!s.offsetParent)return;
  const max=Math.max(90,innerHeight*(innerWidth<700?.2:.21));let f=1,h=s.scrollHeight;
  for(let i=0;i<5&&h>max&&f>.55;i++){f=Math.max(.55,f*Math.sqrt(max/h)*.97);root.style.setProperty("--v27fit",f.toFixed(3));h=s.scrollHeight}
@@ -7254,7 +7287,7 @@ function ssBox(o,n){const c=C30.map.scr;if(!c||!o||!n)return;try{const fz=parseF
  if(t&&t.y>=c.y&&t.y<c.y+c.h){t.y=Math.min(100-t.h,c.y+c.h)}try{c30apply()}catch(e){}try{c30save()}catch(e){}}
 function c30fitCore(){c30cores().forEach(([k,el])=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
   if(k==="scr"){const t=$("scr");if(!t)return;const key=w+"x"+h+"|"+t.textContent.length+"|"+(TY.ss||100);if(el.dataset.v34k===key&&t.style.fontSize)return;el.dataset.v34k=key;let f=Math.min(h*.42,w/7,40)*(TY.ss||100)/100;t.style.setProperty("font-size",f+"px","important");t.style.setProperty("max-height","none","important");t.style.setProperty("line-height","1.35","important");
-   const f0=f;for(let i=0;i<30&&f>9&&(t.scrollHeight>h-30||t.scrollWidth>t.clientWidth+1);i++){f*=.92;t.style.setProperty("font-size",f+"px","important")}if((TY.ss||100)>100&&C30.map&&C30.map.scr&&C30.map.scr.f59&&f>C30.map.scr.f59*1.06){f=C30.map.scr.f59;t.style.setProperty("font-size",f+"px","important")}const tg=Math.min(f0,(C30.map&&C30.map.scr&&C30.map.scr.f59)||f0);if((TY.ss||100)>100&&f<tg*.97&&el.dataset.v59g!==TY.ss+"|"+tg){el.dataset.v59g=TY.ss+"|"+tg;try{const c=C30.map&&C30.map.scr,P=el.parentElement,ph=P&&P.clientHeight;if(c&&ph){t.style.setProperty("font-size",tg+"px","important");const need=Math.min(45,(t.scrollHeight+34)/ph*100);if(need>c.h+.3){c.h=need;const tm=C30.map.tm;if(tm&&tm.y<c.y+c.h&&tm.y+tm.h>c.y){tm.y=Math.min(100-tm.h,c.y+c.h)}delete el.dataset.v34k;try{c30apply()}catch(e){}try{c30save()}catch(e){}setTimeout(()=>{try{c30fit()}catch(e){}},40);return}t.style.setProperty("font-size",f+"px","important")}}catch(e){}}/* v53: on a computer keep the scramble on one line when a slightly smaller font is enough */if(innerWidth>700&&(TY.ss||100)<=100){const one=g=>t.scrollHeight<=g*1.35*1.5;let g=f;for(let i=0;i<12&&!one(g)&&g>Math.max(17,f*.7);i++){g*=.96;t.style.setProperty("font-size",g+"px","important")}if(!one(g))t.style.setProperty("font-size",f+"px","important")}}
+   const f0=f;for(let i=0;i<30&&f>9&&(t.scrollHeight>h-30||t.scrollWidth>t.clientWidth+1);i++){f*=.92;t.style.setProperty("font-size",f+"px","important")}if((TY.ss||100)>100&&C30.map&&C30.map.scr&&C30.map.scr.f59&&f>C30.map.scr.f59*1.06){f=C30.map.scr.f59;t.style.setProperty("font-size",f+"px","important")}const tg=Math.min(f0,(C30.map&&C30.map.scr&&C30.map.scr.f59)||f0);if((TY.ss||100)>100&&f<tg*.97&&el.dataset.v59g!==TY.ss+"|"+tg){el.dataset.v59g=TY.ss+"|"+tg;try{const c=C30.map&&C30.map.scr,P=el.parentElement,ph=P&&P.clientHeight;if(c&&ph){t.style.setProperty("font-size",tg+"px","important");const need=Math.min(45,(t.scrollHeight+34)/ph*100);if(need>c.h+.3){c.h=need;const tm=C30.map.tm;if(tm&&tm.y<c.y+c.h&&tm.y+tm.h>c.y){tm.y=Math.min(100-tm.h,c.y+c.h)}delete el.dataset.v34k;try{c30apply()}catch(e){}try{c30save()}catch(e){}setTimeout(()=>{try{c30fit()}catch(e){}},40);return}t.style.setProperty("font-size",f+"px","important")}}catch(e){}}/* v53: on a computer keep the scramble on one line when a slightly smaller font is enough */if(innerWidth>700&&(TY.ss||100)<=100){const one=g=>t.scrollHeight<=g*1.35*1.5;let g=f;for(let i=0;i<12&&!one(g)&&g>Math.max(17,f*.7);i++){g*=.96;t.style.setProperty("font-size",g+"px","important")}if(!one(g))t.style.setProperty("font-size",f+"px","important")}try{window.__v94fit&&window.__v94fit(TY.ss||100)}catch(e){}}
   else if(k==="tm"){const t=$("tm");if(!t||document.body.classList.contains("run")||document.body.classList.contains("v65dr"))return;const ts=Math.max(.3,Math.min(2.5,+cfg.tsize||1)),key=w+"x"+h+"|"+t.textContent.length+"|"+ts;{const cs=$("v34cfit");if(el.dataset.v34k===key&&cs&&cs.textContent)return}el.dataset.v34k=key;
    t.style.setProperty("font-size","100px","important");t.style.setProperty("white-space","nowrap");const m=t.scrollWidth||200;const len=Math.max(4,(t.textContent||"").length);const f=Math.max(20,Math.min(Math.min(h*(innerWidth>700?.45:.72),100*(w*.94)/(m*Math.max(1,5/len)),(innerWidth>700?Math.min(420,innerHeight*.12):420))*ts,100*(innerWidth*.96)/(m*Math.max(1,5/len)),Math.max(h*1.2,innerHeight*.3),700));t.style.setProperty("font-size",f+"px","important");let st=$("v34cfit");if(!st){st=document.createElement("style");st.id="v34cfit";document.head.appendChild(st)}st.textContent=`html body.v30c #v-timer #tm#tm{font-size:${Math.round(f)}px!important}`}
   else if(k==="ln"){const key=w+"x"+h;if(el.dataset.v34k===key)return;el.dataset.v34k=key;el.style.setProperty("--cz",Math.max(.5,Math.min(2.2,w/(innerWidth>700?420:376))))}})}
@@ -8215,15 +8248,15 @@ function fit45(){if(busy)return;busy=1;try{
  const box=$("scrbox"),scr=$("scr"),cs=$("case"),tp=$("tpad");if(!box||!scr)return;
  /* 1. scramble: shrink a little (never below 11px), then give the box more room by moving the time down */
  /* only undo our own shrink: the layout fitter (c30fitCore) owns the base size, and wiping it every tick made the scramble jump up and down */
- if(scr.dataset.f45!==undefined){const bs=scr.dataset.f45;if(bs)scr.style.setProperty("font-size",bs,"important");else scr.style.removeProperty("font-size");delete scr.dataset.f45}
- box.style.removeProperty("height");if(tp)tp.style.removeProperty("top");
+ if(scr.dataset.f45!==undefined&&!document.body.classList.contains("v30c")){const bs=scr.dataset.f45;if(bs)scr.style.setProperty("font-size",bs,"important");else scr.style.removeProperty("font-size");delete scr.dataset.f45}
+ if(!document.body.classList.contains("v30c")){box.style.removeProperty("height");if(tp)tp.style.removeProperty("top")}
  const ph=phone()&&getComputedStyle(box).position==="fixed";
- if(ph){scr.style.setProperty("max-height","none","important");scr.style.setProperty("overflow","visible","important");scr.style.setProperty("flex","none","important")}
- else{scr.style.removeProperty("max-height");scr.style.removeProperty("overflow");scr.style.removeProperty("flex")}
+ if(!document.body.classList.contains("v30c")){if(ph){scr.style.setProperty("max-height","none","important");scr.style.setProperty("overflow","visible","important");scr.style.setProperty("flex","none","important")}
+ else{scr.style.removeProperty("max-height");scr.style.removeProperty("overflow");scr.style.removeProperty("flex")}}
  const over=()=>Math.max(box.scrollHeight-box.clientHeight,scr.scrollHeight-scr.clientHeight);
- if(ph||getComputedStyle(box).position==="fixed"){let fs=parseFloat(getComputedStyle(scr).fontSize)||16,n=0;
+ if((ph||getComputedStyle(box).position==="fixed")&&!document.body.classList.contains("v30c")){let fs=parseFloat(getComputedStyle(scr).fontSize)||16,n=0;
   const base=scr.style.getPropertyValue("font-size");while(over()>2&&fs>11&&n++<30){if(scr.dataset.f45===undefined)scr.dataset.f45=base;fs-=.5;scr.style.setProperty("font-size",fs+"px","important")}}
- if(ph){let tot=0;const h0=box.clientHeight;
+ if(ph&&!document.body.classList.contains("v30c")){let tot=0;const h0=box.clientHeight;
   for(let k=0;k<6;k++){const ex=over();if(ex<=2||tot>innerHeight*.32)break;tot+=ex+4;box.style.setProperty("height",(h0+tot)+"px","important")}
   if(tot&&tp&&getComputedStyle(tp).position==="fixed"){const t0=tp.getBoundingClientRect().top-(parseFloat(getComputedStyle(tp).marginTop)||0);tp.style.setProperty("top",(t0+tot)+"px","important")}
   /* still too long for the screen (huge scrambles on tiny phones): let the scramble scroll inside its box */
@@ -10499,7 +10532,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   const i=document.getElementById("v56mi");(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(go).catch(()=>{if(i)i.focus();try{toast("Long-press the box (or press Ctrl+V) to paste the address")}catch(x){}})});
  document.addEventListener("paste",e=>{const i=e.target;if(!i||i.id!=="v56mi")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!t)return;e.preventDefault();go(t)},true)})();
 /* v84: any open window (Settings, Customize, menus, sheets) blocks the timer and inspection, not only the ones listed before */
-(()=>{const SKIP=new Set(["v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
+(()=>{const SKIP=new Set(["v94cp","v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
  const big=()=>{const W=innerWidth,H=innerHeight;for(const e of document.body.children){if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT|MAIN|HEADER|CANVAS)$/.test(e.tagName))continue;
    const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||c.pointerEvents==="none"||(c.position!=="fixed"&&c.position!=="absolute"))continue;
    const r=e.getBoundingClientRect();const w=Math.max(0,Math.min(W,r.right)-Math.max(0,r.left)),h=Math.max(0,Math.min(H,r.bottom)-Math.max(0,r.top));if(w*h>W*H*.3)return true}return false};
@@ -10529,74 +10562,85 @@ body.run #v92ty{display:none!important}
 .v92sw{flex:none;width:44px;height:26px;border-radius:99px;background:#ffffff26;position:relative;margin-left:auto;align-self:center}
 .v92sw>i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;transition:transform .2s}
 .v92sw.on{background:var(--ac,#ff6b9a)}.v92sw.on>i{transform:translateX(18px)}
-/* v93 competition round: a paper scorecard */
-html body #cl-comp{position:fixed;left:50%;top:auto;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 16px));box-sizing:border-box;padding:0;border-radius:14px;overflow:hidden;background:#fbf8f1;color:#1d2230;border:1px solid #d6cfbd;box-shadow:0 18px 44px rgba(0,0,0,.55);font:500 13px Inter,system-ui,sans-serif;gap:0;text-align:left}
-html body #cl-comp button{background:none;border:0;border-radius:0;padding:0;font-size:inherit;color:inherit;box-shadow:none}
-body.run #cl-comp{opacity:0;pointer-events:none}
-@media (max-width:700px){html body #cl-comp{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}}
-.v93hd{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;background:#1b2740;color:#f4efe2;border-bottom:3px double #c9a227}
-.v93lg{display:grid;place-items:center;padding:0!important;margin:0;width:30px;height:30px;border-radius:50%;border:1.5px solid #c9a227;color:#e2bd4f;flex:none;box-sizing:border-box}.v93lg svg{width:16px;height:16px;display:block}
-.v93lg.big{width:42px;height:42px;border-width:2px;background:#1b2740}.v93lg.big svg{width:22px;height:22px}
-.v93hd>div{flex:1;min-width:0}
-.v93hd b{display:block;font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v93hd small{display:block;font:600 11px Inter,system-ui,sans-serif;color:#c8c1ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body #cl-comp .v93x{height:28px;padding:0 11px;border-radius:8px;border:1px solid #ffffff40;color:#f4efe2;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
-html body #cl-comp .v93x:hover{background:#ffffff14}
-.v93fd{display:grid;grid-template-columns:1.5fr 1fr 1.2fr;border-bottom:1px solid #ddd6c4}
-.v93fd>span{padding:5px 10px 6px 12px;border-right:1px solid #e6e0d0;min-width:0}.v93fd>span:last-child{border-right:0}
-.v93fd small{display:block;font:700 8.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f}
-.v93fd b{display:block;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d2230}
-.v93tb{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
-.v93tb th,.v93tb td{border:1px solid #e3dcca;text-align:center;padding:0 2px;height:27px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#1d2230;background:transparent}
-.v93tb tr>*:first-child{border-left:0}.v93tb tr>*:last-child{border-right:0}.v93tb tbody tr:last-child>*{border-bottom:0}
-.v93tb thead th{height:19px;font:800 10px Inter,system-ui,sans-serif;color:#8d846f;letter-spacing:.06em;background:#f3eee2}
-.v93tb thead th:first-child,.v93tb tbody th{width:62px}
-.v93tb tbody th{text-align:left;padding-left:12px;font:700 9px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d846f;background:#f6f2e8}
-.v93tb td.r{font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#121826}
-.v93tb td.r i{font:800 9px Inter,system-ui,sans-serif;font-style:normal;color:#b42318;margin-left:2px;vertical-align:3px}
-.v93tb td.dash{color:#bdb5a1;font-weight:500}
-.v93tb td.now{background:#fff3b0}
-.v93tb td.wait{background:#ffe08a}
-.v93st{display:inline-block;padding:0 5px;border:1.5px solid #b42318;border-radius:4px;color:#b42318;font:800 9.5px/15px Inter,system-ui,sans-serif;letter-spacing:.1em;transform:rotate(-7deg);opacity:.88}
-.v93tb em{font:italic 600 14.5px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:#1f4fb8}
-.v93tb em.sh{font:800 9.5px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#9a5200}
-.v93ac{display:flex;align-items:center;gap:8px;padding:9px 12px 3px;flex-wrap:wrap;border-top:1px solid #ddd6c4}
-.v93ac>span{flex:1;min-width:110px;font:600 12px Inter,system-ui,sans-serif;color:#5b5f6b}.v93ac>span b{font:800 16px ui-monospace,"SF Mono",Menlo,monospace;color:#121826;margin-left:4px}
-.v93pen{display:flex;border:1.5px solid #1b2740;border-radius:9px;overflow:hidden}
-html body #cl-comp .v93pen button{height:32px;padding:0 12px;font:800 12.5px Inter,system-ui,sans-serif;color:#1b2740;cursor:pointer;border-right:1px solid #1b274055}
-html body #cl-comp .v93pen button:last-child{border-right:0}
-html body #cl-comp .v93pen button.on{background:#1b2740;color:#fbf8f1}
-html body #cl-comp .v93sg{height:34px;padding:0 16px;border-radius:9px;background:#1f4fb8;color:#fff;font:800 13.5px Inter,system-ui,sans-serif;cursor:pointer;animation:v93pl 1.6s infinite}
-@keyframes v93pl{0%{box-shadow:0 0 0 0 #1f4fb877}70%{box-shadow:0 0 0 9px #1f4fb800}100%{box-shadow:0 0 0 0 #1f4fb800}}
-.v93nt{margin:0;padding:5px 12px 8px;font:500 11.5px Inter,system-ui,sans-serif;color:#6b6656;text-align:center}
-.v93tb+.v93nt{border-top:1px solid #ddd6c4;padding-top:7px}
-body.v92sign #scr,body.v92sign #sc3d,body.v92sign #v16pw{filter:blur(8px);opacity:.35;transition:filter .2s,opacity .2s;pointer-events:none}
-/* start sheet: rules */
-.v93rl{margin:12px 0 0;padding:10px 14px 4px;border-radius:12px;background:#fbf8f1;color:#1d2230;border:1px solid #d6cfbd}
-.v93rl>b{display:block;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f;padding-bottom:6px;border-bottom:3px double #c9a227}
-.v93rl ol{margin:6px 0 4px;padding-left:20px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:#3a3f4c}.v93rl li{margin:5px 0}.v93rl li::marker{font-weight:800;color:#1b2740}
-.v93rl li span{font-weight:700;color:#121826}
-/* round finished: certificate */
-.v93ce{margin:4px 0 12px;padding:7px;border-radius:10px;background:#fbf8f1;border:1px solid #d6cfbd;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.v93ci{position:relative;padding:18px 16px 16px;border:3px double #c9a227;border-radius:6px;text-align:center;color:#1d2230;overflow:hidden}
-.v93ci>.v93lg{margin:0 auto 6px}
-.v93co{display:block;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8d846f}
-.v93ci h4{margin:3px 0 6px;font:700 23px Georgia,"Times New Roman",serif;color:#1b2740;letter-spacing:.01em}
-.v93cn{margin:0 auto;max-width:400px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:#4a4f5c}.v93cn b{color:#121826}
-.v93cv{margin:12px auto 2px;display:inline-block;padding:6px 22px 8px;border-top:1px solid #d6cfbd;border-bottom:1px solid #d6cfbd}
-.v93cv small{display:block;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a7a12}
-.v93cv b{display:block;font:800 44px/1.05 ui-monospace,"SF Mono",Menlo,monospace;color:#121826}
-.v93cr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px;font:700 14.5px ui-monospace,"SF Mono",Menlo,monospace;color:#121826}
-.v93cr span small{display:block;font:700 9px Inter,system-ui,sans-serif;color:#9c937e}.v93cr span.x{color:#8d846f;font-weight:500}
-.v93cm{display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap;font:600 11.5px Inter,system-ui,sans-serif;color:#6b6656;margin-top:6px}
-.v93cm .pb{color:#9a5200;font-weight:800}
-.v93cs{display:flex;gap:18px;margin:22px 4px 0;text-align:center}
-.v93cs>div{flex:1;min-width:0}
-.v93cs em{display:block;height:28px;line-height:30px;border-bottom:1px solid #1d2230;font:italic 600 19px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:#1f4fb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v93cs small{display:block;margin-top:3px;font:700 9.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f}
-.v93sp{position:absolute;right:14px;top:14px;width:76px;height:76px;border-radius:50%;border:3px double #b42318;color:#b42318;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.78;mix-blend-mode:multiply;pointer-events:none}
-.v93sp b{font:900 12px Inter,system-ui,sans-serif;letter-spacing:.05em}.v93sp small{font:800 7px Inter,system-ui,sans-serif;letter-spacing:.1em;margin-top:2px}
-@media (max-width:420px){.v93sp{width:58px;height:58px;right:7px;top:7px}.v93sp b{font-size:9.5px}.v93sp small{font-size:6px}.v93cv b{font-size:38px}.v93ci{padding-top:22px}.v93hd b{font-size:10.5px;letter-spacing:.08em}}
+/* v94 competition: its own page, in the app's own look */
+#v94cp{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;box-sizing:border-box;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);color:var(--tx,#fff);font:500 14px Inter,system-ui,sans-serif;background:radial-gradient(900px 420px at 78% -8%,color-mix(in srgb,#f5b942 9%,transparent),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 90%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#v94cp.on{display:flex}
+body.v94cpon #toast{z-index:90!important}
+body.v94cpon #v92ty,body.v94cpon #cl-comp{display:none!important}
+#v94cp button{font-family:inherit;cursor:pointer}
+.cph{display:flex;align-items:center;gap:12px;width:100%;max-width:1220px;margin:0 auto;flex:none}
+.cpb,.cpb2{height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--bd,#ffffff17);background:#ffffff0d;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
+.cpb:hover,.cpb2:hover{background:#ffffff18}
+.cpt{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.cpt>div{min-width:0}
+.cpt b{display:block;font-size:16px;font-weight:800}.cpt small{display:block;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpchip{display:inline-block;padding:6px 12px;border-radius:99px;border:1px solid #f5b94240;background:#f5b94214;color:#f5b942;font:700 12px Inter,system-ui,sans-serif;white-space:nowrap}
+.cpm{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;width:100%;max-width:1220px;margin:16px auto 0;min-height:0}
+.cpl{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.cpr{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cpcard{border-radius:20px;border:1px solid var(--bd,#ffffff17);background:color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);padding:16px}
+.cpch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}.cpch b{font-size:14px;font-weight:800}.cpch small{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpmu{color:var(--mu);font-size:13px;margin:0}
+/* round */
+.cpsc{flex:none;height:clamp(110px,24vh,230px);box-sizing:border-box;border-radius:20px;border:1px solid var(--bd,#ffffff17);background:color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);padding:12px 18px 14px;display:flex;flex-direction:column;overflow:hidden}
+.cpsc>small{font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#v94sc{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 26px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;word-spacing:.12em;overflow:hidden;transition:filter .2s,opacity .2s}
+body.v92sign #v94sc{filter:blur(9px);opacity:.3}
+#v94z{flex:1;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:24px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent}
+#v94tm{font-size:clamp(76px,12.5vw,190px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+#v94h{margin:16px 0 0;color:var(--mu);font-size:13.5px;text-align:center}
+.cprows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cprows li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff0f}
+.cprows li i{font-style:normal;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#ffffff10;font:800 12px Inter,system-ui,sans-serif;color:var(--mu)}
+.cprows li b{font:700 18px ui-monospace,"SF Mono",Menlo,monospace;white-space:nowrap}.cprows li b u{text-decoration:none;font:800 10.5px Inter,system-ui,sans-serif;color:#f5b942;margin-left:3px;vertical-align:2px}
+.cprows li em{font:italic 600 15px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.cprows li.now{border-color:color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 9%,transparent)}.cprows li.now b{color:var(--mu);font-size:14px;font-family:Inter,system-ui,sans-serif}
+.cprows li.wait{border-color:#f5b94299;background:#f5b94212}.cprows li.wait em{font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f5b942}
+.cprows li.ok i{background:color-mix(in srgb,#4ade80 20%,transparent);color:#4ade80}
+.cpsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cpsum>div{padding:10px 12px;border-radius:14px;background:#ffffff08}.cpsum small{display:block;color:var(--mu);font-size:11.5px}.cpsum b{font:700 19px ui-monospace,"SF Mono",Menlo,monospace}
+.cpact{margin-top:12px;display:grid;gap:8px}
+.cpseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cpseg button{height:38px;border-radius:12px;border:1px solid var(--bd,#ffffff17);background:#ffffff0a;color:var(--tx);font:700 13px Inter,system-ui,sans-serif}.cpseg button.on{background:#ffffff26;border-color:#ffffff59}
+.cpsign{height:48px;border-radius:14px;border:0;background:#f5b942;color:#1a1300;font:800 15px Inter,system-ui,sans-serif;animation:v94pl 1.6s infinite}
+@keyframes v94pl{0%{box-shadow:0 0 0 0 #f5b94288}70%{box-shadow:0 0 0 12px #f5b94200}100%{box-shadow:0 0 0 0 #f5b94200}}
+body.run #v94cp .cph,body.run #v94cp .cpr,body.run #v94cp .cpsc,body.run #v94h{opacity:0;pointer-events:none;transition:opacity .2s}
+/* lobby */
+.cphero{border-radius:24px;border:1px solid var(--bd,#ffffff17);background:linear-gradient(150deg,color-mix(in srgb,#f5b942 12%,transparent),transparent 55%),color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);padding:26px 26px 24px}
+.cphero>small{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f5b942}
+.cphero h2{margin:8px 0 8px;font:800 clamp(28px,3.4vw,40px)/1.08 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.cphero p{margin:0;color:var(--mu);max-width:520px;line-height:1.5}
+.cpevs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 18px}
+.cpevs button{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--bd,#ffffff17);background:#ffffff08;color:var(--tx);font:600 12.5px Inter,system-ui,sans-serif}.cpevs button.on{background:#f5b942;border-color:#f5b942;color:#1a1300}
+.cpgo{display:block;width:100%;max-width:380px;height:52px;border-radius:16px;border:0;background:linear-gradient(135deg,#f5b942,#ff8a3d);color:#1a1300;font:800 16px Inter,system-ui,sans-serif;box-shadow:0 10px 30px #f5b94233}
+.cpr .cpgo{max-width:none;margin-bottom:8px}.cpr .cpb2{display:block;width:100%;height:44px;margin-top:8px}
+.cpst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cpst>div{border-radius:18px;border:1px solid var(--bd,#ffffff17);background:color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);padding:14px 16px}.cpst small{display:block;color:var(--mu);font-size:12px}.cpst b{font:700 24px ui-monospace,"SF Mono",Menlo,monospace}
+.cprl{margin:0;padding-left:20px;color:var(--mu);line-height:1.5;font-size:13.5px}.cprl li{margin:6px 0}.cprl li b{color:var(--tx)}
+.cprr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #ffffff0f}.cprr:first-of-type{border-top:0}.cprr small{display:block;color:var(--mu);font-size:11.5px}.cprr b{font:700 16px ui-monospace,"SF Mono",Menlo,monospace}
+/* result */
+.cpres{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:24px;border:1px solid var(--bd,#ffffff17);background:radial-gradient(500px 260px at 50% 0,color-mix(in srgb,#f5b942 12%,transparent),transparent 70%),color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);padding:30px 22px}
+.cpres>small{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f5b942}
+.cpbig{font:800 clamp(64px,9vw,112px)/1.05 ui-monospace,"SF Mono",Menlo,monospace;margin:8px 0 6px}
+.cppb{display:inline-block;padding:5px 12px;border-radius:99px;background:#f5b94222;color:#f5b942;font:800 12px Inter,system-ui,sans-serif}
+.cptimes{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:18px 0 4px;font:700 18px ui-monospace,"SF Mono",Menlo,monospace}.cptimes small{display:block;font:700 10px Inter,system-ui,sans-serif;color:var(--mu)}.cptimes .x{color:var(--mu);font-weight:500}
+.cpsig{display:flex;gap:22px;width:100%;max-width:520px;margin:30px 0 12px}.cpsig>div{flex:1;min-width:0}.cpsig em{display:block;height:30px;line-height:32px;border-bottom:1px solid #ffffff33;font:italic 600 20px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpsig small{display:block;margin-top:4px;font:700 10px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+@media (min-width:861px){.cplob,.cpdone{flex:none;margin-top:auto;margin-bottom:auto;padding-bottom:4vh}.cpdone .cpres{min-height:min(520px,62vh)}.cpdone .cpr{align-self:start}}
+/* narrow screens: one column, the scorecard turns into a row of five */
+@media (max-width:860px){
+ #v94cp{padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+ .cpm{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+ .cprnd .cpl{flex:1}.cprnd .cpsc{height:auto;min-height:96px;max-height:30vh}
+ #v94z{min-height:170px}#v94tm{font-size:clamp(64px,21vw,120px)}
+ .cprnd .cpcard{padding:12px}
+ .cprnd .cprows{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .cprnd .cprows li{grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px;padding:6px 2px}
+ .cprnd .cprows li i{width:20px;height:20px;border-radius:7px;font-size:10.5px}
+ .cprnd .cprows li b{font-size:13.5px}.cprnd .cprows li.now b{font-size:11.5px}
+ .cprnd .cprows li em{font-size:12.5px;max-width:100%;min-height:16px}
+ .cprnd .cpsum{margin-top:8px}.cprnd .cpsum b{font-size:16px}
+ .cpst{grid-template-columns:repeat(3,1fr);gap:6px}.cpst>div{padding:10px 10px}.cpst b{font-size:18px}
+ .cphero{padding:20px 18px}.cpgo{max-width:none}
+ .cph .cpchip{display:none}
+ .cptimes{gap:10px;font-size:16px}.cpres{padding:24px 16px}
+}
 .v92uh{display:flex;align-items:center;gap:12px}.v92uh h3{margin:0}.v92uh small{color:var(--mu);font-size:12.5px}
 .v92ub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.v92ub>div{padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12}.v92ub small{display:block;font-size:11.5px;color:var(--mu)}.v92ub b{font:700 20px ui-monospace,Menlo,monospace}
 .v92ok{font-style:normal;font-size:11px;font-weight:700;color:#4ade80;margin-left:4px}
@@ -10627,6 +10671,8 @@ html.v92sa body.v30c.v30c #mbcar{top:env(safe-area-inset-top,0px)!important;bott
 html body #cl-top>#mbctl{background:rgba(255,255,255,.07)!important;background:color-mix(in srgb,currentColor 8%,transparent)!important;border:1px solid rgba(255,255,255,.1)!important;border-color:color-mix(in srgb,currentColor 14%,transparent)!important;color:inherit!important;box-shadow:none!important}
 html body #cl-top>#mbctl svg{color:inherit;stroke:currentColor}
 html body #cl-top #mbboxes{background:linear-gradient(135deg,#ffb020,#ff4d8d 38%,#8b5cf6 70%,#22c3ee)!important}
+/* v94: on a phone the refresh button sits in its own row, so the scramble can use the full width */
+@media (max-width:700px){html body.v30c #scrbox.v34c #scr{padding:0 6px!important}}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -10692,7 +10738,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 setInterval(()=>{try{tySync()}catch(e){}},400);addEventListener("resize",()=>{try{tyPlace()}catch(e){}});
 
 /* the timer does not start in typing mode, or while the scorecard waits for your signature */
-{const ob=window.__v58block;window.__v58block=function(ev){if(!B().contains("run")){if(tyOn())return true;try{if(window.__v92need&&window.__v92need())return true}catch(e){}}return ob?ob(ev):false}}
+{const ob=window.__v58block;window.__v58block=function(ev){if(!B().contains("run")){if(tyOn()&&!B().contains("v94cpon"))return true;try{if(window.__v92need&&window.__v92need())return true}catch(e){}}return ob?ob(ev):false}}
 
 /* ---------- 2. layout editing: Undo (button + Ctrl+Z) ---------- */
 (()=>{let last=null,stack=[];const LL=()=>window.__v92L||null;const snap=()=>{try{return JSON.stringify(LL().C.map)}catch(e){return null}};
@@ -10745,7 +10791,7 @@ function stuck(t){if(!t||t===document.body||t===document.documentElement||t.id==
  const ctl=t.tagName==="SELECT"||(t.tagName==="INPUT"&&!textField(t));if(!ctl&&!(textField(t)&&!vis(t)))return false;
  const ov=t.closest&&t.closest(OV);if(ov&&ov.classList.contains("on")&&vis(t))return false;return true}
 function why(){let m="";const b=document.body.classList;
- try{if(b.contains("v92typ"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
+ try{if(b.contains("v92typ")&&!b.contains("v94cpon"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
   else if(window.__v92need&&window.__v92need())m="Sign your scorecard first, then hold Space";
   else if(b.contains("v53edit")||b.contains("c5e")||b.contains("v30e")||b.contains("v51drag"))m="Finish editing the layout first, then hold Space";
   else if(window.__v58block&&window.__v58block())m="Close the open window first (Esc), then hold Space"}catch(x){}
@@ -10774,5 +10820,38 @@ const PAL='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="c
 const icons=()=>{const b=$3("mbboxes");if(b&&b.dataset.v93!=="1"){b.dataset.v93="1";b.innerHTML=PAL;b.title="Customize: themes, pictures, layout"}const c=$3("mbctl");if(c&&!c.title)c.title="Settings"};
 icons();setInterval(()=>{try{icons()}catch(e){}},1000);
 })();
+/* ===== v94: one owner for the scramble size. Big cube scrambles used to jump between sizes and get cut off ===== */
+(()=>{const $4=id=>document.getElementById(id);const B4=()=>document.body.classList;
+let lastSS=100,lastKey="",lastF="";
+const ssNow=()=>{try{const t=JSON.parse(localStorage.getItem("v9_ty")||"{}");return +t.ss||lastSS||100}catch(e){return lastSS||100}};
+function fit(ss){if(ss)lastSS=ss;const s=$4("scr"),box=$4("scrbox"),tp=$4("tpad");if(!s||!box||!B4().contains("v30c")||!s.offsetParent||B4().contains("run"))return;
+ const pc=innerWidth>700,edit=B4().contains("v30e")||B4().contains("v53edit");const grown=+box.dataset.v94h||0;
+ const W=box.clientWidth,H=box.clientHeight-grown;if(!W||!H)return;const S=ss||ssNow();
+ const hd=box.querySelector(".mb-sh"),hs=hd&&getComputedStyle(hd).position!=="absolute"?hd.offsetHeight:0;
+ const key=s.textContent+"|"+W+"x"+H+"|"+S+"|"+hs+"|"+edit;const cur=s.style.getPropertyValue("font-size");
+ if(key===lastKey&&cur===lastF)return;
+ /* undo our own growth first, so we always start from the size the layout gives the box */
+ if(grown){box.style.removeProperty("height");delete box.dataset.v94h}if(tp&&tp.dataset.v94t){tp.style.removeProperty("top");delete tp.dataset.v94t}
+ const avail=Math.max(24,H-Math.max(30,hs+8));
+ const set=f=>s.style.setProperty("font-size",f.toFixed(2)+"px","important");
+ s.style.setProperty("line-height","1.35","important");s.style.setProperty("max-height","none","important");s.style.setProperty("overflow-y","visible","important");s.style.setProperty("flex","none","important");
+ const fits=f=>{set(f);return s.scrollHeight<=avail&&s.scrollWidth<=s.clientWidth+1};
+ const hi=Math.max(10,Math.min(H*.42,W/7,40)*S/100),lo=pc?12:10;
+ let f;if(fits(hi))f=hi;else if(!fits(lo))f=0;else{let a=lo,b=hi;for(let i=0;i<14&&b-a>.2;i++){const m=(a+b)/2;if(fits(m))a=m;else b=m}f=a}
+ if(f&&pc&&S<=100){/* on a computer a slightly smaller font that keeps the scramble on one line looks cleaner */
+  const one=g=>{set(g);return s.scrollHeight<=g*1.35*1.5&&s.scrollWidth<=s.clientWidth+1},gl=Math.max(17,f*.7);
+  if(!one(f)&&gl<f&&one(gl)){let a=gl,b=f;for(let i=0;i<12&&b-a>.2;i++){const m=(a+b)/2;if(one(m))a=m;else b=m}f=a}}
+ if(f)set(f);else{set(lo);let room=avail;
+  /* phone: a very long scramble (6x6, 7x7) gets a taller box and the time moves down, instead of being cut off */
+  if(!pc&&!edit){const g=Math.min(s.scrollHeight-avail+4,Math.round(innerHeight*.32));if(g>0){box.style.setProperty("height",(H+g)+"px","important");box.dataset.v94h=g;room+=g;
+   if(tp&&getComputedStyle(tp).position==="fixed"){const t0=tp.getBoundingClientRect().top;tp.style.setProperty("top",(t0+g)+"px","important");tp.dataset.v94t=1}}}
+  if(s.scrollHeight>room){s.style.setProperty("max-height",room+"px","important");s.style.setProperty("overflow-y","auto","important")}}
+ lastKey=key;lastF=s.style.getPropertyValue("font-size")}
+window.__v94fit=ss=>{try{fit(ss)}catch(e){}};
+/* a new scramble: fit it before the screen paints, so it never shows at a wrong size */
+let mo=null,obs=null;const hook=()=>{const s=$4("scr");if(!s||s===obs)return;obs=s;if(mo)mo.disconnect();mo=new MutationObserver(()=>{try{fit()}catch(e){}});mo.observe(s,{childList:true,characterData:true,subtree:true})};
+hook();setInterval(()=>{try{hook();fit()}catch(e){}},700);addEventListener("resize",()=>{lastKey="";try{fit()}catch(e){}});
+try{document.fonts&&document.fonts.ready.then(()=>{lastKey="";fit()})}catch(e){}
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v93</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v94</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
