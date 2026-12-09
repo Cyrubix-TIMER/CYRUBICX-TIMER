@@ -888,7 +888,7 @@ function r3(S,t,ang,col,v){const vw=v?[-1,1,-1]:[1,1,1],rot=(p,a,th)=>{const c=M
   pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const q=s.p.slice();q[a]+=s.n[a]*.5;q[b]+=i*.44;q[c]+=j*.44;return inl?rot(q,t[0],ang):q}),n2=inl?rot(s.n,t[0],ang):s.n;
   if(n2[0]*vw[0]+n2[1]*vw[1]+n2[2]*vw[2]<=.05)continue;it.push({d:pts.reduce((m,q)=>m+q[0]*vw[0]+q[1]*vw[1]+q[2]*vw[2],0),pts,s})}
  it.sort((x,y)=>x.d-y.d);
- return `<svg viewBox="0 0 110 120" width="100%">${hexbody(v)}${it.map(i=>`<polygon points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="${cf(i.s)}" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round"/>`).join("")}${(col==="f2l"&&window.__r3tg)?it.filter(i=>window.__r3tg.has(i.s.o.join())).map(i=>`<polygon class="v95tg" points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>`).join(""):""}</svg>`}
+ return `<svg viewBox="0 0 110 120" width="100%">${hexbody(v)}${it.map(i=>`<polygon points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="${cf(i.s)}" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round"/>`).join("")}${(col==="f2l"&&window.__r3tg)?it.filter(i=>window.__r3tg.has(i.s.o.join())).map(i=>`<polygon class="v95tg" points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width=".9" stroke-opacity=".9" stroke-linejoin="round"/>`).join(""):""}</svg>`}
 function sc3d(sc){const e=$("sc3d");if(["f2l","oll","pll"].includes(mode)||!(TRN[mode]||base(mode)==="3x3"||base(mode)==="3x3 OH"||base(mode)==="3x3 BLD")){e.innerHTML="";return}try{const S=run(sc);e.innerHTML=r3(S,null,0,"full",0)+r3(S,null,0,"full",1)}catch(x){e.innerHTML=""}}
 let pl=null;const stopPlay=()=>{if(pl)pl.cancel=true;pl=null};
 const tokSpec=tk=>{const m=/^([A-Za-z])(2'?|')?$/.exec(tk),[ax,sg,lo,hi]=MV[m[1]],k=m[2]?(m[2][0]==="2"?2:3):1,tm=sg>0?k:(4-k)%4;return{spec:[ax,sg,lo,hi],ang:-(Math.PI/2)*(tm===3?-1:tm)}};
@@ -9950,7 +9950,7 @@ setInterval(()=>{document.querySelectorAll('[data-v8e="4x4 BLD"],[data-v8e="5x5 
  const fileMode=location.protocol!=="https:"&&!/^(localhost|127\.)/.test(location.hostname);
  setInterval(()=>{const c=document.querySelector('#sheet.on [data-v4b="conn"]');if(!c||document.getElementById("v68bth"))return;const d=document.createElement("details");d.id="v68bth";
   d.innerHTML=(fileMode?'<p class="v68w">⚠️ Bluetooth only works when you open the app from its website link, not from a downloaded file. Open <b>'+(location.pathname.indexOf("/test")>=0?LINK+"test/":LINK)+'</b></p>':"")+'<summary>Cube not in the list?</summary><ol><li>Wake the cube up: turn any face a few times.</li><li>Close every other app or tab that uses the cube (the GAN / MoYu app, another Cyrubix tab). A cube can only be connected to one at a time.</li><li>Android: turn on <b>Location</b> and allow <b>Nearby devices</b> for your browser (Settings › Apps › your browser › Permissions).</li><li>Use Chrome or Edge. iPhone browsers cannot use Bluetooth.</li><li>Still nothing? Turn the phone\'s Bluetooth off and on, then try again.</li></ol>';
-  if(fileMode)d.open=true;c.after(d)},500);
+  if(fileMode)d.open=true;(c.closest(".cl-pre")||c).after(d)},500);setInterval(()=>{const d=document.getElementById("v68bth"),r=d&&d.parentElement;if(r&&r.classList.contains("cl-pre"))r.after(d)},400);
  try{const bt=navigator.bluetooth;if(bt&&typeof bt.requestDevice==="function"){const o=bt.requestDevice.bind(bt);bt.requestDevice=function(){const pr=o.apply(null,arguments);pr.catch(e=>{if(e&&e.name==="NotFoundError"){const d=document.getElementById("v68bth");if(d)d.open=true}});return pr}}}catch(e){}})();
 
 /* v65 trainer drills (F2L, OLL, PLL): trainer sessions, settings (selection / training / appearance), case card, big case picture, hint box */
@@ -10025,7 +10025,7 @@ window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
 const ARM={k:null,on:0};window.__v80arm=()=>({k:ARM.k,on:ARM.on,same:ARM.k===ck73()});const ck73=()=>{try{return(cur&&cur.sc||"")+"|"+(cur&&cur.a||"")}catch(e){return""}};
 /* when the timer gets ready: only use the pair check if that pair really is out of place (else: whole first two layers, as before) */
 window.__v73arm=S=>{ARM.k=null;ARM.on=0;try{if(!drillOn()||mode!=="f2l")return;const tg=caseTgt(cur);if(!tg)return;const R=v=>v.map(x=>Math.round(x)).join(),cen={};
- for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(window.__v95rmSet?window.__v95rmSet(S,tg.all||tg.sets):(tg.all||tg.sets)),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
+ for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(window.__v95rmSet?(window.__v95rmSet(S,tg.all||tg.sets),window.__v95rmMap(tg.sets)):tg.sets),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
  let n=0,allOk=true;for(const k in by){if(!want.has(by[k].map(s=>s.c).sort().join(",")))continue;n++;if(!by[k].every(s=>cen[R(s.n)]===s.c))allOk=false}
  ARM.k=ck73();ARM.on=(n===want.size&&!allOk)?1:0}catch(e){}};
 /* v73: F2L drill with other slots messed up: the scramble counts as done once THIS pair sits where the scramble puts it */
@@ -10064,7 +10064,7 @@ window.__v70cd=S=>{try{if(!drillOn()||!DR.includes(mode)||!S||!S.length)return f
  const R=v=>v.map(x=>Math.round(x)),K=v=>R(v).join(","),cen={};
  for(const s of S){const p=R(s.p);if(p.filter(x=>x!==0).length===1&&K(p)===K(s.n))cen[K(s.n)]=s.c}
  const ok=s=>cen[K(s.n)]===s.c;let hit=false;
- if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(window.__v95rmMap?window.__v95rmMap(tg.all||tg.sets):(tg.all||tg.sets));let n=0,all=true;
+ if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(window.__v95rmMap?window.__v95rmMap(tg.sets):tg.sets);let n=0,all=true;
   for(const k in by){const g=by[k].map(s=>s.c).sort().join(",");if(want.has(g)){n++;if(!by[k].every(ok))all=false}else if(by[k].length===2&&by[k].some(s=>s.c===0)&&!by[k].every(ok))all=false}
   if(n===want.size){if(all&&!S.every(ok))setTimeout(()=>tst("Case done ✓"),350);return all}}}
  for(const X of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const ax=X.findIndex(v=>v!==0),sg=X[ax],inL=s=>Math.round(s.p[ax])===sg,up=s=>Math.round(s.n[ax])===sg;
@@ -10774,7 +10774,7 @@ body.v65dr .mb-sh .v95pv2{margin-left:auto;margin-right:8px}
 #sheet .cl-row>.v95act{flex:none;margin-left:auto;align-self:center;font-style:normal;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--ac,#ff6b9a);color:#fff;white-space:nowrap}
 /* v95.3: pair to solve outlined in white, tap the case picture to open it big */
 #v59case .pic{cursor:zoom-in}
-.v95tg{filter:drop-shadow(0 0 1.6px rgba(255,255,255,.85))}
+.v95tg{pointer-events:none}
 #v95cz{position:fixed;inset:0;z-index:175;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif;color:var(--tx,#eef)}
 #v95cz.on{display:flex}
 #v95cz .v95czp{width:min(420px,92vw);max-height:90vh;display:flex;flex-direction:column;background:var(--s1,#16161f);border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:auto;padding-bottom:16px}
@@ -11335,7 +11335,12 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
    const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const off=new Set();
    for(const k in by){const g=by[k];if(g.length<2||g.some(s=>s.c===1))continue;if(!g.every(s=>cen[R0(s.n)]===s.c))off.add(g.map(s=>s.c).sort((a,b)=>a-b).join(","))}
    const norm=x=>String(x).split(",").map(Number).sort((a,b)=>a-b).join(",");let best=0,bs=-1;
-   for(let r=0;r<4;r++){const m=mapArr(arr.map(norm),r);const sc=m.filter(x=>off.has(x)).length;if(sc>bs){bs=sc;best=r}}
+   /* exact: where each piece of the case sits and which way it is turned (sticker colour + the centre it faces) */
+   let ex=null;try{const T2S=[1,0,4,5,2,3],cl=x=>String(x||"").replace(/[()]/g," ").trim(),S1=run(cl(cur.sc)),cT={};for(const s of S1){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1)cT[R0(s.n)]=T2S[s.c]}
+    const want=new Set(arr.map(norm)),bt={};for(const s of S1){const k=s.o.join();(bt[k]||(bt[k]=[])).push(s)}ex=[];for(const k in bt){const g=bt[k];if(!want.has(g.map(s=>T2S[s.c]).sort((a,b)=>a-b).join(",")))continue;ex.push(g.map(s=>[T2S[s.c],cT[R0(s.n)]]))}
+    const act=new Set();for(const k in by){const g=by[k];if(g.length<2)continue;act.add(g.map(s=>s.c+"|"+cen[R0(s.n)]).sort().join(";"))}
+    const mc=(c,r)=>{const i=CYC.indexOf(c);return i<0||!r?c:CYC[(i+r)%4]};ex=[0,1,2,3].map(r=>ex.filter(g=>act.has(g.map(([c,d])=>mc(c,r)+"|"+mc(d,r)).sort().join(";"))).length)}catch(e){ex=null}
+   for(let r=0;r<4;r++){const m=mapArr(arr.map(norm),r);const sc=m.filter(x=>off.has(x)).length*10+(ex?ex[r]*100:0);if(sc>bs){bs=sc;best=r}}
    if(bs>0)ROT.r=best}catch(e){}return mapArr(arr,ROT.r)};
  window.__v95rmMap=arr=>ROT.k===key()&&ROT.r?mapArr(arr,ROT.r):arr;
  window.__v95rot=()=>ROT;
@@ -11357,4 +11362,4 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
  let lk="";setInterval(()=>{const c=window.__v95cur&&window.__v95cur(),k=c?c.n+"|"+c.sc:"";if(k!==lk){lk=k;const o=$("v95cz");if(o&&o.classList.contains("on"))open()}},400);
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95.3</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95.4</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
