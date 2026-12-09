@@ -11,4 +11,4 @@
      then paste its link here, for example "https://formspree.io/f/abcdwxyz". Each message arrives in your email.
    feedbackEmail: instead of a form, an email address. Then "Send" opens the visitor's own email app.
      If both are empty, messages stay on the visitor's device and they can copy or share them. */
-window.CYCUBE_CONFIG={googleClientId:"",syncUrl:"",wcaClientId:"",feedbackUrl:"",feedbackEmail:""};
+window.CYCUBE_CONFIG={googleClientId:"",syncUrl:"",wcaClientId:"A5I7Ur7s4f001M1GCGEybanHDvdLhroxYc6ACL9ecE4",feedbackUrl:"",feedbackEmail:""};
