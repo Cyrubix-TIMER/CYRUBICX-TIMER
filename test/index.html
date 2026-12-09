@@ -6742,7 +6742,7 @@ const G_MAPS=[q=>[q.x,q.z,-q.y,q.w],q=>[q.x,q.y,q.z,q.w],q=>[-q.x,q.z,q.y,q.w],q
 const sc25=()=>window.__sc;
 function g25live(){const s=sc25();return!!(s&&s.SCs.on&&s.U().live!==0)}
 /* a rotation arrives from the cube (or from the keyboard test) */
-window.__g65reset=()=>{g25.q0=null;g25.q=null;g25.tq=null};window.__gyroIn=function(q,src){try{src!=="kbd"&&window.__g65raw&&window.__g65raw(q)}catch(e){}if(!GY.on||!q)return;const a=Array.isArray(q)?q:[q.x,q.y,q.z,q.w];if(a.some(v=>typeof v!=="number"||!isFinite(v)))return;
+window.__g65reset=()=>{g25.q0=null;g25.q=null;g25.tq=null};window.__g65setRef=q=>{g25.q0=q;g25.q=null;g25.tq=null;try{g25sched()}catch(e){}};window.__g65tq=()=>g25.tq;window.__gyroIn=function(q,src){try{src!=="kbd"&&window.__g65raw&&window.__g65raw(q)}catch(e){}if(!GY.on||!q)return;const a=Array.isArray(q)?q:[q.x,q.y,q.z,q.w];if(a.some(v=>typeof v!=="number"||!isFinite(v)))return;
  g25.got++;g25.src=src||"";g25.t=Date.now();
  const n=qN(src==="kbd"?a:(window.__g65map||G_MAPS[GY.map%G_MAPS.length])({x:a[0],y:a[1],z:a[2],w:a[3]}));
  if(!g25.q0)g25.q0=src==="kbd"?[0,0,0,1]:qC(n);
@@ -10025,7 +10025,7 @@ window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
 const ARM={k:null,on:0};window.__v80arm=()=>({k:ARM.k,on:ARM.on,same:ARM.k===ck73()});const ck73=()=>{try{return(cur&&cur.sc||"")+"|"+(cur&&cur.a||"")}catch(e){return""}};
 /* when the timer gets ready: only use the pair check if that pair really is out of place (else: whole first two layers, as before) */
 window.__v73arm=S=>{ARM.k=null;ARM.on=0;try{if(!drillOn()||mode!=="f2l")return;const tg=caseTgt(cur);if(!tg)return;const R=v=>v.map(x=>Math.round(x)).join(),cen={};
- for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(tg.all||tg.sets),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
+ for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(window.__v95rmSet?window.__v95rmSet(S,tg.all||tg.sets):(tg.all||tg.sets)),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
  let n=0,allOk=true;for(const k in by){if(!want.has(by[k].map(s=>s.c).sort().join(",")))continue;n++;if(!by[k].every(s=>cen[R(s.n)]===s.c))allOk=false}
  ARM.k=ck73();ARM.on=(n===want.size&&!allOk)?1:0}catch(e){}};
 /* v73: F2L drill with other slots messed up: the scramble counts as done once THIS pair sits where the scramble puts it */
@@ -10064,7 +10064,7 @@ window.__v70cd=S=>{try{if(!drillOn()||!DR.includes(mode)||!S||!S.length)return f
  const R=v=>v.map(x=>Math.round(x)),K=v=>R(v).join(","),cen={};
  for(const s of S){const p=R(s.p);if(p.filter(x=>x!==0).length===1&&K(p)===K(s.n))cen[K(s.n)]=s.c}
  const ok=s=>cen[K(s.n)]===s.c;let hit=false;
- if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(tg.all||tg.sets);let n=0,all=true;
+ if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(window.__v95rmMap?window.__v95rmMap(tg.all||tg.sets):(tg.all||tg.sets));let n=0,all=true;
   for(const k in by){const g=by[k].map(s=>s.c).sort().join(",");if(want.has(g)){n++;if(!by[k].every(ok))all=false}else if(by[k].length===2&&by[k].some(s=>s.c===0)&&!by[k].every(ok))all=false}
   if(n===want.size){if(all&&!S.every(ok))setTimeout(()=>tst("Case done ✓"),350);return all}}}
  for(const X of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const ax=X.findIndex(v=>v!==0),sg=X[ax],inL=s=>Math.round(s.p[ax])===sg,up=s=>Math.round(s.n[ax])===sg;
@@ -10769,6 +10769,9 @@ body #drawer #nav button.v95don,body[data-skin] #drawer #nav button.v95don{paddi
 body.v65dr .v95pv2:disabled{opacity:.35;cursor:default}
 body.v65dr .mb-sh .v95pv2{margin-left:auto;margin-right:8px}
 @media(min-width:701px) and (min-device-width:900px){body.v65dr .mb-sh .v95pv2{position:absolute;top:0;right:36px;margin:0}}
+/* v95.2 active input marker */
+#sheet .cl-row.v95on{border-color:color-mix(in srgb,var(--ac,#ff6b9a) 55%,transparent)!important;background:color-mix(in srgb,var(--ac,#ff6b9a) 10%,transparent)!important}
+#sheet .cl-row>.v95act{flex:none;margin-left:auto;align-self:center;font-style:normal;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--ac,#ff6b9a);color:#fff;white-space:nowrap}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -10975,7 +10978,7 @@ window.__v95mid=(hist,sc)=>{try{if(!hist||hist.length<3||typeof sc!=="string"||!
  const oc=window.__v70cd;window.__v70cd=S=>{const r=oc?oc(S):false;try{if(!r||!KEEP||!isDr())return r;const c=cenOf(S),by=groups(S);for(const k of KEEP){const g=by[k];if(g&&!g.every(s=>c[R0(s.n)]===s.c))return false}}catch(e){}return r}}
 
 /* ---------- 2. switching to another input disconnects the smart cube (and hides it) ---------- */
-window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v3="in-timer"],[data-v3="in-bt"],[data-v3="in-stack"],[data-v92ty="tog"]');if(!b)return;
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v92ty="tog"]');if(!b||b.closest("#sheet"))return;
  const a=window.__sc;if(!a||!a.SCs||!a.SCs.on||!a.SCs.pz)return;
  if(b.dataset.v92ty==="tog"&&/^(1|true)$/.test(String(localStorage.getItem("v92_typ"))))return; /* typing mode being switched OFF */
  try{a.disc()}catch(x){}setTimeout(()=>T("Smart cube disconnected"),400)},true);
@@ -10995,7 +10998,7 @@ const qc=q=>[-q[0],-q[1],-q[2],q[3]],qn=q=>{const l=Math.hypot(q[0],q[1],q[2],q[
 const axis=q=>{if(q[3]<0)q=q.map(v=>-v);const l=Math.hypot(q[0],q[1],q[2]);return l<1e-6?[0,0,0]:[q[0]/l,q[1]/l,q[2]/l]};
 const ang=(a,b)=>{const d=Math.min(1,Math.abs(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]));return 2*Math.acos(d)*57.2958};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nv=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return a.map(v=>v/l)};
-const EXP=[[0,-1,0],[0,0,-1],[0,-1,0]];
+const EXP=[[0,-1,0],[0,0,-1],[0,-1,0],[0,1,0],[0,0,1],[0,1,0]];
 const G={raw:null,rt:0,h:[]};
 {const o=window.__g65raw;window.__g65raw=q=>{try{o&&o(q)}catch(e){}try{if(!q)return;const a=Array.isArray(q)?q.slice(0,4):[q.x,q.y,q.z,q.w];if(a.some(v=>typeof v!=="number"||!isFinite(v)))return;G.raw=qn(a);G.rt=performance.now();G.h.push([G.rt,G.raw]);while(G.h.length&&G.rt-G.h[0][0]>1600)G.h.shift()}catch(e){}}}
 const still=(ms)=>{if(!G.raw)return false;const now=performance.now();if(now-G.rt>350)return true;const w=G.h.filter(x=>now-x[0]<=ms);if(w.length<2)return now-G.h[0][0]>=ms*.8;return w.every(x=>ang(x[1],G.raw)<2.2)&&now-w[0][0]>=ms*.7};
@@ -11014,29 +11017,31 @@ try{const c0=calFor("");if(c0)useCal(c0)}catch(e){}
   if(need&&performance.now()-need>15000)need=0;
   wasOn=on;was=nm},300)}
 let CAL=null;
-const STEPS=[["Hold it still","White on top, green in front. Keep it still for a moment."],["Turn the whole cube to the LEFT","A quarter turn, like the move y. Then hold it still."],["Now tip the top TOWARDS you","A quarter turn, like the move x'. Then hold it still."],["Now tilt the top to the RIGHT","A quarter turn, like the move z. Then hold it still."]];
+const STEPS=[["Hold it still","White on top, green in front. Keep it still for a moment."],["Turn the whole cube to the LEFT","A quarter turn, like the move y. Then hold it still."],["Tip the top TOWARDS you","A quarter turn, like the move x'. Then hold it still."],["Tilt the top to the RIGHT","A quarter turn, like the move z. Then hold it still."],["Tilt the top back to the LEFT","Undo the last turn (z'). Then hold it still."],["Tip the top AWAY from you","Undo that turn too (x). Then hold it still."],["Turn the whole cube to the RIGHT","Undo the first turn (y'). You are back to white on top, green in front."]];const NST=STEPS.length;
 function calUI(){let o=$("v65cal");if(!o){o=document.createElement("div");o.id="v65cal";document.body.appendChild(o)}o.classList.add("on");const c=CAL,nm=cubeName();
  let h='<div class="v65pn v95cal"><div class="v65hd"><b>🧭 Calibrate direction</b><span></span><button type="button" data-v95c="x" aria-label="Close">✕</button></div><div class="v65sb">';
- if(c.st===0){const has=!!calStore().by[nm];h+='<p>This learns how the gyroscope sits inside <b>'+(nm?E(nm):"your cube")+'</b>, so the cube on the screen turns exactly like the one in your hands.</p><ol class="v65ol"><li>Hold the cube with <b>white on top</b> and <b>green in front</b>.</li><li>Press Start, then make 3 slow quarter turns of the whole cube. Hold still after each one.</li></ol><p class="v65mu">It is saved for this cube and used again every time it connects.</p>'+(performance.now()-G.rt>1500?'<p class="v65warn">No gyroscope data yet. Connect a cube that has a gyroscope and turn Gyroscope on.</p>':'')+'<div class="v65row"><button type="button" class="pri" data-v95c="go">Start</button>'+(has||calStore().last?'<button type="button" data-v95c="auto">Back to automatic</button>':"")+"</div>"}
- else if(c.st<=4){const s=STEPS[c.st-1],pct=c.st===1?Math.min(100,Math.round((c.hold||0)*100)):Math.min(100,Math.round(c.deg/90*100));h+='<div class="v65stp">Step '+c.st+' of 4</div><h3 class="v65big">'+s[0]+'</h3><p>'+s[1]+'</p><div class="v65bar"><i style="width:'+pct+'%"></i></div><p class="v65mu">'+(c.st===1?(still(400)?"Holding still…":"Keep it still"):Math.round(c.deg)+"°"+(c.deg>=60?" · now hold it still":""))+'</p>'}
- else h+='<h3 class="v65big">'+(c.ok?"Done ✓":"Not clear")+'</h3><p>'+(c.ok?"Accuracy "+c.acc+"%. Saved for "+(nm?"<b>"+E(nm)+"</b>":"this cube")+".":"The turns were not clear enough (accuracy "+c.acc+"%). The best match was saved, but try again for a better result.")+'</p><p>Now hold the cube with <b>white on top</b> and <b>green in front</b>, then press Finish.</p><div class="v65row"><button type="button" class="pri" data-v95c="fin">Finish</button><button type="button" data-v95c="go">Try again</button></div>';
+ if(c.st===0){const has=!!calStore().by[nm];h+='<p>This learns how the gyroscope sits inside <b>'+(nm?E(nm):"your cube")+'</b>, so the cube on the screen turns exactly like the one in your hands.</p><ol class="v65ol"><li>Hold the cube with <b>white on top</b> and <b>green in front</b>.</li><li>Press Start, then make 6 slow quarter turns of the whole cube: 3 turns, then the same 3 back. Hold still after each one.</li></ol><p class="v65mu">It is saved for this cube and used again every time it connects.</p>'+(performance.now()-G.rt>1500?'<p class="v65warn">No gyroscope data yet. Connect a cube that has a gyroscope and turn Gyroscope on.</p>':'')+'<div class="v65row"><button type="button" class="pri" data-v95c="go">Start</button>'+(has||calStore().last?'<button type="button" data-v95c="auto">Back to automatic</button>':"")+"</div>"}
+ else if(c.st<=NST){const s=STEPS[c.st-1],pct=c.st===1?Math.min(100,Math.round((c.hold||0)*100)):Math.min(100,Math.round(c.deg/90*100));h+='<div class="v65stp">Step '+c.st+' of '+NST+'</div><h3 class="v65big">'+s[0]+'</h3><p>'+s[1]+'</p><div class="v65bar"><i style="width:'+pct+'%"></i></div><p class="v65mu">'+(c.st===1?(still(400)?"Holding still…":"Keep it still"):Math.round(c.deg)+"°"+(c.deg>=60?" · now hold it still":""))+'</p>'}
+ else h+='<h3 class="v65big">'+(c.ok?"Done ✓":"Not clear")+'</h3><p>'+(c.ok?"Accuracy "+c.acc+"%. Saved for "+(nm?"<b>"+E(nm)+"</b>":"this cube")+".":"The turns were not clear enough (accuracy "+c.acc+"%). The best match was saved, but try again for a better result.")+'</p><p>The cube on the screen now shows how you hold it. Press Finish.</p><div class="v65row"><button type="button" class="pri" data-v95c="fin">Finish</button><button type="button" data-v95c="go">Try again</button></div>';
  o.innerHTML=h+"</div></div>"}
-function calTick(){const c=CAL;if(!c||c.st<1||c.st>4)return;if(!G.raw){calUI();return}
+function calTick(){const c=CAL;if(!c||c.st<1||c.st>NST)return;if(!G.raw){calUI();return}
  if(c.st===1){c.hold=still(600)?Math.min(1,(c.hold||0)+.25):0;if(c.hold>=1){c.q=[avgQ(500)];c.st=2;c.s0=c.q[0];c.deg=0}calUI();return}
- c.deg=ang(c.s0,G.raw);if(c.deg>=60&&still(550)){const q=avgQ(450);c.q.push(q);c.st++;c.s0=q;c.deg=0;if(c.st===5)calDone()}calUI()}
+ c.deg=ang(c.s0,G.raw);if(c.deg>=60&&still(550)){const q=avgQ(450);c.q.push(q);c.st++;c.s0=q;c.deg=0;if(c.st===NST+1)calDone()}calUI()}
 function calDone(){const c=CAL,R=c.q;let best=null;
- for(const M of SP){const n=R.map(q=>ap(M,q));let sc=0;for(let k=0;k<3;k++){const r=qm(qc(n[k]),n[k+1]);sc+=dot(axis(r),EXP[k])}if(!best||sc>best[0])best=[sc,M]}
- const M=best[1],n=R.map(q=>ap(M,q)),a=[0,1,2].map(k=>axis(qm(qc(n[k]),n[k+1])));
+ const NK=R.length-1;for(const M of SP){const n=R.map(q=>ap(M,q));let sc=0;for(let k=0;k<NK;k++){const r=qm(qc(n[k]),n[k+1]);sc+=dot(axis(r),EXP[k])}if(!best||sc>best[0])best=[sc,M]}
+ const M=best[1],n=R.map(q=>ap(M,q)),a=[];for(let k=0;k<NK;k++)a.push(axis(qm(qc(n[k]),n[k+1])));
  /* fine alignment: the small tilt of the sensor inside the cube (TRIAD from the measured turn axes) */
- let cq=null;try{const v1=nv([a[0][0]+a[2][0],a[0][1]+a[2][1],a[0][2]+a[2][2]]),v2=a[1],e1=[0,-1,0],e2=[0,0,-1];
+ let cq=null;try{const sm=(ix)=>{const o=[0,0,0];for(const k of ix){const w=a[k];if(!w)continue;const sg=EXP[k][0]+EXP[k][1]+EXP[k][2];for(let i=0;i<3;i++)o[i]+=w[i]*(sg<0?1:-1)}return nv(o)};const v1=sm([0,2,3,5]),v2=sm([1,4]),e1=[0,-1,0],e2=[0,0,-1];
   const t1=v1,t2=nv(crs(v1,v2)),t3=crs(t1,t2),s1=e1,s2=nv(crs(e1,e2)),s3=crs(s1,s2);
   const Mx=[[0,0,0],[0,0,0],[0,0,0]];for(const[s,t]of[[s1,t1],[s2,t2],[s3,t3]])for(let i=0;i<3;i++)for(let j=0;j<3;j++)Mx[i][j]+=s[i]*t[j];
   const tr=Mx[0][0]+Mx[1][1]+Mx[2][2];let q;if(tr>0){const S=Math.sqrt(tr+1)*2;q=[(Mx[2][1]-Mx[1][2])/S,(Mx[0][2]-Mx[2][0])/S,(Mx[1][0]-Mx[0][1])/S,.25*S]}else if(Mx[0][0]>Mx[1][1]&&Mx[0][0]>Mx[2][2]){const S=Math.sqrt(1+Mx[0][0]-Mx[1][1]-Mx[2][2])*2;q=[.25*S,(Mx[0][1]+Mx[1][0])/S,(Mx[0][2]+Mx[2][0])/S,(Mx[2][1]-Mx[1][2])/S]}else if(Mx[1][1]>Mx[2][2]){const S=Math.sqrt(1+Mx[1][1]-Mx[0][0]-Mx[2][2])*2;q=[(Mx[0][1]+Mx[1][0])/S,.25*S,(Mx[1][2]+Mx[2][1])/S,(Mx[0][2]-Mx[2][0])/S]}else{const S=Math.sqrt(1+Mx[2][2]-Mx[0][0]-Mx[1][1])*2;q=[(Mx[0][2]+Mx[2][0])/S,(Mx[1][2]+Mx[2][1])/S,.25*S,(Mx[1][0]-Mx[0][1])/S]}
   q=qn(q);if(q[3]<0)q=q.map(v=>-v);const tilt=2*Math.acos(Math.min(1,q[3]))*57.2958;if(isFinite(tilt)&&tilt<25)cq=q}catch(e){}
  const fin=cq?a.map(v=>{const r=qm(qm(cq,[v[0],v[1],v[2],0]),qc(cq));return nv(r)}):a;
- const acc=Math.round(Math.max(0,Math.min(1,(dot(fin[0],EXP[0])+dot(fin[1],EXP[1])+dot(fin[2],EXP[2]))/3))*100);
- c.ok=best[0]>2.3;c.acc=acc;const C={M,c:cq,acc,t:Date.now()},st=calStore(),nm=cubeName();if(nm)st.by[nm]=C;st.last=C;LP(GK2,st);
- try{localStorage.setItem("cyx_v65_gmap",JSON.stringify(M))}catch(e){}useCal(C);try{window.__g65reset&&window.__g65reset()}catch(e){}}
+ let ds=0;for(let k=0;k<NK;k++)ds+=dot(fin[k],EXP[k]);const acc=Math.round(Math.max(0,Math.min(1,ds/NK))*100);
+ c.ok=best[0]>NK*.77;c.acc=acc;const C={M,c:cq,acc,t:Date.now()},st=calStore(),nm=cubeName();if(nm)st.by[nm]=C;st.last=C;LP(GK2,st);
+ try{localStorage.setItem("cyx_v65_gmap",JSON.stringify(M))}catch(e){}useCal(C);
+ /* the screen shows the cube as you really hold it: the reference is the measured "white on top, green in front" pose */
+ try{const f=mapFn(C),h=R[0],m=f({x:h[0],y:h[1],z:h[2],w:h[3]});if(window.__g65setRef)window.__g65setRef(qc(qn(m)));else window.__g65reset&&window.__g65reset()}catch(e){try{window.__g65reset()}catch(x){}}}
 window.__v65cal=()=>{CAL={st:0,q:[],deg:0};calUI();clearInterval(window.__v95ct);window.__v95ct=setInterval(calTick,100)};
 window.__v95calTest={ap,qm,qc,SP,mapFn,calFor,calStore};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v95c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v95c,o=$("v65cal");
@@ -11044,7 +11049,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(k==="x")close();
  else if(k==="go"){if(!G.raw||performance.now()-G.rt>1500){calUI();T("No gyroscope data from the cube yet");return}CAL={st:1,q:[],deg:0,hold:0};calUI()}
  else if(k==="auto"){const st=calStore(),nm=cubeName();if(nm)delete st.by[nm];st.last=null;LP(GK2,st);try{localStorage.removeItem("cyx_v65_gmap")}catch(x){}useCal(null);try{window.__g65reset&&window.__g65reset()}catch(x){}close();T("Gyroscope direction set back to automatic")}
- else if(k==="fin"){try{window.__g65reset&&window.__g65reset()}catch(x){}close();T("Gyroscope ready · the cube on the screen follows your hands")}},true);
+ else if(k==="fin"){close();T("Gyroscope ready · the cube on the screen follows your hands")}},true);
 /* Calibrate next to Reset view in the live cube bar */
 setInterval(()=>{const r=document.querySelector("#v50sm .v50bt");if(r&&!r.querySelector('[data-v95="cal"]')){const b=document.createElement("button");b.type="button";b.dataset.v95="cal";b.textContent="🧭 Calibrate";b.title="Calibrate the gyroscope direction";const rv=r.querySelector('[data-v50="rv"]');if(rv)rv.after(b);else r.prepend(b)}},700);
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v95]");if(!b)return;const k=b.dataset.v95;
@@ -11278,5 +11283,46 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v95="pv"]');if(!b)return;e.preventDefault();e.stopPropagation();prev()},true);
  window.addEventListener("keydown",e=>{if(e.code!=="ArrowLeft"||!drill())return;const t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName||"")))return;if($("v65set")&&$("v65set").classList.contains("on"))return;try{const s=window.__sc;if(s&&s.SCs&&s.SCs.kbd)return}catch(x){}e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)prev()},true);
 })();
+/* v95.2: Typing is a normal input choice (no on/off switch). Picking any input switches the others off:
+   typing off, smart cube disconnected, GAN timer / Stackmat stopped. The active input is marked. */
+(()=>{const tyOn=()=>/^(1|true)$/.test(String(localStorage.getItem("v92_typ")));
+ const T=m=>{try{toast(m)}catch(e){}};
+ const tyOff=()=>{if(!tyOn())return;try{localStorage.setItem("v92_typ","0")}catch(e){}document.body.classList.remove("v92typ");const w=document.getElementById("v92ty");if(w)w.style.display="none"};
+ const tyOnNow=()=>{if(tyOn())return;const x=document.createElement("button");x.dataset.v92ty="tog";x.style.display="none";document.body.appendChild(x);x.click();x.remove()};
+ const smartOn=()=>{try{const a=window.__sc;return !!(a&&a.SCs&&a.SCs.on&&a.SCs.pz)}catch(e){return false}};
+ const smartOff=()=>{if(!smartOn())return false;try{window.__sc.disc()}catch(e){}return true};
+ const extNow=()=>{try{return typeof ext!=="undefined"?ext:null}catch(e){return null}};
+ const extOff=()=>{const x=extNow();if(!x)return false;try{x.stop&&x.stop()}catch(e){}try{setExt(null)}catch(e){}return true};
+ const active=()=>{if(tyOn())return"type";if(smartOn())return"in-smart";const x=extNow();if(x)return /^smart cube/i.test(x.name||"")?"in-smart":/stackmat/i.test(x.name||"")?"in-stack":"in-bt";return"in-timer"};
+ const KB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>';
+ window.__v92tyRow=()=>`<button class="cl-row" data-v95in="type"><span>${KB}</span><div><b>Typing</b><small>No running time. Solve with your own timer, then type it: 1547 = 15.47</small></div></button>`;
+ function mark(){const sh=document.getElementById("sheet");if(!sh||!sh.classList.contains("on"))return;const rows=sh.querySelectorAll('[data-v3="in-timer"],[data-v3="in-bt"],[data-v3="in-smart"],[data-v3="in-stack"],[data-v95in="type"]');if(!rows.length)return;const a=active();
+  rows.forEach(r=>{const k=r.dataset.v95in||r.dataset.v3,on=k===a;r.classList.toggle("v95on",on);let p=r.querySelector(":scope>.v95act");if(on&&!p){p=document.createElement("i");p.className="v95act";p.textContent="Active";r.appendChild(p)}else if(!on&&p)p.remove()})}
+ setInterval(mark,300);
+ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v95in="type"],[data-v3="in-timer"],[data-v3="in-bt"],[data-v3="in-smart"],[data-v3="in-stack"]');if(!b||!b.closest("#sheet"))return;
+  const k=b.dataset.v95in||b.dataset.v3;
+  if(k==="type"){e.preventDefault();e.stopImmediatePropagation();const s=smartOff(),x=extOff();try{closeSheet()}catch(z){}tyOnNow();if(s||x)setTimeout(()=>T((s?"Smart cube disconnected":"Timer disconnected")+" · Typing is on"),450);return}
+  const same=k===active(),wasTy=tyOn();tyOff();if(same)return;
+  if(k==="in-timer"){const s=smartOff(),x=extOff();if(s||x||wasTy)setTimeout(()=>T("Touch / keyboard timer"+(s?" · smart cube disconnected":x?" · timer disconnected":"")),450)}
+  else if(k==="in-smart"){const x=extNow();if(x&&!/^smart cube/i.test(x.name||""))extOff()}
+  else if(k==="in-bt"||k==="in-stack"){smartOff();extOff()}
+  /* the app's own action runs next (connect, toast, close) */},true);
+})();
+
+/* v95.2: F2L drill — you may hold the cube with any side in front. At ready, find which y rotation of the
+   shown case matches the pieces that are really out of place, and watch THOSE pieces. */
+(()=>{const R0=v=>v.map(x=>Math.round(x)).join();const CYC=[2,4,3,5];let ROT={k:"",r:0};
+ const key=()=>{try{return(cur&&cur.sc||"")+"|"+(cur&&cur.a||"")}catch(e){return""}};
+ const mapSet=(str,r)=>{if(!r)return str;return String(str).split(",").map(Number).map(c=>{const i=CYC.indexOf(c);return i<0?c:CYC[(i+r)%4]}).sort((a,b)=>a-b).join(",")};
+ const mapArr=(arr,r)=>r?arr.map(x=>mapSet(x,r)):arr;
+ window.__v95rmSet=(S,arr)=>{ROT={k:key(),r:0};try{const cen={};for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R0(s.p)===R0(s.n))cen[R0(s.n)]=s.c}
+   const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const off=new Set();
+   for(const k in by){const g=by[k];if(g.length<2||g.some(s=>s.c===1))continue;if(!g.every(s=>cen[R0(s.n)]===s.c))off.add(g.map(s=>s.c).sort((a,b)=>a-b).join(","))}
+   const norm=x=>String(x).split(",").map(Number).sort((a,b)=>a-b).join(",");let best=0,bs=-1;
+   for(let r=0;r<4;r++){const m=mapArr(arr.map(norm),r);const sc=m.filter(x=>off.has(x)).length;if(sc>bs){bs=sc;best=r}}
+   if(bs>0)ROT.r=best}catch(e){}return mapArr(arr,ROT.r)};
+ window.__v95rmMap=arr=>ROT.k===key()&&ROT.r?mapArr(arr,ROT.r):arr;
+ window.__v95rot=()=>ROT;
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95.1</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95.2</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
