@@ -1535,7 +1535,7 @@ function inp(){const con=typeof ext!=="undefined"&&ext;openSheet(`<h3>Input</h3>
 <button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer (GAN)</b><small>Start and stop on the timer itself</small></div></button>
 <button class="cl-row" data-v3="in-smart"><span>${SVG('<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M12 12l9-4M12 12v9M12 12L3 8"/>')}</span><div><b>Bluetooth smart cube</b><small>Pair your cube \u2013 move streaming depends on the model</small></div></button>
 <button class="cl-row" data-v3="in-stack"><span>${SVG('<rect x="3" y="9" width="18" height="9" rx="2"/><path d="M8 9V6M16 9V6"/>')}</span><div><b>Stackmat (microphone)</b><small>Reads a Stackmat timer through the audio jack</small></div></button>
-<button class="cl-row" data-v3="type"><span>${SVG('<path d="M4 6h16M4 12h16M4 18h10"/>')}</span><div><b>Type a time</b><small>Add a solve by hand</small></div></button>${window.__v92tyRow?window.__v92tyRow():""}${window.__v55insRow?window.__v55insRow():""}`)}
+${window.__v92tyRow?window.__v92tyRow():""}${window.__v55insRow?window.__v55insRow():""}`)}
 /* ---------- tools ---------- */
 const TO=[["gen","Scramble generator","Any puzzle, up to 25","M4 6h16M4 12h16M4 18h10"],["trend","Time trend","Single, Ao5 and Ao12","M3 3v18h18M7 14l4-4 3 3 5-6"],["dist","Time distribution","How your times spread","M5 21V12M10 21V5M15 21V9M20 21V15"],["day","Daily stats","Solves per day","M5 4h14v16H5zM5 9h14M9 2v4M15 2v4"],["look","Themes & backgrounds","Colours, scenes, video","M12 3a9 9 0 100 18 4 4 0 000-8z"]];
 function tools(){openSheet(`<h3>Tools</h3><div class="cl-tl2">${TO.map(t=>`<button data-v3="t-${t[0]}"><span>${SVG(`<path d="${t[3]}"/>`)}</span><div><b>${t[1]}</b><small>${t[2]}</small></div></button>`).join("")}</div><div class="sec">Not available yet</div><p class="mu" style="font-size:13px">Online competition and battles need a server. BLD helper, solver and reconstruction are not built yet. Stackmat is under Input.</p>`)}
@@ -1659,7 +1659,7 @@ const compSig=()=>{try{return(localStorage.getItem("cl_name")||"Cuber").trim().s
 window.__v92need=()=>!!(comp&&comp.need);
 /* v94: the competition has its own page: lobby → round → result */
 let cpSt="lobby",cpLast=null,cpArm=0;
-const CPEV=["3x3","2x2","4x4","5x5","6x6","7x7","3x3 OH","Pyraminx","Skewb","Megaminx","Clock","Square-1"];
+const CPEV=["3x3","2x2","4x4","5x5","6x6","7x7","3x3 OH","Pyraminx","Skewb","Megaminx","Clock","Sq-1"];
 const cpRounds=()=>{try{return JSON.parse(localStorage.getItem("cl_rounds")||"[]")}catch(e){return[]}};
 const cpF=x=>x==null?"–":isFinite(x)?fm(x):"DNF";
 function cpPg(){let e=$("v94cp");if(!e){e=document.createElement("div");e.id="v94cp";e.setAttribute("aria-label","Competition");document.body.appendChild(e);
@@ -1831,7 +1831,7 @@ window.__v79f2=()=>{try{return mode==="f2l"}catch(e){return false}};function onM
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
 if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
 else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)||(window.__v70cd&&window.__v70cd(SCs.S))){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
-else{const k59=SCs.E&&kq(SCs.S);let g73=null;if(SCs.E&&!SCs.E.has(k59)&&window.__v73rd){try{g73=window.__v73rd(SCs.S,R24.map(q=>run(mapSc59(curSc,q))),R24,R24.map(q=>mapSc59(curSc,q)),SCs.hist)}catch(e){}}if(SCs.E&&(SCs.E.has(k59)||g73)){SCs.G=g73||SCs.E.get(k59);try{window.__v73arm&&window.__v73arm(SCs.S)}catch(e){}SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
+else{const k59=SCs.E&&kq(SCs.S);let g73=null;if(SCs.E&&!SCs.E.has(k59)&&window.__v73rd){try{g73=window.__v73rd(SCs.S,R24.map(q=>run(mapSc59(curSc,q))),R24,R24.map(q=>mapSc59(curSc,q)),SCs.hist)}catch(e){}}if(SCs.E&&(SCs.E.has(k59)||g73)&&!(window.__v95mid&&window.__v95mid(SCs.hist,curSc))){SCs.G=g73||SCs.E.get(k59);try{window.__v73arm&&window.__v73arm(SCs.S)}catch(e){}SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
 function done(now){const ms=now-SCs.t0;try{finishRun(ms)}catch(e){}SCs.ph="idle";const a=sess(),l=a[a.length-1];if(!l)return;l.mv=SCs.log.map(x=>[x[0],Math.round(x[1])]);l.smart=1;let an=null;{const x59=SCs.G?mapSc59(l.sc,SCs.G):l.sc;if(x59!==l.sc)l.scx=x59}try{an=analyze(l.scx||l.sc,l.mv);if(!an.fail){const P=an.ph;l.sp=[Math.round(P[0].t),Math.round(P[0].t+P[1].t),Math.round(P[0].t+P[1].t+P[2].t)]}}catch(e){}save();try{stats();recent()}catch(e){}
 const m=U().autoan||"sheet",trn59=(()=>{try{const o=document.getElementById("v45t");return !!(o&&o.classList.contains("on"))||(typeof isTr==="function"&&isTr())}catch(e){return false}})();if(trn59){}else if(m==="sheet"&&an)setTimeout(()=>{report(an,"Solve analysis");try{window.__v59side&&window.__v59side()}catch(e){}},700);else if(m==="toast"&&an&&!an.fail)toast(`\uD83E\uDDE0 ${an.tot} moves \u00b7 OLL ${an.oll?an.oll[0].n:"skip"} \u00b7 PLL ${an.pll?an.pll.n:"skip"} \u2013 Options \u203A Analyze last solve`)}
@@ -9160,7 +9160,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.clo
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="v55fv"){const d=drGet();d.dv=t.checked?1:0;drPut(d)}},true);
 /* entry points: top bar (computer) and the bottom of the side menu (computer and phone) */
 function fbEnsure(){const nav=$5("nav");if(nav&&!nav.querySelector(".v55fbn")){const b=document.createElement("button");b.type="button";b.className="v55fbn";b.dataset.v55="fb";b.innerHTML=`<span>${IC_FB}</span><div><b>Send feedback</b><small>Ideas, problems, requests</small></div>`;nav.appendChild(b)}
- else if(nav){const b=nav.querySelector(".v55fbn");if(b&&b!==nav.lastElementChild)nav.appendChild(b)}
+ else if(nav){const b=nav.querySelector(".v55fbn"),d=nav.querySelector(".v95don");if(b&&b!==nav.lastElementChild&&b.nextElementSibling!==d)nav.insertBefore(b,d||null)}
  const g=$5("v9gear");if(g&&g.parentNode&&!$5("v55fbb")){const b=document.createElement("button");b.id="v55fbb";b.type="button";b.className="v9ar";b.dataset.v55="fb";b.title="Send feedback or ask for a feature";b.setAttribute("aria-label","Send feedback");b.innerHTML=IC_FB;g.parentNode.insertBefore(b,g)}}
 setInterval(()=>{try{fbEnsure()}catch(e){}},1000);fbEnsure();
 /* the side menu is rebuilt each time it opens: put the button back at once */
@@ -9621,7 +9621,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#v5
 html body #cl-top#cl-top .v65ss{flex:none!important;width:auto!important;min-width:0!important;max-width:none!important}
 html body #cl-top#cl-top .v65ed{flex:none!important;width:34px!important;min-width:0!important;padding:0!important}
 @media(max-width:700px){html body #cl-top#cl-top .v65ss small{display:none!important}html body #cl-top#cl-top .v65ss{height:36px;padding:0 9px!important;margin-top:2px}html body #cl-top#cl-top .v65ed{width:36px!important;height:36px;margin-top:2px}.v65ss b{max-width:70px}}
-html body.v65dr #cl-top#cl-top [data-cl="ss"],html body.v65dr #cl-top#cl-top [data-cl="inp"],html body.v65dr #cl-top#cl-top #mbsync,html body.v65dr #case,html body.v65dr #alg,html body.v65dr #alb,html body.v65dr #sc3d,html body.v65dr #mbsync{display:none!important}
+html body.v65dr #cl-top#cl-top [data-cl="ss"],html body.v65dr #cl-top#cl-top #mbsync,html body.v65dr #case,html body.v65dr #alg,html body.v65dr #alb,html body.v65dr #sc3d,html body.v65dr #mbsync{display:none!important}
 html body.v65dr.v59toff #tm{display:none!important}
 /* case card (top right, under the scramble) */
 #v59case{position:fixed;z-index:19;width:150px;transform:scale(var(--v65cz,1));transform-origin:top right;background:var(--s1,#16161f);border:1px solid #ffffff1a;border-radius:16px;padding:7px 9px 9px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;color:var(--tx,#eef);box-sizing:border-box;touch-action:none}
@@ -10002,21 +10002,22 @@ window.__v65solved=(ms,c)=>{try{if(!c||!DR.includes(mode)||!isFinite(ms))return;
 /* v73: the pieces of THIS case (the F2L pair the alg solves), as trainer homes and as smart-cube colour sets */
 const T2S=[1,0,4,5,2,3],TG={k:null,v:null};
 function caseTgt(c){if(!c||typeof run!=="function")return null;const key=(c.sc||"")+"|"+(c.a||"");if(TG.k===key)return TG.v;let v=null;
- try{const cl=x=>String(x||"").replace(/[()]/g," ").trim();const S1=run(cl(c.sc)),S2=run((cl(c.sc)+" "+cl(c.a)).trim());
+ try{const cl=x=>String(x||"").replace(/\(([^()]*)\)\s*([2-9])(?!['w])/g,(m,a,n)=>(" "+a+" ").repeat(+n)).replace(/[()]/g," ").trim();const S1=run(cl(c.sc)),S2=run((cl(c.sc)+" "+cl(c.a)).trim());
   const pc=S=>{const m={};for(const s of S){const k=s.o.join();(m[k]||(m[k]=[])).push(s)}return m};
   const sv=(S,arr)=>{const cen={};for(const s of S)if(s.p.filter(x=>x).length===1)cen[s.n.join()]=s.c;return arr.every(s=>cen[s.n.join()]===s.c)};
   const P1=pc(S1),P2=pc(S2);let ks=Object.keys(P1).filter(k=>{const o=k.split(",").map(Number);return o[1]<=0&&o.filter(x=>x).length>1&&!sv(S1,P1[k])});
   const k2=ks.filter(k=>P2[k]&&sv(S2,P2[k]));if(k2.length)ks=k2;
-  if(ks.length>2){const sl=k=>{const o=k.split(",").map(Number);return o[0]+","+o[2]},prs={};for(const k of ks)(prs[sl(k)]||(prs[sl(k)]=[])).push(k);const pk=Object.keys(prs);
+  const ks0=ks.slice();if(ks.length>2){const sl=k=>{const o=k.split(",").map(Number);return o[0]+","+o[2]},prs={};for(const k of ks)(prs[sl(k)]||(prs[sl(k)]=[])).push(k);const pk=Object.keys(prs);
    if(pk.length>1){const nm=String(c.n||""),g=String(c.grp||"")+" "+nm,at=k=>{const q=P1[k];return q&&q[0].p},oth=k=>{const q=at(k),o=k.split(",").map(Number);return !!(q&&q[1]<=0&&(q[0]!==o[0]||q[2]!==o[2]))},fr=k=>{const q=at(k);return !!(q&&q[1]<=0&&q[0]===1&&q[2]===1)};
     const scr=s0=>{const[x,z]=s0.split(",").map(Number),ck=x+",-1,"+z,ek=x+",0,"+z;let v=(x>0?.2:0)+(z>0?.4:0);
      if(/Slot in Back/i.test(g))v+=z<0?8:0;else if(/Slot in Front/i.test(g))v+=z>0?8:0;
      if(/\d+B\b/.test(nm))v+=z>0?8:0;else if(/\d+F\b/.test(nm))v+=z<0?8:0;
      if(/Corner in/i.test(g)&&oth(ck))v+=3+(fr(ck)?1:0);if(/Edge in/i.test(g)&&oth(ek))v+=3+(fr(ek)?1:0);
      if(/White facing/i.test(g)&&oth(ek))v+=2;return v};
-    pk.sort((p1,p2)=>scr(p2)-scr(p1));const w=pk[0].split(",");ks=[w[0]+",-1,"+w[1],w[0]+",0,"+w[1]].filter(k=>P1[k])}}
+    const dn={},slot=p=>{const q=p.split(",").map(Number);return Math.abs(q[0])===1&&Math.abs(q[1])===1};try{const tk=cl(c.a).split(/\s+/).filter(Boolean);for(const p of pk)dn[p]=slot(p)?0:-9;for(let i=0;i<=tk.length;i++){const Si=run((cl(c.sc)+" "+tk.slice(0,i).join(" ")).trim()),Pi=pc(Si);for(const p of pk)if(slot(p)&&!prs[p].every(k=>Pi[k]&&sv(Si,Pi[k])))dn[p]=i+1}}catch(e){}
+    pk.sort((p1,p2)=>((dn[p2]||0)-(dn[p1]||0))||(scr(p2)-scr(p1)));const w=pk[0].split(",");ks=[w[0]+",-1,"+w[1],w[0]+",0,"+w[1]].filter(k=>P1[k])}}
   if(ks.length===1){const ex=new Set(ks);for(const k of ks){const o=k.split(",").map(Number);if(Math.abs(o[0])===1&&Math.abs(o[2])===1){ex.add(o[0]+",-1,"+o[2]);ex.add(o[0]+",0,"+o[2])}}ks=[...ex].filter(k=>P1[k])}
-  if(ks.length)v={keys:new Set(ks),sets:ks.map(k=>P1[k].map(s=>T2S[s.c]).sort().join(","))}}catch(e){}
+  if(ks.length)v={keys:new Set(ks),sets:ks.map(k=>P1[k].map(s=>T2S[s.c]).sort().join(",")),all:(ks0.length>2?ks0:ks).filter(k=>P1[k]).map(k=>P1[k].map(s=>T2S[s.c]).sort().join(","))}}catch(e){}
  TG.k=key;TG.v=v;return v}
 window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
 /* v92: every F2L case picture shows only the pair of that case (the other pieces of a tangled slot are grey) */
@@ -10024,7 +10025,7 @@ window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
 const ARM={k:null,on:0};window.__v80arm=()=>({k:ARM.k,on:ARM.on,same:ARM.k===ck73()});const ck73=()=>{try{return(cur&&cur.sc||"")+"|"+(cur&&cur.a||"")}catch(e){return""}};
 /* when the timer gets ready: only use the pair check if that pair really is out of place (else: whole first two layers, as before) */
 window.__v73arm=S=>{ARM.k=null;ARM.on=0;try{if(!drillOn()||mode!=="f2l")return;const tg=caseTgt(cur);if(!tg)return;const R=v=>v.map(x=>Math.round(x)).join(),cen={};
- for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(tg.sets),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
+ for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R(s.p)===R(s.n))cen[R(s.n)]=s.c}const want=new Set(tg.all||tg.sets),by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}
  let n=0,allOk=true;for(const k in by){if(!want.has(by[k].map(s=>s.c).sort().join(",")))continue;n++;if(!by[k].every(s=>cen[R(s.n)]===s.c))allOk=false}
  ARM.k=ck73();ARM.on=(n===want.size&&!allOk)?1:0}catch(e){}};
 /* v73: F2L drill with other slots messed up: the scramble counts as done once THIS pair sits where the scramble puts it */
@@ -10063,7 +10064,7 @@ window.__v70cd=S=>{try{if(!drillOn()||!DR.includes(mode)||!S||!S.length)return f
  const R=v=>v.map(x=>Math.round(x)),K=v=>R(v).join(","),cen={};
  for(const s of S){const p=R(s.p);if(p.filter(x=>x!==0).length===1&&K(p)===K(s.n))cen[K(s.n)]=s.c}
  const ok=s=>cen[K(s.n)]===s.c;let hit=false;
- if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(tg.sets);let n=0,all=true;
+ if(mode==="f2l"&&((ARM.on&&ARM.k===ck73())||((window.__sc&&window.__sc.SCs&&window.__sc.SCs.log||[]).length>=2))){const tg=caseTgt(cur);if(tg&&tg.sets.length){const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}const want=new Set(tg.all||tg.sets);let n=0,all=true;
   for(const k in by){const g=by[k].map(s=>s.c).sort().join(",");if(want.has(g)){n++;if(!by[k].every(ok))all=false}else if(by[k].length===2&&by[k].some(s=>s.c===0)&&!by[k].every(ok))all=false}
   if(n===want.size){if(all&&!S.every(ok))setTimeout(()=>tst("Case done ✓"),350);return all}}}
  for(const X of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const ax=X.findIndex(v=>v!==0),sg=X[ax],inL=s=>Math.round(s.p[ax])===sg,up=s=>Math.round(s.n[ax])===sg;
@@ -10532,7 +10533,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   const i=document.getElementById("v56mi");(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(go).catch(()=>{if(i)i.focus();try{toast("Long-press the box (or press Ctrl+V) to paste the address")}catch(x){}})});
  document.addEventListener("paste",e=>{const i=e.target;if(!i||i.id!=="v56mi")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!t)return;e.preventDefault();go(t)},true)})();
 /* v84: any open window (Settings, Customize, menus, sheets) blocks the timer and inspection, not only the ones listed before */
-(()=>{const SKIP=new Set(["v94cp","v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
+(()=>{const SKIP=new Set(["v94cp","v95bp","v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
  const big=()=>{const W=innerWidth,H=innerHeight;for(const e of document.body.children){if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT|MAIN|HEADER|CANVAS)$/.test(e.tagName))continue;
    const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||c.pointerEvents==="none"||(c.position!=="fixed"&&c.position!=="absolute"))continue;
    const r=e.getBoundingClientRect();const w=Math.max(0,Math.min(W,r.right)-Math.max(0,r.left)),h=Math.max(0,Math.min(H,r.bottom)-Math.max(0,r.top));if(w*h>W*H*.3)return true}return false};
@@ -10673,6 +10674,95 @@ html body #cl-top>#mbctl svg{color:inherit;stroke:currentColor}
 html body #cl-top #mbboxes{background:linear-gradient(135deg,#ffb020,#ff4d8d 38%,#8b5cf6 70%,#22c3ee)!important}
 /* v94: on a phone the refresh button sits in its own row, so the scramble can use the full width */
 @media (max-width:700px){html body.v30c #scrbox.v34c #scr{padding:0 6px!important}}
+
+/* v95 battles page (same minimal look as the competition page, violet accent) */
+#v95bp{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;box-sizing:border-box;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);color:var(--tx,#fff);font:500 14px Inter,system-ui,sans-serif;background:radial-gradient(900px 420px at 78% -8%,color-mix(in srgb,#8b5cf6 12%,transparent),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 90%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#v95bp.on{display:flex}
+body.v95bon #toast{z-index:90!important}
+body.v95bon #v92ty,body.v95bon #cl-comp{display:none!important}
+#v95bp button{font-family:inherit;cursor:pointer}#v95bp button:disabled{opacity:.55;cursor:default}
+#v95bp .cpx{display:flex;align-items:center;gap:8px}
+.v95ic{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,#8b5cf6 26%,transparent);color:#c4b5fd;flex:none}.v95ic svg{width:19px;height:19px}
+#v95bp .v95hero{background:linear-gradient(150deg,color-mix(in srgb,#8b5cf6 16%,transparent),transparent 55%),color-mix(in srgb,var(--s1,#1e1617) 70%,transparent)}
+#v95bp .v95hero>small{color:#c4b5fd}
+#v95bp .v95evs button.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+#v95bp .v95go{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 10px 30px #8b5cf633}
+.v95acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.v95acts .v95go{flex:1 1 200px;max-width:280px}
+.v95join{display:flex;gap:8px;flex:1 1 230px;max-width:330px}
+#v95pin{width:110px;height:52px;box-sizing:border-box;border-radius:16px;border:1px solid var(--bd,#ffffff22);background:#ffffff0d;color:var(--tx);text-align:center;font:800 24px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.28em;padding:0 0 0 .28em;outline:none}
+#v95pin:focus,#v95nm:focus,#v95ty:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf633}
+#v95bp .v95jb{flex:1;height:52px;border-radius:16px;font-size:15px;font-weight:800}
+.v95err{min-height:18px;margin:12px 0 0;color:#fb7185;font-size:13px}
+#v95nm{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--bd,#ffffff22);background:#ffffff0a;color:var(--tx);font:600 15px Inter,system-ui,sans-serif;padding:0 12px;outline:none}
+.v95q .cpgo{max-width:none}.v95q .cpb2{display:block;width:100%;height:44px;margin-top:8px}
+.v95srch{display:flex;align-items:center;gap:12px;padding:6px 0 4px}.v95srch b{display:block;font-size:14px}.v95srch small{color:var(--mu);font-size:12.5px;font-variant-numeric:tabular-nums}
+.v95spin{width:28px;height:28px;border-radius:50%;border:3px solid #8b5cf633;border-top-color:#a78bfa;animation:v95sp .9s linear infinite;flex:none}@keyframes v95sp{to{transform:rotate(360deg)}}
+.v95sug{margin-top:10px}
+.v95st{margin:4px 2px 0;color:var(--mu);font-size:12px;text-align:right}.v95st.on{color:#4ade80}
+.v95pinb{height:38px;padding:0 12px;border-radius:12px;border:1px solid #8b5cf666;background:#8b5cf61f;color:#ddd6fe;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}.v95pinb b{font:800 16px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;margin-left:4px;color:#fff}
+.v95inb{flex:none}
+/* match */
+#v95sc{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 26px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;word-spacing:.12em;overflow:hidden;white-space:pre-line}
+#v95z{flex:1;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:24px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent}
+#v95tm{font-size:clamp(76px,12.5vw,190px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+#v95h{margin:16px 0 0;color:var(--mu);font-size:13.5px;text-align:center}
+#v95ta:empty{display:none}#v95ta{margin-top:14px;width:min(360px,100%)}
+.v95pen button{height:40px}
+.v95tyw{display:flex;gap:8px}#v95ty{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:14px;border:1px solid var(--bd,#ffffff22);background:#ffffff0d;color:var(--tx);text-align:center;font:800 22px ui-monospace,"SF Mono",Menlo,monospace;outline:none}.v95tyw .cpb2{height:48px;margin:0;border-radius:14px}
+.v95ov{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.v95ov>b{font-size:22px;font-weight:800}.v95ov>span{font:800 34px ui-monospace,"SF Mono",Menlo,monospace}.v95ov.win>b{color:#fbbf24}.v95ov.lose>b{color:var(--mu)}
+.v95ovb{display:grid;gap:8px;width:100%;margin-top:8px}.v95ovb .cpgo{max-width:none}.v95ovb .cpb2{height:44px}
+body.v95wait #v95tm{opacity:.55}
+body.v95over #v95tm,body.v95over #v95h{display:none}
+body.run #v95bp .cph,body.run #v95bp .cpr,body.run #v95bp .cpsc,body.run #v95h,body.run #v95ta{opacity:0;pointer-events:none;transition:opacity .2s}
+.v95pl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.v95pl li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff0f}
+.v95pl li i{font-style:normal;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 24%,transparent);color:var(--c);font:800 12px Inter,system-ui,sans-serif}
+.v95pl li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.v95pl li span em{font-style:normal;font-size:11px;color:var(--mu);margin-left:4px}
+.v95pl li b{font:700 17px ui-monospace,"SF Mono",Menlo,monospace;white-space:nowrap}.v95pl li.sol b{font:600 12.5px Inter,system-ui,sans-serif;color:var(--mu)}
+.v95pl li.me{border-color:#8b5cf655;background:#8b5cf612}.v95pl li.win{border-color:#fbbf2499;background:#fbbf2414}.v95pl li.win b{color:#fbbf24}
+.v95tb{display:grid;gap:4px}.v95tb>div{display:grid;grid-template-columns:10px 1fr 28px 64px 64px;align-items:center;gap:8px;padding:6px 4px;border-radius:10px;font-size:13px}
+.v95tb>div.me{background:#8b5cf612}.v95tb i{width:10px;height:10px;border-radius:50%;background:var(--c)}.v95tb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.v95tb b{text-align:center;font:800 15px Inter,system-ui,sans-serif;color:#fbbf24}.v95tb em{font-style:normal;text-align:right;font:600 13px ui-monospace,"SF Mono",Menlo,monospace;color:var(--mu)}
+.v95hist{display:grid;gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff12}.v95hist>div{display:grid;grid-template-columns:30px 1fr auto;gap:8px;font-size:12.5px;padding:3px 4px}.v95hist small{color:var(--mu);font-weight:700}.v95hist b{font:600 12.5px ui-monospace,"SF Mono",Menlo,monospace}
+.v95tip{margin-top:10px}
+.v95sb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}.v95sb>span{font:800 28px Inter,system-ui,sans-serif;color:var(--mu)}
+.v95sb>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.v95sb i{width:12px;height:12px;border-radius:50%;background:var(--c)}.v95sb small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-weight:700}
+.v95sb b{font:800 46px/1 Inter,system-ui,sans-serif}.v95sb .lead b{color:#fbbf24}
+.v95ft{text-align:center;margin-top:8px}
+.v95dr{display:grid;gap:4px}.v95dr>div{display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;align-items:center;padding:6px 6px;border-radius:10px;background:#ffffff05}.v95dr small{color:var(--mu);font-weight:700;font-size:12px}
+.v95dr b{font:600 15px ui-monospace,"SF Mono",Menlo,monospace;text-align:center;color:var(--mu)}.v95dr b.w{color:#fbbf24;font-weight:800}.v95dr .cur b{font-size:13px}
+@media (min-width:861px){.v95home{flex:none;margin-top:auto;margin-bottom:auto;padding-bottom:4vh}}
+@media (max-width:860px){
+ #v95bp{padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+ #v95z{min-height:170px}#v95tm{font-size:clamp(64px,21vw,120px)}
+ #v95bp .cph .cpt small{display:none}
+ .v95acts .v95go,.v95join{max-width:none}
+ .v95m .cpr{display:grid;grid-template-columns:1fr;gap:10px}
+ .v95home{flex:none}.v95home>.cpl,.v95home>.cpr{flex:none;min-height:auto}
+}
+@media (max-width:520px){#v95bp .cph{gap:8px}#v95bp .cph .cpb{padding:0 10px}.v95inb{display:none}.v95pinb{padding:0 9px}.v95pinb b{font-size:15px}#v95bp .cpt b{font-size:15px}}
+/* v95 Donate (coming soon) at the very bottom of the side menu, fully visible */
+.v95don{display:flex;align-items:center;gap:12px;width:auto;align-self:stretch;text-align:left;border-radius:14px;border:1px solid color-mix(in srgb,#f472b6 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,#f472b6 14%,transparent),color-mix(in srgb,#8b5cf6 10%,transparent));color:var(--tx);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin:0 8px 8px!important;padding:12px 14px!important;opacity:1!important}
+.v95don:hover{filter:brightness(1.12)}
+#drawer #nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#drawer #nav::-webkit-scrollbar{display:none}
+#drawer #nav>*{flex-shrink:0}
+body #drawer #nav button.v95don,body[data-skin] #drawer #nav button.v95don{padding:9px 12px!important;margin:5px 8px 8px!important}.v95don{gap:10px}.v95don>span{width:30px;height:30px;border-radius:10px}.v95don>span svg{width:17px;height:17px}.v95don b{font-size:14.5px;line-height:1.2}.v95don small{line-height:1.25}
+.v95don>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,#f472b6 28%,transparent);color:#f9a8d4;flex:none}
+.v95don>div{flex:1;min-width:0}.v95don b{display:block;font-size:15px}.v95don small{display:block;font-size:12px;font-weight:500;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v95don b i{display:inline-block;vertical-align:2px;margin-left:6px;font-style:normal;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:#f472b62e;color:#f9a8d4;white-space:nowrap}
+.v95don b{white-space:nowrap}
+.v95don>i{font-style:normal;flex:none;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:#f472b62e;color:#f9a8d4;white-space:nowrap}
+/* v95 Calibrate in the live cube bar */
+#v50sm .v50bt [data-v95="cal"]{white-space:nowrap}
+.v95cal .v65mu{opacity:.85}
+
+/* v95: keep the whole side menu (Donate included) on screen on shorter windows */
+@media (max-height:960px){
+ body #drawer #nav button:not(.v95don),body[data-skin] #drawer #nav button:not(.v95don){padding-top:11px!important;padding-bottom:11px!important;margin-top:3px!important;margin-bottom:3px!important}
+ body #drawer #nav button.v92cpn,body #drawer #nav button.v58batn,body #drawer #nav button.v55fbn,body[data-skin] #drawer #nav button.v92cpn,body[data-skin] #drawer #nav button.v58batn,body[data-skin] #drawer #nav button.v55fbn{padding-top:9px!important;padding-bottom:9px!important}
+ #drawer #nav .cl-prof{margin-bottom:6px}#drawer #nav .cl-sep{margin-top:4px;margin-bottom:4px}
+ body #drawer #nav button.v95don,body[data-skin] #drawer #nav button.v95don{margin-top:3px!important}
+}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -10791,7 +10881,7 @@ function stuck(t){if(!t||t===document.body||t===document.documentElement||t.id==
  const ctl=t.tagName==="SELECT"||(t.tagName==="INPUT"&&!textField(t));if(!ctl&&!(textField(t)&&!vis(t)))return false;
  const ov=t.closest&&t.closest(OV);if(ov&&ov.classList.contains("on")&&vis(t))return false;return true}
 function why(){let m="";const b=document.body.classList;
- try{if(b.contains("v92typ")&&!b.contains("v94cpon"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
+ try{const w95=window.__v95why&&window.__v95why();if(w95!=null)m=w95;else if(b.contains("v92typ")&&!b.contains("v94cpon"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
   else if(window.__v92need&&window.__v92need())m="Sign your scorecard first, then hold Space";
   else if(b.contains("v53edit")||b.contains("c5e")||b.contains("v30e")||b.contains("v51drag"))m="Finish editing the layout first, then hold Space";
   else if(window.__v58block&&window.__v58block())m="Close the open window first (Esc), then hold Space"}catch(x){}
@@ -10853,5 +10943,310 @@ let mo=null,obs=null;const hook=()=>{const s=$4("scr");if(!s||s===obs)return;obs
 hook();setInterval(()=>{try{hook();fit()}catch(e){}},700);addEventListener("resize",()=>{lastKey="";try{fit()}catch(e){}});
 try{document.fonts&&document.fonts.ready.then(()=>{lastKey="";fit()})}catch(e){}
 })();
+
+/* ===== v95: Battles (rooms with a 4-digit PIN, quick 1 vs 1), gyroscope calibration saved per cube, Calibrate in the live cube bar,
+   switching input disconnects the smart cube, Donate (coming soon) at the bottom of the side menu, smart-cube scramble check ===== */
+(()=>{const $=id=>document.getElementById(id),B=()=>document.body.classList,T=m=>{try{toast(m)}catch(e){}};
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LP=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- 1. smart cube: half way through the scramble the cube can already look like the finished case: keep "scrambling" ---------- */
+window.__v95mid=(hist,sc)=>{try{if(!hist||hist.length<3||typeof sc!=="string"||!sc.trim())return false;const R24=window.__v59R24,MAP=window.__v59mapSc;if(!R24||!MAP)return false;
+ const raw=[];for(const x of hist.slice(-90)){const r=/^([URFDLB])(2'?|')?$/.exec(String(x).trim());if(!r)return false;if(r[2]&&r[2][0]==="2"){raw.push(r[1],r[1])}else raw.push(r[1]+(r[2]||""))}
+ /* does the end of what you turned match these scramble moves? (X2 may be done either way round) */
+ const tm=(tk)=>{let i=raw.length-1;for(let j=tk.length-1;j>=0;j--){const t=tk[j];if(/2/.test(t)){const f=t[0];if(i<1)return false;const a=raw[i],b=raw[i-1];if(a!==b||a[0]!==f)return false;i-=2}else{if(i<0||raw[i]!==t)return false;i--}}return true};
+ let mid=false;for(const q of R24){const tk=MAP(sc,q).trim().split(/\s+/).filter(Boolean);if(tk.length<4||tk.some(t=>!/^[URFDLB](2'?|')?$/.test(t)))continue;const T=tk.map(t=>t.replace("2'","2"));
+  if(tm(T.slice(1)))return false; /* the whole scramble was just done: this IS the finished state */
+  for(let k=T.length-1;k>=3&&!mid;k--)if(tm(T.slice(0,k)))mid=true}
+ return mid}catch(e){return false}};
+
+/* F2L drill: the timer stops when the case is done AND every F2L piece that was in place when you started is back in place
+   (pieces that were already out of place at the start are ignored, so the rest of your F2L never has to be solved) */
+{let KEEP=null;const R0=v=>v.map(x=>Math.round(x)).join(),cenOf=S=>{const c={};for(const s of S){const p=s.p.map(x=>Math.round(x));if(p.filter(x=>x!==0).length===1&&R0(s.p)===R0(s.n))c[R0(s.n)]=s.c}return c};
+ const groups=S=>{const by={};for(const s of S){const k=s.o.join();(by[k]||(by[k]=[])).push(s)}return by};
+ const isDr=()=>{try{return !!(window.__v65drill&&window.__v65drill()&&mode==="f2l")}catch(e){return false}};
+ const oa=window.__v73arm;window.__v73arm=S=>{try{oa&&oa(S)}catch(e){}KEEP=null;try{if(!isDr()||!S)return;const c=cenOf(S),by=groups(S);KEEP=[];for(const k in by){const g=by[k];if(g.length<2||g.some(s=>s.c===1))continue;if(g.every(s=>c[R0(s.n)]===s.c))KEEP.push(k)}}catch(e){KEEP=null}};
+ const oc=window.__v70cd;window.__v70cd=S=>{const r=oc?oc(S):false;try{if(!r||!KEEP||!isDr())return r;const c=cenOf(S),by=groups(S);for(const k of KEEP){const g=by[k];if(g&&!g.every(s=>c[R0(s.n)]===s.c))return false}}catch(e){}return r}}
+
+/* ---------- 2. switching to another input disconnects the smart cube (and hides it) ---------- */
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v3="in-timer"],[data-v3="in-bt"],[data-v3="in-stack"],[data-v92ty="tog"]');if(!b)return;
+ const a=window.__sc;if(!a||!a.SCs||!a.SCs.on||!a.SCs.pz)return;
+ if(b.dataset.v92ty==="tog"&&/^(1|true)$/.test(String(localStorage.getItem("v92_typ"))))return; /* typing mode being switched OFF */
+ try{a.disc()}catch(x){}setTimeout(()=>T("Smart cube disconnected"),400)},true);
+
+/* ---------- 3. Donate (coming soon) under everything in the side menu ---------- */
+const IC_H='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+function donEnsure(){const nav=$("nav");if(!nav)return;let d=nav.querySelector(".v95don");if(!d){d=document.createElement("button");d.type="button";d.className="v95don";d.dataset.v95="donate";d.innerHTML=`<span>${IC_H}</span><div><b>Donate <i>Coming soon</i></b><small>Support Cyrubix</small></div>`;nav.appendChild(d)}else if(d!==nav.lastElementChild)nav.appendChild(d)
+ const bn=nav.querySelector(".v58batn");if(bn){const s=bn.querySelector("small");if(s&&s.textContent!=="Rooms · 1 vs 1")s.textContent="Rooms · 1 vs 1"}
+ const tb=$("v58bat");if(tb){const i=tb.querySelector("i");if(i)i.remove();if(tb.title!=="Online battles")tb.title="Online battles";tb.setAttribute("aria-label","Online battles")}}
+{let wn=null;const mo=new MutationObserver(()=>{try{donEnsure()}catch(e){}});setInterval(()=>{const n=$("nav");if(n&&n!==wn){mo.disconnect();mo.observe(n,{childList:true});wn=n}try{donEnsure()}catch(e){}},900);donEnsure()}
+
+/* ---------- 4. gyroscope: calibration v2 (averaged still poses + fine alignment), saved per cube, used again on every connect ---------- */
+const SP=[];for(const p of[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])for(let k=0;k<8;k++)SP.push([p,[k&1?-1:1,k&2?-1:1,k&4?-1:1]]);
+const ap=(M,q)=>[M[1][0]*q[M[0][0]],M[1][1]*q[M[0][1]],M[1][2]*q[M[0][2]],q[3]];
+const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qc=q=>[-q[0],-q[1],-q[2],q[3]],qn=q=>{const l=Math.hypot(q[0],q[1],q[2],q[3])||1;return q.map(v=>v/l)};
+const axis=q=>{if(q[3]<0)q=q.map(v=>-v);const l=Math.hypot(q[0],q[1],q[2]);return l<1e-6?[0,0,0]:[q[0]/l,q[1]/l,q[2]/l]};
+const ang=(a,b)=>{const d=Math.min(1,Math.abs(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]));return 2*Math.acos(d)*57.2958};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nv=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return a.map(v=>v/l)};
+const EXP=[[0,-1,0],[0,0,-1],[0,-1,0]];
+const G={raw:null,rt:0,h:[]};
+{const o=window.__g65raw;window.__g65raw=q=>{try{o&&o(q)}catch(e){}try{if(!q)return;const a=Array.isArray(q)?q.slice(0,4):[q.x,q.y,q.z,q.w];if(a.some(v=>typeof v!=="number"||!isFinite(v)))return;G.raw=qn(a);G.rt=performance.now();G.h.push([G.rt,G.raw]);while(G.h.length&&G.rt-G.h[0][0]>1600)G.h.shift()}catch(e){}}}
+const still=(ms)=>{if(!G.raw)return false;const now=performance.now();if(now-G.rt>350)return true;const w=G.h.filter(x=>now-x[0]<=ms);if(w.length<2)return now-G.h[0][0]>=ms*.8;return w.every(x=>ang(x[1],G.raw)<2.2)&&now-w[0][0]>=ms*.7};
+const avgQ=(ms)=>{const now=performance.now();let w=G.h.filter(x=>now-x[0]<=ms).map(x=>x[1]);if(!w.length&&G.raw)w=[G.raw];const r=w[w.length-1];let s=[0,0,0,0];for(const q of w){const d=q[0]*r[0]+q[1]*r[1]+q[2]*r[2]+q[3]*r[3];const k=d<0?-1:1;for(let i=0;i<4;i++)s[i]+=k*q[i]}return qn(s)};
+const GK2="cyx_v95_gcal";
+const calStore=()=>LG(GK2,{by:{},last:null});
+const cubeName=()=>{try{const s=window.__sc&&window.__sc.SCs;return s&&s.on&&s.name&&s.name!=="Keyboard test cube"?String(s.name):""}catch(e){return""}};
+function mapFn(C){if(!C||!C.M)return null;const M=C.M,c=C.c&&C.c.length===4?C.c:null;return q=>{const n=ap(M,[q.x,q.y,q.z,q.w]);return c?qm(qm(c,n),qc(c)):n}}
+function useCal(C){window.__g65map=mapFn(C)}
+function calFor(name){const st=calStore();if(name&&st.by[name])return st.by[name];if(st.last)return st.last;try{const m=JSON.parse(localStorage.getItem("cyx_v65_gmap")||"null");if(m&&m[0]&&m[1])return{M:m}}catch(e){}return null}
+try{const c0=calFor("");if(c0)useCal(c0)}catch(e){}
+/* a cube connects: its own saved directions, then the view is set from how you hold it */
+{let was="",wasOn=false,need=0;setInterval(()=>{const s=window.__sc&&window.__sc.SCs,on=!!(s&&s.on&&s.pz),nm=on?cubeName():"";
+  if(on&&(!wasOn||nm!==was)){const C=calFor(nm);useCal(C);need=performance.now();if(C&&nm&&calStore().by[nm])setTimeout(()=>T("🧭 Saved gyroscope direction for "+nm+" is on"),1600)}
+  if(on&&need&&G.raw&&performance.now()-G.rt<400&&still(500)){need=0;try{window.__g65reset&&window.__g65reset()}catch(e){}}
+  if(need&&performance.now()-need>15000)need=0;
+  wasOn=on;was=nm},300)}
+let CAL=null;
+const STEPS=[["Hold it still","White on top, green in front. Keep it still for a moment."],["Turn the whole cube to the LEFT","A quarter turn, like the move y. Then hold it still."],["Now tip the top TOWARDS you","A quarter turn, like the move x'. Then hold it still."],["Now tilt the top to the RIGHT","A quarter turn, like the move z. Then hold it still."]];
+function calUI(){let o=$("v65cal");if(!o){o=document.createElement("div");o.id="v65cal";document.body.appendChild(o)}o.classList.add("on");const c=CAL,nm=cubeName();
+ let h='<div class="v65pn v95cal"><div class="v65hd"><b>🧭 Calibrate direction</b><span></span><button type="button" data-v95c="x" aria-label="Close">✕</button></div><div class="v65sb">';
+ if(c.st===0){const has=!!calStore().by[nm];h+='<p>This learns how the gyroscope sits inside <b>'+(nm?E(nm):"your cube")+'</b>, so the cube on the screen turns exactly like the one in your hands.</p><ol class="v65ol"><li>Hold the cube with <b>white on top</b> and <b>green in front</b>.</li><li>Press Start, then make 3 slow quarter turns of the whole cube. Hold still after each one.</li></ol><p class="v65mu">It is saved for this cube and used again every time it connects.</p>'+(performance.now()-G.rt>1500?'<p class="v65warn">No gyroscope data yet. Connect a cube that has a gyroscope and turn Gyroscope on.</p>':'')+'<div class="v65row"><button type="button" class="pri" data-v95c="go">Start</button>'+(has||calStore().last?'<button type="button" data-v95c="auto">Back to automatic</button>':"")+"</div>"}
+ else if(c.st<=4){const s=STEPS[c.st-1],pct=c.st===1?Math.min(100,Math.round((c.hold||0)*100)):Math.min(100,Math.round(c.deg/90*100));h+='<div class="v65stp">Step '+c.st+' of 4</div><h3 class="v65big">'+s[0]+'</h3><p>'+s[1]+'</p><div class="v65bar"><i style="width:'+pct+'%"></i></div><p class="v65mu">'+(c.st===1?(still(400)?"Holding still…":"Keep it still"):Math.round(c.deg)+"°"+(c.deg>=60?" · now hold it still":""))+'</p>'}
+ else h+='<h3 class="v65big">'+(c.ok?"Done ✓":"Not clear")+'</h3><p>'+(c.ok?"Accuracy "+c.acc+"%. Saved for "+(nm?"<b>"+E(nm)+"</b>":"this cube")+".":"The turns were not clear enough (accuracy "+c.acc+"%). The best match was saved, but try again for a better result.")+'</p><p>Now hold the cube with <b>white on top</b> and <b>green in front</b>, then press Finish.</p><div class="v65row"><button type="button" class="pri" data-v95c="fin">Finish</button><button type="button" data-v95c="go">Try again</button></div>';
+ o.innerHTML=h+"</div></div>"}
+function calTick(){const c=CAL;if(!c||c.st<1||c.st>4)return;if(!G.raw){calUI();return}
+ if(c.st===1){c.hold=still(600)?Math.min(1,(c.hold||0)+.25):0;if(c.hold>=1){c.q=[avgQ(500)];c.st=2;c.s0=c.q[0];c.deg=0}calUI();return}
+ c.deg=ang(c.s0,G.raw);if(c.deg>=60&&still(550)){const q=avgQ(450);c.q.push(q);c.st++;c.s0=q;c.deg=0;if(c.st===5)calDone()}calUI()}
+function calDone(){const c=CAL,R=c.q;let best=null;
+ for(const M of SP){const n=R.map(q=>ap(M,q));let sc=0;for(let k=0;k<3;k++){const r=qm(qc(n[k]),n[k+1]);sc+=dot(axis(r),EXP[k])}if(!best||sc>best[0])best=[sc,M]}
+ const M=best[1],n=R.map(q=>ap(M,q)),a=[0,1,2].map(k=>axis(qm(qc(n[k]),n[k+1])));
+ /* fine alignment: the small tilt of the sensor inside the cube (TRIAD from the measured turn axes) */
+ let cq=null;try{const v1=nv([a[0][0]+a[2][0],a[0][1]+a[2][1],a[0][2]+a[2][2]]),v2=a[1],e1=[0,-1,0],e2=[0,0,-1];
+  const t1=v1,t2=nv(crs(v1,v2)),t3=crs(t1,t2),s1=e1,s2=nv(crs(e1,e2)),s3=crs(s1,s2);
+  const Mx=[[0,0,0],[0,0,0],[0,0,0]];for(const[s,t]of[[s1,t1],[s2,t2],[s3,t3]])for(let i=0;i<3;i++)for(let j=0;j<3;j++)Mx[i][j]+=s[i]*t[j];
+  const tr=Mx[0][0]+Mx[1][1]+Mx[2][2];let q;if(tr>0){const S=Math.sqrt(tr+1)*2;q=[(Mx[2][1]-Mx[1][2])/S,(Mx[0][2]-Mx[2][0])/S,(Mx[1][0]-Mx[0][1])/S,.25*S]}else if(Mx[0][0]>Mx[1][1]&&Mx[0][0]>Mx[2][2]){const S=Math.sqrt(1+Mx[0][0]-Mx[1][1]-Mx[2][2])*2;q=[.25*S,(Mx[0][1]+Mx[1][0])/S,(Mx[0][2]+Mx[2][0])/S,(Mx[2][1]-Mx[1][2])/S]}else if(Mx[1][1]>Mx[2][2]){const S=Math.sqrt(1+Mx[1][1]-Mx[0][0]-Mx[2][2])*2;q=[(Mx[0][1]+Mx[1][0])/S,.25*S,(Mx[1][2]+Mx[2][1])/S,(Mx[0][2]-Mx[2][0])/S]}else{const S=Math.sqrt(1+Mx[2][2]-Mx[0][0]-Mx[1][1])*2;q=[(Mx[0][2]+Mx[2][0])/S,(Mx[1][2]+Mx[2][1])/S,.25*S,(Mx[1][0]-Mx[0][1])/S]}
+  q=qn(q);if(q[3]<0)q=q.map(v=>-v);const tilt=2*Math.acos(Math.min(1,q[3]))*57.2958;if(isFinite(tilt)&&tilt<25)cq=q}catch(e){}
+ const fin=cq?a.map(v=>{const r=qm(qm(cq,[v[0],v[1],v[2],0]),qc(cq));return nv(r)}):a;
+ const acc=Math.round(Math.max(0,Math.min(1,(dot(fin[0],EXP[0])+dot(fin[1],EXP[1])+dot(fin[2],EXP[2]))/3))*100);
+ c.ok=best[0]>2.3;c.acc=acc;const C={M,c:cq,acc,t:Date.now()},st=calStore(),nm=cubeName();if(nm)st.by[nm]=C;st.last=C;LP(GK2,st);
+ try{localStorage.setItem("cyx_v65_gmap",JSON.stringify(M))}catch(e){}useCal(C);try{window.__g65reset&&window.__g65reset()}catch(e){}}
+window.__v65cal=()=>{CAL={st:0,q:[],deg:0};calUI();clearInterval(window.__v95ct);window.__v95ct=setInterval(calTick,100)};
+window.__v95calTest={ap,qm,qc,SP,mapFn,calFor,calStore};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v95c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v95c,o=$("v65cal");
+ const close=()=>{if(o)o.classList.remove("on");CAL=null;clearInterval(window.__v95ct)};
+ if(k==="x")close();
+ else if(k==="go"){if(!G.raw||performance.now()-G.rt>1500){calUI();T("No gyroscope data from the cube yet");return}CAL={st:1,q:[],deg:0,hold:0};calUI()}
+ else if(k==="auto"){const st=calStore(),nm=cubeName();if(nm)delete st.by[nm];st.last=null;LP(GK2,st);try{localStorage.removeItem("cyx_v65_gmap")}catch(x){}useCal(null);try{window.__g65reset&&window.__g65reset()}catch(x){}close();T("Gyroscope direction set back to automatic")}
+ else if(k==="fin"){try{window.__g65reset&&window.__g65reset()}catch(x){}close();T("Gyroscope ready · the cube on the screen follows your hands")}},true);
+/* Calibrate next to Reset view in the live cube bar */
+setInterval(()=>{const r=document.querySelector("#v50sm .v50bt");if(r&&!r.querySelector('[data-v95="cal"]')){const b=document.createElement("button");b.type="button";b.dataset.v95="cal";b.textContent="🧭 Calibrate";b.title="Calibrate the gyroscope direction";const rv=r.querySelector('[data-v50="rv"]');if(rv)rv.after(b);else r.prepend(b)}},700);
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v95]");if(!b)return;const k=b.dataset.v95;
+ if(k==="cal"){e.preventDefault();e.stopImmediatePropagation();window.__v65cal()}
+ else if(k==="donate"){e.preventDefault();e.stopImmediatePropagation();T("💛 Donations are coming soon. Thank you for wanting to support Cyrubix!")}},true);
+
+/* ---------- 5. Battles: rooms with a 4-digit PIN (up to 8) and quick 1 vs 1 (first to 3), on Firebase ---------- */
+const FBC={apiKey:"AIzaSyDN369sJatbv9ck6AXkYZ_MFMfdHu4k0-c",authDomain:"cyrubix-eec05.firebaseapp.com",databaseURL:"https://cyrubix-eec05-default-rtdb.firebaseio.com",projectId:"cyrubix-eec05",storageBucket:"cyrubix-eec05.firebasestorage.app",messagingSenderId:"754753648829",appId:"1:754753648829:web:973f8144545adf03cc1fd4"};
+const BEV=["3x3","2x2","4x4","5x5","6x6","7x7","3x3 OH","3x3 BLD","Pyraminx","Skewb","Megaminx","Clock","Sq-1"];
+const MAXP=8,WIN=3,COL=["#a78bfa","#f472b6","#38bdf8","#4ade80","#fbbf24","#fb7185","#2dd4bf","#f97316"];
+const IC_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>';
+let F=null,DB=null,UID=null,fbP=null,SKEW=0;
+const R=p=>F.ref(DB,p),now=()=>Date.now()+SKEW;
+function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=95";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
+  const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");const app=X.initializeApp(FBC,"cyrubix-battles");let auth;
+  try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence]})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
+  const emu=localStorage.getItem("v95_emu");const db=X.getDatabase(app);if(emu){try{X.connectAuthEmulator(auth,"http://"+emu+":9099",{disableWarnings:true})}catch(e){}try{X.connectDatabaseEmulator(db,emu,9000)}catch(e){}}
+  const u=await new Promise(r=>{const un=X.onAuthStateChanged(auth,x=>{un();r(x)})});
+  UID=u?u.uid:(await X.signInAnonymously(auth)).user.uid;F=X;DB=db;
+  try{X.onValue(X.ref(db,".info/serverTimeOffset"),s=>{SKEW=+s.val()||0})}catch(e){}
+  try{X.onValue(X.ref(db,".info/connected"),s=>{BT.online=!!s.val();bpStatus()})}catch(e){}
+  return X})().catch(e=>{fbP=null;throw e});return fbP}
+const BT={pg:"home",ev:LG("v95_bev","3x3"),kind:null,base:null,id:null,d:null,unsub:null,rd:0,sc:"",L0:0,myT:null,prevMode:null,online:false,err:"",sr:null,seen:{},adv:0,joinT:0,busy:0,over:null,lastRd:0,flash:null};
+const myName=()=>{let n="";try{n=(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim()}catch(e){}return(n||"Cuber").slice(0,18)};
+const colOf=u=>{let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
+const evk=ev=>String(ev).replace(/[^A-Za-z0-9-]/g,"_");
+const fmT=r=>r?(r.d?"DNF":fmt(r.t+(r.p?2000:0))+(r.p?"+":"")):"";
+const vT=r=>r?(r.d?Infinity:r.t+(r.p?2000:0)):Infinity;
+const tyOn=()=>/^(1|true)$/.test(String(localStorage.getItem("v92_typ")));
+const inMatch=()=>!!(BT.kind&&BT.d);
+const players=()=>{const p=(BT.d&&BT.d.p)||{};return Object.keys(p).filter(u=>p[u]).map(u=>Object.assign({u},p[u])).sort((a,b)=>(a.j||0)-(b.j||0)||(a.u<b.u?-1:1))};
+const resOf=rd=>(BT.d&&BT.d.r&&BT.d.r["k"+rd])||{};
+const scOf=rd=>(BT.d&&BT.d.s&&BT.d.s["k"+rd])||"";
+const myRes=()=>resOf(BT.rd)[UID]||null;
+function duelScore(){const d=BT.d;if(!d||BT.kind!=="duel")return null;const a=d.a,b=d.b,w={[a]:0,[b]:0},rows=[];
+ for(let i=1;i<=(d.rd||1);i++){const r=resOf(i);if(!r[a]||!r[b])continue;const x=vT(r[a]),y=vT(r[b]);const win=x<y?a:y<x?b:null;if(win)w[win]++;rows.push({i,ra:r[a],rb:r[b],win})}
+ const over=w[a]>=WIN?a:w[b]>=WIN?b:null;return{w,rows,over}}
+const canSolve=()=>{if(!inMatch()||!BT.sc)return false;if(myRes())return false;if(BT.over)return false;if(BT.kind==="duel"){const o=oppId();if(!o||!(BT.d.p||{})[o])return false}return true};
+const oppId=()=>{const d=BT.d;if(!d||BT.kind!=="duel")return null;return d.a===UID?d.b:d.a};
+/* the timer only runs on the battle page while you can solve this round */
+window.__v95why=function(){const b=B();if(!b.contains("v95bon")||b.contains("run"))return null;if(!inMatch())return"";if(BT.over)return"The match is over";if(myRes())return BT.kind==="duel"?"Waiting for your opponent to finish":"Waiting for the others to finish";if(!BT.sc)return"Getting the scramble…";if(BT.kind==="duel"&&!(BT.d.p||{})[oppId()])return"Waiting for your opponent";if(b.contains("v92typ"))return"Typing mode is on · type your time below, then Enter";return null};
+{const ob=window.__v58block;window.__v58block=function(ev){if(B().contains("v95bon")&&!B().contains("run")){if(!canSolve())return true;const sh=$("sheet");if(sh&&sh.classList.contains("on"))return true;const t=ev&&ev.target;if(t&&t.closest&&t.closest("#v95bp button,#v95bp input,#v95bp a"))return true;return false}return ob?ob(ev):false}}
+/* the page */
+function pg(){let e=$("v95bp");if(!e){e=document.createElement("div");e.id="v95bp";e.setAttribute("aria-label","Battles");document.body.appendChild(e);
+  e.addEventListener("pointerdown",ev=>{const z=ev.target.closest&&ev.target.closest("#v95z");if(!z||ev.target.closest("button,a,input"))return;if(window.__v58block&&window.__v58block(ev))return;ev.preventDefault();down(ev)});
+  e.addEventListener("pointerup",ev=>{if(ev.target.closest&&ev.target.closest("#v95z"))up(ev)});
+  e.addEventListener("click",onClick,true);
+  e.addEventListener("keydown",ev=>{const t=ev.target;if(t&&t.id==="v95pin"&&ev.key==="Enter"){ev.preventDefault();joinRoom(t.value)}if(t&&t.id==="v95ty"&&ev.key==="Enter"){ev.preventDefault();typeSubmit(t)}},true);
+  e.addEventListener("input",ev=>{const t=ev.target;if(t&&t.id==="v95pin"){const v=t.value.replace(/\D/g,"").slice(0,4);if(t.value!==v)t.value=v}if(t&&t.id==="v95nm"){try{localStorage.setItem("v95_bnm",t.value.trim().slice(0,18))}catch(x){}}},true);
+  const tm=$("tm");if(tm)new MutationObserver(()=>{if(e.classList.contains("on"))sync()}).observe(tm,{childList:true,characterData:true,subtree:true,attributes:true})}
+ return e}
+function show(on){const e=pg();if(on&&!e.classList.contains("on")){try{if(typeof view!=="undefined"&&view!=="timer")go("timer")}catch(x){}try{const dr=$("drawer");if(dr)dr.classList.remove("on")}catch(x){}}
+ e.classList.toggle("on",!!on);B().toggle("v95bon",!!on);if(on)render();else if(!inMatch())BT.pg="home"}
+function head(title,sub,right,back){return `<div class="cph"><button class="cpb" data-bt="${back||"close"}">${back==="leave"?"‹ Leave":"‹ Timer"}</button><div class="cpt"><span class="v95ic">${IC_X}</span><div><b>${title}</b><small>${sub}</small></div></div><div class="cpx">${right||""}</div></div>`}
+const inpBtn='<button class="cpb v95inb" data-bt="input" title="Timer input: keyboard, smart cube, Bluetooth timer, typing">Input</button>';
+function evChips(sel,attr){return `<div class="cpevs v95evs">${BEV.map(x=>`<button data-bt="${attr}" data-e="${E(x)}" class="${x===sel?"on":""}">${E(evName(x))}</button>`).join("")}</div>`}
+function homeHTML(){const sr=BT.sr,el=sr?Math.floor((Date.now()-sr.t0)/1000):0;
+ return head("Battles","Race other cubers on the same scramble",inpBtn)+`<div class="cpm v95home"><div class="cpl">
+<div class="cphero v95hero"><small>Battle room</small><h2>Same scramble.<br>Everyone races.</h2><p>Make a room, send the 4-digit PIN to your friends (up to ${MAXP} players). The next scramble comes when everyone has finished. Leave whenever you like.</p>
+${evChips(BT.ev,"ev")}
+<div class="v95acts"><button class="cpgo v95go" data-bt="create"${BT.busy?" disabled":""}>Create a room</button>
+<div class="v95join"><input id="v95pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="PIN" aria-label="Room PIN"><button class="cpb2 v95jb" data-bt="join"${BT.busy?" disabled":""}>Join a room</button></div></div>
+<p class="v95err" id="v95err">${E(BT.err)}</p></div>
+<div class="cpcard v95me"><div class="cpch"><b>Your name in battles</b><small>Others see this</small></div><input id="v95nm" maxlength="18" value="${E(myName())}" aria-label="Your name"></div></div>
+<div class="cpr"><div class="cpcard v95q"><div class="cpch"><b>Quick 1 vs 1</b><small>${E(evName(BT.ev))}</small></div>
+${sr?`<div class="v95srch"><div class="v95spin"></div><div><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small id="v95srt">${el}s</small></div></div>${el>=30?`<p class="cpmu v95sug">No one found yet. Make a room and send the PIN to a friend?</p><button class="cpb2" data-bt="create">Create a room instead</button>`:""}<button class="cpb2" data-bt="cancel">Cancel</button>`
+ :`<p class="cpmu">Get matched with a random cuber. Same scramble for both, the faster time wins the round. First to ${WIN} wins.</p><button class="cpgo v95go" data-bt="find">Find opponent</button>`}</div>
+<div class="cpcard"><div class="cpch"><b>How it works</b></div><ol class="cprl"><li><b>Same scramble</b> for everyone in the room.</li><li><b>Next scramble</b> only when everyone has finished.</li><li><b>See every time</b> live, round by round.</li><li><b>Use any input:</b> keyboard, touch, smart cube, Bluetooth timer or typing.</li></ol></div>
+<p class="v95st" id="v95st"></p></div></div>`}
+function matchHTML(){const d=BT.d,room=BT.kind==="room";
+ const title=room?"Room "+E(BT.id):"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
+ const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn;
+ return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m"><div class="cpl"><div class="cpsc"><small id="v95rl">Round ${BT.rd}</small><div id="v95sc"></div></div>
+<div id="v95z"><div id="v95tm">0.00</div><div id="v95ta"></div><p id="v95h"></p></div></div>
+<div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div></div></div>`}
+function render(){const e=pg();if(!e.classList.contains("on"))return;e.dataset.pg=inMatch()?"m":"h";
+ if(inMatch()){if(e.dataset.k!==BT.kind+BT.id){e.innerHTML=matchHTML();e.dataset.k=BT.kind+BT.id}upd()}
+ else{e.dataset.k="";const f=document.activeElement&&document.activeElement.id,pv=$("v95pin")&&$("v95pin").value;e.innerHTML=homeHTML();if(pv&&$("v95pin"))$("v95pin").value=pv;if(f&&$(f))try{$(f).focus()}catch(x){}bpStatus()}}
+function bpStatus(){const s=$("v95st");if(!s)return;s.textContent=BT.err&&!F?"":F?(BT.online?"● Online":"○ Connecting…"):"";s.className="v95st"+(BT.online?" on":"")}
+function setErr(m){BT.err=m||"";const e=$("v95err");if(e)e.textContent=BT.err}
+function sync(){const t=$("v95tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.dataset.c=m.className}}
+function scFit(){const s=$("v95sc");if(!s)return;const box=s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(56,box.clientHeight-34);for(let i=0;i<34&&f>9&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
+function hint(){const h=$("v95h");if(!h)return;const ph=innerWidth<=700;let m="";const mine=myRes();
+ if(BT.over)m="";else if(BT.kind==="duel"&&!(BT.d.p||{})[oppId()])m=BT.seen[oppId()]?"Your opponent left":"Waiting for your opponent to join…";
+ else if(mine){const ps=players().filter(p=>!resOf(BT.rd)[p.u]);m=ps.length?"Waiting for "+ps.map(p=>p.nm||"Cuber").slice(0,3).join(", ")+(ps.length>3?" +"+(ps.length-3):"")+"…":"Everyone finished · next scramble coming"}
+ else if(tyOn())m="Type your time and press Enter";
+ else{const a=window.__sc&&window.__sc.SCs;if(a&&a.on&&a.pz)m="Scramble your smart cube · the timer starts with your first turn";else m=typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go":"Inspecting · hold Space, let go to start"):(ph?"Hold, then let go to start":"Hold Space, let go to start")}
+ if(h.textContent!==m)h.textContent=m}
+function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room",ps=players(),rd=BT.rd,res=resOf(rd);
+ const rl=$("v95rl");if(rl)rl.textContent=(BT.over?"Match over":"Round "+rd)+(BT.sc?"":" · getting the scramble…");
+ const s=$("v95sc");if(s&&s.textContent!==BT.sc){s.textContent=BT.sc;scFit()}
+ B().toggle("v95wait",!!myRes()||!!BT.over);B().toggle("v95over",!!BT.over);
+ /* your result + penalties, or the typing box */
+ const ta=$("v95ta"),mine=myRes();let th="";
+ if(BT.over){const sc=duelScore(),won=BT.over===UID;th=`<div class="v95ov ${won?"win":"lose"}"><b>${BT.over==="left"?"Your opponent left · you win":won?"You win! 🏆":"You lose"}</b>${sc?`<span>${sc.w[UID]||0} – ${sc.w[oppId()]||0}</span>`:""}<div class="v95ovb"><button class="cpgo v95go" data-bt="again">Find a new opponent</button><button class="cpb2" data-bt="home">Battles home</button></div></div>`}
+ else if(mine)th=`<div class="cpseg v95pen"><button data-bt="pen" data-k="ok" class="${!mine.p&&!mine.d?"on":""}">OK</button><button data-bt="pen" data-k="p2" class="${mine.p&&!mine.d?"on":""}">+2</button><button data-bt="pen" data-k="dnf" class="${mine.d?"on":""}">DNF</button></div>`;
+ else if(tyOn())th=`<div class="v95tyw"><input id="v95ty" inputmode="decimal" autocomplete="off" placeholder="15.47" aria-label="Type your time"><button class="cpb2" data-bt="tysend">Enter</button></div>`;
+ if(ta&&ta.dataset.h!==th){const keep=$("v95ty")&&th.includes("v95ty")?$("v95ty").value:null;ta.innerHTML=th;ta.dataset.h=th;if(keep!=null&&$("v95ty"))$("v95ty").value=keep}
+ /* side cards */
+ let c1="",c2="";
+ if(room){const fin=ps.filter(p=>res[p.u]).sort((a,b)=>vT(res[a.u])-vT(res[b.u])),wait=ps.filter(p=>!res[p.u]);const all=wait.length===0&&ps.length>0;
+  c1=`<div class="cpch"><b>Round ${rd}</b><small>${ps.length}/${MAXP} players</small></div><ol class="v95pl">`+fin.map((p,i)=>`<li class="${p.u===UID?"me":""}${all&&i===0&&isFinite(vT(res[p.u]))?" win":""}"><i style="--c:${colOf(p.u)}">${i+1}</i><span>${E(p.nm||"Cuber")}${p.u===UID?" <em>you</em>":""}</span><b>${E(fmT(res[p.u]))}</b></li>`).join("")+wait.map(p=>`<li class="${p.u===UID?"me":""} sol"><i style="--c:${colOf(p.u)}">·</i><span>${E(p.nm||"Cuber")}${p.u===UID?" <em>you</em>":""}</span><b>solving…</b></li>`).join("")+`</ol>`;
+  /* standings: round wins, mean, best */
+  const st={};for(const p of ps)st[p.u]={nm:p.nm,w:0,n:0,s:0,b:Infinity,dn:0};const hist=[];
+  for(let i=1;i<=rd;i++){const r=resOf(i),ids=Object.keys(r).filter(u=>st[u]);if(!ids.length)continue;const done=i<rd||ids.length>=ps.length;let w=null;
+   for(const u of ids){const v=vT(r[u]);if(v<Infinity){st[u].n++;st[u].s+=v;st[u].b=Math.min(st[u].b,v)}else st[u].dn++;if(done&&v<Infinity&&(!w||v<vT(r[w])))w=u}
+   if(done&&w&&ids.length>1){st[w].w++;hist.push({i,w,t:r[w]})}}
+  const ord=Object.keys(st).sort((a,b)=>st[b].w-st[a].w||(st[a].n?st[a].s/st[a].n:1e12)-(st[b].n?st[b].s/st[b].n:1e12));
+  c2=`<div class="cpch"><b>Standings</b><small>wins · mean · best</small></div><div class="v95tb">`+ord.map(u=>{const x=st[u];return `<div class="${u===UID?"me":""}"><i style="--c:${colOf(u)}"></i><span>${E(x.nm||"Cuber")}</span><b>${x.w}</b><em>${x.n?E(fmt(x.s/x.n)):"–"}</em><em>${isFinite(x.b)?E(fmt(x.b)):"–"}</em></div>`}).join("")+`</div>`+
+   (hist.length?`<div class="v95hist">`+hist.slice(-5).reverse().map(h=>`<div><small>R${h.i}</small><span>${E((st[h.w]||{}).nm||"Cuber")}</span><b>${E(fmT(h.t))}</b></div>`).join("")+`</div>`:`<p class="cpmu v95tip">Share the PIN <b>${E(BT.id)}</b> so friends can join.</p>`)}
+ else{const sc=duelScore(),o=oppId(),pp=d.p||{},on=(pp[o]||{}).nm||((d.n||{})[o])||"Opponent",mn=myName();
+  c1=`<div class="v95sb"><div class="${sc&&sc.w[UID]>sc.w[o]?"lead":""}"><i style="--c:${colOf(UID)}"></i><small>You</small><b>${sc?sc.w[UID]:0}</b></div><span>–</span><div class="${sc&&sc.w[o]>sc.w[UID]?"lead":""}"><i style="--c:${colOf(o)}"></i><small>${E(on)}</small><b>${sc?sc.w[o]:0}</b></div></div><p class="cpmu v95ft">First to ${WIN} round wins</p>`;
+  const r=res;c2=`<div class="cpch"><b>Rounds</b><small>${E(mn)} vs ${E(on)}</small></div><div class="v95dr">`+(sc?sc.rows:[]).slice().reverse().slice(0,8).map(x=>{const me=d.a===UID?x.ra:x.rb,ot=d.a===UID?x.rb:x.ra;return `<div><small>R${x.i}</small><b class="${x.win===UID?"w":""}">${E(fmT(me))}</b><b class="${x.win===o?"w":""}">${E(fmT(ot))}</b></div>`}).join("")+
+   (!BT.over&&(r[UID]||r[o])?`<div class="cur"><small>R${rd}</small><b>${r[UID]?E(fmT(r[UID])):"…"}</b><b>${r[o]?"done":"solving…"}</b></div>`:"")+`</div>`}
+ const e1=$("v95c1"),e2=$("v95c2");if(e1.innerHTML!==c1)e1.innerHTML=c1;if(e2.innerHTML!==c2)e2.innerHTML=c2;
+ hint();sync()}
+/* the round's scramble goes into the app's own timer */
+function applyScr(force){if(!inMatch()||!BT.sc)return;try{if(BT.prevMode==null)BT.prevMode=mode;if(mode!==BT.d.ev){mode=BT.d.ev;pool=null;save();nextScr();try{stats();recent()}catch(x){}}}catch(x){}
+ if(force||curSc!==BT.sc){if(typeof st!=="undefined"&&st==="run")return;curSc=BT.sc;const s=$("scr");if(s)s.textContent=BT.sc;try{sc3d(BT.sc)}catch(x){}}}
+function newRound(){BT.myT=null;applyScr(true);BT.L0=sess().length;BT.adv=0}
+function onData(v){if(!BT.kind)return;if(!v){const k=BT.kind;leave(true);T(k==="room"?"This room was closed":"The match ended");return}
+ BT.d=v;if(BT.kind==="duel"){const o=oppId();if((v.p||{})[o])BT.seen[o]=1;const sc=duelScore();if(sc&&sc.over)BT.over=sc.over;else if(BT.seen[o]&&!(v.p||{})[o]&&!BT.over)BT.over=UID==null?null:"left";
+   if(!BT.seen[o]&&!(v.p||{})[o]&&Date.now()-BT.joinT>15000&&!BT.over){leave(true);T("Your opponent did not join · searching again");findOpp(v.ev);return}}
+ const rd=v.rd||1,sc=scOf(rd);if(rd!==BT.rd||sc!==BT.sc){const nr=rd!==BT.rd;BT.rd=rd;BT.sc=sc;if(nr||!myRes())newRound()}
+ if(!(v.p||{})[UID]&&BT.kind==="room"){leave(true);T("You are no longer in this room");return}
+ render();maybeAdvance()}
+/* the first player in the room (or player A in a 1 vs 1) brings the next scramble when everyone has finished */
+function isHost(){const ps=players();if(BT.kind==="duel"){const d=BT.d;return d.a===UID||!(d.p||{})[d.a]}return ps.length&&ps[0].u===UID}
+function maybeAdvance(){const d=BT.d;if(!d||!isHost()||BT.over)return;const rd=BT.rd,ps=players(),res=resOf(rd);if(!ps.length||!ps.every(p=>res[p.u]))return;if(BT.kind==="duel"&&ps.length<2)return;if(BT.adv===rd)return;BT.adv=rd;
+ setTimeout(async()=>{try{if(!BT.d||BT.rd!==rd||BT.over)return;const bp=BT.base,sc=gen(base(d.ev));
+   await F.runTransaction(R(bp+"/s/k"+(rd+1)),c=>c==null?sc:undefined);
+   await F.runTransaction(R(bp+"/rd"),c=>c===rd?rd+1:undefined);
+   if(rd>30){const up={};up["r/k"+(rd-30)]=null;up["s/k"+(rd-30)]=null;F.update(R(bp),up).catch(()=>{})}}catch(e){BT.adv=0}},2600)}
+/* a solve was added: it is your time for this round */
+setInterval(()=>{if(!inMatch()||!BT.sc)return;try{const a=sess();if(!myRes()&&a.length>BT.L0){const t=a[a.length-1];BT.L0=a.length;if(t&&t.sc===BT.sc)submit(t)}
+  if(!myRes()&&!BT.over&&curSc!==BT.sc&&(typeof st==="undefined"||st!=="run"))applyScr(false);
+  if(B().contains("v95bon"))hint();const srt=$("v95srt");if(srt&&BT.sr)srt.textContent=Math.floor((Date.now()-BT.sr.t0)/1000)+"s"}catch(e){}},200);
+setInterval(()=>{if(BT.sr&&B().contains("v95bon")&&!inMatch()){const el=Math.floor((Date.now()-BT.sr.t0)/1000);if(el===30||el===31)render()}},1000);
+function submit(t){BT.myT=t;try{t.bt=BT.kind==="room"?"room "+BT.id:"1v1"}catch(e){}const r={t:Math.round(t.t),p:t.p?1:0,d:t.d?1:0};
+ F.set(R(BT.base+"/r/k"+BT.rd+"/"+UID),r).catch(e=>T("Could not send your time · check your internet"));
+ BT.d=Object.assign({},BT.d,{r:Object.assign({},BT.d.r,{["k"+BT.rd]:Object.assign({},resOf(BT.rd),{[UID]:r})})});render()}
+function setPen(k){const m=myRes();if(!m||BT.over)return;const r={t:m.t,p:k==="p2"?1:0,d:k==="dnf"?1:0};F.set(R(BT.base+"/r/k"+BT.rd+"/"+UID),r).catch(()=>{});
+ const t=BT.myT;if(t){if(k==="p2"){t.p=true;delete t.d}else if(k==="dnf"){t.d=true;delete t.p}else{delete t.p;delete t.d}try{save();stats();recent()}catch(e){}}}
+function tyParse(s){s=String(s||"").trim().toLowerCase();if(!s)return null;if(/^dnf$/.test(s))return{d:1,t:0};let ms;
+ if(/[:.]/.test(s)){const m=/^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(s);if(!m)return null;ms=Math.round(((+(m[1]||0))*60+parseFloat(m[2]))*1000)}
+ else{if(!/^\d+$/.test(s))return null;const n=s.padStart(3,"0"),cs=+n.slice(-2),sec=+n.slice(-4,-2)||0,min=+n.slice(0,-4)||0;ms=(min*60+sec)*1000+cs*10}
+ return ms>0&&ms<3600000?{t:ms}:null}
+function typeSubmit(inp){const x=tyParse(inp.value);if(!x){T("Type a time like 1547 or 15.47");return}if(!canSolve())return;const t={t:x.t,p:false,d:!!x.d,sc:BT.sc,ts:Date.now()};if(!x.d)delete t.d;sess().push(t);try{save();stats();recent()}catch(e){}inp.value=""}
+/* rooms */
+async function createRoom(){if(BT.busy)return;BT.busy=1;setErr("");render();try{await fbLoad();const ev=BT.ev;let pin=null;
+  for(let i=0;i<12&&!pin;i++){const p=String(1000+Math.floor(Math.random()*9000));const sc=gen(base(ev));
+   const r=await F.runTransaction(R("rooms/"+p),c=>{if(c&&c.p&&Object.keys(c.p).length&&now()-(c.c||0)<12*3600e3)return;return{v:1,ev,c:now(),rd:1,s:{k1:sc},host:UID}});
+   if(r.committed)pin=p}
+  if(!pin)throw new Error("Could not make a room. Try again.");await enter("room",pin);T("Room "+pin+" is ready · share the PIN")}catch(e){setErr(errMsg(e))}BT.busy=0;render()}
+async function joinRoom(v){const pin=String(v||"").replace(/\D/g,"");if(pin.length!==4){setErr("Type the 4-digit PIN");return}if(BT.busy)return;BT.busy=1;setErr("");try{await fbLoad();const s=await F.get(R("rooms/"+pin));const d=s.val();
+  if(!d||!d.rd){setErr("No room with PIN "+pin);BT.busy=0;return}const n=Object.keys(d.p||{}).filter(u=>u!==UID).length;if(n>=MAXP){setErr("Room "+pin+" is full ("+MAXP+"/"+MAXP+")");BT.busy=0;return}
+  await enter("room",pin)}catch(e){setErr(errMsg(e))}BT.busy=0;render()}
+async function enter(kind,id){cancelSearch(true);const base=(kind==="room"?"rooms/":"duels/")+id,me=R(base+"/p/"+UID);
+ BT.kind=kind;BT.id=id;BT.base=base;BT.d=null;BT.rd=0;BT.sc="";BT.over=null;BT.seen={};BT.adv=0;BT.joinT=Date.now();
+ await F.onDisconnect(me).remove();await F.set(me,{nm:myName(),j:F.serverTimestamp()});
+ if(BT.unsub)BT.unsub();BT.unsub=F.onValue(R(base),s=>onData(s.val()),e=>{T("Lost the connection to the battle");leave(true)});
+ BT.pg="m";show(true)}
+async function leave(quiet){const base=BT.base,kind=BT.kind;if(BT.unsub){try{BT.unsub()}catch(e){}BT.unsub=null}
+ if(base&&F){const me=R(base+"/p/"+UID);try{F.onDisconnect(me).cancel()}catch(e){}try{const ps=players().filter(p=>p.u!==UID);if(!ps.length)await F.remove(R(base));else await F.remove(me)}catch(e){}}
+ BT.kind=null;BT.base=null;BT.d=null;BT.id=null;BT.rd=0;BT.sc="";BT.over=null;B().remove("v95wait","v95over");
+ try{if(BT.prevMode!=null&&mode!==BT.prevMode){mode=BT.prevMode;pool=null;save();nextScr();try{stats();recent()}catch(x){}}else if(curSc&&typeof st!=="undefined"&&st!=="run")nextScr()}catch(e){}BT.prevMode=null;
+ BT.pg="home";const e=$("v95bp");if(e)e.dataset.k="";render();if(!quiet)T(kind==="room"?"You left the room":"You left the match")}
+/* quick 1 vs 1: everyone proposes to the longest-waiting free cuber; that cuber accepts the earliest proposal */
+async function findOpp(ev){ev=ev||BT.ev;if(BT.sr)return;setErr("");try{await fbLoad()}catch(e){setErr(errMsg(e));render();return}
+ const k=evk(ev),me=R("queue/"+k+"/"+UID);BT.sr={ev,k,t0:Date.now(),w:null,wt:0,bad:{},q:{},un:null,done:false,n:Math.random().toString(36).slice(2,10)};render();
+ try{await F.onDisconnect(me).remove();await F.set(me,{nm:myName(),ts:F.serverTimestamp(),w:null,n:BT.sr.n})}catch(e){BT.sr=null;setErr(errMsg(e));render();return}
+ BT.sr.un=F.onValue(R("queue/"+k),s=>{if(!BT.sr)return;BT.sr.q=s.val()||{};pair()});BT.sr.iv=setInterval(pair,1000)}
+function pair(){const S=BT.sr;if(!S||S.done)return;const t=now(),q=S.q,E0=Object.keys(q).filter(u=>q[u]&&(u===UID||!S.bad[u])&&(typeof q[u].ts!=="number"||t-q[u].ts<15*60e3)).map(u=>({u,ts:typeof q[u].ts==="number"?q[u].ts:t,w:q[u].w||null,n:String(q[u].n||"").replace(/[^a-z0-9]/g,"").slice(0,12),nm:q[u].nm})).sort((a,b)=>a.ts-b.ts||(a.u<b.u?-1:1));
+ const by={};for(const x of E0)by[x.u]=x;const mine=by[UID];if(!mine)return;
+ if(mine.w&&by[mine.w]&&by[mine.w].w===UID){S.done=true;startDuel(S.ev,mine.w,by[mine.w]);return}
+ const taken=new Set();for(const x of E0)if(x.w&&by[x.w]&&by[x.w].w===x.u){taken.add(x.u);taken.add(x.w)}
+ const free=E0.filter(x=>!taken.has(x.u));const props=free.filter(x=>x.u!==UID&&x.w===UID);
+ let want=null;if(props.length)want=props[0].u;else{const tg=free.find(x=>x.u!==UID);if(tg&&(tg.ts<mine.ts||(tg.ts===mine.ts&&tg.u<UID)))want=tg.u}
+ if(mine.w&&want===mine.w&&Date.now()-S.wt>9000){S.bad[mine.w]=1;want=null}
+ if(want!==mine.w&&!(want===null&&mine.w===null)){S.wt=Date.now();F.update(R("queue/"+S.k+"/"+UID),{w:want}).catch(()=>{})}}
+async function startDuel(ev,o,od){const S=BT.sr,a=UID<o?UID:o,b=UID<o?o:UID,id=a+"_"+b+"_"+[S&&S.n||"",od&&od.n||""].sort().join("");
+ try{const sc=gen(base(ev));await F.runTransaction(R("duels/"+id),c=>c?undefined:{v:1,ev,a,b,c:now(),rd:1,s:{k1:sc},n:{[UID]:myName(),[o]:(od&&od.nm)||"Opponent"}})}catch(e){}
+ try{const n=await F.get(R("duels/"+id+"/n"));if(n.exists())F.update(R("duels/"+id+"/n"),{[UID]:myName()}).catch(()=>{})}catch(e){}
+ await enter("duel",id)}
+function cancelSearch(quiet){const S=BT.sr;if(!S)return;BT.sr=null;try{S.un&&S.un()}catch(e){}clearInterval(S.iv);if(F){const me=R("queue/"+S.k+"/"+UID);try{F.onDisconnect(me).cancel()}catch(e){}F.remove(me).catch(()=>{})}if(!quiet){render()}}
+function errMsg(e){const m=String(e&&(e.code||e.message)||e);if(/admin-restricted|operation-not-allowed/.test(m))return"Battles are not switched on yet (anonymous sign-in is off in Firebase).";if(/network|offline|unavailable|load/i.test(m))return"Can't reach the battle server. Check your internet and try again.";if(/permission/i.test(m))return"The battle server said no (permission). Try again later.";return m.slice(0,140)}
+function share(){const txt="Join my Cyrubix battle! Room PIN: "+BT.id+" · "+location.origin+location.pathname;try{if(navigator.share){navigator.share({title:"Cyrubix battle",text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);T("Copied: room PIN "+BT.id)}catch(e){T("Room PIN: "+BT.id)}}
+function onClick(ev){const b=ev.target.closest&&ev.target.closest("[data-bt]");if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.bt;
+ if(k==="close"){cancelSearch(true);show(false)}
+ else if(k==="leave")leave(false);
+ else if(k==="ev"){BT.ev=b.dataset.e;LP("v95_bev",BT.ev);render()}
+ else if(k==="create"){cancelSearch(true);createRoom()}
+ else if(k==="join")joinRoom(($("v95pin")||{}).value);
+ else if(k==="find")findOpp(BT.ev);
+ else if(k==="cancel")cancelSearch(false);
+ else if(k==="pen")setPen(b.dataset.k);
+ else if(k==="tysend"){const i=$("v95ty");if(i)typeSubmit(i)}
+ else if(k==="share")share();
+ else if(k==="again"){const ev=BT.d&&BT.d.ev;leave(true).then(()=>findOpp(ev))}
+ else if(k==="home")leave(true);
+ else if(k==="input"){const x=document.querySelector('#cl-top [data-cl="inp"]');if(x)x.click()}}
+window.__v95bat=()=>{show(true);fbLoad().then(()=>{bpStatus();render()}).catch(e=>{setErr(errMsg(e));render()})};
+window.__v95BT=BT;
+/* the Battles buttons (top bar, side menu) open this page */
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v58b="open"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}window.__v95bat()},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&B().contains("v95bon")&&!inMatch()&&!($("sheet")&&$("sheet").classList.contains("on"))){e.preventDefault();cancelSearch(true);show(false)}},true);
+addEventListener("resize",()=>{try{scFit()}catch(e){}});
+addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v94</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>

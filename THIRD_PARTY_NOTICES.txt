@@ -1,4 +1,4 @@
-THIRD-PARTY SOFTWARE IN cubebt.js (the smart cube driver) and in index.html
+THIRD-PARTY SOFTWARE IN cubebt.js (the smart cube driver), fb.js (online battles) and in index.html
 =========================================================================
 
 Cyrubix connects to Bluetooth smart cubes with these open-source libraries. Thank you to their authors.
@@ -274,3 +274,7 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
 LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
 OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
+
+6. Firebase JS SDK 10.14.1 (Apache License 2.0) - https://github.com/firebase/firebase-js-sdk
+   Used in fb.js (app, auth, database) for online battles.
+   Copyright Google LLC. Licensed under the Apache License, Version 2.0 (full text in item 4 above).
