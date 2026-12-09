@@ -5206,8 +5206,8 @@ function afterSolveChange(){try{setView(view)}catch(e){}dkSig="";render(1);if($(
 function setPen(t,k){t.p=k==="p2";t.d=k==="dnf"}
 
 /* ---------- Analytics ---------- */
-function anOpen(){let o=$("v9an");if(!o){o=document.createElement("div");o.id="v9an";document.body.appendChild(o)}o.className="on";anDraw()}
-function anDraw(){const o=$("v9an");const a=cur(),v=a.map(vv),all=[];for(const q of sl(mode))for(const t of(S[mode+"#"+q.id]||[]))all.push(t);all.sort((x,y)=>(x.ts||0)-(y.ts||0));const av=all.map(vv),f=av.filter(isFinite);
+function anOpen(){let o=$("v9an");if(!o){o=document.createElement("div");o.id="v9an";document.body.appendChild(o)}o.className="on";anDraw9()}
+function anDraw9(){const o=$("v9an");const a=cur(),v=a.map(vv),all=[];for(const q of sl(mode))for(const t of(S[mode+"#"+q.id]||[]))all.push(t);all.sort((x,y)=>(x.ts||0)-(y.ts||0));const av=all.map(vv),f=av.filter(isFinite);
  const b5=av.length>=5?bestOf(av,"ao5").b:null,b12=av.length>=12?bestOf(av,"ao12").b:null,b50=av.length>=50?bestOf(av,"ao50").b:null,b100=av.length>=100?bestOf(av,"ao100").b:null;
  const g=(l,x,s2)=>`<div class="v9ak"><small>${l}</small><b>${x}</b>${s2?`<em>${s2}</em>`:""}</div>`;
  // calendar: last 18 weeks
@@ -10452,4 +10452,4 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  const load=()=>{if(!cid()||(window.google&&google.accounts&&google.accounts.oauth2)||document.querySelector('script[src*="accounts.google.com/gsi/client"]'))return;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;document.head.appendChild(s)};
  setTimeout(()=>{if(navigator.onLine!==false)(window.requestIdleCallback||setTimeout)(load)},3500);
  document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest('[data-v53p],[data-v9^="gd"],#v9sync,.cl-prof'))load()},true)})();
-</script><div id="v58test" aria-hidden="true">TEST PAGE · v90</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+</script><div id="v58test" aria-hidden="true">TEST PAGE · v91</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
