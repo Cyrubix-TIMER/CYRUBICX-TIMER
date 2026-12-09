@@ -10763,6 +10763,12 @@ body #drawer #nav button.v95don,body[data-skin] #drawer #nav button.v95don{paddi
  #drawer #nav .cl-prof{margin-bottom:6px}#drawer #nav .cl-sep{margin-top:4px;margin-bottom:4px}
  body #drawer #nav button.v95don,body[data-skin] #drawer #nav button.v95don{margin-top:3px!important}
 }
+/* v95 previous case button, same look as next */
+#v59case .v65ch [data-v95="pv"]:disabled{opacity:.35;cursor:default}
+.v95pv2{display:none!important}body.v65dr .v95pv2{display:inline-grid!important;place-items:center}
+body.v65dr .v95pv2:disabled{opacity:.35;cursor:default}
+body.v65dr .mb-sh .v95pv2{margin-left:auto;margin-right:8px}
+@media(min-width:701px) and (min-device-width:900px){body.v65dr .mb-sh .v95pv2{position:absolute;top:0;right:36px;margin:0}}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -11252,5 +11258,25 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&B().contains("v95bon")&&!inM
 addEventListener("resize",()=>{try{scFit()}catch(e){}});
 addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
 })();
+/* v95: previous case in the algorithm trainers (‹ button and ← key); › / → / Space then go forward again */
+(()=>{const $=id=>document.getElementById(id);const drill=()=>{try{return !!(window.__v65drill&&window.__v65drill())}catch(e){return false}};
+ const H=[];let pos=-1,RP=null,last=null;
+ const op=window.__v65pick;window.__v65pick=function(m,p){
+  if(RP&&RP.m===m){const c=RP.c;RP=null;return c}
+  if(pos>=0&&pos<H.length-1&&H[pos+1].m===m){pos++;return H[pos].c}
+  return op?op(m,p):null};
+ setInterval(()=>{try{if(typeof cur==="undefined"||!cur||cur===last)return;last=cur;if(!drill())return;
+  if(H.length&&H[0].m!==mode){H.length=0;pos=-1}
+  if(pos>=0&&H[pos]&&H[pos].c===cur){upd();return}
+  H.splice(pos+1);H.push({m:mode,c:cur});if(H.length>200)H.shift();pos=H.length-1;upd()}catch(e){}},120);
+ function prev(){if(!drill()||typeof st!=="undefined"&&st==="run")return;if(pos<=0){try{toast("This is the first case")}catch(e){}return}pos--;RP={m:H[pos].m,c:H[pos].c};last=null;try{nextScr()}catch(e){RP=null}upd()}
+ window.__v95prev=prev;
+ function upd(){document.querySelectorAll('[data-v95="pv"]').forEach(b=>{b.disabled=pos<=0})}
+ const IC='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+ setInterval(()=>{const nw=document.querySelector('[data-mbx="new"]');if(nw&&!(nw.previousElementSibling&&nw.previousElementSibling.dataset.v95==="pv")){const b=document.createElement("button");b.type="button";b.dataset.v95="pv";b.className="v95pv2";b.title="Previous case (←)";b.setAttribute("aria-label","Previous case");b.innerHTML=IC;nw.parentNode.insertBefore(b,nw);upd()}},300);
+ setInterval(()=>{const nx=document.querySelector('#v59case .v65ch [data-v65="nx"]');if(!nx||nx.previousElementSibling&&nx.previousElementSibling.dataset.v95==="pv")return;const b=document.createElement("button");b.type="button";b.dataset.v95="pv";b.className="v95pv";b.title="Previous case (←)";b.setAttribute("aria-label","Previous case");b.textContent="‹";nx.parentNode.insertBefore(b,nx);upd()},300);
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v95="pv"]');if(!b)return;e.preventDefault();e.stopPropagation();prev()},true);
+ window.addEventListener("keydown",e=>{if(e.code!=="ArrowLeft"||!drill())return;const t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName||"")))return;if($("v65set")&&$("v65set").classList.contains("on"))return;try{const s=window.__sc;if(s&&s.SCs&&s.SCs.kbd)return}catch(x){}e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)prev()},true);
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95.1</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
