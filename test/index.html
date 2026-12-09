@@ -1661,22 +1661,27 @@ function compBanner(){let e=$("cl-comp");if(!e){e=document.createElement("div");
  const C=document.body.classList;C.toggle("v92comp",!!comp);C.toggle("v92sign",!!(comp&&comp.need));
  if(!comp){e.style.display="none";e.innerHTML="";return}
  e.style.display="block";const a=sess().slice(comp.start,comp.start+5),nm=compSig(),sg=comp.sig.filter(Boolean).length,at=Math.min(sg+1,5);
- const tiles=[0,1,2,3,4].map(i=>{const t=a[i],s=!!comp.sig[i],now=!comp.need&&i===comp.n,wait=comp.need&&i===comp.n-1;
-  return `<div class="v92t${now?" now":""}${wait?" wait":""}${s?" ok":""}"><small>${i+1}</small><b>${t?esc(fm(val(t)))+(t.p&&!t.d?"<i>+2</i>":""):now?"…":"–"}</b><em>${s?esc(nm):wait?"sign":""}</em></div>`}).join("");
+ const col=i=>comp.need&&i===comp.n-1?" wait":!comp.need&&i===comp.n?" now":"";
+ const res=[0,1,2,3,4].map(i=>{const t=a[i];return `<td class="r${col(i)}${t?"":" dash"}">${t?(t.d?"DNF":esc(fm(val(t)))+(t.p?"<i>+2</i>":"")):!comp.need&&i===comp.n?"…":"—"}</td>`}).join("");
+ const jud=[0,1,2,3,4].map(i=>`<td class="${col(i).trim()}">${comp.sig[i]?'<span class="v93st">CYX</span>':""}</td>`).join("");
+ const ini=nm.length>7?nm.split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()).join(".")+".":nm;
+ const sig=[0,1,2,3,4].map(i=>`<td class="${col(i).trim()}">${comp.sig[i]?`<em>${esc(ini)}</em>`:comp.need&&i===comp.n-1?'<em class="sh">Sign ✕</em>':""}</td>`).join("");
  const l=comp.need?a[comp.n-1]:null;
- const act=l?`<div class="v92ca"><span>Attempt ${comp.n}: <b>${esc(fm(val(l)))}</b></span><div class="v92pen"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div><button class="v92sg" data-v92c="sign">✍ Sign</button></div><p class="v92note">Check the time, then sign your scorecard${comp.n<5?" to get scramble "+(comp.n+1):" to finish the round"}.</p>`:`<p class="v92note">${comp.n?"Signed. ":""}Inspect, then solve attempt ${comp.n+1}.</p>`;
- e.innerHTML=`<div class="v92ch"><span class="v92md">${compIc()}</span><div><b>Competition round</b><small>${esc(comp.ev)} · attempt ${at} of 5</small></div><button data-v4="compx" aria-label="Cancel the round">Cancel</button></div><div class="v92ts">${tiles}</div>${act}`}
+ const act=l?`<div class="v93ac"><span>Attempt ${comp.n} <b>${l.d?"DNF":esc(fm(val(l)))}</b></span><div class="v93pen"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div><button class="v93sg" data-v92c="sign">✍ Sign</button></div><p class="v93nt">Check the result, then sign${comp.n<5?" to get scramble "+(comp.n+1):" to finish the round"}.</p>`:`<p class="v93nt">${comp.n?"Signed. ":""}Inspect, then solve attempt ${comp.n+1}.</p>`;
+ const dt=new Date(comp.t0||Date.now()).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+ e.innerHTML=`<div class="v93hd"><span class="v93lg">${compIc()}</span><div><b>Cyrubix Practice Competition</b><small>Official scorecard · Round ${comp.rd||1} · attempt ${at} of 5</small></div><button class="v93x" data-v4="compx" aria-label="Cancel the round">Cancel</button></div><div class="v93fd"><span><small>Competitor</small><b>${esc(nm)}</b></span><span><small>Event</small><b>${esc(comp.ev)}</b></span><span><small>Date</small><b>${esc(dt)}</b></span></div><table class="v93tb"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>Result</th>${res}</tr><tr><th>Judge</th>${jud}</tr><tr><th>Comp.</th>${sig}</tr></tbody></table>${act}`}
 function compUI(){const R=JSON.parse(localStorage.getItem("cl_rounds")||"[]"),ev=evName(mode),mine=R.filter(r=>r.sg&&r.ev===ev&&isFinite(r.a)),best=mine.length?Math.min(...mine.map(r=>r.a)):null,list=R.slice(-8).reverse();
- openSheet(`<div class="v92uh"><span class="v92md">${compIc()}</span><div><h3>Competition practice</h3><small>${esc(ev)}</small></div></div><p class="mu" style="margin:10px 0 0">Five solves, like a real round. 15-second inspection is always on. After each solve you check your time and sign the scorecard. Only then you get the next scramble. A fully signed round is your official Ao5.</p><div class="v92ub"><div><small>Best official Ao5</small><b>${best==null?"–":esc(fm(best))}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div></div><button class="pri" data-v4="compgo" style="width:100%;margin:12px 0">Start a round</button><div class="sec">Recent rounds</div>${list.map(r=>`<div class="cl-r"><span>${new Date(r.ts).toLocaleDateString()} · ${esc(r.ev)}${r.sg?'<i class="v92ok">✓ signed</i>':""}</span><b>${fm(r.a)}</b></div>`).join("")||'<p class="mu">No rounds yet.</p>'}`)}
-function compGo(){closeSheet();navk("timer");comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],need:false};cfg.ins=true;save();applyCfg();compBanner();toast("Round started · attempt 1 of 5")}
+ openSheet(`<div class="v92uh"><span class="v93lg big">${compIc()}</span><div><h3>Competition practice</h3><small>Official-style round · ${esc(ev)}</small></div></div><div class="v93rl"><b>Round rules</b><ol><li><span>15 s inspection.</span> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><span>5 attempts.</span> Best and worst are dropped; the middle three make your average.</li><li><span>Sign every attempt.</span> Check the result on your scorecard and sign. The next scramble shows only after you sign.</li><li><span>A cancelled round</span> does not count.</li></ol></div><div class="v92ub"><div><small>Best official Ao5</small><b>${best==null?"–":esc(fm(best))}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div></div><button class="pri" data-v4="compgo" style="width:100%;margin:12px 0">Start round ${R.filter(r=>r.ev===ev).length+1}</button><div class="sec">Recent rounds</div>${list.map(r=>`<div class="cl-r"><span>${r.rd?"Round "+r.rd+" · ":""}${new Date(r.ts).toLocaleDateString()} · ${esc(r.ev)}${r.sg?'<i class="v92ok">✓ signed</i>':""}</span><b>${isFinite(r.a)?fm(r.a):"DNF"}</b></div>`).join("")||'<p class="mu">No rounds yet.</p>'}`)}
+function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=JSON.parse(localStorage.getItem("cl_rounds")||"[]").filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],need:false,rd,t0:Date.now()};cfg.ins=true;save();applyCfg();compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
 function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;compBanner()}
 function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n)comp.need=true;else{comp.sig.length=Math.min(comp.sig.length,n);comp.need=n>comp.sig.filter(Boolean).length}comp.n=n;compBanner()}}
 function compPen(k){const l=comp&&comp.need&&sess()[comp.start+comp.n-1];if(!l)return;if(k==="p2"){l.p=true;delete l.d}else if(k==="dnf"){l.d=true;delete l.p}else{delete l.p;delete l.d}save();try{stats();recent()}catch(e){}compBanner()}
 function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready")}
-function compDone(){const a=sess().slice(comp.start,comp.start+5).map(val),r=ao5(a),R=JSON.parse(localStorage.getItem("cl_rounds")||"[]"),ev=comp.ev,nm=compSig(),pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
- R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));compStop();const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
+function compDone(){const a=sess().slice(comp.start,comp.start+5).map(val),r=ao5(a),R=JSON.parse(localStorage.getItem("cl_rounds")||"[]"),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
+ R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm,rd});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));compStop();const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
  let bi=0,wi=0;a.forEach((x,i)=>{if(x<a[bi])bi=i});wi=bi===0?1:0;a.forEach((x,i)=>{if(i!==bi&&x>=a[wi])wi=i});
- openSheet(`<div class="v92cert"><small>Official average of 5</small><div class="v92big">${fm(r)}</div><p>${esc(ev)} · ${new Date().toLocaleDateString()}${isPB?" · 🎉 best official Ao5":""}</p><div class="v92row">${a.map((x,i)=>`<span class="${i===bi||i===wi?"x":""}">${i===bi||i===wi?"("+fm(x)+")":fm(x)}</span>`).join("")}</div><div class="v92sig"><div><em>${esc(nm)}</em><small>Competitor</small></div><div><em>Cyrubix</em><small>Judge</small></div></div></div><button class="pri" data-v4="compgo" style="width:100%">Another round</button>`)}
+ const f=x=>isFinite(x)?fm(x):"DNF",D=new Date(),dt=D.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+ openSheet(`<div class="v93ce"><div class="v93ci"><span class="v93lg big">${compIc()}</span><small class="v93co">Cyrubix Practice Competition</small><h4>Certificate of result</h4><p class="v93cn">This certifies that <b>${esc(nm)}</b> completed round ${rd} of <b>${esc(ev)}</b> under competition rules.</p><div class="v93cv"><small>Average of 5</small><b>${f(r)}</b></div><div class="v93cr">${a.map((x,i)=>`<span class="${i===bi||i===wi?"x":""}"><small>${i+1}</small>${i===bi||i===wi?"("+f(x)+")":f(x)}</span>`).join("")}</div><div class="v93cm"><span>Round ${rd}</span><span>${esc(dt)}</span>${isPB?'<span class="pb">★ Best official Ao5</span>':""}</div><div class="v93cs"><div><em>${esc(nm)}</em><small>Competitor</small></div><div><em>Cyrubix</em><small>Judge</small></div></div><div class="v93sp" aria-hidden="true"><b>OFFICIAL</b><small>CYRUBIX · ${D.getFullYear()}</small></div></div></div><button class="pri" data-v4="compgo" style="width:100%">Another round</button>`)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v92c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v92c;
  if(k==="open"){try{const dr=$("drawer");if(dr)dr.classList.remove("on");const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}try{navk("timer")}catch(x){}compUI()}else if(k==="sign")compSign();else compPen(k)},true);
 /* ===== import / export / cloud ===== */
@@ -10495,8 +10500,8 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  document.addEventListener("paste",e=>{const i=e.target;if(!i||i.id!=="v56mi")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!t)return;e.preventDefault();go(t)},true)})();
 /* v84: any open window (Settings, Customize, menus, sheets) blocks the timer and inspection, not only the ones listed before */
 (()=>{const SKIP=new Set(["v9bg","v6-scene","c5fx","cl-scene","cl-media","cl-dim","cl-fx","v83zen","v58test","toast","cyb-off"]);
- const big=()=>{const W=innerWidth,H=innerHeight;for(const e of document.body.children){if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT|MAIN|HEADER)$/.test(e.tagName))continue;
-   const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||(c.position!=="fixed"&&c.position!=="absolute"))continue;
+ const big=()=>{const W=innerWidth,H=innerHeight;for(const e of document.body.children){if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT|MAIN|HEADER|CANVAS)$/.test(e.tagName))continue;
+   const c=getComputedStyle(e);if(c.display==="none"||c.visibility==="hidden"||+c.opacity<.05||c.pointerEvents==="none"||(c.position!=="fixed"&&c.position!=="absolute"))continue;
    const r=e.getBoundingClientRect();const w=Math.max(0,Math.min(W,r.right)-Math.max(0,r.left)),h=Math.max(0,Math.min(H,r.bottom)-Math.max(0,r.top));if(w*h>W*H*.3)return true}return false};
  const ob=window.__v58block;window.__v58block=function(ev){if(ob&&ob(ev))return true;if(document.body.classList.contains("run"))return false;try{return big()}catch(e){return false}}})();
 /* v86: when the installed app hides its title bar, leave room on top for the minimise / maximise / close buttons */
@@ -10524,36 +10529,74 @@ body.run #v92ty{display:none!important}
 .v92sw{flex:none;width:44px;height:26px;border-radius:99px;background:#ffffff26;position:relative;margin-left:auto;align-self:center}
 .v92sw>i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;transition:transform .2s}
 .v92sw.on{background:var(--ac,#ff6b9a)}.v92sw.on>i{transform:translateX(18px)}
-/* v92 competition round: scorecard strip */
-html body #cl-comp{position:fixed;left:50%;top:auto;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:60;width:min(540px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px;border-radius:20px;background:color-mix(in srgb,var(--s1,#14161f) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff1a;box-shadow:0 14px 40px #0009;font:500 13px Inter,system-ui,sans-serif;color:var(--tx);gap:0}
-html body #cl-comp button{background:none;border-radius:0;padding:0;font-size:inherit}
+/* v93 competition round: a paper scorecard */
+html body #cl-comp{position:fixed;left:50%;top:auto;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 16px));box-sizing:border-box;padding:0;border-radius:14px;overflow:hidden;background:#fbf8f1;color:#1d2230;border:1px solid #d6cfbd;box-shadow:0 18px 44px rgba(0,0,0,.55);font:500 13px Inter,system-ui,sans-serif;gap:0;text-align:left}
+html body #cl-comp button{background:none;border:0;border-radius:0;padding:0;font-size:inherit;color:inherit;box-shadow:none}
 body.run #cl-comp{opacity:0;pointer-events:none}
 @media (max-width:700px){html body #cl-comp{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}}
-.v92ch{display:flex;align-items:center;gap:10px}.v92ch>div{flex:1;min-width:0}.v92ch b{display:block;font-size:14px}.v92ch small{display:block;color:var(--mu);font-size:12px}
-html body #cl-comp .v92ch button{height:30px;padding:0 12px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
-.v92md{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,#f5b942 22%,transparent);color:#f5b942;flex:none}.v92md svg{width:19px;height:19px;display:block}
-.v92ts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.v92t{border-radius:12px;padding:6px 4px 5px;text-align:center;background:#ffffff0a;border:1px solid #ffffff12;min-width:0}
-.v92t small{display:block;font-size:10.5px;font-weight:700;color:var(--mu)}
-.v92t b{display:block;font:700 15px ui-monospace,"SF Mono",Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v92t b i{font-style:normal;font-size:10px;color:#f5b942;margin-left:2px}
-.v92t em{display:block;height:17px;font:italic 600 13px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:var(--ac,#7c9cff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px dashed #ffffff22;margin-top:3px;padding-top:1px}
-.v92t.now{border-color:var(--ac,#7c9cff);background:color-mix(in srgb,var(--ac,#7c9cff) 12%,transparent)}
-.v92t.wait{border-color:#f5b942;background:#f5b94214}.v92t.wait em{color:#f5b942;font:700 10.5px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;line-height:17px}
-.v92ca{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.v92ca>span{flex:1;min-width:110px}.v92ca>span b{font:700 15px ui-monospace,Menlo,monospace}
-.v92pen{display:flex;gap:4px}
-html body #cl-comp .v92pen button{height:34px;padding:0 10px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0a;color:var(--tx);font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}
-html body #cl-comp .v92pen button.on{background:#ffffff26;border-color:#ffffff66}
-html body #cl-comp .v92sg{height:36px;padding:0 16px;border-radius:12px;border:0;background:#f5b942;color:#1a1300;font:800 14px Inter,system-ui,sans-serif;cursor:pointer;animation:v92pl 1.6s infinite}
-@keyframes v92pl{0%{box-shadow:0 0 0 0 #f5b94288}70%{box-shadow:0 0 0 10px #f5b94200}100%{box-shadow:0 0 0 0 #f5b94200}}
-.v92note{margin:8px 0 0;font-size:12px;color:var(--mu);text-align:center}
+.v93hd{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;background:#1b2740;color:#f4efe2;border-bottom:3px double #c9a227}
+.v93lg{display:grid;place-items:center;padding:0!important;margin:0;width:30px;height:30px;border-radius:50%;border:1.5px solid #c9a227;color:#e2bd4f;flex:none;box-sizing:border-box}.v93lg svg{width:16px;height:16px;display:block}
+.v93lg.big{width:42px;height:42px;border-width:2px;background:#1b2740}.v93lg.big svg{width:22px;height:22px}
+.v93hd>div{flex:1;min-width:0}
+.v93hd b{display:block;font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v93hd small{display:block;font:600 11px Inter,system-ui,sans-serif;color:#c8c1ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #cl-comp .v93x{height:28px;padding:0 11px;border-radius:8px;border:1px solid #ffffff40;color:#f4efe2;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+html body #cl-comp .v93x:hover{background:#ffffff14}
+.v93fd{display:grid;grid-template-columns:1.5fr 1fr 1.2fr;border-bottom:1px solid #ddd6c4}
+.v93fd>span{padding:5px 10px 6px 12px;border-right:1px solid #e6e0d0;min-width:0}.v93fd>span:last-child{border-right:0}
+.v93fd small{display:block;font:700 8.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f}
+.v93fd b{display:block;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d2230}
+.v93tb{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
+.v93tb th,.v93tb td{border:1px solid #e3dcca;text-align:center;padding:0 2px;height:27px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#1d2230;background:transparent}
+.v93tb tr>*:first-child{border-left:0}.v93tb tr>*:last-child{border-right:0}.v93tb tbody tr:last-child>*{border-bottom:0}
+.v93tb thead th{height:19px;font:800 10px Inter,system-ui,sans-serif;color:#8d846f;letter-spacing:.06em;background:#f3eee2}
+.v93tb thead th:first-child,.v93tb tbody th{width:62px}
+.v93tb tbody th{text-align:left;padding-left:12px;font:700 9px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d846f;background:#f6f2e8}
+.v93tb td.r{font:700 15px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#121826}
+.v93tb td.r i{font:800 9px Inter,system-ui,sans-serif;font-style:normal;color:#b42318;margin-left:2px;vertical-align:3px}
+.v93tb td.dash{color:#bdb5a1;font-weight:500}
+.v93tb td.now{background:#fff3b0}
+.v93tb td.wait{background:#ffe08a}
+.v93st{display:inline-block;padding:0 5px;border:1.5px solid #b42318;border-radius:4px;color:#b42318;font:800 9.5px/15px Inter,system-ui,sans-serif;letter-spacing:.1em;transform:rotate(-7deg);opacity:.88}
+.v93tb em{font:italic 600 14.5px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:#1f4fb8}
+.v93tb em.sh{font:800 9.5px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#9a5200}
+.v93ac{display:flex;align-items:center;gap:8px;padding:9px 12px 3px;flex-wrap:wrap;border-top:1px solid #ddd6c4}
+.v93ac>span{flex:1;min-width:110px;font:600 12px Inter,system-ui,sans-serif;color:#5b5f6b}.v93ac>span b{font:800 16px ui-monospace,"SF Mono",Menlo,monospace;color:#121826;margin-left:4px}
+.v93pen{display:flex;border:1.5px solid #1b2740;border-radius:9px;overflow:hidden}
+html body #cl-comp .v93pen button{height:32px;padding:0 12px;font:800 12.5px Inter,system-ui,sans-serif;color:#1b2740;cursor:pointer;border-right:1px solid #1b274055}
+html body #cl-comp .v93pen button:last-child{border-right:0}
+html body #cl-comp .v93pen button.on{background:#1b2740;color:#fbf8f1}
+html body #cl-comp .v93sg{height:34px;padding:0 16px;border-radius:9px;background:#1f4fb8;color:#fff;font:800 13.5px Inter,system-ui,sans-serif;cursor:pointer;animation:v93pl 1.6s infinite}
+@keyframes v93pl{0%{box-shadow:0 0 0 0 #1f4fb877}70%{box-shadow:0 0 0 9px #1f4fb800}100%{box-shadow:0 0 0 0 #1f4fb800}}
+.v93nt{margin:0;padding:5px 12px 8px;font:500 11.5px Inter,system-ui,sans-serif;color:#6b6656;text-align:center}
+.v93tb+.v93nt{border-top:1px solid #ddd6c4;padding-top:7px}
 body.v92sign #scr,body.v92sign #sc3d,body.v92sign #v16pw{filter:blur(8px);opacity:.35;transition:filter .2s,opacity .2s;pointer-events:none}
-/* round finished: the signed card */
-.v92cert{margin:4px 0 12px;padding:16px;border-radius:18px;border:1px solid #f5b94255;background:linear-gradient(160deg,#f5b94214,transparent 60%);text-align:center}
-.v92cert>small{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f5b942}
-.v92big{font:800 46px ui-monospace,"SF Mono",Menlo,monospace;margin:4px 0}
-.v92cert p{margin:0;color:var(--mu);font-size:13px}
-.v92row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;font:600 15px ui-monospace,Menlo,monospace}.v92row span.x{color:var(--mu)}
-.v92sig{display:flex;gap:12px;margin-top:40px}.v92sig>div{flex:1;border-top:1px solid #ffffff33;padding-top:4px}.v92sig em{display:block;font:italic 600 17px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:var(--ac,#7c9cff);margin-top:-26px;height:24px}.v92sig small{font-size:11px;color:var(--mu)}
+/* start sheet: rules */
+.v93rl{margin:12px 0 0;padding:10px 14px 4px;border-radius:12px;background:#fbf8f1;color:#1d2230;border:1px solid #d6cfbd}
+.v93rl>b{display:block;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f;padding-bottom:6px;border-bottom:3px double #c9a227}
+.v93rl ol{margin:6px 0 4px;padding-left:20px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:#3a3f4c}.v93rl li{margin:5px 0}.v93rl li::marker{font-weight:800;color:#1b2740}
+.v93rl li span{font-weight:700;color:#121826}
+/* round finished: certificate */
+.v93ce{margin:4px 0 12px;padding:7px;border-radius:10px;background:#fbf8f1;border:1px solid #d6cfbd;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.v93ci{position:relative;padding:18px 16px 16px;border:3px double #c9a227;border-radius:6px;text-align:center;color:#1d2230;overflow:hidden}
+.v93ci>.v93lg{margin:0 auto 6px}
+.v93co{display:block;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8d846f}
+.v93ci h4{margin:3px 0 6px;font:700 23px Georgia,"Times New Roman",serif;color:#1b2740;letter-spacing:.01em}
+.v93cn{margin:0 auto;max-width:400px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:#4a4f5c}.v93cn b{color:#121826}
+.v93cv{margin:12px auto 2px;display:inline-block;padding:6px 22px 8px;border-top:1px solid #d6cfbd;border-bottom:1px solid #d6cfbd}
+.v93cv small{display:block;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a7a12}
+.v93cv b{display:block;font:800 44px/1.05 ui-monospace,"SF Mono",Menlo,monospace;color:#121826}
+.v93cr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px;font:700 14.5px ui-monospace,"SF Mono",Menlo,monospace;color:#121826}
+.v93cr span small{display:block;font:700 9px Inter,system-ui,sans-serif;color:#9c937e}.v93cr span.x{color:#8d846f;font-weight:500}
+.v93cm{display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap;font:600 11.5px Inter,system-ui,sans-serif;color:#6b6656;margin-top:6px}
+.v93cm .pb{color:#9a5200;font-weight:800}
+.v93cs{display:flex;gap:18px;margin:22px 4px 0;text-align:center}
+.v93cs>div{flex:1;min-width:0}
+.v93cs em{display:block;height:28px;line-height:30px;border-bottom:1px solid #1d2230;font:italic 600 19px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:#1f4fb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v93cs small{display:block;margin-top:3px;font:700 9.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d846f}
+.v93sp{position:absolute;right:14px;top:14px;width:76px;height:76px;border-radius:50%;border:3px double #b42318;color:#b42318;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.78;mix-blend-mode:multiply;pointer-events:none}
+.v93sp b{font:900 12px Inter,system-ui,sans-serif;letter-spacing:.05em}.v93sp small{font:800 7px Inter,system-ui,sans-serif;letter-spacing:.1em;margin-top:2px}
+@media (max-width:420px){.v93sp{width:58px;height:58px;right:7px;top:7px}.v93sp b{font-size:9.5px}.v93sp small{font-size:6px}.v93cv b{font-size:38px}.v93ci{padding-top:22px}.v93hd b{font-size:10.5px;letter-spacing:.08em}}
 .v92uh{display:flex;align-items:center;gap:12px}.v92uh h3{margin:0}.v92uh small{color:var(--mu);font-size:12.5px}
 .v92ub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.v92ub>div{padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12}.v92ub small{display:block;font-size:11.5px;color:var(--mu)}.v92ub b{font:700 20px ui-monospace,Menlo,monospace}
 .v92ok{font-style:normal;font-size:11px;font-weight:700;color:#4ade80;margin-left:4px}
@@ -10575,8 +10618,19 @@ body.v53edit #cl-top>#v92und{display:flex}#cl-top>#v92und:disabled,#v30tb button
 .v92mr code{flex:1;min-width:0;font:600 14px ui-monospace,Menlo,monospace;-webkit-user-select:text;user-select:text;word-break:break-word}
 .v92mr button{height:28px;padding:0 9px;border-radius:8px;font-size:12px;flex:none}
 .v92ma{width:100%;height:38px;border-radius:12px;border:1px dashed #ffffff33;background:transparent;color:var(--tx);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+/* v92: iPhone home-screen app (and any screen with a notch): keep everything between the notch and the home bar */
+html.v92sa{--vh:calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100/var(--S,1));--dvh:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100/var(--S,1));--svh:calc((100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100/var(--S,1));--lvh:calc((100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100/var(--S,1))}
+html.v92sa #cl-top{margin-top:8px!important}
+html.v92sa body.v30c #v-timer #scrbox.v34c[data-v30],html.v92sa body.v30c #v-timer #tpad.v34c[data-v30],html.v92sa body.v30c #v-timer #v28line.v34c[data-v30],html.v92sa body.v30c #v9rem~#scrbox.v34c[data-v30]{top:calc(env(safe-area-inset-top,0px) + var(--cy)*(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100)!important;height:calc(var(--ch)*(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100)!important}
+html.v92sa body.v30c.v30c #mbcar{top:env(safe-area-inset-top,0px)!important;bottom:env(safe-area-inset-bottom,0px)!important;left:0!important;right:0!important}
+/* v93: Settings plain, Customize colourful */
+html body #cl-top>#mbctl{background:rgba(255,255,255,.07)!important;background:color-mix(in srgb,currentColor 8%,transparent)!important;border:1px solid rgba(255,255,255,.1)!important;border-color:color-mix(in srgb,currentColor 14%,transparent)!important;color:inherit!important;box-shadow:none!important}
+html body #cl-top>#mbctl svg{color:inherit;stroke:currentColor}
+html body #cl-top #mbboxes{background:linear-gradient(135deg,#ffb020,#ff4d8d 38%,#8b5cf6 70%,#22c3ee)!important}
 </style>
 <script id="v92js">
+/* v92: notch / home bar detection for the layout fixes in v92css */
+(()=>{const set=()=>{try{const d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(d);const t=d.offsetHeight;d.remove();document.documentElement.classList.toggle("v92sa",t>0)}catch(e){}};set();addEventListener("resize",set);addEventListener("orientationchange",()=>setTimeout(set,300))})();
 /* ===== v92: typing mode, layout undo, Competition button, my own algorithms ===== */
 (()=>{const $9=id=>document.getElementById(id);
 const E9=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10596,16 +10650,42 @@ window.__v92autoDot=autoDot;
 const tyOn=()=>LSg("v92_typ",0)===1;
 function tySet(on){LSs("v92_typ",on?1:0);tySync();T9(on?"Typing mode on · type 1547 for 15.47, then Enter":"Typing mode off · the timer is back")}
 window.__v92tyRow=()=>`<button class="cl-row" data-v92ty="tog"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></span><div><b>Typing mode</b><small>No running time. Solve with your own timer, then type it: 1547 = 15.47</small></div><i class="v92sw${tyOn()?" on":""}"><i></i></i></button>`;
-function tyBox(){let w=$9("v92ty");if(!w){w=document.createElement("div");w.id="v92ty";w.innerHTML=`<input id="v92ti" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Type time · Enter" aria-label="Type your time, then press Enter"><div class="v92tl"><span id="v92tv">1547 = 15.47 · 10347 = 1:03.47</span><button type="button" data-v92ty="tog" title="Back to the normal timer">Timer</button></div>`;document.body.appendChild(w)}return w}
+function tyBox(){let w=$9("v92ty");if(!w){w=document.createElement("div");w.id="v92ty";w.innerHTML=`<input id="v92ti" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="0.00" aria-label="Type your time, then press Enter"><div class="v92tl"><span id="v92tv">Type 1847 for 18.47 · Enter saves</span><button type="button" data-v92ty="tog" title="Back to the normal timer">Timer</button></div>`;document.body.appendChild(w)}return w}
 function tyPlace(){const w=$9("v92ty");if(!w)return;const t=$9("tm"),r=t&&t.getBoundingClientRect();const show=tyOn()&&r&&r.width>20&&r.height>20&&!$9("sheet")?.classList.contains("on");
  w.style.display=show?"block":"none";if(!show)return;const W=Math.min(Math.max(r.width,260),innerWidth-24);w.style.width=W+"px";w.style.left=Math.round(r.left+r.width/2-W/2)+"px";w.style.top=Math.round(r.top+r.height/2-34)+"px"}
 function tySync(){const on=tyOn();B().toggle("v92typ",on);if(on)tyBox();tyPlace();document.querySelectorAll('.v92sw').forEach(x=>{if(x.closest('[data-v92ty]'))x.classList.toggle("on",on)})}
 function tySave(){const i=$9("v92ti");if(!i)return;try{if(window.__v92need&&window.__v92need()){T9("Sign your scorecard first");return}}catch(e){}const r=autoDot(i.value);if(!r){if(i.value.trim())T9("Type the time with numbers, like 1547 for 15.47");return}
  const o={t:r.t,ts:Date.now(),sc:typeof curSc==="string"?curSc:""};if(r.p)o.p=true;if(r.d)o.d=true;
  try{sess().push(o);save();try{stats();recent()}catch(e){}try{chk()}catch(e){}try{nextScr()}catch(e){}}catch(e){T9("Could not save that time");return}
- i.value="";const v=$9("v92tv");if(v)v.textContent="Saved "+(r.d?"DNF":fmt(r.t+(r.p?2000:0))+(r.p?"+":""))+" · type the next one";i.placeholder="Type time · Enter"}
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="v92ti"){const r=autoDot(e.target.value),v=$9("v92tv");if(v)v.textContent=e.target.value.trim()?(r?"= "+(r.d?"DNF":fmt(r.t)+(r.p?" +2":"")):"Numbers only, like 1547"):"1547 = 15.47 · 10347 = 1:03.47"}},true);
-document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="v92ti"){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();tySave()}else if(e.key==="Escape"){e.target.value="";e.target.blur()}return}
+ tyReset(i);const v=$9("v92tv");if(v)v.textContent="Saved "+(r.d?"DNF":fmt(r.t+(r.p?2000:0))+(r.p?"+":""))+" · type the next one"}
+/* the box fills from the right as you type, like a till: 1 8 4 7 shows 0.01, 0.18, 1.84, 18.47. Type . or : yourself to write the time your own way */
+const TY={dg:"",sx:"",free:false,shown:""};
+function tyFmt(dg){const n=String(dg||"").replace(/^0+/,"");if(!n)return"";const p=n.padStart(3,"0"),cs=p.slice(-2),s=p.slice(-4,-2),m=p.slice(0,-4);return m?(+m)+":"+s.padStart(2,"0")+"."+cs:(+s)+"."+cs}
+function tyEnd(i){try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}
+function tyHint(i){const v=$9("v92tv");if(!v)return;const x=i.value.trim();if(!x){v.textContent="Type 1847 for 18.47 · Enter saves";return}
+ if(TY.free){const r=autoDot(x);v.textContent=r?"= "+(r.d?"DNF":fmt(r.t)+(r.p?" +2":""))+" · Enter saves":"Numbers only, like 18.47";return}
+ v.textContent=TY.sx==="dnf"?"DNF · Enter saves":TY.sx==="+"?"+2 · Enter saves":"Enter saves · + for +2 · D for DNF"}
+function tyShow(i){let t=tyFmt(TY.dg);if(TY.sx==="+"&&t)t+="+";else if(TY.sx==="dnf")t=t?t+" DNF":"DNF";i.value=t;TY.shown=t;tyEnd(i);tyHint(i)}
+function tyReset(i){TY.dg="";TY.sx="";TY.free=false;TY.shown="";if(i)i.value=""}
+window.__v92tyFmt=tyFmt;
+function tyFree(i,txt){TY.free=true;i.value=txt;TY.shown="";tyEnd(i);tyHint(i)}
+document.addEventListener("beforeinput",e=>{const i=e.target;if(!i||i.id!=="v92ti"||TY.free)return;const ty=e.inputType||"";
+ if(ty==="insertLineBreak"||ty==="insertParagraph"){e.preventDefault();return}
+ if(!e.cancelable||ty==="insertCompositionText")return;
+ if(/^insert/.test(ty)){let d=e.data;if(d==null&&e.dataTransfer)try{d=e.dataTransfer.getData("text/plain")}catch(x){}d=String(d||"");e.preventDefault();
+  if(/[.:,]/.test(d)){tyFree(i,d.length>1?d.replace(/,/g,".").trim():(TY.dg||"0")+(d===","?".":d));return}
+  for(const c of d){if(/\d/.test(c)){if(!TY.sx&&TY.dg.length<7)TY.dg=(TY.dg+c).replace(/^0+/,"")}else if(c==="+"){if(TY.dg)TY.sx="+"}else if(/d/i.test(c))TY.sx="dnf"}
+  tyShow(i);return}
+ if(/^delete/.test(ty)){e.preventDefault();if(ty==="deleteContentBackward"&&i.selectionStart===i.selectionEnd){if(TY.sx)TY.sx="";else TY.dg=TY.dg.slice(0,-1)}else{TY.dg="";TY.sx=""}tyShow(i)}},true);
+/* if the phone keyboard changed the box by itself, read it back */
+function tySync2(i){if(TY.free){if(!i.value.trim())tyReset(i);tyHint(i);return}if(i.value===TY.shown){tyHint(i);return}
+ const v=i.value,sep=c=>(c.match(/[.:,]/g)||[]).length;
+ if(TY.shown&&v.length<TY.shown.length&&TY.shown.startsWith(v)){if(TY.sx)TY.sx="";else TY.dg=TY.dg.slice(0,-1);tyShow(i);return}
+ if(sep(v)>sep(TY.shown)){const c=(v.match(/[.:,]/g)||["."]).pop();tyFree(i,(TY.dg||"0")+(c===","?".":c));return}
+ const lo=v.toLowerCase();TY.sx=/d/.test(lo)?"dnf":/\+/.test(lo)?"+":"";TY.dg=lo.replace(/\+2?\s*$/,"").replace(/[^\d]/g,"").replace(/^0+/,"").slice(0,7);tyShow(i)}
+document.addEventListener("input",e=>{const i=e.target;if(!i||i.id!=="v92ti"||e.isComposing)return;tySync2(i)},true);
+document.addEventListener("compositionend",e=>{const i=e.target;if(i&&i.id==="v92ti")setTimeout(()=>tySync2(i),0)},true);
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="v92ti"){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();tySave()}else if(e.key==="Escape"){tyReset(e.target);tyHint(e.target);e.target.blur()}return}
  if(!tyOn()||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"")))return;
  if(/^[0-9]$/.test(e.key)&&$9("v92ty")&&$9("v92ty").style.display!=="none"){const i=$9("v92ti");if(i){i.focus()}}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v92ty]");if(!b)return;e.preventDefault();e.stopPropagation();tySet(!tyOn());if(b.closest("#sheet"))try{closeSheet()}catch(x){}},true);
@@ -10651,5 +10731,48 @@ setInterval(()=>{try{tySync()}catch(e){}},400);addEventListener("resize",()=>{tr
   else if(a==="main"){const t=r.l[+b.dataset.j];r.main=r.main===t?"":t;T9(r.main?"Used in the trainer":"Back to the standard algorithm")}
   if(!r.l.length&&!r.main)delete o[id];else o[id]=r;put(o);restore(k,c);apply();try{(typeof detail==="function"?detail:detail0)(k,i)}catch(x){}},true)})();
 })();
+/* ===== v93: Space key safety net, plain Settings vs colourful Customize ===== */
+(()=>{const $3=id=>document.getElementById(id);
+const T3=m=>{try{toast(m)}catch(e){}};
+const isSp=e=>e.code==="Space"||e.key===" "||e.key==="Spacebar"||e.keyCode===32;
+const vis=el=>{try{if(!el||!el.getClientRects().length)return false;const c=getComputedStyle(el);return c.visibility!=="hidden"&&+c.opacity>.05}catch(e){return false}};
+const TXT=/^(text|search|email|url|tel|password|number|date|time|datetime-local|month|week)$/;
+const textField=el=>!!el&&(el.isContentEditable||el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&TXT.test(String(el.type||"text").toLowerCase())));
+const timerOn=()=>{try{return view==="timer"&&!$3("sheet").classList.contains("on")}catch(e){return false}};
+const OV="#cz30,#q19p,#v33tl,#v9ov,#v9an,#drawer,#sheet,[role=dialog]";
+/* focus left behind on a control (a tick box, slider or list from a closed window, or a hidden field) used to eat the Space key */
+function stuck(t){if(!t||t===document.body||t===document.documentElement||t.id==="v92ti")return false;
+ const ctl=t.tagName==="SELECT"||(t.tagName==="INPUT"&&!textField(t));if(!ctl&&!(textField(t)&&!vis(t)))return false;
+ const ov=t.closest&&t.closest(OV);if(ov&&ov.classList.contains("on")&&vis(t))return false;return true}
+function why(){let m="";const b=document.body.classList;
+ try{if(b.contains("v92typ"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
+  else if(window.__v92need&&window.__v92need())m="Sign your scorecard first, then hold Space";
+  else if(b.contains("v53edit")||b.contains("c5e")||b.contains("v30e")||b.contains("v51drag"))m="Finish editing the layout first, then hold Space";
+  else if(window.__v58block&&window.__v58block())m="Close the open window first (Esc), then hold Space"}catch(x){}
+ return m}
+let pend=0,seen=false,tipAt=0;
+addEventListener("keydown",e=>{if(!isSp(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+ /* some keyboards send let-go + press again many times a second while Space is held: ignore those */
+ if(pend){clearTimeout(pend);pend=0;e.preventDefault();e.stopImmediatePropagation();return}
+ if(!timerOn())return;const t=e.target;if(t&&t.id==="v92ti")return;
+ const sk=stuck(t);if(textField(t)&&!sk)return;
+ const first=!seen;seen=true;let s0="";try{s0=st}catch(x){}
+ if(e.code!=="Space"||sk||(e.repeat&&first)){e.preventDefault();e.stopImmediatePropagation();if(sk)try{t.blur()}catch(x){}
+  if(first)try{down()}catch(x){}}
+ else if(e.repeat){e.preventDefault();return}
+ if(first&&s0==="idle")setTimeout(()=>{try{if(st==="idle"&&Date.now()-tipAt>4000){const m=why();if(m){tipAt=Date.now();T3(m)}}}catch(x){}},0)},true);
+addEventListener("keyup",e=>{if(!isSp(e))return;const had=seen;seen=false;
+ if(!timerOn())return;const t=e.target;if(t&&t.id==="v92ti")return;if(textField(t)&&!stuck(t))return;
+ let s0="";try{s0=st}catch(x){}
+ if(s0!=="hold"){if(e.code!=="Space"&&had){e.preventDefault();e.stopImmediatePropagation();try{up()}catch(x){}}return}
+ e.preventDefault();e.stopImmediatePropagation();const ts=performance.now();if(pend)clearTimeout(pend);
+ pend=setTimeout(()=>{pend=0;try{up()}catch(x){}try{if(st==="run"&&t0>ts)t0=ts}catch(x){}},30)},true);
+addEventListener("blur",()=>{if(pend){clearTimeout(pend);pend=0;try{up()}catch(x){}}seen=false});
+
+/* phone top bar: Settings is a plain gear like the other buttons, Customize keeps the colours with a paint palette */
+const PAL='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.9-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.4" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.8" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>';
+const icons=()=>{const b=$3("mbboxes");if(b&&b.dataset.v93!=="1"){b.dataset.v93="1";b.innerHTML=PAL;b.title="Customize: themes, pictures, layout"}const c=$3("mbctl");if(c&&!c.title)c.title="Settings"};
+icons();setInterval(()=>{try{icons()}catch(e){}},1000);
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v92</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v93</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
