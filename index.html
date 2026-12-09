@@ -5206,8 +5206,8 @@ function afterSolveChange(){try{setView(view)}catch(e){}dkSig="";render(1);if($(
 function setPen(t,k){t.p=k==="p2";t.d=k==="dnf"}
 
 /* ---------- Analytics ---------- */
-function anOpen(){let o=$("v9an");if(!o){o=document.createElement("div");o.id="v9an";document.body.appendChild(o)}o.className="on";anDraw()}
-function anDraw(){const o=$("v9an");const a=cur(),v=a.map(vv),all=[];for(const q of sl(mode))for(const t of(S[mode+"#"+q.id]||[]))all.push(t);all.sort((x,y)=>(x.ts||0)-(y.ts||0));const av=all.map(vv),f=av.filter(isFinite);
+function anOpen(){let o=$("v9an");if(!o){o=document.createElement("div");o.id="v9an";document.body.appendChild(o)}o.className="on";anDraw9()}
+function anDraw9(){const o=$("v9an");const a=cur(),v=a.map(vv),all=[];for(const q of sl(mode))for(const t of(S[mode+"#"+q.id]||[]))all.push(t);all.sort((x,y)=>(x.ts||0)-(y.ts||0));const av=all.map(vv),f=av.filter(isFinite);
  const b5=av.length>=5?bestOf(av,"ao5").b:null,b12=av.length>=12?bestOf(av,"ao12").b:null,b50=av.length>=50?bestOf(av,"ao50").b:null,b100=av.length>=100?bestOf(av,"ao100").b:null;
  const g=(l,x,s2)=>`<div class="v9ak"><small>${l}</small><b>${x}</b>${s2?`<em>${s2}</em>`:""}</div>`;
  // calendar: last 18 weeks
