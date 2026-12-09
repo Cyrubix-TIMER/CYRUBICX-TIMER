@@ -888,7 +888,7 @@ function r3(S,t,ang,col,v){const vw=v?[-1,1,-1]:[1,1,1],rot=(p,a,th)=>{const c=M
   pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const q=s.p.slice();q[a]+=s.n[a]*.5;q[b]+=i*.44;q[c]+=j*.44;return inl?rot(q,t[0],ang):q}),n2=inl?rot(s.n,t[0],ang):s.n;
   if(n2[0]*vw[0]+n2[1]*vw[1]+n2[2]*vw[2]<=.05)continue;it.push({d:pts.reduce((m,q)=>m+q[0]*vw[0]+q[1]*vw[1]+q[2]*vw[2],0),pts,s})}
  it.sort((x,y)=>x.d-y.d);
- return `<svg viewBox="0 0 110 120" width="100%">${hexbody(v)}${it.map(i=>`<polygon points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="${cf(i.s)}" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round"/>`).join("")}</svg>`}
+ return `<svg viewBox="0 0 110 120" width="100%">${hexbody(v)}${it.map(i=>`<polygon points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="${cf(i.s)}" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round"/>`).join("")}${(col==="f2l"&&window.__r3tg)?it.filter(i=>window.__r3tg.has(i.s.o.join())).map(i=>`<polygon class="v95tg" points="${i.pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>`).join(""):""}</svg>`}
 function sc3d(sc){const e=$("sc3d");if(["f2l","oll","pll"].includes(mode)||!(TRN[mode]||base(mode)==="3x3"||base(mode)==="3x3 OH"||base(mode)==="3x3 BLD")){e.innerHTML="";return}try{const S=run(sc);e.innerHTML=r3(S,null,0,"full",0)+r3(S,null,0,"full",1)}catch(x){e.innerHTML=""}}
 let pl=null;const stopPlay=()=>{if(pl)pl.cancel=true;pl=null};
 const tokSpec=tk=>{const m=/^([A-Za-z])(2'?|')?$/.exec(tk),[ax,sg,lo,hi]=MV[m[1]],k=m[2]?(m[2][0]==="2"?2:3):1,tm=sg>0?k:(4-k)%4;return{spec:[ax,sg,lo,hi],ang:-(Math.PI/2)*(tm===3?-1:tm)}};
@@ -6729,7 +6729,7 @@ function fixColors(){try{const light=document.documentElement.dataset.theme==="l
 let fcSig="";setInterval(()=>{const s=document.documentElement.dataset.theme+"|"+LK.theme+"|"+(LK.custom?LK.custom.c:"");if(s!==fcSig){fcSig=s;setTimeout(fixColors,120)}},400);
 
 /* ---------- v25: live 3D cube that follows the smart cube's gyroscope ---------- */
-const GY=Object.assign({on:1,map:0},LS("v25_gy",{}));const saveGY=()=>LW("v25_gy",GY);
+const GY=Object.assign({on:1,map:0},LS("v25_gy",{}));try{if(!localStorage.getItem("cyx_v953_gmig")){GY.map=0;localStorage.setItem("v25_gy",JSON.stringify(GY));localStorage.removeItem("cyx_v95_gcal");localStorage.removeItem("cyx_v65_gmap");localStorage.setItem("cyx_v953_gmig","1")}}catch(e){}const saveGY=()=>LW("v25_gy",GY);
 const g25={q:null,q0:null,got:0,src:"",t:0,raf:0,hint:0,kq:[0,0,0,1],was:false,ph:0};
 const qM=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
 const qC=a=>[-a[0],-a[1],-a[2],a[3]],qN=a=>{const l=Math.hypot(a[0],a[1],a[2],a[3])||1;return[a[0]/l,a[1]/l,a[2]/l,a[3]/l]};
@@ -6744,7 +6744,7 @@ function g25live(){const s=sc25();return!!(s&&s.SCs.on&&s.U().live!==0)}
 /* a rotation arrives from the cube (or from the keyboard test) */
 window.__g65reset=()=>{g25.q0=null;g25.q=null;g25.tq=null};window.__g65setRef=q=>{g25.q0=q;g25.q=null;g25.tq=null;try{g25sched()}catch(e){}};window.__g65tq=()=>g25.tq;window.__gyroIn=function(q,src){try{src!=="kbd"&&window.__g65raw&&window.__g65raw(q)}catch(e){}if(!GY.on||!q)return;const a=Array.isArray(q)?q:[q.x,q.y,q.z,q.w];if(a.some(v=>typeof v!=="number"||!isFinite(v)))return;
  g25.got++;g25.src=src||"";g25.t=Date.now();
- const n=qN(src==="kbd"?a:(window.__g65map||G_MAPS[GY.map%G_MAPS.length])({x:a[0],y:a[1],z:a[2],w:a[3]}));
+ const n=qN(src==="kbd"?a:(window.__g65map||(src==="btc"?G_MAPS[(GY.map+1)%G_MAPS.length]:G_MAPS[GY.map%G_MAPS.length]))({x:a[0],y:a[1],z:a[2],w:a[3]}));
  if(!g25.q0)g25.q0=src==="kbd"?[0,0,0,1]:qC(n);
  const t=qM(g25.q0,n);g25.tq=t;if(!g25.q)g25.q=t;g25sched()};
 function g59step(){const t=g25.tq,c=g25.q,now=performance.now(),dt=Math.min(80,now-(g25.ls||now));g25.ls=now;if(!t||!c){g25.mv=0;return}let d=Math.abs(c[0]*t[0]+c[1]*t[1]+c[2]*t[2]+c[3]*t[3]);d=Math.min(1,d);const ag=2*Math.acos(d)*57.2958;if(ag<.04){g25.q=t;g25.mv=0;return}const tau=ag>10?8:ag>3?18:ag>1?32:55;g25.q=qS(c,t,1-Math.exp(-dt/tau));g25.mv=1}
@@ -6784,7 +6784,7 @@ setInterval(()=>{try{const live=g25live();
  else if(!live&&g25.was){g25.was=false;g25.q=null;g25.q0=null;const e=document.getElementById("sc3d");if(e){e.classList.remove("v25on");try{g25prev&&g25prev(typeof curSc==="string"?curSc:"")}catch(x){}}}
  if(live&&GY.on&&!g25.got&&!g25.hint&&g25.was){g25.hint=g25.hint||(g25.ts=g25.ts||Date.now(),0);if(Date.now()-g25.ts>14000&&sc25().SCs.name!=="Keyboard test cube"){g25.hint=1;toast("No gyroscope data yet. Move the cube. If nothing turns, your cube may not have a gyroscope")}}
  if(!live)g25.ts=0;
- const st=document.getElementById("v25s");if(st)st.textContent=!live?"Connect a cube first. Rotation shows in the Picture box on the timer page.":!GY.on?"Gyroscope is off. The cube picture keeps following your moves but does not turn.":g25.got?`Receiving rotation data${g25.src?" ("+({gan:"GAN engine",cubing:"standard engine",kbd:"keyboard test"})[g25.src]+")":""}.`:"Connected. Waiting for rotation data. Turn the cube in your hand."}catch(e){}},500);
+ const st=document.getElementById("v25s");if(st)st.textContent=!live?"Connect a cube first. Rotation shows in the Picture box on the timer page.":!GY.on?"Gyroscope is off. The cube picture keeps following your moves but does not turn.":g25.got?`Receiving rotation data${g25.src?" ("+({gan:"GAN engine",cubing:"standard engine",btc:"built-in engine",kbd:"keyboard test"})[g25.src]+")":""}.`:"Connected. Waiting for rotation data. Turn the cube in your hand."}catch(e){}},500);
 /* gyro on / off and re-centre */
 function g25toggle(on){GY.on=on?1:0;saveGY();if(!GY.on){g25.q=null}else{g25.q0=null;g25.got=0;g25.ts=Date.now();g25.hint=0}g25btn();g25sched();const c=document.querySelector("#v25gy [data-v25c=gy]");if(c)c.checked=!!GY.on}
 window.addEventListener("click",e=>{const b=e.target.closest("[data-v25]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.v25;
@@ -9292,7 +9292,7 @@ function attach(cube,m){const s=window.__sc,SC=s.SCs;BT.cube=cube;BT.n=0;BT.last
  SC.on=true;SC.S=s.run("");SC.ph="idle";SC.hist=[];SC.name=BT.name;SC.pz={disconnect(){off(true)}};
  add(cube.events.moves,e=>{const mv=String(e&&e.move||"").trim();if(!/^[URFDLB](2'?|')?$/.test(mv))return;BT.n++;BT.last=mv;LG("Move received: "+mv+"  (total "+BT.n+")");s.onMove(mv);live()});
  add(cube.events.state,e=>{if(!st1){st1=1;LG("Cube state received (the app now knows how your cube is turned)")}let f=e&&e.facelets;if(!f&&e&&e.pattern&&m.patternToFacelets)try{f=m.patternToFacelets(e.pattern)}catch(x){}if(!f||!/^[URFDLB]{54}$/.test(f))return;BT.rep=f;clearTimeout(BT.chk);BT.chk=setTimeout(resync,350)});
- add(cube.events.orientation,e=>{if(!gy1){gy1=1;LG("Gyroscope data received")}if(e&&e.quaternion&&window.__gyroIn)window.__gyroIn(e.quaternion,/^gan/.test(BT.proto)?"gan":"cubing")});
+ add(cube.events.orientation,e=>{if(!gy1){gy1=1;LG("Gyroscope data received")}if(e&&e.quaternion&&window.__gyroIn)window.__gyroIn(e.quaternion,"btc")});
  add(cube.events.info,e=>{if(!e)return;if(e.type==="battery"&&isFinite(e.battery)){BT.bat=Math.round(e.battery);if(BT.bat!==BT.bat0){BT.bat0=BT.bat;LG("Battery "+BT.bat+"%")}live()}else if(e.type==="device"&&e.name&&!BT.n){BT.name=e.name;SC.name=e.name}});
  add(cube.events.connection,e=>{if(e&&e.type==="disconnected"&&BT.cube===cube){LG("Cube DISCONNECTED (it went to sleep or another app took it)");off(false);toast("Smart cube disconnected")}});
  add(cube.events.diagnostics,e=>{if(e&&e.type==="error"){BT.diag=String(e.message||"");LG("Driver: "+BT.diag);live()}});
@@ -10087,7 +10087,7 @@ function place(c){const s=sess65(mode);c.style.setProperty("--v65cz",s.cz||1);le
  const cand=[document.querySelector("#v50sm .v50sc"),$("scrbox")].filter(e=>e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=="hidden");const sb=cand[0];
  const top0=parseFloat(getComputedStyle(document.body).getPropertyValue("--v50top"))||56;
  if(sb){const r=sb.getBoundingClientRect(),w=c.offsetWidth*(s.cz||1);let x=Math.min(innerWidth-w-8,r.right-w),y=r.bottom+8;if(innerWidth<=700){x=innerWidth-w-8}c.style.left=Math.round(Math.max(8,x))+"px";c.style.top=Math.round(Math.max(top0,y))+"px"}else{c.style.left=(innerWidth-c.offsetWidth-12)+"px";c.style.top=(top0+70)+"px"}c.style.right="auto"}
-function render(force){const on=drillOn();document.body.classList.toggle("v65dr",on);header(on);
+window.__v95curPic=b=>{try{return cur?picHTML(mode,cur,b):""}catch(e){return""}};window.__v95cur=()=>cur;function render(force){const on=drillOn();document.body.classList.toggle("v65dr",on);header(on);
  let c=$("v59case"),mid=$("v65mid"),h2=$("v65h2");
  let sb=$("v65sel");if(!on){if(c)c.remove();if(mid)mid.remove();if(h2)h2.remove();if(sb)sb.remove();lastK="";unfit();document.body.classList.remove("v65avg");return}
  const s=sess65(mode);document.body.classList.toggle("v65avg",!!s.avg);if(!sb){sb=document.createElement("button");sb.type="button";sb.id="v65sel";sb.dataset.v65="sel";sb.innerHTML='<i>☰</i> Select cases';document.body.appendChild(sb)}
@@ -10772,6 +10772,21 @@ body.v65dr .mb-sh .v95pv2{margin-left:auto;margin-right:8px}
 /* v95.2 active input marker */
 #sheet .cl-row.v95on{border-color:color-mix(in srgb,var(--ac,#ff6b9a) 55%,transparent)!important;background:color-mix(in srgb,var(--ac,#ff6b9a) 10%,transparent)!important}
 #sheet .cl-row>.v95act{flex:none;margin-left:auto;align-self:center;font-style:normal;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--ac,#ff6b9a);color:#fff;white-space:nowrap}
+/* v95.3: pair to solve outlined in white, tap the case picture to open it big */
+#v59case .pic{cursor:zoom-in}
+.v95tg{filter:drop-shadow(0 0 1.6px rgba(255,255,255,.85))}
+#v95cz{position:fixed;inset:0;z-index:175;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif;color:var(--tx,#eef)}
+#v95cz.on{display:flex}
+#v95cz .v95czp{width:min(420px,92vw);max-height:90vh;display:flex;flex-direction:column;background:var(--s1,#16161f);border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:auto;padding-bottom:16px}
+#v95cz .v65hd{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+#v95cz .v65hd b{font-size:18px;font-weight:800}#v95cz .v65hd span{flex:1}
+#v95cz .v65hd button{width:34px;height:34px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;font-size:15px;cursor:pointer}
+#v95cz .v95czi{display:flex;justify-content:center;gap:8px;padding:4px 18px}
+#v95cz .v95czi>*{flex:1;max-width:300px}
+#v95cz .v95czi svg{width:100%;height:auto}
+#v95cz .v95czt{text-align:center;margin:6px 16px 10px;font-size:14px;opacity:.85}
+#v95cz .v95cza{display:block;margin:0 auto;padding:10px 16px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff10;color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+#v95cz code.v95cza{cursor:text;font:700 16px ui-monospace,Menlo,monospace;max-width:90%;text-align:center;white-space:normal}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -11008,8 +11023,9 @@ const calStore=()=>LG(GK2,{by:{},last:null});
 const cubeName=()=>{try{const s=window.__sc&&window.__sc.SCs;return s&&s.on&&s.name&&s.name!=="Keyboard test cube"?String(s.name):""}catch(e){return""}};
 function mapFn(C){if(!C||!C.M)return null;const M=C.M,c=C.c&&C.c.length===4?C.c:null;return q=>{const n=ap(M,[q.x,q.y,q.z,q.w]);return c?qm(qm(c,n),qc(c)):n}}
 function useCal(C){window.__g65map=mapFn(C)}
-function calFor(name){const st=calStore();if(name&&st.by[name])return st.by[name];if(st.last)return st.last;try{const m=JSON.parse(localStorage.getItem("cyx_v65_gmap")||"null");if(m&&m[0]&&m[1])return{M:m}}catch(e){}return null}
-try{const c0=calFor("");if(c0)useCal(c0)}catch(e){}
+/* automatic by default: a saved direction is only used for the cube it was made with */
+function calFor(name){const st=calStore();return name&&st.by[name]?st.by[name]:null}
+try{window.__g65map=null}catch(e){}
 /* a cube connects: its own saved directions, then the view is set from how you hold it */
 {let was="",wasOn=false,need=0;setInterval(()=>{const s=window.__sc&&window.__sc.SCs,on=!!(s&&s.on&&s.pz),nm=on?cubeName():"";
   if(on&&(!wasOn||nm!==was)){const C=calFor(nm);useCal(C);need=performance.now();if(C&&nm&&calStore().by[nm])setTimeout(()=>T("🧭 Saved gyroscope direction for "+nm+" is on"),1600)}
@@ -11020,9 +11036,9 @@ let CAL=null;
 const STEPS=[["Hold it still","White on top, green in front. Keep it still for a moment."],["Turn the whole cube to the LEFT","A quarter turn, like the move y. Then hold it still."],["Tip the top TOWARDS you","A quarter turn, like the move x'. Then hold it still."],["Tilt the top to the RIGHT","A quarter turn, like the move z. Then hold it still."],["Tilt the top back to the LEFT","Undo the last turn (z'). Then hold it still."],["Tip the top AWAY from you","Undo that turn too (x). Then hold it still."],["Turn the whole cube to the RIGHT","Undo the first turn (y'). You are back to white on top, green in front."]];const NST=STEPS.length;
 function calUI(){let o=$("v65cal");if(!o){o=document.createElement("div");o.id="v65cal";document.body.appendChild(o)}o.classList.add("on");const c=CAL,nm=cubeName();
  let h='<div class="v65pn v95cal"><div class="v65hd"><b>🧭 Calibrate direction</b><span></span><button type="button" data-v95c="x" aria-label="Close">✕</button></div><div class="v65sb">';
- if(c.st===0){const has=!!calStore().by[nm];h+='<p>This learns how the gyroscope sits inside <b>'+(nm?E(nm):"your cube")+'</b>, so the cube on the screen turns exactly like the one in your hands.</p><ol class="v65ol"><li>Hold the cube with <b>white on top</b> and <b>green in front</b>.</li><li>Press Start, then make 6 slow quarter turns of the whole cube: 3 turns, then the same 3 back. Hold still after each one.</li></ol><p class="v65mu">It is saved for this cube and used again every time it connects.</p>'+(performance.now()-G.rt>1500?'<p class="v65warn">No gyroscope data yet. Connect a cube that has a gyroscope and turn Gyroscope on.</p>':'')+'<div class="v65row"><button type="button" class="pri" data-v95c="go">Start</button>'+(has||calStore().last?'<button type="button" data-v95c="auto">Back to automatic</button>':"")+"</div>"}
+ if(c.st===0){const has=!!calStore().by[nm];h+='<p class="v65mu">Usually not needed: the direction is set automatically. Use this only if the cube on the screen still turns the wrong way.</p><p>This learns how the gyroscope sits inside <b>'+(nm?E(nm):"your cube")+'</b>, so the cube on the screen turns exactly like the one in your hands.</p><ol class="v65ol"><li>Hold the cube with <b>white on top</b> and <b>green in front</b>.</li><li>Press Start, then make 6 slow quarter turns of the whole cube: 3 turns, then the same 3 back. Hold still after each one.</li></ol><p class="v65mu">It is saved for this cube and used again every time it connects.</p>'+(performance.now()-G.rt>1500?'<p class="v65warn">No gyroscope data yet. Connect a cube that has a gyroscope and turn Gyroscope on.</p>':'')+'<div class="v65row"><button type="button" class="pri" data-v95c="go">Start</button>'+(has||calStore().last?'<button type="button" data-v95c="auto">Back to automatic</button>':"")+"</div>"}
  else if(c.st<=NST){const s=STEPS[c.st-1],pct=c.st===1?Math.min(100,Math.round((c.hold||0)*100)):Math.min(100,Math.round(c.deg/90*100));h+='<div class="v65stp">Step '+c.st+' of '+NST+'</div><h3 class="v65big">'+s[0]+'</h3><p>'+s[1]+'</p><div class="v65bar"><i style="width:'+pct+'%"></i></div><p class="v65mu">'+(c.st===1?(still(400)?"Holding still…":"Keep it still"):Math.round(c.deg)+"°"+(c.deg>=60?" · now hold it still":""))+'</p>'}
- else h+='<h3 class="v65big">'+(c.ok?"Done ✓":"Not clear")+'</h3><p>'+(c.ok?"Accuracy "+c.acc+"%. Saved for "+(nm?"<b>"+E(nm)+"</b>":"this cube")+".":"The turns were not clear enough (accuracy "+c.acc+"%). The best match was saved, but try again for a better result.")+'</p><p>The cube on the screen now shows how you hold it. Press Finish.</p><div class="v65row"><button type="button" class="pri" data-v95c="fin">Finish</button><button type="button" data-v95c="go">Try again</button></div>';
+ else h+='<h3 class="v65big">'+(c.ok?"Done ✓":"Not clear")+'</h3><p>'+(c.ok?"Accuracy "+c.acc+"%. Saved for "+(nm?"<b>"+E(nm)+"</b>":"this cube")+".":"The turns were not clear enough (accuracy "+c.acc+"%). Nothing was saved: the automatic direction stays on. You can try again.")+'</p><p>The cube on the screen now shows how you hold it. Press Finish.</p><div class="v65row"><button type="button" class="pri" data-v95c="fin">Finish</button><button type="button" data-v95c="go">Try again</button></div>';
  o.innerHTML=h+"</div></div>"}
 function calTick(){const c=CAL;if(!c||c.st<1||c.st>NST)return;if(!G.raw){calUI();return}
  if(c.st===1){c.hold=still(600)?Math.min(1,(c.hold||0)+.25):0;if(c.hold>=1){c.q=[avgQ(500)];c.st=2;c.s0=c.q[0];c.deg=0}calUI();return}
@@ -11038,8 +11054,8 @@ function calDone(){const c=CAL,R=c.q;let best=null;
   q=qn(q);if(q[3]<0)q=q.map(v=>-v);const tilt=2*Math.acos(Math.min(1,q[3]))*57.2958;if(isFinite(tilt)&&tilt<25)cq=q}catch(e){}
  const fin=cq?a.map(v=>{const r=qm(qm(cq,[v[0],v[1],v[2],0]),qc(cq));return nv(r)}):a;
  let ds=0;for(let k=0;k<NK;k++)ds+=dot(fin[k],EXP[k]);const acc=Math.round(Math.max(0,Math.min(1,ds/NK))*100);
- c.ok=best[0]>NK*.77;c.acc=acc;const C={M,c:cq,acc,t:Date.now()},st=calStore(),nm=cubeName();if(nm)st.by[nm]=C;st.last=C;LP(GK2,st);
- try{localStorage.setItem("cyx_v65_gmap",JSON.stringify(M))}catch(e){}useCal(C);
+ c.ok=best[0]>NK*.77&&acc>=80;c.acc=acc;if(!c.ok){try{window.__g65reset&&window.__g65reset()}catch(e){}return}const C={M,c:cq,acc,t:Date.now()},st=calStore(),nm=cubeName();if(nm)st.by[nm]=C;st.last=null;LP(GK2,st);
+ try{localStorage.removeItem("cyx_v65_gmap")}catch(e){}useCal(C);
  /* the screen shows the cube as you really hold it: the reference is the measured "white on top, green in front" pose */
  try{const f=mapFn(C),h=R[0],m=f({x:h[0],y:h[1],z:h[2],w:h[3]});if(window.__g65setRef)window.__g65setRef(qc(qn(m)));else window.__g65reset&&window.__g65reset()}catch(e){try{window.__g65reset()}catch(x){}}}
 window.__v65cal=()=>{CAL={st:0,q:[],deg:0};calUI();clearInterval(window.__v95ct);window.__v95ct=setInterval(calTick,100)};
@@ -11324,5 +11340,21 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
  window.__v95rmMap=arr=>ROT.k===key()&&ROT.r?mapArr(arr,ROT.r):arr;
  window.__v95rot=()=>ROT;
 })();
+/* v95.3: tap the case picture to open that case big, with the pair to solve outlined in white */
+(()=>{const $=id=>document.getElementById(id),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const close=()=>{const o=$("v95cz");if(o)o.classList.remove("on")};
+ const open=()=>{const c=window.__v95cur&&window.__v95cur();if(!c)return;let o=$("v95cz");if(!o){o=document.createElement("div");o.id="v95cz";document.body.appendChild(o)}
+  const f2l=document.querySelector("#v59case .v95tg");const al=Array.isArray(c.a)?c.a[0]:c.a;
+  o.innerHTML='<div class="v65pn v95czp"><div class="v65hd"><b>'+E(c.n)+'</b><span></span><button type="button" data-v95z="x" aria-label="Close">✕</button></div><div class="v95czi">'+(window.__v95curPic?window.__v95curPic(1):"")+'</div>'+(f2l?'<p class="v95czt">Solve the pair with the <b>white outline</b></p>':"")+(al?'<button type="button" class="v95cza" data-v95z="a">Show algorithm</button>':"")+"</div>";o.classList.add("on")};
+ window.__v95caseOpen=open;
+ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest("#v59case .pic")){e.preventDefault();e.stopPropagation();open();return}
+  const o=$("v95cz");if(!o||!o.classList.contains("on"))return;const b=t.closest("[data-v95z]");
+  if(b&&b.dataset.v95z==="a"){const c=window.__v95cur&&window.__v95cur();const al=c&&(Array.isArray(c.a)?c.a[0]:c.a);b.outerHTML='<code class="v95cza on">'+E(al||"")+"</code>";return}
+  if(t===o||(b&&b.dataset.v95z==="x")){e.preventDefault();close()}},true);
+ document.addEventListener("keydown",e=>{const o=$("v95cz");if(o&&o.classList.contains("on")&&(e.key==="Escape"||e.key===" ")){e.preventDefault();e.stopPropagation();close()}},true);
+ /* the case card changes: keep the big view in step */
+ let lk="";setInterval(()=>{const c=window.__v95cur&&window.__v95cur(),k=c?c.n+"|"+c.sc:"";if(k!==lk){lk=k;const o=$("v95cz");if(o&&o.classList.contains("on"))open()}},400);
+})();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95.2</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v95.3</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
