@@ -1532,7 +1532,7 @@ const pt=s=>{s=String(s).trim().toLowerCase();if(!s)return null;const m=s.split(
 function typeTime(){const v=prompt("Time in seconds (e.g. 12.34 or 1:02.5)");const ms=v&&pt(v);if(!ms)return;sess().push({t:ms,ts:Date.now(),sc:curSc});save();try{stats();recent()}catch(e){}try{chk()}catch(e){}nextScr();toast("Added "+fmt(ms))}
 function inp(){const con=typeof ext!=="undefined"&&ext;openSheet(`<h3>Input</h3><p class="mu" style="margin:0 0 10px">How do you time your solves?${con?" Connected: <b>"+esc(con.name)+"</b>":""}</p>
 <button class="cl-row" data-v3="in-timer"><span>${SVG('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>')}</span><div><b>Touch / keyboard timer</b><small>Hold space or the screen \u2013 the default</small></div></button>
-<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer</b><small>Any brand: GAN, QiYi, MoYu and more \u2013 pick it from the Bluetooth list</small></div></button>
+<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer</b><small>GAN, QiYi or MoYu \u2013 pick it from the Bluetooth list</small></div></button>
 <button class="cl-row" data-v3="in-smart"><span>${SVG('<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M12 12l9-4M12 12v9M12 12L3 8"/>')}</span><div><b>Bluetooth smart cube</b><small>Pair your cube \u2013 move streaming depends on the model</small></div></button>
 <button class="cl-row" data-v3="in-stack"><span>${SVG('<rect x="3" y="9" width="18" height="9" rx="2"/><path d="M8 9V6M16 9V6"/>')}</span><div><b>Stackmat (microphone)</b><small>Reads a Stackmat timer through the audio jack</small></div></button>
 ${window.__v92tyRow?window.__v92tyRow():""}${window.__v55insRow?window.__v55insRow():""}`)}
@@ -1799,7 +1799,7 @@ function compDone(){const S=sess().slice(comp.start,comp.start+5),a=S.map(val),r
   raw:S.map(t=>({v:val(t),p:!!t.p,d:!!t.d})),cs:comp.cs.slice(0,5),id:cqWca(),yr:D.getFullYear(),no:comp.no||String(R.length).padStart(4,"0")};
  try{localStorage.setItem("v99_lastcard",JSON.stringify(cpLast))}catch(e){}cqBlobs=null;cpSt="done";compStop();cpShow(true)}
 /* ===== v99: the input menu drops down on the Compete page itself ===== */
-const CQMENU=[["in-timer","key","Keyboard / touch","Hold Space or the screen, let go to start"],["type","type","Typing","Solve with your own timer, then type the time"],["in-bt","bt","Bluetooth timer","Any Bluetooth timer: GAN, QiYi, MoYu and more"],["in-smart","smart","Smart cube","Bluetooth smart cube"],["in-stack","stack","Stackmat","Through the microphone or a line-in cable"]];
+const CQMENU=[["in-timer","key","Keyboard / touch","Hold Space or the screen, let go to start"],["type","type","Typing","Solve with your own timer, then type the time"],["in-bt","bt","Bluetooth timer","GAN, QiYi or MoYu timer"],["in-smart","smart","Smart cube","Bluetooth smart cube"],["in-stack","stack","Stackmat","Through the microphone or a line-in cable"]];
 const cqAct=()=>{const k=cqInput()[0];return k==="type"?"type":k==="smart"?"in-smart":k==="stack"?"in-stack":k==="bt"?"in-bt":"in-timer"};
 function cqMenu(btn){let m=$("cqmenu");if(m){m.remove();return}m=document.createElement("div");m.id="cqmenu";m.setAttribute("role","menu");
  const a=cqAct(),touch=matchMedia("(pointer:coarse)").matches;
@@ -12069,8 +12069,11 @@ async function runAny(dev,gatt,svs,label){let subs=0;tlog("listening on every se
  connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
 /* ---- one button for every Bluetooth timer: the Bluetooth list shows every device near you, then the app works out the brand ---- */
 const looksCube=n=>/^(QY-QYSC|MG|GAN(?=\d|i|\s?cube)|GoCube|Rubik|WCU_MY|AiCube|GiC|Gi\d|XMD|Tornado|MHC-?S)/i.test(n||"");
+/* only GAN, QiYi and MoYu timers show in the Bluetooth list; GAN and MoYu smart cubes are left out */
+const BTF=["GAN","Gan","gan","QY-Timer","QY-Adapter","MY","MoYu","Moyu","MOYU"].map(namePrefix=>({namePrefix})),
+ BTX=["GAN0","GAN1","GAN2","GAN3","GAN4","GAN5","GAN6","GAN7","GAN8","GAN9","GANi","GANI","Gan3","Gani","gan3","gani","MY32","MY3","MoYu3","MoYuWeiLong","MoYu Wei"].map(namePrefix=>({namePrefix}));
 function connectAny(){if(needBT())return;let pr;
- try{pr=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[...SVT,...SVCUBE],optionalManufacturerData:[QY.CID]})}catch(e){pr=Promise.reject(e)}
+ try{pr=navigator.bluetooth.requestDevice({filters:BTF,exclusionFilters:BTX,optionalServices:[...SVT,...SVCUBE],optionalManufacturerData:[QY.CID]})}catch(e){pr=Promise.reject(e)}
  return pr.then(useDevice).catch(e=>{const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("Bluetooth error "+m);toast("Bluetooth timer: "+m)})}
 async function useDevice(dev){const nm=dev.name||"Bluetooth timer";tlog("picked "+nm);
  if(looksCube(nm)){toast(nm+" looks like a smart cube · choose Smart cube in Input to connect it");return}
@@ -12081,14 +12084,14 @@ async function useDevice(dev){const nm=dev.name||"Bluetooth timer";tlog("picked 
  if(ids.includes(QY.SV)){try{gatt.disconnect()}catch(e){}await new Promise(r=>setTimeout(r,400));return runQiyi(dev)}
  const gs=svs.find(s=>s.uuid===GSV);if(gs){let f5=null;try{f5=await gs.getCharacteristic(GF5)}catch(e){}if(f5)return runGan(dev,gs,f5)}
  if(ids.some(u=>SVCUBE.includes(u))){try{gatt.disconnect()}catch(e){}toast(nm+" looks like a smart cube · choose Smart cube in Input to connect it");return}
- return runAny(dev,gatt,svs,"Bluetooth timer")}
+ return runAny(dev,gatt,svs,"MoYu timer")}
 
 /* ---- the sheet ---- */
 const IC={bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
 const sv=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 function timerSheet(){const row=(k,ic,b,s)=>`<button class="cl-row v99tr" data-v99t="${k}"><span>${sv(ic)}</span><div><b>${b}</b><small>${s}</small></div></button>`;
  openSheet(`<h3>Bluetooth timer</h3><p class="mu" style="margin:0 0 10px">${ext?"Connected: <b>"+String(ext.name).replace(/</g,"&lt;")+"</b>. ":""}Turn the timer on first. Bluetooth needs Chrome or Edge on a computer or an Android phone.</p>
- <div class="v99tl">${row("any",IC.bt,ext?"Connect a different Bluetooth timer":"Connect a Bluetooth timer","Any brand: GAN, QiYi, MoYu or another one. Pick it from the Bluetooth list and the app finds out how it talks.")}
+ <div class="v99tl">${row("any",IC.bt,ext?"Connect a different Bluetooth timer":"Connect a Bluetooth timer","GAN, QiYi or MoYu. Pick it from the Bluetooth list and the app connects the right way.")}
  ${row("sm",IC.mic,"Stackmat","Through the microphone or a line-in cable")}
  ${ext?`<button class="v99toff" data-v99t="off">Disconnect ${String(ext.name).replace(/</g,"&lt;")}</button>`:""}</div>
  <details class="v99td"><summary>Timer data</summary><pre id="v99tlog">${(TM.log.slice(-25).join("\n")||"Nothing yet").replace(/</g,"&lt;")}</pre><button data-v99t="copy">Copy timer data</button></details>`)}
@@ -12103,4 +12106,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v99b</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v99c</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
