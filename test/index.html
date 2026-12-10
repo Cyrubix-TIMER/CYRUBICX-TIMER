@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),B=()=>document.body;
 const SEL={sc:"#v50sm .v50sc",cw:"#v50sm .v50cw",tm:"#v50sm .v50tm",st:"#v50sm .v50st",ls:"#v50sm .v50ls",bt:"#v50sm .v50bt",card:"#v59case"};
 const BGS={st:"#v50sm .v50st>div",bt:"#v50sm .v50bt>button"};
 const NM={sc:"Scramble",cw:"Cube",tm:"Time",st:"Averages",ls:"Last solve",bt:"Buttons",card:"Case card"};
-const SF=k=>String(k).startsWith("w:")?`.v9w1[data-v30="${String(k).slice(2).replace(/"/g,"")}"]`:SEL[k];
+const SF=k=>{if(!String(k).startsWith("w:"))return SEL[k];const q=String(k).slice(2).replace(/"/g,"");return `.v9w1:not(#v16pw):is([data-v30="${q}"],[data-w="${q}"])`};
 const SW=["#000000","#ffffff","#1b1f2e","#3a3f55","#ff3b55","#ff8a00","#ffc22e","#22c55e","#2f6dff","#8b5cf6","#ff5fa8"];
 const PRE="html body:not(#v69a):not(#v69b) ";
 const ALLOW="#cl-top,header,#drawer,#sheet,#sbg,#cz30,#v45cat,.v45cat,#v65set,#v59case,#v65sel,#v9ov,#toast";
@@ -30,7 +30,8 @@ function css(){
  for(const k in ST.s)if(SEL[k])o+=one(PRE+SEL[k],PRE+(BGS[k]||SEL[k]),ST.s[k],k==="cw"||k==="tm"||k==="ls"||k==="card");
  for(const k in ST.n){const q=`[data-v30="${String(k).replace(/"/g,"")}"]`;o+=one(`${PRE}.v34c${q},${PRE}.v9w1${q}`,`${PRE}.v34c${q},${PRE}.v9w1${q}`,ST.n[k],1)}
  let t=$("v69sty");if(!t){if(!B())return;t=document.createElement("style");t.id="v69sty";B().appendChild(t)}if(t.textContent!==o)t.textContent=o}
-const keyOf=t=>{if(!t||!t.closest)return null;for(const k in SEL)if(t.closest(SEL[k]))return k;const w=t.closest(".v9w1[data-v30]");if(w&&B()&&B().classList.contains("v50on"))return"w:"+w.dataset.v30;return null};
+const keyOf=t=>{if(!t||!t.closest)return null;for(const k in SEL)if(t.closest(SEL[k]))return k;const w=t.closest(".v9w1[data-v30],.v9w1[data-w]");if(w&&w.id!=="v16pw"&&B()&&B().classList.contains("v50on"))return"w:"+(w.dataset.v30||w.dataset.w);return null};
+window.__v69fix=k=>{if(P[k]){delete P[k];wr(PK(),P);css()}};
 const elOf=k=>k&&SF(k)&&document.querySelector(SF(k));
 const mine=t=>t&&t.closest&&t.closest("#v69op,#v69tb,.v69sb,#v69rz");
 const mk=(id)=>{const d=document.createElement("div");d.id=id;B().appendChild(d);return d};
@@ -12024,7 +12025,7 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
   was=1;document.querySelectorAll(".v9w1").forEach(w=>{const p=isPic(w);w.classList.toggle("v100pic",p);if(p)return;
    const cs=getComputedStyle(w);if(cs.display==="none")return;
    if(cs.visibility==="hidden"){w.style.setProperty("visibility","visible","important");w.setAttribute("data-v100v","")}
-   const r=w.getBoundingClientRect();if(r.width>4&&(r.right<30||r.left>innerWidth-30||r.bottom<60||r.top>innerHeight-30)){w.style.setProperty("translate","none","important");w.setAttribute("data-v100t","")}})}
+   const r=w.getBoundingClientRect();if(r.width>4&&(r.right<30||r.left>innerWidth-30||r.bottom<60||r.top>innerHeight-30)){const k=w.dataset.v30||w.dataset.w;if(k&&window.__v69fix)window.__v69fix("w:"+k);else{w.style.setProperty("translate","none","important");w.setAttribute("data-v100t","")}}})}
  setInterval(()=>{try{tick()}catch(e){}},400);window.__v100c=tick})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
 const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
@@ -12180,4 +12181,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v100c</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v100d</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
