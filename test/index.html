@@ -10554,11 +10554,14 @@ html body.v55insp #tm#tm:not(.hd):not(.rd){color:#ff4d6d!important}
 /* v92 typing mode */
 body.v92typ #tm{visibility:hidden!important}
 #v92ty{position:fixed;z-index:25;display:none}
-#v92ty input{display:block;width:100%;box-sizing:border-box;height:68px;padding:0 18px;border-radius:18px;border:2px solid color-mix(in srgb,var(--ac,#7c9cff) 55%,transparent);background:color-mix(in srgb,var(--s1,#14161f) 88%,transparent);color:var(--tx,#fff);font:700 30px ui-monospace,"SF Mono",Menlo,monospace;text-align:center;outline:none;backdrop-filter:blur(10px);-webkit-user-select:text;user-select:text}
-#v92ty input:focus{border-color:var(--ac,#7c9cff);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac,#7c9cff) 22%,transparent)}
-#v92ty input::placeholder{color:var(--mu,#99a);font-size:18px;font-weight:600;font-family:Inter,system-ui,sans-serif}
-.v92tl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:500 12.5px Inter,system-ui,sans-serif;color:var(--mu,#99a)}
-.v92tl button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0d;color:var(--tx);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#v92ty{--tyh:68px}
+#v92ty input{display:block;width:100%;box-sizing:border-box;height:var(--tyh);padding:0 calc(var(--tyh)*.22);border-radius:min(12px,calc(var(--tyh)*.17));border:1.5px solid color-mix(in srgb,var(--tx,#fff) 15%,transparent);background:color-mix(in srgb,var(--s1,#14161f) 80%,transparent);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);color:var(--tx,#fff);font:700 calc(var(--tyh)*.44)/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em;text-align:center;outline:none;backdrop-filter:blur(10px);-webkit-user-select:text;user-select:text;transition:border-color .15s,box-shadow .15s}
+#v92ty input:focus{border-color:var(--ac,#7c9cff);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac,#7c9cff) 20%,transparent),0 10px 28px rgba(0,0,0,.24)}
+#v92ty input::placeholder{color:var(--mu,#99a);opacity:.8;font-size:calc(var(--tyh)*.36);font-weight:600}
+.v92tl{display:flex;align-items:center;justify-content:center;gap:.8em;margin-top:calc(var(--tyh)*.1);font:500 clamp(11px,calc(var(--tyh)*.185),17px) Inter,system-ui,sans-serif;color:var(--mu,#99a)}
+body.v53edit #v92ty{pointer-events:none}
+.v92tl span{white-space:nowrap}.v92tl button{flex:none}
+.v92tl button{height:2.05em;padding:0 .8em;border-radius:.5em;border:1px solid color-mix(in srgb,var(--tx,#fff) 16%,transparent);background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);color:var(--tx);font:600 .95em Inter,system-ui,sans-serif;cursor:pointer}
 body.run #v92ty{display:none!important}
 .v92sw{flex:none;width:44px;height:26px;border-radius:99px;background:#ffffff26;position:relative;margin-left:auto;align-self:center}
 .v92sw>i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;transition:transform .2s}
@@ -10812,7 +10815,15 @@ function tySet(on){LSs("v92_typ",on?1:0);tySync();T9(on?"Typing mode on · type 
 window.__v92tyRow=()=>`<button class="cl-row" data-v92ty="tog"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></span><div><b>Typing mode</b><small>No running time. Solve with your own timer, then type it: 1547 = 15.47</small></div><i class="v92sw${tyOn()?" on":""}"><i></i></i></button>`;
 function tyBox(){let w=$9("v92ty");if(!w){w=document.createElement("div");w.id="v92ty";w.innerHTML=`<input id="v92ti" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="0.00" aria-label="Type your time, then press Enter"><div class="v92tl"><span id="v92tv">Type 1847 for 18.47 · Enter saves</span><button type="button" data-v92ty="tog" title="Back to the normal timer">Timer</button></div>`;document.body.appendChild(w)}return w}
 function tyPlace(){const w=$9("v92ty");if(!w)return;const t=$9("tm"),r=t&&t.getBoundingClientRect();const show=tyOn()&&r&&r.width>20&&r.height>20&&!$9("sheet")?.classList.contains("on");
- w.style.display=show?"block":"none";if(!show)return;const W=Math.min(Math.max(r.width,260),innerWidth-24);w.style.width=W+"px";w.style.left=Math.round(r.left+r.width/2-W/2)+"px";w.style.top=Math.round(r.top+r.height/2-34)+"px"}
+ w.style.display=show?"block":"none";if(!show)return;
+ /* v96: the box follows the time's size, so resizing the time box (Edit, layouts, timer size) resizes it too */
+ const fs=parseFloat(getComputedStyle(t).fontSize)||96,pr=t.parentElement&&t.parentElement.getBoundingClientRect();
+ const ph=innerWidth<=700,H=Math.round(Math.min(Math.max(fs*(ph?.58:.72),44),200));const maxW=Math.max(220,Math.min(innerWidth-24,pr&&pr.width>60?pr.width-12:innerWidth-24));
+ const W=Math.round(Math.min(Math.max(r.width,fs*(ph?2.3:2.7),220),maxW));
+ if(w.__tyH!==H){w.__tyH=H;w.style.setProperty("--tyh",H+"px")}w.style.width=W+"px";w.style.left=Math.round(r.left+r.width/2-W/2)+"px";w.style.top=Math.round(r.top+r.height/2-H/2)+"px"}
+(function(){let raf=0;const ed=()=>document.body.classList.contains("v53edit");const loop=()=>{raf=0;if(ed()&&tyOn()){try{tyPlace()}catch(e){}raf=requestAnimationFrame(loop)}};
+ setInterval(()=>{if(!raf&&ed()&&tyOn())raf=requestAnimationFrame(loop)},250);
+ try{const ro=new ResizeObserver(()=>{try{tyPlace()}catch(e){}});const hook=()=>{const t=$9("tm");if(t&&!t.__tyro){t.__tyro=1;ro.observe(t);if(t.parentElement)ro.observe(t.parentElement)}};hook();setInterval(hook,1500)}catch(e){}})();
 function tySync(){const on=tyOn();B().toggle("v92typ",on);if(on)tyBox();tyPlace();document.querySelectorAll('.v92sw').forEach(x=>{if(x.closest('[data-v92ty]'))x.classList.toggle("on",on)})}
 function tySave(){const i=$9("v92ti");if(!i)return;try{if(window.__v92need&&window.__v92need()){T9("Sign your scorecard first");return}}catch(e){}const r=autoDot(i.value);if(!r){if(i.value.trim())T9("Type the time with numbers, like 1547 for 15.47");return}
  const o={t:r.t,ts:Date.now(),sc:typeof curSc==="string"?curSc:""};if(r.p)o.p=true;if(r.d)o.d=true;
@@ -11387,4 +11398,4 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
   const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v95.5</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v96</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
