@@ -11727,6 +11727,9 @@ html body.v50on.v100t3 #v50sm{gap:4px}
  html body #v50sm .v50bt button[data-v50=more]{flex:0 0 40px;width:40px;padding:0}}
 @media (max-width:380px){html body #v50sm .v50bt{gap:5px}html body #v50sm .v50bt button{padding:0 7px;font-size:12.5px}
  html body #v50sm .v50bt [data-v95="cal"]{white-space:normal}html body #v50sm .v50bt button[data-v50=more]{flex-basis:36px;width:36px}}
+/* v100c: smart cube on — only the scramble picture goes away; every other widget stays, above the cube screen */
+html body.v50on:not(#v100x):not(#v100y):not(#v100z) .v9w1:not(#v16pw):not(.v100pic){visibility:visible!important;z-index:21!important}
+html body.v50on:not(#v100x):not(#v100y):not(#v100z) #v16pw,html body.v50on:not(#v100x):not(#v100y):not(#v100z) .v9w1.v100pic{visibility:hidden!important}
 /* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
 #v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
 #v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
@@ -12013,6 +12016,16 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
   try{if(window.__sm50)window.__sm50.dirty=1}catch(e){}}
  setInterval(()=>{try{fit()}catch(e){}},400);addEventListener("resize",()=>{key="";try{fit()}catch(e){}});
  window.__v100fit=()=>{key="";fit()}})();
+/* v100c: with a smart cube on, every widget except the scramble picture stays on screen (no :has() needed). */
+(function(){const B=()=>document.body;let was=0;
+ const isPic=w=>w.id==="v16pw"||w.dataset.v30==="pic"||!!w.querySelector("#sc3d");
+ function tick(){const b=B();if(!b)return;const on=b.classList.contains("v50on");
+  if(!on){if(was){document.querySelectorAll(".v9w1").forEach(w=>{w.classList.remove("v100pic");if(w.hasAttribute("data-v100t")){w.style.removeProperty("translate");w.removeAttribute("data-v100t")}if(w.hasAttribute("data-v100v")){w.style.removeProperty("visibility");w.removeAttribute("data-v100v")}});was=0}return}
+  was=1;document.querySelectorAll(".v9w1").forEach(w=>{const p=isPic(w);w.classList.toggle("v100pic",p);if(p)return;
+   const cs=getComputedStyle(w);if(cs.display==="none")return;
+   if(cs.visibility==="hidden"){w.style.setProperty("visibility","visible","important");w.setAttribute("data-v100v","")}
+   const r=w.getBoundingClientRect();if(r.width>4&&(r.right<30||r.left>innerWidth-30||r.bottom<60||r.top>innerHeight-30)){w.style.setProperty("translate","none","important");w.setAttribute("data-v100t","")}})}
+ setInterval(()=>{try{tick()}catch(e){}},400);window.__v100c=tick})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
 const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
  let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=(q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4))^0x63)&255;S[p]=x;SI[x]=p}while(p!==1);S[0]=0x63;SI[0x63]=0;
