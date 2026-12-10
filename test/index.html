@@ -5246,7 +5246,7 @@ function render(force){if(!ensureDom())return;const b=document.body;
  const v=$("v-timer");const wd=DK.layout==="analyst"?"clamp(280px,calc(25*var(--vw)),360px)":"clamp(250px,calc(22*var(--vw)),320px)",off=DK.simple||DK.layout==="focus"||DK.layout==="stream";v.style.setProperty("--lw",DK.L.length&&!off?wd:"0px");v.style.setProperty("--rw",DK.R.length&&!off?wd:"0px");v.dataset.la=DK.la;
  for(const sl2 of SLOTS){const el=$("v9"+sl2);const list=DK[sl2];el.innerHTML=list.map((id,i)=>R[id]?`<div class="v9w1" data-s="${sl2}" data-i="${i}" data-w="${id}">${R[id](s)}<button class="v9sw1" data-v9d="swap" data-s="${sl2}" data-i="${i}" title="Change this box">⇄</button></div>`:"").join("");el.classList.toggle("em",!list.length)}
  const d=$("v9d");if(d){d.textContent=deltaText(s)}
- try{renderM(s)}catch(e){}}
+ try{renderM(s)}catch(e){}try{const L=window.__v92L;if(L){L.apply();cancelAnimationFrame(window.__v98rf);window.__v98rf=requestAnimationFrame(()=>{try{L.fit()}catch(e){}})}}catch(e){}}
 const LAYS_CLS=Object.keys(LAYS);
 function deltaText(s){const m=DK.delta,v=s.v,n=v.length;if(m==="none"||n<2||!isFinite(v[n-1]))return"";const x=v[n-1];let r=null,l="";if(m==="prev"&&isFinite(v[n-2])){r=x-v[n-2];l="vs previous"}else if(m==="ao5"&&n>=6){const p=aoAt(v,n-2,5);if(isFinite(p)){r=x-p;l="vs Ao5"}}else if(m==="best"){const b=Math.min(...v.slice(0,-1).filter(isFinite),Infinity);if(isFinite(b)){r=x-b;l="vs best"}}
  return r==null?"":"Last solve "+(r<=0?"−":"+")+(Math.abs(r)/1000).toFixed(2)+" s "+l}
@@ -11465,4 +11465,4 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
   const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v97.1</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v98</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
