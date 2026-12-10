@@ -531,7 +531,7 @@ const $=id=>document.getElementById(id),pick=a=>a[Math.random()*a.length|0];
 const PZ=[["2x2","2x2"],["3x3","3x3"],["4x4","4x4"],["5x5","5x5"],["6x6","6x6"],["7x7","7x7"],["3x3 OH","3x3 OH"],["3x3 BLD","3x3 BLD"],["Pyraminx","Pyraminx"],["Skewb","Skewb"],["Megaminx","Megaminx"],["Sq-1","Sq-1"],["FTO","FTO"]];
 const TRN={f2l:["F2L drill","Random F2L case, reveal the alg"],oll:["OLL drill","All 57 OLL cases"],pll:["PLL drill","All 21 PLL cases"],cross:["Cross drill","3x3 scramble, time only the cross"],c2f:["Cross to F2L","Cross solved, all 4 pairs scrambled"]};
 const TS={f2l:"F2L",oll:"OLL",pll:"PLL",cross:"Cross",c2f:"C→F"};
-function cube(n){const L={2:9,3:20,4:40,5:60,6:80,7:100}[n],F="UDRLFB";let o=[],a=-9,b=-9;while(o.length<L){const i=Math.random()*6|0;if(i===a||((i>>1)===(a>>1)&&(i>>1)===(b>>1)))continue;b=a;a=i;let f=F[i];if(n>3){const m=pick(n>5?["","w","3w"]:["","w"]);f=m==="3w"?"3"+f+"w":f+m}o.push(f+pick(["","'","2"]))}return o.join(" ")}
+function cube(n){const L={2:9,3:20,4:40,5:60,6:80,7:100}[n],F="UDRLFB";let o=[],a=-9,b=-9;while(o.length<L){const i=Math.random()*6|0;if(i===a||((i>>1)===(a>>1)&&(i>>1)===(b>>1)))continue;b=a;a=i;let f=F[i];if(n>3){const m=pick(n>5?["","w","3w"]:n===4&&!"URF".includes(f)?[""]:["","w"]);f=m==="3w"?"3"+f+"w":f+m}o.push(f+pick(["","'","2"]))}return o.join(" ")}
 function simple(F,n,m){let o=[],l;while(o.length<n){const f=pick(F);if(f===l)continue;l=f;o.push(f+pick(m))}return o}
 function gen(p){if(p==="3x3 OH"||p==="3x3 BLD")p="3x3";if(/^\dx\d$/.test(p))return cube(+p[0]);
  if(p==="Pyraminx"){const s=simple(["U","L","R","B"],10,["","'"]);["u","l","r","b"].forEach(t=>{const r=Math.random()*3|0;if(r)s.push(t+(r==2?"'":""))});return s.join(" ")}
@@ -11465,4 +11465,4 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
   const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v97</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v97.1</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
