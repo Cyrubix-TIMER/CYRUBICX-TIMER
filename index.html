@@ -11675,7 +11675,7 @@ header #v9sync svg,header #gear svg,header #v99fb svg{width:18px;height:18px}
 header #v9sync:hover,header #gear:hover,header #v99fb:hover{background:rgba(255,255,255,.09)}
 body:has(#v-timer.on) #v99fb{display:none!important}
 /* v99-2: smart cube wrong move message under the scramble (timer page) */
-#v33fix{position:fixed;z-index:60;left:50%;top:0;transform:translateX(-50%);display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,720px);width:auto;margin:0;padding:9px 16px;border-radius:14px;font:700 15px/1.2 Inter,system-ui,sans-serif;visibility:visible!important;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);grid-template-columns:none}
+#v33fix{position:fixed;z-index:21;left:50%;top:0;transform:translateX(-50%);display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,720px);width:auto;margin:0;padding:9px 16px;border-radius:14px;font:700 15px/1.2 Inter,system-ui,sans-serif;visibility:visible!important;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);grid-template-columns:none}
 #v33fix.bad{background:rgba(70,12,18,.92);color:#ffd5d7;border:1px solid rgba(255,90,95,.55);animation:v99shake .32s ease}
 #v33fix.ok{background:rgba(8,48,38,.9);color:#c8ffe9;border:1px solid rgba(52,211,153,.5)}
 #v33fix kbd{font:800 17px/1 Inter,system-ui,sans-serif;padding:6px 9px;border-radius:9px;background:#ff5a5f;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -11929,7 +11929,7 @@ function v99hdr(){const g=$("gear"),tg=$("v9gear"),fb=$("v55fbb");if(!g)return;
 setInterval(()=>{try{v99hdr()}catch(e){}},1000);try{v99hdr()}catch(e){}
 
 /* v99-2: keep the wrong-move message right under the scramble, wherever the scramble box is */
-function v99fixPos(){const f=$("v33fix"),s=$("scr");if(!f||!s)return;const r=s.getBoundingClientRect();if(!r.width){f.style.display="none";return}f.style.removeProperty("display");
+function v99fixPos(){const f=$("v33fix"),s=$("scr");if(!f||!s)return;if(f.parentElement!==document.body)document.body.appendChild(f);/* own layer: on phones the 3D cube layer (20) covered it */const r=s.getBoundingClientRect();if(!r.width){f.style.display="none";return}f.style.removeProperty("display");
  const vis=[...s.querySelectorAll(".v33t")].map(e=>e.getBoundingClientRect()).filter(q=>q.width);const bot=vis.length?Math.max(...vis.map(q=>q.bottom)):r.bottom;
  f.style.top=Math.round(Math.min(innerHeight-60,Math.max(r.top,bot)+10))+"px";f.style.left=Math.round(r.left+r.width/2)+"px"}
 new MutationObserver(()=>{try{v99fixPos()}catch(e){}}).observe(document.body,{childList:true,subtree:false});
