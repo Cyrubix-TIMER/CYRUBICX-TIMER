@@ -1532,7 +1532,7 @@ const pt=s=>{s=String(s).trim().toLowerCase();if(!s)return null;const m=s.split(
 function typeTime(){const v=prompt("Time in seconds (e.g. 12.34 or 1:02.5)");const ms=v&&pt(v);if(!ms)return;sess().push({t:ms,ts:Date.now(),sc:curSc});save();try{stats();recent()}catch(e){}try{chk()}catch(e){}nextScr();toast("Added "+fmt(ms))}
 function inp(){const con=typeof ext!=="undefined"&&ext;openSheet(`<h3>Input</h3><p class="mu" style="margin:0 0 10px">How do you time your solves?${con?" Connected: <b>"+esc(con.name)+"</b>":""}</p>
 <button class="cl-row" data-v3="in-timer"><span>${SVG('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>')}</span><div><b>Touch / keyboard timer</b><small>Hold space or the screen \u2013 the default</small></div></button>
-<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer (GAN)</b><small>Start and stop on the timer itself</small></div></button>
+<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer</b><small>GAN, QiYi or MoYu \u2013 start and stop on the timer itself</small></div></button>
 <button class="cl-row" data-v3="in-smart"><span>${SVG('<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M12 12l9-4M12 12v9M12 12L3 8"/>')}</span><div><b>Bluetooth smart cube</b><small>Pair your cube \u2013 move streaming depends on the model</small></div></button>
 <button class="cl-row" data-v3="in-stack"><span>${SVG('<rect x="3" y="9" width="18" height="9" rx="2"/><path d="M8 9V6M16 9V6"/>')}</span><div><b>Stackmat (microphone)</b><small>Reads a Stackmat timer through the audio jack</small></div></button>
 ${window.__v92tyRow?window.__v92tyRow():""}${window.__v55insRow?window.__v55insRow():""}`)}
@@ -1662,60 +1662,217 @@ let cpSt="lobby",cpLast=null,cpArm=0;
 const CPEV=["3x3","2x2","4x4","5x5","6x6","7x7","3x3 OH","Pyraminx","Skewb","Megaminx","Clock","Sq-1"];
 const cpRounds=()=>{try{return JSON.parse(localStorage.getItem("cl_rounds")||"[]")}catch(e){return[]}};
 const cpF=x=>x==null?"–":isFinite(x)?fm(x):"DNF";
+/* v99: official scorecard (event, round, group, ID, name · Scr / Result / Judge / Comp), two signatures per attempt,
+   the scramble picture, an input button, and export as a PDF or a story picture */
+const CQEV={"3x3":"3x3x3 Cube","2x2":"2x2x2 Cube","4x4":"4x4x4 Cube","5x5":"5x5x5 Cube","6x6":"6x6x6 Cube","7x7":"7x7x7 Cube","3x3 OH":"3x3x3 One-Handed","3x3 BLD":"3x3x3 Blindfolded","Sq-1":"Square-1"};
+const cqEv=e=>CQEV[e]||e;
+const cqWca=()=>{try{const o=JSON.parse(localStorage.getItem("v9_wca")||"null"),id=String(o&&o.id||"").trim().toUpperCase();return /^\d{4}[A-Z]{4}\d{2}$/.test(id)?id:""}catch(e){return""}};
+const CQI={key:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/>',
+ touch:'<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3 15a2 2 0 0 1 3.3-2.3L9 15"/>',
+ type:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
+ bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
+ smart:'<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M12 12l9-4M12 12v9M12 12L3 8"/>',
+ stack:'<rect x="3" y="9" width="18" height="9" rx="2"/><path d="M8 9V6M16 9V6"/>'};
+const cqIcon=k=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CQI[k]||CQI.key}</svg>`;
+function cqInput(){try{if(localStorage.getItem("v92_typ")==="1")return["type","Typing"]}catch(e){}
+ try{const a=window.__sc;if(a&&a.SCs&&a.SCs.on&&a.SCs.pz)return["smart","Smart cube"]}catch(e){}
+ let x=null;try{x=typeof ext!=="undefined"?ext:null}catch(e){}
+ if(x){const n=String(x.name||"");if(/^smart cube/i.test(n))return["smart","Smart cube"];if(/stackmat/i.test(n))return["stack","Stackmat"];return["bt",/qiyi|qy-/i.test(n)?"QiYi timer":/moyu/i.test(n)?"MoYu timer":/gan/i.test(n)?"GAN timer":"Bluetooth timer"]}
+ return matchMedia("(pointer:coarse)").matches?["touch","Touch"]:["key","Keyboard"]}
+const cqInBtn=()=>{const[k,l]=cqInput();return `<button class="cpb cqin" data-v94="inp" data-k="${k}" title="Change how you time: keyboard, typing, Bluetooth timer, smart cube or Stackmat"><span class="cqini">${cqIcon(k)}</span><b>${esc(l)}</b><i aria-hidden="true">▾</i></button>`};
+const JSIG=c=>`<svg class="cqjs${c?" "+c:""}" viewBox="0 0 132 40" role="img" aria-label="Judge signature: Cyrubix"><text x="5" y="27" class="cqjt">Cyrubix</text><path class="cqjf" d="M7 33c20-4.5 50-6 79-3 16 1.6 28 .4 41-7"/><path class="cqjf" d="M118 9l6 4"/></svg>`;
+const cqStamp=d=>`<div class="cqstamp" aria-label="Cyrubix official practice stamp"><svg viewBox="0 0 200 200"><defs><path id="cqsp" d="M100,100 m-73,0 a73,73 0 1,1 146,0 a73,73 0 1,1 -146,0"/></defs><circle cx="100" cy="100" r="95" class="o"/><circle cx="100" cy="100" r="89" class="i"/><circle cx="100" cy="100" r="58" class="i"/><text class="t"><textPath href="#cqsp">CYRUBIX ★ OFFICIAL PRACTICE ★ SIGNED ROUND ★</textPath></text><svg x="73" y="60" width="54" height="54" viewBox="0 0 100 100"><use href="#v74cb"/></svg><text x="100" y="133" class="d" text-anchor="middle">${esc(d)}</text></svg></div>`;
+let cqAnim="",cqScroll=0,cqBusy=0;
+function cqCard(o){
+ const rows=[0,1,2,3,4].map(i=>{const t=o.a[i],pend=i===o.pend,nx=i===o.next,ok=!!(o.jg[i]&&o.cs[i]);
+  const res=t?(t.d?"DNF":esc(fm(t.v))+(t.p?"<u>+2</u>":"")):nx?'<span class="cqnx">Next</span>':"";
+  const jg=o.jg[i]?JSIG(cqAnim==="j"+i?"new":""):pend?'<button class="cqsb" data-v92c="jsign">Sign</button>':"";
+  const cs=o.cs[i]?`<img class="cqcs${cqAnim==="c"+i?" new":""}" src="${o.cs[i]}" alt="Competitor signature">`:pend?'<button class="cqsb" data-v92c="csign">Sign</button>':"";
+  return `<tr class="${ok?"ok":""}${pend?" pend":""}${nx?" nx":""}"><td class="cqn">${i+1}</td><td class="cqscr">${t||nx?"CY":""}</td><td class="cqr">${res}</td><td class="cqj">${jg}</td><td class="cqc">${cs}</td></tr>`}).join("");
+ return `<div class="cqsc"><div class="cqsh"><svg class="cqlogo" viewBox="0 0 100 100" aria-hidden="true"><use href="#v74cb"/></svg><div><b>Cyrubix Practice Competition ${o.yr}</b><small>Official scorecard</small></div><span class="cqno">No. ${esc(o.no)}</span></div>
+<div class="cqfl"><div class="cqfe"><small>Event</small><b>${esc(cqEv(o.ev))}</b></div><div><small>Round</small><b>${o.rd}</b></div><div><small>Group</small><b>1</b></div></div>
+<div class="cqfl cqfl2"><div><small>ID</small><b>${o.id?esc(o.id):"—"}</b></div><div class="cqfnm"><small>Name</small><b>${esc(o.nm)}</b></div></div>
+<table class="cqtb"><thead><tr><th></th><th>Scr</th><th>Result</th><th>Judge</th><th>Comp</th></tr></thead><tbody>${rows}<tr class="cqexh"><td colspan="5"><span>Extra attempt</span></td></tr><tr class="cqex"><td class="cqn">E</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+<div class="cqlim"><span>Time limit: <b>10:00.00</b></span>${o.sum||""}</div></div>`}
 function cpPg(){let e=$("v94cp");if(!e){e=document.createElement("div");e.id="v94cp";e.setAttribute("aria-label","Competition");document.body.appendChild(e);
   e.addEventListener("pointerdown",ev=>{const z=ev.target.closest&&ev.target.closest("#v94z");if(!z||ev.target.closest("button,a,input"))return;if(window.__v58block&&window.__v58block(ev)){if(comp&&comp.need)try{toast("Sign your scorecard first")}catch(x){}return}ev.preventDefault();down(ev)});
   e.addEventListener("pointerup",ev=>{if(ev.target.closest&&ev.target.closest("#v94z"))up(ev)});
   e.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-v94]");if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.v94;
    if(k==="exit"){if(comp){if(Date.now()-cpArm<3000){compStop();toast("Round cancelled");cpShow(false)}else{cpArm=Date.now();b.textContent="Tap again to cancel the round";setTimeout(()=>{if(b.isConnected)b.textContent="‹ Leave"},3000)}}else cpShow(false)}
    else if(k==="ev"){try{mode=b.dataset.e;pool=null;save();nextScr();try{stats();recent()}catch(x){}}catch(x){}cpRender()}
+   else if(k==="inp"){try{window.clInput&&window.clInput()}catch(x){}}
+   else if(k==="pdf"||k==="story")cqExport(k);
+   else if(k==="last"){try{const L=JSON.parse(localStorage.getItem("v99_lastcard")||"null");if(L&&L.raw){cpLast=L;cpSt="done";cpRender()}}catch(x){}}
    else if(k==="go")compGo();else if(k==="lobby"){cpSt="lobby";cpRender()}},true);
   new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe($("tm"),{childList:true,characterData:true,subtree:true,attributes:true});
-  const sc=$("scr");if(sc)new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe(sc,{childList:true,characterData:true,subtree:true})}
+  const sc=$("scr");if(sc)new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe(sc,{childList:true,characterData:true,subtree:true});
+  const s3=$("sc3d");if(s3)new MutationObserver(()=>{if(e.classList.contains("on"))cqPic()}).observe(s3,{childList:true,subtree:true,attributes:true,attributeFilter:["class","fill"]});
+  setInterval(()=>{if(!e.classList.contains("on"))return;const b=e.querySelector(".cqin");if(b){const[k,l]=cqInput();if(b.dataset.k!==k||b.querySelector("b").textContent!==l){b.dataset.k=k;b.querySelector("b").textContent=l;b.querySelector(".cqini").innerHTML=cqIcon(k)}}if(!document.body.classList.contains("run"))cqPic()},700)}
  return e}
-function cpShow(on){const e=cpPg();e.classList.toggle("on",!!on);document.body.classList.toggle("v94cpon",!!on);if(on){cpRender()}else if(cpSt==="done")cpSt="lobby"}
+function cpShow(on){const e=cpPg();e.classList.toggle("on",!!on);document.body.classList.toggle("v94cpon",!!on);if(on){cpRender()}else{if(cpSt==="done")cpSt="lobby";const p=$("cqpad");if(p)p.remove()}}
+function cqPic(){const d=$("v99pic");if(!d)return;const src=$("sc3d");let h="";
+ if(src){try{h=[...src.querySelectorAll(src.classList.contains("v8h")?".v8p svg":"svg")].filter(s=>!s.closest("button,.v8pc,.v25ct")&&!(s.parentElement&&s.parentElement.closest("svg"))).slice(0,2).map(s=>s.outerHTML).join("")}catch(e){}}
+ if(d.__h!==h){d.__h=h;d.innerHTML=h;const p=d.closest(".cpsc");if(p)p.classList.toggle("nopic",!h);cpFit()}}
 function cpSync(){const t=$("v94tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.style.fontFamily=c.fontFamily;t.dataset.c=m.className}
- const s=$("v94sc"),sc=$("scr");if(s&&sc&&s.textContent!==sc.textContent){s.textContent=sc.textContent;cpFit()}
- const h=$("v94h");if(h&&comp){const ph=innerWidth<=700;h.textContent=comp.need?"Sign your scorecard to unlock scramble "+Math.min(comp.n+1,5):typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go to start":"Inspecting · hold Space, let go to start"):(ph?"Tap to start the 15 s inspection":"Press Space to start the 15 s inspection")}}
-function cpFit(){const s=$("v94sc");if(!s)return;const box=s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(60,box.clientHeight-34);for(let i=0;i<30&&f>10&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
-function cpHead(sub,right){return `<div class="cph"><button class="cpb" data-v94="exit">${comp?"‹ Leave":"‹ Timer"}</button><div class="cpt"><span class="v92md">${compIc()}</span><div><b>Competition</b><small>${sub}</small></div></div><div class="cpx">${right||""}</div></div>`}
-function cpRender(){const e=cpPg();if(!e.classList.contains("on"))return;if(comp)cpSt="round";e.dataset.st=cpSt;
+ const s=$("v94sc"),sc=$("scr");if(s&&sc&&s.textContent!==sc.textContent){s.textContent=sc.textContent;cpFit();setTimeout(cqPic,60)}
+ const h=$("v94h");if(h&&comp){const ph=innerWidth<=700,ty=(()=>{try{return localStorage.getItem("v92_typ")==="1"}catch(e){return false}})();
+  h.textContent=comp.need?"Sign attempt "+comp.n+" to unlock scramble "+Math.min(comp.n+1,5):ty?"Solve with your own timer, then type the time and press Enter":typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go to start":"Inspecting · hold Space, let go to start"):(ph?"Tap to start the 15 s inspection":"Press Space to start the 15 s inspection")}}
+function cpFit(){const s=$("v94sc");if(!s)return;let f=innerWidth>700?24:17;s.style.fontSize=f+"px";for(let i=0;i<34&&f>9&&s.scrollHeight>s.clientHeight+2;i++){f-=.75;s.style.fontSize=f+"px"}}
+function cpHead(sub,right){return `<div class="cph"><button class="cpb" data-v94="exit">${comp?"‹ Leave":"‹ Timer"}</button><div class="cpt"><svg class="cqlogo" viewBox="0 0 100 100" aria-hidden="true"><use href="#v74cb"/></svg><div><b><span class="cqtl">Cyrubix Practice </span>Competition</b><small>${sub}</small></div></div><div class="cpx">${cqInBtn()}${right||""}</div></div>`}
+function cpRender(){const e=cpPg();if(!e.classList.contains("on"))return;if(comp)cpSt="round";const st0=e.dataset.st;e.dataset.st=cpSt;
  if(cpSt==="round")e.innerHTML=cpRoundHTML();else if(cpSt==="done"&&cpLast)e.innerHTML=cpDoneHTML();else{cpSt="lobby";e.dataset.st="lobby";e.innerHTML=cpLobbyHTML()}
- cpSync();cpFit()}
+ cqAnim="";cpSync();cqPic();cpFit();if(st0!==cpSt)e.scrollTop=0;
+ if(cqScroll&&cpSt==="round"){const k=cqScroll;cqScroll=0;if(innerWidth<=860)requestAnimationFrame(()=>{try{if(k===1){const a=e.querySelector(".cqact");a&&a.scrollIntoView({block:"center",behavior:"smooth"})}else e.scrollTo({top:0,behavior:"smooth"})}catch(x){}})}
+ if(cpSt==="done")cqPrep()}
 function cpLobbyHTML(){const R=cpRounds(),ev=evName(mode),mine=R.filter(r=>r.sg&&r.ev===ev&&isFinite(r.a)),best=mine.length?Math.min(...mine.map(r=>r.a)):null,next=R.filter(r=>r.ev===ev).length+1,list=R.slice(-6).reverse();
- return cpHead("Practice like an official round",`<span class="cpchip">${esc(ev)}</span>`)+`<div class="cpm cplob"><div class="cpl"><div class="cphero"><small>Round ${next} · ${esc(ev)}</small><h2>Five solves.<br>One signed average.</h2><p>Inspection is on, every attempt is signed, and best and worst are dropped, just like at a competition.</p>
+ let last=false;try{last=!!localStorage.getItem("v99_lastcard")}catch(e){}
+ return cpHead("Practice like an official round",`<span class="cpchip">${esc(ev)}</span>`)+`<div class="cpm cplob"><div class="cpl"><div class="cphero"><small>Round ${next} · ${esc(cqEv(ev))}</small><h2>Five solves.<br>One signed average.</h2><p>15 second inspection, a judge and your own signature on every attempt, best and worst dropped. Just like the real thing.</p>
 <div class="cpevs">${CPEV.map(x=>`<button data-v94="ev" data-e="${esc(x)}" class="${x===ev?"on":""}">${esc(x)}</button>`).join("")}</div>
 <button class="cpgo" data-v94="go">Start round ${next}</button></div>
 <div class="cpst"><div><small>Best official Ao5</small><b>${cpF(best)}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div><div><small>Last round</small><b>${mine.length?cpF(mine[mine.length-1].a):"–"}</b></div></div></div>
-<div class="cpr"><div class="cpcard"><div class="cpch"><b>Round rules</b></div><ol class="cprl"><li><b>15 s inspection.</b> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><b>5 attempts.</b> Best and worst are dropped; the middle three make your average.</li><li><b>Sign every attempt.</b> Check the result, then sign. The next scramble shows only after you sign.</li><li><b>Leaving</b> cancels the round.</li></ol></div>
-<div class="cpcard"><div class="cpch"><b>Recent rounds</b></div>${list.length?list.map(r=>`<div class="cprr"><span>${r.rd?"Round "+r.rd+" · ":""}${esc(r.ev)}<small>${new Date(r.ts).toLocaleDateString()}${r.sg?" · ✓ signed":""}</small></span><b>${cpF(isFinite(r.a)?r.a:Infinity)}</b></div>`).join(""):'<p class="cpmu">No rounds yet.</p>'}</div></div></div>`}
+<div class="cpr"><div class="cpcard"><div class="cpch"><b>Round rules</b></div><ol class="cprl"><li><b>15 s inspection.</b> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><b>5 attempts.</b> Best and worst are dropped; the middle three make your average.</li><li><b>Two signatures.</b> After each solve the judge signs and you sign with your finger or mouse, in any order. Then the next scramble shows.</li><li><b>Leaving</b> cancels the round.</li></ol></div>
+<div class="cpcard"><div class="cpch"><b>Recent rounds</b>${last?'<button class="cqlink" data-v94="last">Last scorecard ›</button>':""}</div>${list.length?list.map(r=>`<div class="cprr"><span>${r.rd?"Round "+r.rd+" · ":""}${esc(r.ev)}<small>${new Date(r.ts).toLocaleDateString()}${r.sg?" · ✓ signed":""}</small></span><b>${cpF(isFinite(r.a)?r.a:Infinity)}</b></div>`).join(""):'<p class="cpmu">No rounds yet.</p>'}</div></div></div>`}
 function cpRoundHTML(){const a=sess().slice(comp.start,comp.start+5),nm=compSig(),sg=comp.sig.filter(Boolean).length,at=Math.min(sg+1,5);
  const v=a.map(val),done=v.length,bestS=done?Math.min(...v):null,mean=done?(v.includes(Infinity)?Infinity:v.reduce((x,y)=>x+y,0)/done):null;
- const rows=[0,1,2,3,4].map(i=>{const t=a[i],s=!!comp.sig[i],wait=comp.need&&i===comp.n-1,now=!comp.need&&i===comp.n;
-  return `<li class="${s?"ok":""}${wait?" wait":""}${now?" now":""}"><i>${i+1}</i><b>${t?(t.d?"DNF":esc(fm(val(t)))+(t.p?"<u>+2</u>":"")):now?"next":"—"}</b><em>${s?esc(nm):wait?"sign":""}</em></li>`}).join("");
- const l=comp.need?a[comp.n-1]:null;
- const act=l?`<div class="cpact"><div class="cpseg"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div><button class="cpsign" data-v92c="sign">✍ Sign attempt ${comp.n}</button></div>`:"";
- return cpHead(`${esc(comp.ev)} · Round ${comp.rd||1}`,`<span class="cpchip">Attempt ${at} / 5</span>`)+`<div class="cpm cprnd"><div class="cpl"><div class="cpsc"><small>Scramble ${Math.min(comp.need?comp.n+1:comp.n+1,5)}</small><div id="v94sc"></div></div>
+ const pend=comp.need?comp.n-1:-1,next=!comp.need&&comp.n<5?comp.n:-1;
+ const card=cqCard({ev:comp.ev,rd:comp.rd||1,nm,id:cqWca(),yr:new Date(comp.t0||Date.now()).getFullYear(),no:comp.no||"0001",a:a.map(t=>({v:val(t),p:!!t.p,d:!!t.d})),jg:comp.jg,cs:comp.cs,pend,next,
+  sum:`<span>Best <b>${cpF(bestS)}</b> · ${done>=5?"Ao5":"Mean"} <b>${done>=5?cpF(ao5(v)):cpF(mean)}</b></span>`});
+ const l=comp.need?a[comp.n-1]:null,j=l&&comp.jg[pend],c=l&&comp.cs[pend];
+ const act=l?`<div class="cpact cqact"><p class="cqstep"><b>Attempt ${comp.n}</b> · check the result, then both sign, in any order</p><div class="cpseg"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div>
+<div class="cqsg2"><button class="cqbtn${j?" done":""}" data-v92c="jsign">${j?"✓ Judge signed":"Judge signs"}</button><button class="cqbtn cqpri${c?" done":""}" data-v92c="csign">${c?"✓ You signed":"✍ You sign"}</button></div></div>`:"";
+ return cpHead(`${esc(cqEv(comp.ev))} · Round ${comp.rd||1}`,`<span class="cpchip">Attempt ${at} / 5</span>`)+`<div class="cpm cprnd"><div class="cpl"><div class="cpsc"><div class="cqsch"><small>Scramble ${Math.min(comp.n+1,5)} of 5</small><span>Scrambled by Cyrubix</span></div><div class="cqscb"><div id="v94sc"></div><div id="v99pic"></div></div></div>
 <div id="v94z"><div id="v94tm">0.00</div><p id="v94h"></p></div></div>
-<div class="cpr"><div class="cpcard"><div class="cpch"><b>Scorecard</b><small>${esc(nm)}</small></div><ol class="cprows">${rows}</ol>
-<div class="cpsum"><div><small>Best</small><b>${cpF(bestS)}</b></div><div><small>${done>=5?"Ao5":"Mean so far"}</small><b>${done>=5?cpF(ao5(v)):cpF(mean)}</b></div></div>${act}</div></div></div>`}
-function cpDoneHTML(){const L=cpLast,f=cpF;return cpHead(`${esc(L.ev)} · Round ${L.rd} complete`,"")+`<div class="cpm cpdone"><div class="cpl"><div class="cpres"><small>Official average of 5</small><div class="cpbig">${f(L.r)}</div>${L.pb?'<span class="cppb">★ New best official Ao5</span>':""}
-<div class="cptimes">${L.a.map((x,i)=>`<span class="${i===L.bi||i===L.wi?"x":""}"><small>${i+1}</small>${i===L.bi||i===L.wi?"("+f(x)+")":f(x)}</span>`).join("")}</div>
-<div class="cpsig"><div><em>${esc(L.nm)}</em><small>Competitor</small></div><div><em>Cyrubix</em><small>Judge</small></div></div><p class="cpmu">${esc(L.dt)}</p></div></div>
-<div class="cpr"><div class="cpcard"><button class="cpgo" data-v94="go">Another round</button><button class="cpb2" data-v94="lobby">Competition home</button><button class="cpb2" data-v94="exit">Back to the timer</button></div></div></div>`}
+<div class="cpr"><div class="cpcard cqcard">${card}${act}</div></div></div>`}
+function cpDoneHTML(){const L=cpLast,f=cpF,a=L.a||[],best=a.length?Math.min(...a):null;
+ const card=cqCard({ev:L.ev,rd:L.rd,nm:L.nm,id:L.id||"",yr:L.yr||new Date().getFullYear(),no:L.no||"0001",a:L.raw||a.map(x=>({v:x,p:false,d:!isFinite(x)})),jg:[1,1,1,1,1],cs:L.cs||[],pend:-1,next:-1,
+  sum:`<span>Best <b>${f(best)}</b> · Average <b>${f(L.r)}</b></span>`});
+ const EI={pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',story:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'};
+ const ei=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EI[k]}</svg>`;
+ return cpHead(`${esc(cqEv(L.ev))} · Round ${L.rd} complete`,"")+`<div class="cpm cpdone"><div class="cpl"><div class="cqfin">${card}${cqStamp(L.dts||"")}</div></div>
+<div class="cpr"><div class="cpres cqres"><small>Official average of 5</small><div class="cpbig">${f(L.r)}</div>${L.pb?'<span class="cppb">★ New best official Ao5</span>':""}
+<div class="cptimes">${a.map((x,i)=>`<span class="${i===L.bi||i===L.wi?"x":""}"><small>${i+1}</small>${i===L.bi||i===L.wi?"("+f(x)+")":f(x)}</span>`).join("")}</div><p class="cpmu">${esc(L.dt)}</p></div>
+<div class="cpcard cqexp"><div class="cpch"><b>Export your scorecard</b><small>Signed and stamped</small></div><div class="cqexb"><button data-v94="pdf">${ei("pdf")}<span><b>PDF</b><small>A4 scorecard</small></span></button><button data-v94="story"><i class="cqprev" id="cqprev">${ei("story")}</i><span><b>Story picture</b><small>Instagram · TikTok</small></span></button></div></div>
+<div class="cpcard"><button class="cpgo" data-v94="go">Another round</button><button class="cpb2" data-v94="lobby">Competition home</button><button class="cpb2" data-v94="exit">Back to the timer</button></div></div></div>`}
 function compBanner(){const C=document.body.classList;C.toggle("v92comp",!!comp);C.toggle("v92sign",!!(comp&&comp.need));const o=$("cl-comp");if(o){o.style.display="none";o.innerHTML=""}cpRender()}
 function compUI(){cpSt=comp?"round":"lobby";cpShow(true)}
-function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=cpRounds().filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],need:false,rd,t0:Date.now()};cfg.ins=true;save();applyCfg();cpSt="round";cpShow(true);compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
-function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;if(cpSt==="round")cpSt="lobby";compBanner()}
-function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n)comp.need=true;else{comp.sig.length=Math.min(comp.sig.length,n);comp.need=n>comp.sig.filter(Boolean).length}comp.n=n;compBanner()}}
-function compPen(k){const l=comp&&comp.need&&sess()[comp.start+comp.n-1];if(!l)return;if(k==="p2"){l.p=true;delete l.d}else if(k==="dnf"){l.d=true;delete l.p}else{delete l.p;delete l.d}save();try{stats();recent()}catch(e){}compBanner()}
-function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready")}
-function compDone(){const a=sess().slice(comp.start,comp.start+5).map(val),r=ao5(a),R=cpRounds(),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
+function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=cpRounds().filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],jg:[],cs:[],need:false,rd,t0:Date.now(),no:String(cpRounds().length+1).padStart(4,"0")};cfg.ins=true;save();applyCfg();cpSt="round";cpShow(true);compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
+function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;if(cpSt==="round")cpSt="lobby";const p=$("cqpad");if(p)p.remove();compBanner()}
+function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n){comp.need=true;for(let i=comp.n;i<n;i++){comp.jg[i]=false;comp.cs[i]=null}cqScroll=1}else{comp.sig.length=Math.min(comp.sig.length,n);comp.jg.length=Math.min(comp.jg.length,n);comp.cs.length=Math.min(comp.cs.length,n);comp.need=n>comp.sig.filter(Boolean).length;const p=$("cqpad");if(p)p.remove()}comp.n=n;compBanner()}}
+function compPen(k){const l=comp&&comp.need&&sess()[comp.start+comp.n-1];if(!l)return;const was=(l.d?"d":l.p?"p":"o");if(k==="p2"){l.p=true;delete l.d}else if(k==="dnf"){l.d=true;delete l.p}else{delete l.p;delete l.d}save();try{stats();recent()}catch(e){}
+ const now=(l.d?"d":l.p?"p":"o"),i=comp.n-1;if(was!==now&&(comp.jg[i]||comp.cs[i])){comp.jg[i]=false;comp.cs[i]=null;try{toast("Result changed · both sign again")}catch(e){}}compBanner()}
+function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}cqScroll=2;compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready")}
+function cqBoth(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.jg[i]&&comp.cs[i]&&!cqBusy){cqBusy=1;setTimeout(()=>{cqBusy=0;if(comp&&comp.need&&comp.jg[comp.n-1]&&comp.cs[comp.n-1])compSign()},950)}}
+function cqJudge(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.jg[i])return;comp.jg[i]=true;cqAnim="j"+i;cpRender();cqBoth()}
+function cqComp(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.cs[i])return;cqPad(comp.n,url=>{if(!comp||!comp.need||comp.n-1!==i)return;comp.cs[i]=url;cqAnim="c"+i;cpRender();cqBoth()})}
+/* the competitor's signature: draw it with a finger or the mouse */
+function cqPad(n,done){let w=$("cqpad");if(w)w.remove();w=document.createElement("div");w.id="cqpad";let saved="";try{saved=localStorage.getItem("v99_sig")||""}catch(e){}
+ w.innerHTML=`<div class="cqpc" role="dialog" aria-modal="true" aria-label="Sign attempt ${n}"><div class="cqph"><b>Competitor signature · attempt ${n}</b><small>Draw your signature with your finger or mouse</small></div><div class="cqpw"><canvas></canvas><em>Sign here</em><i class="cqpx">✕</i></div><div class="cqpb"><button data-cq="clear">Clear</button>${saved?'<button data-cq="saved">Use my last signature</button>':""}<span></span><button data-cq="cancel">Cancel</button><button data-cq="ok" class="cqpri" disabled>Sign</button></div></div>`;
+ document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));
+ const cv=w.querySelector("canvas"),box=cv.parentElement,ok=w.querySelector('[data-cq="ok"]'),dpr=Math.min(3,devicePixelRatio||1);let c=null,ink=0,P=null,lw=0,bx=null;
+ const upd=()=>{ok.disabled=!ink;box.classList.toggle("ink",!!ink)};
+ const size=()=>{const r=box.getBoundingClientRect();cv.width=Math.max(10,Math.round(r.width*dpr));cv.height=Math.max(10,Math.round(r.height*dpr));c=cv.getContext("2d");c.lineCap="round";c.lineJoin="round";c.strokeStyle=c.fillStyle="#f4f6ff";ink=0;bx=null;upd()};
+ size();const ro=new ResizeObserver(()=>{if(!ink)size()});ro.observe(box);
+ const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr,t:e.timeStamp||performance.now()}};
+ const grow=p=>{const m=8*dpr;if(!bx)bx={a:p.x-m,b:p.y-m,c:p.x+m,d:p.y+m};else{bx.a=Math.min(bx.a,p.x-m);bx.b=Math.min(bx.b,p.y-m);bx.c=Math.max(bx.c,p.x+m);bx.d=Math.max(bx.d,p.y+m)}};
+ const W0=2.9*dpr;
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const p=pt(e);P=[p,p];lw=W0;c.beginPath();c.arc(p.x,p.y,W0/2,0,7);c.fill();grow(p);ink=1;upd()});
+ cv.addEventListener("pointermove",e=>{if(!P)return;e.preventDefault();const L=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(L.length?L:[e])){const p=pt(q),a=P[P.length-2],b=P[P.length-1];const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<.6*dpr)continue;const v=d/Math.max(1,p.t-b.t)/dpr;
+   const tw=Math.max(1.15*dpr,Math.min(W0*1.15,W0*(1.25-.32*v)));lw=lw*.62+tw*.38;const m1={x:(a.x+b.x)/2,y:(a.y+b.y)/2},m2={x:(b.x+p.x)/2,y:(b.y+p.y)/2};
+   c.lineWidth=lw;c.beginPath();c.moveTo(m1.x,m1.y);c.quadraticCurveTo(b.x,b.y,m2.x,m2.y);c.stroke();P.push(p);if(P.length>4)P.shift();grow(p)}});
+ const end=e=>{if(!P)return;const a=P[P.length-1];c.lineWidth=lw;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x+.01,a.y);c.stroke();P=null};
+ cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+ const close=()=>{ro.disconnect();removeEventListener("keydown",kd,true);w.classList.remove("on");setTimeout(()=>w.remove(),180)};
+ const finish=url=>{close();if(url){try{localStorage.setItem("v99_sig",url)}catch(e){}done(url)}};
+ const out=()=>{if(!ink||!bx)return"";const x=Math.max(0,bx.a),y=Math.max(0,bx.b),W=Math.min(cv.width,bx.c)-x,H=Math.min(cv.height,bx.d)-y;if(W<4||H<4)return"";const s=Math.min(1,150/H,520/W),o=document.createElement("canvas");o.width=Math.max(1,Math.round(W*s));o.height=Math.max(1,Math.round(H*s));const g=o.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(cv,x,y,W,H,0,0,o.width,o.height);return o.toDataURL("image/png")};
+ const kd=e=>{if(!w.isConnected)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation();if(ink)finish(out())}else if(e.code==="Space"||e.key===" "){e.preventDefault();e.stopImmediatePropagation()}};addEventListener("keydown",kd,true);
+ w.addEventListener("click",e=>{const b=e.target.closest("[data-cq]");if(!b){if(e.target===w)close();return}const k=b.dataset.cq;
+  if(k==="clear"){c.clearRect(0,0,cv.width,cv.height);ink=0;bx=null;upd()}else if(k==="saved")finish(saved);else if(k==="cancel")close();else if(k==="ok"&&ink)finish(out())})}
+function compDone(){const S=sess().slice(comp.start,comp.start+5),a=S.map(val),r=ao5(a),R=cpRounds(),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
  R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm,rd});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
- let bi=0,wi=0;a.forEach((x,i)=>{if(x<a[bi])bi=i});wi=bi===0?1:0;a.forEach((x,i)=>{if(i!==bi&&x>=a[wi])wi=i});
- cpLast={a,r,ev,nm,rd,bi,wi,pb:isPB,dt:new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})};cpSt="done";compStop();cpShow(true)}
+ let bi=0,wi=0;a.forEach((x,i)=>{if(x<a[bi])bi=i});wi=bi===0?1:0;a.forEach((x,i)=>{if(i!==bi&&x>=a[wi])wi=i});const D=new Date();
+ cpLast={a,r,ev,nm,rd,bi,wi,pb:isPB,dt:D.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),dts:D.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).toUpperCase(),
+  raw:S.map(t=>({v:val(t),p:!!t.p,d:!!t.d})),cs:comp.cs.slice(0,5),id:cqWca(),yr:D.getFullYear(),no:comp.no||String(R.length).padStart(4,"0")};
+ try{localStorage.setItem("v99_lastcard",JSON.stringify(cpLast))}catch(e){}cqBlobs=null;cpSt="done";compStop();cpShow(true)}
+/* ===== v99: export the signed scorecard: an A4 PDF and a story-size picture ===== */
+let cqBlobs=null;
+const CQF="Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",CQM="ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono',monospace",CQJ="'Segoe Script','Snell Roundhand','Brush Script MT','Apple Chancery','Dancing Script','URW Chancery L',cursive";
+const cqImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const cqLogoSrc=()=>{const im=document.querySelector("#v74cb image");return im&&(im.getAttribute("href")||im.getAttribute("xlink:href"))||""};
+function cqRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function cqSp(c,t,x,y,sp,al){const ws=[...t].map(ch=>c.measureText(ch).width),tw=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let p=al==="center"?x-tw/2:al==="right"?x-tw:x;const ta=c.textAlign;c.textAlign="left";[...t].forEach((ch,i)=>{c.fillText(ch,p,y);p+=ws[i]+sp});c.textAlign=ta;return tw}
+function cqFitText(c,t,max,font,size,min){let s=size;c.font=font.replace("{s}",s);while(s>min&&c.measureText(t).width>max){s-=1;c.font=font.replace("{s}",s)}return s}
+function cqJudgeDraw(c,x,y,h,col){const s=h/40;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;c.strokeStyle=col;c.font=`italic 600 24px ${CQJ}`;c.textBaseline="alphabetic";c.textAlign="left";c.fillText("Cyrubix",5,27);c.lineWidth=1.6;c.lineCap="round";c.beginPath();c.moveTo(7,33);c.bezierCurveTo(27,28.5,57,27,86,30);c.bezierCurveTo(102,31.6,114,30.4,127,23);c.stroke();c.beginPath();c.moveTo(118,9);c.lineTo(124,13);c.stroke();c.restore()}
+function cqStampDraw(c,cx,cy,R,logo,date){const g="#f5b942";c.save();c.translate(cx,cy);c.rotate(-.24);c.globalAlpha=.92;c.strokeStyle=g;c.fillStyle=g;
+ c.lineWidth=R*.04;c.beginPath();c.arc(0,0,R*.95,0,7);c.stroke();c.lineWidth=R*.016;c.beginPath();c.arc(0,0,R*.89,0,7);c.stroke();c.beginPath();c.arc(0,0,R*.58,0,7);c.stroke();
+ const txt="CYRUBIX ★ OFFICIAL PRACTICE ★ SIGNED ROUND ★ ",fs=R*.15;c.font=`800 ${fs}px ${CQF}`;c.textAlign="center";c.textBaseline="middle";const rr=R*.735,ws=[...txt].map(ch=>c.measureText(ch).width+fs*.12),tot=ws.reduce((a,b)=>a+b,0),k=(Math.PI*2*rr)/tot;
+ let ang=-Math.PI;[...txt].forEach((ch,i)=>{const a=ang+ws[i]*k/2/rr;c.save();c.rotate(a);c.translate(0,0);c.rotate(Math.PI/2);c.fillText(ch,0,-rr);c.restore();ang+=ws[i]*k/rr});
+ if(logo){const L=R*.56;c.globalAlpha=1;c.drawImage(logo,-L/2,-R*.42,L,L)}
+ c.globalAlpha=.95;c.font=`800 ${R*.12}px ${CQF}`;c.fillText(date||"",0,R*.33);c.restore()}
+function cqAc(){let a="";try{a=getComputedStyle(document.body).getPropertyValue("--ac").trim()}catch(e){}return a&&!/var\(|color-mix/.test(a)?a:"#8b9cff"}
+async function cqCanvas(kind,L){const story=kind==="story",W=story?1080:1240,H=story?1920:1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+ const imgs=await Promise.all([cqImg(cqLogoSrc()),...[0,1,2,3,4].map(i=>cqImg(L.cs&&L.cs[i]))]),logo=imgs[0],sigs=imgs.slice(1);try{await document.fonts.ready}catch(e){}
+ const G="#f5b942",AC=cqAc(),TX="#f3f5ff",MU="rgba(225,230,255,.58)",LN="rgba(255,255,255,.10)";
+ /* background */
+ const bg=c.createLinearGradient(0,0,W*.35,H);bg.addColorStop(0,"#11152a");bg.addColorStop(.55,"#0a0c16");bg.addColorStop(1,"#06070c");c.fillStyle=bg;c.fillRect(0,0,W,H);
+ const glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(0,0,W,H)};
+ glow(W*.82,-H*.02,W*(story?.95:.8),"rgba(245,185,66,.22)");glow(W*.04,H*1.02,W*(story?1.05:.85),"rgba(110,118,255,.20)");if(story)glow(W*.5,H*.42,W*.7,"rgba(255,255,255,.035)");
+ c.save();c.strokeStyle="rgba(255,255,255,.028)";c.lineWidth=1;for(let x=-H;x<W;x+=46){c.beginPath();c.moveTo(x,0);c.lineTo(x+H*.55,H);c.stroke()}c.restore();
+ const M=story?44:40;cqRR(c,M,M,W-2*M,H-2*M,story?44:30);c.strokeStyle="rgba(245,185,66,.55)";c.lineWidth=2;c.stroke();cqRR(c,M+10,M+10,W-2*M-20,H-2*M-20,story?36:22);c.strokeStyle="rgba(245,185,66,.16)";c.lineWidth=1;c.stroke();
+ /* header: logo, wordmark, title */
+ let y=story?120:96;const LS=story?150:112;if(logo)c.drawImage(logo,W/2-LS/2,y,LS,LS);y+=LS+(story?58:44);
+ c.fillStyle=TX;c.font=`800 ${story?50:40}px ${CQF}`;c.textBaseline="alphabetic";cqSp(c,"CYRUBIX",W/2,y,story?16:13,"center");y+=story?48:38;
+ c.fillStyle=G;c.font=`800 ${story?24:20}px ${CQF}`;cqSp(c,`PRACTICE COMPETITION ${L.yr||new Date().getFullYear()}`,W/2,y,story?6:5,"center");
+ /* result */
+ y+=story?96:66;c.fillStyle=MU;c.font=`700 ${story?24:20}px ${CQF}`;cqSp(c,"OFFICIAL AVERAGE OF 5",W/2,y,story?5:4,"center");
+ y+=story?150:112;c.fillStyle=TX;c.textAlign="center";c.font=`800 ${story?168:122}px ${CQM}`;c.fillText(cpF(L.r),W/2,y);c.textAlign="left";
+ if(L.pb){y+=story?30:24;c.font=`800 ${story?26:22}px ${CQF}`;const t="★ NEW BEST OFFICIAL AO5",tw=c.measureText(t).width+(story?48:40),ph=story?50:42;cqRR(c,W/2-tw/2,y,tw,ph,ph/2);c.fillStyle="rgba(245,185,66,.16)";c.fill();c.fillStyle=G;c.textAlign="center";c.fillText(t,W/2,y+ph*.66);c.textAlign="left";y+=ph}
+ /* scorecard panel */
+ y+=story?52:40;const px=story?84:96,pw=W-2*px,ph0=story?1000:968,py=y;cqRR(c,px,py,pw,ph0,story?34:28);c.fillStyle="rgba(22,26,44,.86)";c.fill();c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=2;c.stroke();
+ const ip=story?40:40;let yy=py+ip;const fh=story?92:86;
+ const field=(x,w,lab,val,mono)=>{cqRR(c,x,yy,w,fh,16);c.fillStyle="rgba(255,255,255,.045)";c.fill();c.strokeStyle="rgba(255,255,255,.08)";c.lineWidth=1.5;c.stroke();c.fillStyle=MU;c.font=`800 ${story?17:16}px ${CQF}`;cqSp(c,lab.toUpperCase(),x+20,yy+32,3,"left");c.fillStyle=TX;const s=cqFitText(c,val,w-40,(mono?`700 {s}px ${CQM}`:`700 {s}px ${CQF}`),story?32:30,16);c.fillText(val,x+20,yy+fh-20)};
+ const g8=14,iw=pw-2*ip;field(px+ip,iw*.58-g8/2,"Event",cqEv(L.ev));field(px+ip+iw*.58+g8/2,iw*.21-g8,"Round",String(L.rd));field(px+ip+iw*.79+g8/2,iw*.21-g8/2,"Group","1");
+ yy+=fh+g8;field(px+ip,iw*.36-g8/2,"ID",L.id||"—",1);field(px+ip+iw*.36+g8/2,iw*.64-g8/2,"Name",L.nm||"Cuber");yy+=fh+(story?30:26);
+ /* table */
+ const cols=[["",.08],["Scr",.12],["Result",.30],["Judge",.25],["Comp",.25]],cx=[];let acc=px+ip;cols.forEach(([,f])=>{cx.push(acc);acc+=iw*f});
+ c.fillStyle=MU;c.font=`800 ${story?17:16}px ${CQF}`;cols.forEach(([t],i)=>{if(t)cqSp(c,t.toUpperCase(),cx[i]+(i===0?0:12),yy+18,3,"left")});yy+=story?36:34;
+ const rh=story?104:100;const raw=L.raw||[];
+ for(let i=0;i<6;i++){const ry=yy+i*rh+(i===5?(story?44:40):0);if(i===5){c.fillStyle=MU;c.font=`800 ${story?16:15}px ${CQF}`;cqSp(c,"EXTRA ATTEMPT",px+ip,ry-14,3,"left")}
+  cqRR(c,px+ip,ry,iw,rh-12,16);c.fillStyle=i===5?"rgba(255,255,255,.02)":"rgba(255,255,255,.045)";c.fill();c.strokeStyle=i===5?"rgba(255,255,255,.07)":LN;c.lineWidth=1.5;if(i===5)c.setLineDash([8,8]);c.stroke();c.setLineDash([]);
+  const mid=ry+(rh-12)/2;c.strokeStyle="rgba(255,255,255,.07)";c.lineWidth=1.5;for(let k=1;k<5;k++){c.beginPath();c.moveTo(cx[k],ry+14);c.lineTo(cx[k],ry+rh-26);c.stroke()}
+  c.textBaseline="middle";c.fillStyle=i===5?MU:G;c.font=`800 ${story?28:26}px ${CQF}`;c.textAlign="center";c.fillText(i===5?"E":String(i+1),cx[0]+iw*.04,mid);c.textAlign="left";
+  if(i<5){const t=raw[i];c.fillStyle=MU;c.font=`700 ${story?24:22}px ${CQF}`;c.fillText("CY",cx[1]+16,mid);
+   if(t){c.fillStyle=TX;c.font=`700 ${story?38:34}px ${CQM}`;const s=t.d?"DNF":fm(t.v);c.fillText(s,cx[2]+16,mid+2);if(t.p&&!t.d){const w2=c.measureText(s).width;c.fillStyle=G;c.font=`800 ${story?18:17}px ${CQF}`;c.fillText("+2",cx[2]+22+w2,mid-8)}}
+   {const jh=Math.min(rh-40,(iw*.25-30)*40/132);cqJudgeDraw(c,cx[3]+12,mid-jh/2-2,jh,AC)}
+   const im=sigs[i];if(im){const bw=iw*.25-26,bh=rh-34,s=Math.min(bw/im.width,bh/im.height);c.drawImage(im,cx[4]+12,mid-im.height*s/2,im.width*s,im.height*s)}}
+  c.textBaseline="alphabetic"}
+ yy+=6*rh+(story?44:40);
+ const fy=Math.min(py+ph0-ip/2,yy+(story?24:20)),best=(L.a||[]).length?Math.min(...L.a):null;c.font=`700 ${story?22:20}px ${CQF}`;c.fillStyle=MU;let fx=px+ip;const seg=(t,col,f)=>{c.fillStyle=col;c.font=f;c.fillText(t,fx,fy);fx+=c.measureText(t).width};const F1=`700 ${story?22:20}px ${CQF}`,F2=`700 ${story?22:20}px ${CQM}`;seg("Time limit ",MU,F1);seg("10:00.00",TX,F2);seg("   ·   Best ",MU,F1);seg(cpF(best),TX,F2);
+ /* stamp and footer */
+ const SR=story?124:112;cqStampDraw(c,px+pw-ip-SR*.95,py+ph0-SR*.95,SR,logo,L.dts||"");
+ c.fillStyle=MU;c.font=`600 ${story?22:19}px ${CQF}`;c.textAlign="center";c.fillText(`${L.dt||""}`,W/2,H-M-(story?78:62));c.fillStyle=G;c.font=`800 ${story?24:20}px ${CQF}`;cqSp(c,"CYRUBIX.COM",W/2,H-M-(story?38:30),5,"center");c.textAlign="left";
+ return cv}
+function cqPdf(jpg,w,h){const enc=new TextEncoder(),parts=[],off=[];let len=0;const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+ const PW=595.28,PH=841.89,obj=(n,s)=>{off[n]=len;push(n+" 0 obj\n"+s+"\nendobj\n")};push("%PDF-1.4\n%âãÏÓ\n");
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+ off[4]=len;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push("\nendstream\nendobj\n");
+ const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);obj(6,"<< /Title (Cyrubix scorecard) /Producer (Cyrubix) /Creator (Cyrubix) >>");
+ const xr=len;let x="xref\n0 7\n0000000000 65535 f \n";for(let i=1;i<=6;i++)x+=String(off[i]).padStart(10,"0")+" 00000 n \n";push(x+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(parts,{type:"application/pdf"})}
+const cqBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(b=>r(b),type,q));
+async function cqMake(L){const st=await cqCanvas("story",L),story=await cqBlob(st,"image/png");const pc=await cqCanvas("pdf",L),jb=await cqBlob(pc,"image/jpeg",.93),pdf=cqPdf(new Uint8Array(await jb.arrayBuffer()),pc.width,pc.height);return{L,story,pdf}}
+function cqName(L,ext){return `cyrubix-scorecard-${String(L.ev||"3x3").toLowerCase().replace(/[^a-z0-9]+/g,"")}-round-${L.rd||1}.${ext}`}
+let cqPrepP=null;
+function cqPrep(){const L=cpLast;if(!L||(cqBlobs&&cqBlobs.L===L)||(cqPrepP&&cqPrepP.L===L))return cqPrepP&&cqPrepP.p;const p=cqMake(L).then(b=>{cqBlobs=b;const v=$("cqprev");if(v&&b.story){const u=URL.createObjectURL(b.story);v.innerHTML=`<img src="${u}" alt="">`;v.classList.add("on")}return b}).catch(e=>{try{dbg="scorecard export: "+(e&&e.message||e)}catch(x){}return null});cqPrepP={L,p};return p}
+async function cqSave(blob,name,what){if(!blob){toast("Could not make the "+what+" · try again");return}const f=new File([blob],name,{type:blob.type}),pop=(t,d)=>{try{window.__v99pop?window.__v99pop(true,t,d):toast(t)}catch(e){}};
+ const touch=matchMedia("(pointer:coarse)").matches;if(touch&&navigator.canShare&&navigator.share){let can=false;try{can=navigator.canShare({files:[f]})}catch(e){}if(can){try{await navigator.share({files:[f],title:"My Cyrubix scorecard"});pop("Shared successfully","Your "+what+" is ready");return}catch(e){if(e&&e.name==="AbortError")return}}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);pop("Saved successfully",name)}
+async function cqExport(k){const L=cpLast;if(!L)return;let b=cqBlobs&&cqBlobs.L===L?cqBlobs:null;if(!b){toast("Preparing your scorecard…");b=await cqPrep()}if(!b)return toast("Could not make the scorecard · try again");
+ if(k==="pdf")cqSave(b.pdf,cqName(L,"pdf"),"PDF");else cqSave(b.story,cqName(L,"png"),"story picture")}
+window.__cq={card:cqCard,pad:cqPad,canvas:cqCanvas,pdf:cqPdf,make:cqMake,input:cqInput};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v92c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v92c;
- if(k==="open"){try{const dr=$("drawer");if(dr)dr.classList.remove("on");const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}try{navk("timer")}catch(x){}compUI()}else if(k==="sign")compSign();else compPen(k)},true);
-addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("v94cpon")&&!comp&&!$("sheet").classList.contains("on")){e.preventDefault();cpShow(false)}},true);
+ if(k==="open"){try{const dr=$("drawer");if(dr)dr.classList.remove("on");const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}try{navk("timer")}catch(x){}compUI()}else if(k==="sign")compSign();else if(k==="jsign")cqJudge();else if(k==="csign")cqComp();else compPen(k)},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("v94cpon")&&!comp&&!$("sheet").classList.contains("on")&&!$("cqpad")){e.preventDefault();cpShow(false)}},true);
 addEventListener("resize",()=>{try{cpFit()}catch(e){}});
 /* ===== import / export / cloud ===== */
 const rowH=(k,t,s,i)=>`<button class="cl-row" data-v4="${k}"><span>${IC(`<path d="${i}"/>`)}</span><div><b>${t}</b><small>${s}</small></div></button>`;
@@ -7435,7 +7592,7 @@ function btRender(clear){const scr=$("scr");if(!scr)return;const f0=$("v33fix");
  BT.mine=1;scr.dataset.v33="1";
  scr.innerHTML=BT.tok.map((t,i)=>`<span class="v33t ${i<BT.k?"d":i===BT.k&&BT.k<n?(BT.st==="half"?"h":"c"):""}">${t}</span>`).join(" ");
  scr.classList.toggle("v33bad",BT.st==="bad");
- const msg=BT.st==="bad"?`Wrong move. Undo it with: <b>${fix||"…"}</b>`:BT.k===n?"Scramble done. Start solving":"";
+ const msg=BT.st==="bad"?`<span class="v99i">✕</span><span>Wrong move. Do</span>${(fix||"").trim()?(fix.trim().split(/\s+/).map(m=>`<kbd>${m}</kbd>`).join("")):"<kbd>…</kbd>"}<span>to go back</span>`:BT.k===n?`<span class="v99i">✓</span><span>Scramble done. Start solving</span>`:"";
  let f=f0;if(msg){if(!f){f=document.createElement("div");f.id="v33fix";scr.insertAdjacentElement("afterend",f)}f.className=BT.st==="bad"?"v33f bad":"v33f ok";f.innerHTML=msg}else if(f)f.remove();
  setTimeout(()=>{BT.mine=0},0)}
 function btTick(){const a=btApi();if(!a||!a.SCs.on){if(BT.on){BT.on=0;btRender(true);BT.sc=""}return}
@@ -10624,7 +10781,8 @@ body.run #v92ty{display:none!important}
 #v94cp{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;box-sizing:border-box;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);color:var(--tx,#fff);font:500 14px Inter,system-ui,sans-serif;background:radial-gradient(900px 420px at 78% -8%,color-mix(in srgb,#f5b942 9%,transparent),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 90%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 #v94cp.on{display:flex}
 body.v94cpon #toast{z-index:90!important}
-body.v94cpon #v92ty,body.v94cpon #cl-comp{display:none!important}
+body.v94cpon #cl-comp{display:none!important}
+body.v94cpon:has(#v94cp:not([data-st=round])) #v92ty{display:none!important}
 #v94cp button{font-family:inherit;cursor:pointer}
 .cph{display:flex;align-items:center;gap:12px;width:100%;max-width:1220px;margin:0 auto;flex:none}
 .cpb,.cpb2{height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--bd,#ffffff17);background:#ffffff0d;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
@@ -10881,7 +11039,7 @@ const tyOn=()=>LSg("v92_typ",0)===1;
 function tySet(on){LSs("v92_typ",on?1:0);tySync();T9(on?"Typing mode on · type 1547 for 15.47, then Enter":"Typing mode off · the timer is back")}
 window.__v92tyRow=()=>`<button class="cl-row" data-v92ty="tog"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></span><div><b>Typing mode</b><small>No running time. Solve with your own timer, then type it: 1547 = 15.47</small></div><i class="v92sw${tyOn()?" on":""}"><i></i></i></button>`;
 function tyBox(){let w=$9("v92ty");if(!w){w=document.createElement("div");w.id="v92ty";w.innerHTML=`<input id="v92ti" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="0.00" aria-label="Type your time, then press Enter"><div class="v92tl"><span id="v92tv">Type 1847 for 18.47 · Enter saves</span><button type="button" data-v92ty="tog" title="Back to the normal timer">Timer</button></div>`;document.body.appendChild(w)}return w}
-function tyPlace(){const w=$9("v92ty");if(!w)return;const t=$9("tm"),r=t&&t.getBoundingClientRect();const show=tyOn()&&r&&r.width>20&&r.height>20&&!$9("sheet")?.classList.contains("on");
+function tyPlace(){const w=$9("v92ty");if(!w)return;const t=B().contains("v94cpon")?$9("v94tm"):$9("tm"),r=t&&t.getBoundingClientRect();const show=tyOn()&&r&&r.width>20&&r.height>20&&!$9("sheet")?.classList.contains("on");
  w.style.display=show?"block":"none";if(!show)return;
  /* v96: the box follows the time's size, so resizing the time box (Edit, layouts, timer size) resizes it too */
  const fs=parseFloat(getComputedStyle(t).fontSize)||96,pr=t.parentElement&&t.parentElement.getBoundingClientRect();
@@ -10930,7 +11088,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 setInterval(()=>{try{tySync()}catch(e){}},400);addEventListener("resize",()=>{try{tyPlace()}catch(e){}});
 
 /* the timer does not start in typing mode, or while the scorecard waits for your signature */
-{const ob=window.__v58block;window.__v58block=function(ev){if(!B().contains("run")){if(tyOn()&&!B().contains("v94cpon"))return true;try{if(window.__v92need&&window.__v92need())return true}catch(e){}}return ob?ob(ev):false}}
+{const ob=window.__v58block;window.__v58block=function(ev){if(!B().contains("run")){if(tyOn())return true;try{if(window.__v92need&&window.__v92need())return true}catch(e){}}return ob?ob(ev):false}}
 
 /* ---------- 2. layout editing: Undo (button + Ctrl+Z) ---------- */
 (()=>{let last=null,stack=[];const LL=()=>window.__v92L||null;const snap=()=>{try{return JSON.stringify(LL().C.map)}catch(e){return null}};
@@ -10983,8 +11141,8 @@ function stuck(t){if(!t||t===document.body||t===document.documentElement||t.id==
  const ctl=t.tagName==="SELECT"||(t.tagName==="INPUT"&&!textField(t));if(!ctl&&!(textField(t)&&!vis(t)))return false;
  const ov=t.closest&&t.closest(OV);if(ov&&ov.classList.contains("on")&&vis(t))return false;return true}
 function why(){let m="";const b=document.body.classList;
- try{const w95=window.__v95why&&window.__v95why();if(w95!=null)m=w95;else if(b.contains("v92typ")&&!b.contains("v94cpon"))m="Typing mode is on · type your time, then Enter (switch it off in Input)";
-  else if(window.__v92need&&window.__v92need())m="Sign your scorecard first, then hold Space";
+ try{const w95=window.__v95why&&window.__v95why();if(w95!=null)m=w95;else if(window.__v92need&&window.__v92need())m="Sign your scorecard first, then hold Space";
+  else if(b.contains("v92typ"))m="Typing mode is on · type your time, then Enter (change it in Input)";
   else if(b.contains("v53edit")||b.contains("c5e")||b.contains("v30e")||b.contains("v51drag"))m="Finish editing the layout first, then hold Space";
   else if(window.__v58block&&window.__v58block())m="Close the open window first (Esc), then hold Space"}catch(x){}
  return m}
@@ -11205,18 +11363,20 @@ function head(title,sub,right,back){return `<div class="cph"><button class="cpb"
 const inpBtn='<button class="cpb v95inb" data-bt="input" title="Timer input: keyboard, smart cube, Bluetooth timer, typing">Input</button>';
 function evChips(sel,attr){return `<div class="cpevs v95evs">${BEV.map(x=>`<button data-bt="${attr}" data-e="${E(x)}" class="${x===sel?"on":""}">${E(evName(x))}</button>`).join("")}</div>`}
 function homeHTML(){const sr=BT.sr,el=sr?Math.floor((Date.now()-sr.t0)/1000):0;
- return head("Battles","Race other cubers on the same scramble",inpBtn)+`<div class="cpm v95home"><div class="cpl">
-<div class="cphero v95hero"><small>Battle room</small><h2>Same scramble.<br>Everyone races.</h2><p>Make a room, send the 4-digit PIN to your friends (up to ${MAXP} players). The next scramble comes when everyone has finished. Leave whenever you like.</p>
-${evChips(BT.ev,"ev")}
-<div class="v95acts"><button class="cpgo v95go" data-bt="create"${BT.busy?" disabled":""}>Create a room</button>
-<div class="v95join"><input id="v95pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="PIN" aria-label="Room PIN"><button class="cpb2 v95jb" data-bt="join"${BT.busy?" disabled":""}>Join a room</button></div></div>
-<p class="v95err" id="v95err">${E(BT.err)}</p></div>
-<div class="cpcard v95me"><div class="cpch"><b>Your name in battles</b><small>Others see this</small></div><input id="v95nm" maxlength="18" value="${E(myName())}" aria-label="Your name"></div></div>
-<div class="cpr"><div class="cpcard v95q"><div class="cpch"><b>Quick 1 vs 1</b><small>${E(evName(BT.ev))}</small></div>
-${sr?`<div class="v95srch"><div class="v95spin"></div><div><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small id="v95srt">${el}s</small></div></div>${el>=30?`<p class="cpmu v95sug">No one found yet. Make a room and send the PIN to a friend?</p><button class="cpb2" data-bt="create">Create a room instead</button>`:""}<button class="cpb2" data-bt="cancel">Cancel</button>`
- :`<p class="cpmu">Get matched with a random cuber. Same scramble for both, the faster time wins the round. First to ${WIN} wins.</p><button class="cpgo v95go" data-bt="find">Find opponent</button>`}</div>
-<div class="cpcard"><div class="cpch"><b>How it works</b></div><ol class="cprl"><li><b>Same scramble</b> for everyone in the room.</li><li><b>Next scramble</b> only when everyone has finished.</li><li><b>See every time</b> live, round by round.</li><li><b>Use any input:</b> keyboard, touch, smart cube, Bluetooth timer or typing.</li></ol></div>
-<p class="v95st" id="v95st"></p></div></div>`}
+ /* v99: one clean list of battle options, all the same size: pick one and go */
+ const I={q:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',c:'<path d="M12 5v14M5 12h14"/>',j:'<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>'};
+ const ic=k=>`<span class="v99bi v99bi-${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg></span>`;
+ const quick=sr?`<div class="v99bo v99srch"><span class="v99bi v99bi-q"><span class="v95spin"></span></span><div class="v99bt"><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small>Waiting <span id="v95srt">${el}s</span> · keep this page open</small></div><button class="cpb2 v99bx" data-bt="cancel">Cancel</button></div>`
+  :`<button class="v99bo" data-bt="find"${BT.busy?" disabled":""}>${ic("q")}<div class="v99bt"><b>Quick 1 vs 1</b><small>A random cuber · same scramble · first to ${WIN} wins</small></div><i class="v99ch" aria-hidden="true">›</i></button>`;
+ return head("Battles","Race other cubers on the same scramble",inpBtn)+`<div class="cpm v95home v99bh">
+<div class="cpcard v99bs"><label class="v99bn"><small>Your name</small><input id="v95nm" maxlength="18" value="${E(myName())}" aria-label="Your name in battles"></label><div class="v99be"><small>Event</small>${evChips(BT.ev,"ev")}</div></div>
+<div class="v99bhd"><b>Choose a battle</b><small>${E(evName(BT.ev))}</small></div>
+<div class="v99bl">${quick}
+<button class="v99bo" data-bt="create"${BT.busy?" disabled":""}>${ic("c")}<div class="v99bt"><b>Create a room</b><small>Get a 4-digit PIN · up to ${MAXP} players</small></div><i class="v99ch" aria-hidden="true">›</i></button>
+<div class="v99bo v99jn">${ic("j")}<div class="v99bt"><b>Join a room</b><small>Type the PIN a friend sent you</small></div><div class="v95join"><input id="v95pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="PIN" aria-label="Room PIN"><button class="cpb2 v95jb" data-bt="join"${BT.busy?" disabled":""}>Join</button></div></div></div>
+${sr&&el>=30?`<p class="cpmu v95sug">No one found yet. Create a room and send the PIN to a friend.</p>`:""}<p class="v95err" id="v95err">${E(BT.err)}</p>
+<div class="cpcard v99how"><div class="cpch"><b>How it works</b></div><ol class="cprl"><li><b>Same scramble</b> for everyone in the battle.</li><li><b>Next scramble</b> only when everyone has finished.</li><li><b>See every time</b> live, round by round.</li><li><b>Use any input:</b> keyboard, touch, smart cube, Bluetooth timer or typing.</li></ol></div>
+<p class="v95st" id="v95st"></p></div>`}
 function matchHTML(){const d=BT.d,room=BT.kind==="room";
  const title=room?"Room "+E(BT.id):"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
  const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn;
@@ -11465,4 +11625,406 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
   const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v98</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<style id="v99css">
+/* v99-1: page header buttons (Algs & Trainer, Stats, WCA, Profile...) look like the timer's top bar */
+header #bt{display:none!important}
+header #v9sync,header #gear,header #v99fb{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:none;color:rgb(255,238,240);font-size:0}
+header #v9sync svg,header #gear svg,header #v99fb svg{width:18px;height:18px}
+header #v9sync:hover,header #gear:hover,header #v99fb:hover{background:rgba(255,255,255,.09)}
+body:has(#v-timer.on) #v99fb{display:none!important}
+/* v99-2: smart cube wrong move message under the scramble (timer page) */
+#v33fix{position:fixed;z-index:60;left:50%;top:0;transform:translateX(-50%);display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,720px);width:auto;margin:0;padding:9px 16px;border-radius:14px;font:700 15px/1.2 Inter,system-ui,sans-serif;visibility:visible!important;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);grid-template-columns:none}
+#v33fix.bad{background:rgba(70,12,18,.92);color:#ffd5d7;border:1px solid rgba(255,90,95,.55);animation:v99shake .32s ease}
+#v33fix.ok{background:rgba(8,48,38,.9);color:#c8ffe9;border:1px solid rgba(52,211,153,.5)}
+#v33fix kbd{font:800 17px/1 Inter,system-ui,sans-serif;padding:6px 9px;border-radius:9px;background:#ff5a5f;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#v33fix .v99i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;background:#ff5a5f;color:#fff}
+#v33fix.ok .v99i{background:#34d399;color:#06281e}
+body.run #v33fix{display:none!important}
+@keyframes v99shake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
+/* v99-3: centre pop-up for uploads and imports */
+#v99pop{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#v99pop.on{opacity:1}
+#v99pop.on .v99pc{pointer-events:auto;cursor:pointer}
+#v99pop .v99pc{min-width:260px;max-width:min(88vw,380px);padding:26px 28px 22px;border-radius:24px;background:rgba(18,16,26,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;transform:scale(.9) translateY(8px);transition:transform .28s cubic-bezier(.2,1.4,.4,1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#v99pop.on .v99pc{transform:none}
+#v99pop .v99pi{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin-bottom:6px}
+#v99pop.ok .v99pi{background:#22c37a;box-shadow:0 0 0 8px rgba(34,195,122,.18)}
+#v99pop.bad .v99pi{background:#ff5a5f;box-shadow:0 0 0 8px rgba(255,90,95,.18)}
+#v99pop .v99pi svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+#v99pop.on .v99pi svg{animation:v99draw .45s .12s ease forwards}
+#v99pop b{font:800 20px/1.2 Inter,system-ui,sans-serif;color:#fff}
+#v99pop small{font:500 14px/1.35 Inter,system-ui,sans-serif;color:rgba(255,255,255,.7)}
+@keyframes v99draw{to{stroke-dashoffset:0}}
+/* v99-6: timer sheet */
+.v99tl{display:grid;gap:8px}
+.v99tl .cl-row{width:100%}
+.v99beta{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(255,176,61,.18);color:#ffb03d;margin-left:6px;vertical-align:2px}
+.v99toff{height:42px;border-radius:12px;border:1px solid rgba(255,90,95,.4);background:rgba(255,90,95,.1);color:#ff9a9d;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.v99td{margin-top:12px;font-size:13px;color:var(--mu)}
+.v99td summary{cursor:pointer;font-weight:700}
+.v99td pre{max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-all;font:11px/1.45 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.25);padding:10px;border-radius:10px;margin:8px 0}
+.v99td button{height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer}
+/* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
+#v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
+#v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
+#v94cp .cqlogo{width:34px;height:34px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+#v94cp .cpt b{letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v94cp .cpx{display:flex;align-items:center;gap:8px;flex:none}
+.cqin{display:inline-flex!important;align-items:center;gap:8px}
+.cqin .cqini{display:grid;place-items:center;color:#f5b942}
+.cqin b{font-weight:700}
+.cqin i{font-style:normal;opacity:.55;font-size:10px}
+#v94cp .cpm{grid-template-columns:minmax(0,1fr) 440px}
+#v94cp .cpdone{grid-template-columns:minmax(0,1fr) 380px}
+/* scramble with its picture */
+#v94cp .cprnd .cpsc{display:flex;flex-direction:column;gap:6px;height:clamp(140px,28vh,270px);padding:12px 18px 14px}
+.cqsch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
+.cqsch small{font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f5b942}
+.cqsch span{font:700 11px Inter,system-ui,sans-serif;color:var(--mu);letter-spacing:.04em;white-space:nowrap}
+.cqscb{flex:1;min-height:0;display:flex;gap:18px;align-items:center}
+.cqscb #v94sc{flex:1;min-width:0;height:100%}
+#v99pic{flex:none;height:100%;max-width:40%;display:flex;gap:8px;align-items:center;justify-content:center;transition:filter .2s,opacity .2s}
+#v99pic svg{height:100%;width:auto;max-width:100%;max-height:210px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+#v99pic:has(svg+svg) svg{max-width:50%}
+.cpsc.nopic #v99pic{display:none}
+body.v92sign #v99pic{filter:blur(9px);opacity:.3}
+/* scorecard */
+.cqcard{padding:18px!important;border-color:rgba(245,185,66,.24)!important;background:linear-gradient(180deg,rgba(245,185,66,.07),transparent 130px),color-mix(in srgb,var(--s1,#1e1617) 80%,transparent)!important;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+.cqsc{min-width:0}
+.cqsh{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(245,185,66,.22)}
+.cqsh .cqlogo{width:38px!important;height:38px!important}
+.cqsh>div{flex:1;min-width:0}
+.cqsh b{display:block;font:800 14.5px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqsh small{display:block;margin-top:3px;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#f5b942}
+.cqno{flex:none;font:700 11px ui-monospace,"SF Mono",Menlo,monospace;color:var(--mu);padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.cqfl{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.cqfl.cqfl2{grid-template-columns:1.15fr 2fr}
+.cqfl>div{min-width:0;padding:7px 10px 8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.cqfl small{display:block;font:800 9px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.cqfl b{display:block;margin-top:2px;font:700 14px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqfl2>div:first-child b{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em}
+.cqtb{width:100%;border-collapse:separate;border-spacing:0 5px;margin-top:8px;table-layout:fixed}
+.cqtb th{font:800 9px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);text-align:left;padding:0 8px}
+.cqtb th:nth-child(1){width:28px}.cqtb th:nth-child(2){width:42px}.cqtb th:nth-child(4),.cqtb th:nth-child(5){width:27%}
+.cqtb td{height:44px;padding:0 8px;background:rgba(255,255,255,.035);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle;overflow:hidden;white-space:nowrap}
+.cqtb td:first-child{border-left:1px solid rgba(255,255,255,.07);border-radius:12px 0 0 12px}
+.cqtb td:last-child{border-right:1px solid rgba(255,255,255,.07);border-radius:0 12px 12px 0}
+.cqtb td+td{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+.cqtb .cqn{padding:0;text-align:center;font:800 13px Inter,system-ui,sans-serif;color:#f5b942}
+.cqtb .cqscr{font:700 11.5px Inter,system-ui,sans-serif;color:var(--mu);letter-spacing:.06em}
+.cqtb .cqr{font:700 17px ui-monospace,"SF Mono",Menlo,monospace;text-overflow:ellipsis}
+.cqtb .cqr u{text-decoration:none;font:800 10px Inter,system-ui,sans-serif;color:#f5b942;margin-left:3px;vertical-align:4px}
+.cqnx{font:700 12px Inter,system-ui,sans-serif;color:var(--mu);letter-spacing:.04em}
+.cqtb .cqj,.cqtb .cqc{padding:2px 6px}
+.cqjs{display:block;height:34px;width:auto;max-width:100%;color:var(--ac,#8b9cff);overflow:visible}
+.cqjt{font:italic 600 24px "Segoe Script","Snell Roundhand","Brush Script MT","Apple Chancery","Dancing Script","URW Chancery L",cursive;fill:currentColor}
+.cqjf{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.cqcs{display:block;height:34px;width:auto;max-width:100%;object-fit:contain;object-position:left center}
+.cqjs.new,.cqcs.new{animation:cqrev .9s cubic-bezier(.3,.7,.3,1) both}
+@keyframes cqrev{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+.cqsb{height:28px;padding:0 12px;border-radius:9px;border:1px dashed rgba(245,185,66,.7);background:rgba(245,185,66,.08);color:#f5b942;font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
+.cqsb:hover{background:rgba(245,185,66,.18)}
+.cqtb tr.pend td{background:rgba(245,185,66,.07);border-color:rgba(245,185,66,.45)}
+.cqtb tr.nx td{border-color:color-mix(in srgb,var(--ac,#8b9cff) 45%,transparent)}
+.cqtb tr.ok .cqn{color:#4ade80}
+.cqtb tr.cqexh td{height:auto;padding:8px 8px 0;background:none;border:0;box-shadow:none;font:800 9px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.cqtb tr.cqex td{height:34px;background:transparent;border-top-style:dashed;border-bottom-style:dashed;border-color:rgba(255,255,255,.12);box-shadow:none}
+.cqtb tr.cqex td:first-child{border-left-style:dashed}.cqtb tr.cqex td:last-child{border-right-style:dashed}
+.cqtb tr.cqex .cqn{color:var(--mu)}
+.cqlim{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font:600 12px Inter,system-ui,sans-serif;color:var(--mu)}
+.cqlim b{color:var(--tx);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* sign the attempt */
+.cqact{margin-top:14px!important;padding-top:14px;border-top:1px solid rgba(245,185,66,.22)}
+.cqstep{margin:0;font-size:12.5px;line-height:1.4;color:var(--mu)}.cqstep b{color:#f5b942}
+.cqsg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cqbtn{height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--tx);font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
+.cqbtn:hover{background:rgba(255,255,255,.12)}
+.cqbtn.cqpri{background:#f5b942!important;border-color:#f5b942;color:#1a1300!important;animation:v94pl 1.6s infinite}
+.cqbtn.done{background:rgba(74,222,128,.12)!important;border-color:rgba(74,222,128,.45)!important;color:#4ade80!important;animation:none;pointer-events:none;box-shadow:none!important}
+/* the finished, stamped scorecard */
+.cqfin{position:relative;border-radius:22px;border:1px solid rgba(245,185,66,.26);background:linear-gradient(180deg,rgba(245,185,66,.07),transparent 140px),color-mix(in srgb,var(--s1,#1e1617) 80%,transparent);padding:20px;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+.cqstamp{position:absolute;right:24%;bottom:10px;width:128px;height:128px;color:#f5b942;pointer-events:none;transform:rotate(-14deg);opacity:.9;animation:cqstp .55s .25s cubic-bezier(.2,1.4,.4,1) both;mix-blend-mode:screen}
+@keyframes cqstp{from{transform:rotate(-14deg) scale(1.9);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.9}}
+.cqstamp svg{width:100%;height:100%;overflow:visible}
+.cqstamp .o{fill:none;stroke:currentColor;stroke-width:4}
+.cqstamp .i{fill:none;stroke:currentColor;stroke-width:1.5}
+.cqstamp .t{font:800 14.2px Inter,system-ui,sans-serif;letter-spacing:.05em;fill:currentColor}
+.cqstamp .d{font:800 12.5px Inter,system-ui,sans-serif;letter-spacing:.06em;fill:currentColor}
+.cqres{flex:none!important;padding:24px 18px!important;min-height:0!important}
+@media (min-width:861px){#v94cp .cpdone{margin-top:16px;padding-bottom:2vh}}
+.cqres .cpbig{font-size:clamp(54px,6vw,84px)}
+.cqres .cptimes{gap:12px;font-size:16px}
+.cqexb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cqexb button{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:66px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--tx);text-align:left;cursor:pointer}
+.cqexb button:hover{background:rgba(255,255,255,.1)}
+.cqexb svg{color:#f5b942;flex:none}
+.cqexb span{min-width:0}
+.cqexb b{display:block;font:800 14px Inter,system-ui,sans-serif}.cqexb small{display:block;font:600 11.5px Inter,system-ui,sans-serif;color:var(--mu)}
+.cqprev{display:grid;place-items:center;width:30px;height:48px;flex:none;border-radius:6px;overflow:hidden;font-style:normal}
+.cqprev.on{border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.cqprev img{width:100%;height:100%;object-fit:cover}
+.cqlink{border:0;background:none;color:#f5b942;font:700 12.5px Inter,system-ui,sans-serif;padding:0;cursor:pointer}
+/* signature pad */
+#cqpad{position:fixed;inset:0;z-index:97;display:grid;place-items:center;padding:16px;background:rgba(5,6,12,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .18s}
+#cqpad.on{opacity:1}
+.cqpc{width:min(640px,100%);box-sizing:border-box;border-radius:22px;border:1px solid rgba(245,185,66,.3);background:var(--s1,#151826);color:var(--tx,#fff);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:18px;transform:translateY(10px) scale(.98);transition:transform .2s;font:500 14px Inter,system-ui,sans-serif}
+#cqpad.on .cqpc{transform:none}
+.cqph b{display:block;font:800 16px Inter,system-ui,sans-serif}.cqph small{display:block;margin-top:2px;color:var(--mu);font-size:13px}
+.cqpw{position:relative;margin:14px 0;height:clamp(170px,32vh,260px);border-radius:16px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04);touch-action:none;overflow:hidden}
+.cqpw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.cqpw em{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:italic 600 18px Inter,system-ui,sans-serif;color:rgba(255,255,255,.22);pointer-events:none}
+.cqpw.ink em{display:none}
+.cqpw .cqpx{position:absolute;left:22px;right:22px;bottom:26%;border-bottom:1.5px solid rgba(255,255,255,.2);font:700 14px Inter,system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.3);pointer-events:none;padding-bottom:2px}
+.cqpb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cqpb span{flex:1}
+.cqpb button{height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--tx,#fff);font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.cqpb .cqpri{background:#f5b942!important;border-color:#f5b942;color:#1a1300!important;min-width:110px;box-shadow:none!important}
+.cqpb .cqpri:disabled{opacity:.4;cursor:default}
+html[data-theme=light] .cqpw{background:#1b1f2e}
+html[data-theme=light] .cqcs{filter:invert(1)}
+html[data-theme=light] .cqstamp{mix-blend-mode:multiply;color:#c8891a}
+/* typing works in the competition too */
+body.v94cpon #v92ty{z-index:65!important}
+body.v94cpon.v92typ #v94tm,body.v94cpon.v92typ #v94h{visibility:hidden}
+body.v92sign #v92ty{opacity:.35;pointer-events:none}
+body:has(#cqpad) #v92ty{display:none!important}
+/* phones */
+@media (max-width:860px){
+ #v94cp .cpm{display:flex;flex:none;min-height:auto}
+ #v94cp .cpm>.cpl,#v94cp .cpm>.cpr{flex:none;min-height:auto}
+ #v94cp .cprnd>.cpl{min-height:calc(100svh - 170px)}
+ #v94cp .cprnd #v94z{flex:1}
+ #v94cp .cprnd .cpsc{height:clamp(124px,29vh,240px);min-height:0;max-height:none}
+ .cqscb{min-height:92px;gap:10px}
+ #v99pic{height:100px;max-width:36%}
+ .cqcard{padding:14px!important}
+ .cqtb td{height:40px}
+ .cqtb .cqr{font-size:15px}
+ .cqjs,.cqcs{height:28px}
+ .cqfl b{font-size:13px}
+ .cqstamp{width:104px;height:104px;right:22%;bottom:12px}
+ .cqfin{padding:14px}
+}
+@media (max-width:520px){
+ .cqtl{display:none}
+ .cqin b,.cqin i{display:none}
+ .cqin{padding:0 11px!important}
+ .cqsh small{letter-spacing:.12em}
+ .cqno{display:none}
+ .cqtb th:nth-child(2){width:34px}
+ .cqtb td{padding:0 6px}
+}
+/* v99 battles home: one list of equal options */
+#v95bp .v99bh{display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin:18px auto 0;flex:none}
+@media (min-width:861px){#v95bp .v99bh{margin-top:auto;margin-bottom:auto;padding-bottom:4vh}}
+.v99bs{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.v99bs small{display:block;margin:0 0 6px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.v99bn{display:block}
+.v99bn #v95nm{width:100%;box-sizing:border-box}
+.v99be .v95evs{margin:0}
+.v99bhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 4px -2px}
+.v99bhd b{font:800 13px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd}
+.v99bhd small{color:var(--mu);font-size:12.5px}
+.v99bl{display:grid;gap:10px}
+.v99bo{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:84px;padding:14px 16px;border-radius:18px;border:1px solid var(--bd,#ffffff17);background:color-mix(in srgb,var(--s1,#1e1617) 72%,transparent);color:var(--tx);text-align:left;font:inherit;transition:background .15s,border-color .15s,transform .15s}
+button.v99bo{cursor:pointer}
+button.v99bo:hover{border-color:#a78bfa88;background:color-mix(in srgb,#8b5cf6 10%,var(--s1,#1e1617))}
+button.v99bo:active{transform:scale(.99)}
+button.v99bo:disabled{opacity:.55;cursor:default}
+.v99bi{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:#8b5cf61f;color:#c4b5fd;border:1px solid #8b5cf640}
+.v99bi-q{background:#f5b9421c;color:#f5b942;border-color:#f5b94240}
+.v99bi-j{background:#22d3ee17;color:#67e8f9;border-color:#22d3ee38}
+.v99bi .v95spin{width:24px;height:24px}
+.v99bt{flex:1;min-width:0}
+.v99bt b{display:block;font:800 16px Inter,system-ui,sans-serif}
+.v99bt small{display:block;margin-top:3px;color:var(--mu);font-size:13px;line-height:1.35}
+.v99ch{font-style:normal;font-size:26px;line-height:1;color:var(--mu);flex:none}
+.v99jn .v95join{flex:none;max-width:none;display:flex;gap:8px}
+.v99jn #v95pin{width:96px;height:46px;font-size:20px}
+.v99jn .v95jb{height:46px;min-width:76px}
+.v99srch{border-color:#f5b94266}
+.v99bx{height:42px;flex:none;padding:0 16px}
+.v99how{padding:14px 16px}
+.v99how .cprl{font-size:13px}
+@media (max-width:860px){
+ #v95bp .v99bh{margin-top:12px}
+ .v99bs{grid-template-columns:1fr;gap:12px}
+}
+@media (max-width:520px){
+ .v99bo{gap:12px;padding:12px;min-height:78px}
+ .v99bi{width:42px;height:42px;border-radius:12px}
+ .v99bt b{font-size:15px}.v99bt small{font-size:12px}
+ .v99be .v95evs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px 2px}
+ .v99be .v95evs::-webkit-scrollbar{display:none}
+ .v99be .v95evs button{flex:none}
+ .v99jn .v95join{gap:6px}
+ .v99jn #v95pin{width:70px;height:42px;font-size:18px}
+ .v99jn .v95jb{height:42px;min-width:0;padding:0 12px}
+}
+</style>
+<script id="v99js">
+/* ===== v99 ===== */
+(()=>{const $=i=>document.getElementById(i);
+/* v99-1: header buttons on the other pages use the same icons as the timer's top bar */
+function v99hdr(){const g=$("gear"),tg=$("v9gear"),fb=$("v55fbb");if(!g)return;
+ if(tg&&!g.dataset.v99){g.innerHTML=tg.innerHTML;g.dataset.v99=1;g.title="Settings"}
+ if(fb&&!$("v99fb")){const b=document.createElement("button");b.className="ib";b.id="v99fb";b.title="Send feedback";b.innerHTML=fb.innerHTML;b.onclick=e=>{e.preventDefault();fb.click()};g.parentNode.insertBefore(b,g)}}
+setInterval(()=>{try{v99hdr()}catch(e){}},1000);try{v99hdr()}catch(e){}
+
+/* v99-2: keep the wrong-move message right under the scramble, wherever the scramble box is */
+function v99fixPos(){const f=$("v33fix"),s=$("scr");if(!f||!s)return;const r=s.getBoundingClientRect();if(!r.width){f.style.display="none";return}f.style.removeProperty("display");
+ const vis=[...s.querySelectorAll(".v33t")].map(e=>e.getBoundingClientRect()).filter(q=>q.width);const bot=vis.length?Math.max(...vis.map(q=>q.bottom)):r.bottom;
+ f.style.top=Math.round(Math.min(innerHeight-60,Math.max(r.top,bot)+10))+"px";f.style.left=Math.round(r.left+r.width/2)+"px"}
+new MutationObserver(()=>{try{v99fixPos()}catch(e){}}).observe(document.body,{childList:true,subtree:false});
+setInterval(()=>{try{v99fixPos()}catch(e){}},150);
+
+/* v99-3: a clear pop-up in the middle when an upload, backup or import you started finishes */
+let v99intent=0;const v99mark=()=>{v99intent=Date.now()};
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest("#sheet,#v9ov,#v9sync,#v9sx2,[data-v9],[data-v4],[data-v16x],.v9dd,#drawer"))v99mark()},true);
+document.addEventListener("change",e=>{if(e.target&&e.target.type==="file")v99mark()},true);
+const V99OK=[[/^(Imported|Added|Replaced with|Restored|Recovered)\b|were restored/i,"Imported successfully"],[/Saved to Google Drive|^Synced\b|Synced with|everything is saved to your Google Drive/i,"Uploaded successfully"],[/^(Backup saved|Backup downloaded|Records file saved|File saved)/i,"Saved successfully"],[/^Linked WCA ID/i,"WCA account linked"]];
+const V99BAD=/^(Drive|WCA|Sync|Claude sync): |failed|^Could not read|^That is not a csTimer|not a Cyrubix backup|^No backup found|^No export found|^No times found|^Could not make a backup|^Couldn't save that file/i;
+function v99pop(ok,title,detail){let o=$("v99pop");if(!o){o=document.createElement("div");o.id="v99pop";o.addEventListener("click",e=>{if(e.target.closest(".v99pc"))o.classList.remove("on")});document.body.appendChild(o)}
+ o.className=ok?"ok":"bad";o.innerHTML=`<div class="v99pc" role="status" aria-live="polite"><div class="v99pi">${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>'}</div><b>${title}</b>${detail?`<small>${String(detail).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}</small>`:""}</div>`;
+ void o.offsetWidth;o.classList.add("on");clearTimeout(o.__t);o.__t=setTimeout(()=>o.classList.remove("on"),ok?2600:4200)}
+const v99toast0=window.toast;
+if(typeof v99toast0==="function"){window.toast=function(m){const s=String(m==null?"":m);
+ if(Date.now()-v99intent<120000){const hit=V99OK.find(([r])=>r.test(s));
+  if(hit){v99intent=0;v99pop(true,hit[1],s);return}
+  if(V99BAD.test(s)){v99intent=0;v99pop(false,/import|read|not a|No times|No backup|No export|WCA/i.test(s)?"Import failed":/Drive|Sync|upload/i.test(s)?"Upload failed":"That didn't work",s);return}}
+ return v99toast0.apply(this,arguments)}}
+window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
+})();
+/* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
+const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
+ let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=(q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4))^0x63)&255;S[p]=x;SI[x]=p}while(p!==1);S[0]=0x63;SI[0x63]=0;
+ const xt=a=>((a<<1)^(a&0x80?0x1b:0))&255,mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;a=xt(a);b>>=1}return r};
+ const expand=k=>{const w=new Uint8Array(176);w.set(k);let rc=1;for(let i=16;i<176;i+=4){let t=[w[i-4],w[i-3],w[i-2],w[i-1]];if(i%16===0){t=[S[t[1]]^rc,S[t[2]],S[t[3]],S[t[0]]];rc=xt(rc)}for(let j=0;j<4;j++)w[i+j]=w[i-16+j]^t[j]}return w};
+ const add=(s,w,r)=>{for(let i=0;i<16;i++)s[i]^=w[r*16+i]};
+ const enc=(w,b)=>{const s=Uint8Array.from(b);add(s,w,0);for(let r=1;r<=10;r++){for(let i=0;i<16;i++)s[i]=S[s[i]];
+   let t=s[1];s[1]=s[5];s[5]=s[9];s[9]=s[13];s[13]=t;t=s[2];s[2]=s[10];s[10]=t;t=s[6];s[6]=s[14];s[14]=t;t=s[15];s[15]=s[11];s[11]=s[7];s[7]=s[3];s[3]=t;
+   if(r<10)for(let c=0;c<16;c+=4){const a0=s[c],a1=s[c+1],a2=s[c+2],a3=s[c+3];s[c]=xt(a0)^xt(a1)^a1^a2^a3;s[c+1]=a0^xt(a1)^xt(a2)^a2^a3;s[c+2]=a0^a1^xt(a2)^xt(a3)^a3;s[c+3]=xt(a0)^a0^a1^a2^xt(a3)}
+   add(s,w,r)}return s};
+ const dec=(w,b)=>{const s=Uint8Array.from(b);add(s,w,10);for(let r=9;r>=0;r--){
+   let t=s[13];s[13]=s[9];s[9]=s[5];s[5]=s[1];s[1]=t;t=s[2];s[2]=s[10];s[10]=t;t=s[6];s[6]=s[14];s[14]=t;t=s[3];s[3]=s[7];s[7]=s[11];s[11]=s[15];s[15]=t;
+   for(let i=0;i<16;i++)s[i]=SI[s[i]];add(s,w,r);
+   if(r>0)for(let c=0;c<16;c+=4){const a0=s[c],a1=s[c+1],a2=s[c+2],a3=s[c+3];s[c]=mul(a0,14)^mul(a1,11)^mul(a2,13)^mul(a3,9);s[c+1]=mul(a0,9)^mul(a1,14)^mul(a2,11)^mul(a3,13);s[c+2]=mul(a0,13)^mul(a1,9)^mul(a2,14)^mul(a3,11);s[c+3]=mul(a0,11)^mul(a1,13)^mul(a2,9)^mul(a3,14)}}return s};
+ return {key:k=>expand(Uint8Array.from(k)),enc,dec}})();
+if(typeof module!=="undefined")module.exports=V99AES;
+/* ===== v99-6: Bluetooth timers (GAN Smart Timer / Halo, QiYi Smart Timer, MoYu beta) ===== */
+(()=>{const $=i=>document.getElementById(i);
+const TM={log:[],stopAt:0,stopMs:-1,name:""};
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,"0")).join(" ");
+function tlog(s){TM.log.push(new Date().toTimeString().slice(0,8)+" "+s);if(TM.log.length>80)TM.log.shift();try{dbg=s.slice(0,80)}catch(e){}const p=$("v99tlog");if(p)p.textContent=TM.log.slice(-25).join("\n")}
+const blocked=()=>{try{return !!(window.__v58block&&window.__v58block())}catch(e){return false}};
+/* what the timer events do: the competition page can take them over with window.__v99sink */
+const MAIN={
+ hands(){if(st!=="run"&&!inspT){const t=$("tm");if(t)t.className="hd"}},
+ ready(){if(st!=="run"){const t=$("tm");if(t)t.className="rd"}},
+ idle(){if(st!=="run"&&!inspT){const t=$("tm");if(t)t.className=""}},
+ early(){if(st==="run")return;const t=$("tm");if(t)t.className="";if(cfg.ins&&!inspT&&view==="timer"&&!blocked())inspGo()},
+ tap(){if(st!=="run"&&!inspT&&cfg.ins&&view==="timer"&&!blocked())inspGo()},
+ start(el){if(st!=="run")startRun(performance.now()-(el||0))},
+ running(){return st==="run"},
+ stop(ms){if(st!=="run")startRun(performance.now()-ms);finishRun(Math.round(ms))}};
+const sink=()=>window.__v99sink||MAIN;
+function stopOnce(ms,why){ms=Math.round(+ms||0);if(!(ms>0))return;const now=Date.now();if(now-TM.stopAt<4000&&Math.abs(ms-TM.stopMs)<15){tlog("same stop again ("+why+"), ignored");return}
+ TM.stopAt=now;TM.stopMs=ms;tlog("stop "+(ms/1000).toFixed(3)+" s ("+why+")");sink().stop(ms)}
+function connected(name,stopFn){TM.name=name;setExt({name,stop:stopFn});try{closeSheet()}catch(e){}window.__v99pop?window.__v99pop(true,name+" connected",cfg.ins?"Tap the timer pads quickly to start inspection, then hands on until green and let go.":"Hands on until green, then let go to start."):toast(name+" connected")}
+function lost(name){if(ext&&ext.name===name){setExt(null);toast(name+" disconnected")}}
+const needBT=()=>{if(!navigator.bluetooth){toast("This browser cannot use Bluetooth. Use Chrome or Edge on a computer or an Android phone.");return true}return false};
+const writeTo=(c,u)=>c.properties&&c.properties.writeWithoutResponse&&!c.properties.write?c.writeValueWithoutResponse(u):c.writeValue(u);
+
+/* ---- GAN Smart Timer / GAN Halo: service fff0, state on fff5, last time on fff2 ---- */
+const crcCCITT=(u,a,b)=>{let c=0xFFFF;for(let i=a;i<b;i++){c^=u[i]<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c};
+function ganPacket(u,readTime,tag){if(u.length<4||u[0]!==0xFE)return false;
+ const crcOk=u.length>=6&&(u[u.length-2]|u[u.length-1]<<8)===crcCCITT(u,2,u.length-2);if(!crcOk)tlog(tag+" checksum differs, used anyway");
+ const s=u[3],K=sink();
+ if(s===6){TM.hon=performance.now();TM.gs=0;K.hands()}
+ else if(s===1){TM.gs=1;K.ready()}
+ else if(s===2){K.early()}
+ else if(s===3){K.start(0)}
+ else if(s===4){const ms=u.length>=8?u[4]*60000+u[5]*1000+(u[6]|u[7]<<8):0;if(ms>0)stopOnce(ms,tag+" stopped");else if(readTime)readTime().then(m=>stopOnce(m,tag+" read time"))}
+ else if(s===7||s===5){if(K.running()&&readTime){readTime().then(m=>stopOnce(m,tag+" read time after "+(s===7?"finish":"idle")))}
+  else if(s===5){const tap=TM.hon&&!TM.gs&&performance.now()-TM.hon<2500;TM.hon=0;K.idle();if(tap)K.tap()}}
+ return true}
+async function connectGan2(){if(needBT())return;try{
+ const SV="0000fff0-0000-1000-8000-00805f9b34fb",dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GAN"},{namePrefix:"Gan"},{namePrefix:"gan"}],optionalServices:[SV]});
+ toast("Connecting to "+(dev.name||"the GAN timer")+"…");const sv=await(await dev.gatt.connect()).getPrimaryService(SV);
+ const ch=await sv.getCharacteristic("0000fff5-0000-1000-8000-00805f9b34fb");let tc=null;try{tc=await sv.getCharacteristic("0000fff2-0000-1000-8000-00805f9b34fb")}catch(e){}
+ const readTime=tc?async()=>{try{const v=await tc.readValue();return v.getUint8(0)*60000+v.getUint8(1)*1000+v.getUint16(2,true)}catch(e){tlog("GAN read time failed");return 0}}:null;
+ ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("GAN "+hex(u));ganPacket(u,readTime,"GAN")});
+ await ch.startNotifications();const nm=dev.name||"GAN timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+ catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("GAN error "+m);toast("GAN timer: "+m)}}
+
+/* ---- QiYi Smart Timer (and the QiYi timer adapter): service fd50, AES-128 frames ---- */
+const QY={SV:"0000fd50-0000-1000-8000-00805f9b34fb",W:"00000001-0000-1001-8001-00805f9b07d0",R:"00000002-0000-1001-8001-00805f9b07d0",CID:0x0504};
+const crcModbus=(u,a,b)=>{let c=0xFFFF;for(let i=a;i<b;i++){c^=u[i];for(let j=0;j<8;j++)c=c&1?(c>>>1)^0xA001:c>>>1}return c};
+const u32=(u,i)=>((u[i]<<24)>>>0)+(u[i+1]<<16)+(u[i+2]<<8)+u[i+3];
+function qyFrame(sn,ack,cmd,pl){const n=12+pl.length,b=new Uint8Array(n+2),d=new DataView(b.buffer);d.setUint32(0,sn);d.setUint32(4,ack);d.setUint16(8,cmd);d.setUint16(10,pl.length);b.set(pl,12);const c=crcModbus(b,0,n);b[n]=c>>8;b[n+1]=c&255;return b}
+async function qyMac(dev){
+ const fromMfr=dv=>{if(!dv)return null;let o=dv.byteLength>=8?2:0;if(dv.byteLength-o<6)return null;const a=[];for(let i=0;i<6;i++)a.push(dv.getUint8(o+i));return a};/* bytes in advert order 0..5 */
+ if(dev.watchAdvertisements){try{const ac=new AbortController();const got=await new Promise(res=>{const tmo=setTimeout(()=>res(null),3500);dev.addEventListener("advertisementreceived",e=>{const d=e.manufacturerData&&e.manufacturerData.get(QY.CID);const a=fromMfr(d);if(a){clearTimeout(tmo);res(a)}},{once:false});dev.watchAdvertisements({signal:ac.signal}).catch(()=>{clearTimeout(tmo);res(null)})});ac.abort();if(got){tlog("QiYi address from advert");return got}}catch(e){}}
+ const m=/^QY-(Timer|Adapter).*-([0-9A-F]{4})$/i.exec(dev.name||"");if(m){const x=parseInt(m[2].slice(0,2),16),y=parseInt(m[2].slice(2),16);tlog("QiYi address from name");return [y,x,0,0,m[1].toLowerCase()==="timer"?0xA1:0xA8,0xCC]}
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem("v99_qymac")||"{}")[dev.name||""]}catch(e){return null}})();let s=saved||prompt("Type the QiYi timer's Bluetooth address (like CC:A1:00:00:12:34). You can find it in the QiYi app or your Bluetooth settings.","");
+ if(!s||!/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(s.trim()))return null;try{const o=JSON.parse(localStorage.getItem("v99_qymac")||"{}");o[dev.name||""]=s.trim();localStorage.setItem("v99_qymac",JSON.stringify(o))}catch(e){}
+ return s.trim().split(/[:-]/).map(h=>parseInt(h,16)).reverse()}
+async function connectQiyi(){if(needBT())return;try{
+ const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"QY-Timer"},{namePrefix:"QY-Adapter"}],optionalServices:[QY.SV],optionalManufacturerData:[QY.CID]});
+ toast("Connecting to "+(dev.name||"the QiYi timer")+"…");const mac=await qyMac(dev);if(!mac){toast("QiYi timer: the Bluetooth address is needed to connect");return}
+ const sv=await(await dev.gatt.connect()).getPrimaryService(QY.SV),wc=await sv.getCharacteristic(QY.W),rc=await sv.getCharacteristic(QY.R);
+ const K=V99AES.key(new Array(16).fill(0x77));let rx=null,q=Promise.resolve();
+ const send=(sn,ack,cmd,pl)=>{q=q.then(async()=>{const pt=qyFrame(sn,ack,cmd,pl),L=pt.length,pad=new Uint8Array(Math.ceil(L/16)*16).fill(1);pad.set(pt);
+  const ct=new Uint8Array(pad.length);for(let i=0;i<pad.length;i+=16)ct.set(V99AES.enc(K,pad.subarray(i,i+16)),i);
+  await writeTo(wc,Uint8Array.from([0,L+2,0x40,0,...ct.subarray(0,16)]));for(let k=1;k*16<ct.length;k++)await writeTo(wc,Uint8Array.from([k,...ct.subarray(k*16,k*16+16)]))}).catch(e=>tlog("QiYi write failed "+(e.message||e)));return q};
+ const onMsg=m=>{const sn=u32(m,0),ack=u32(m,4),cmd=(m[8]<<8)|m[9],len=(m[10]<<8)|m[11],p=m.subarray(12,12+len);tlog("QiYi cmd "+cmd.toString(16)+" "+hex(p));
+  if(cmd!==0x1003||p.length<4)return;const id=p[0],K2=sink();
+  if(id===1&&p.length>=12){send(ack+1,sn,0x1003,[0]);const ms=u32(p,8);stopOnce(ms,"QiYi solve")}
+  else if(id===4&&p.length>=9){const s=p[4],t=u32(p,5);
+   if(s===0)K2.idle();else if(s===2)K2.ready();else if(s===3)K2.start(t);else if((s===4||s===5)&&t>0)stopOnce(t,"QiYi "+(s===4?"finished":"stopped"))}};
+ rc.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+  if(u[0]===0&&u.length>4){rx={total:u[1]-2,idx:1,buf:[...u.subarray(4)]}}else if(rx&&u[0]===rx.idx){rx.idx++;rx.buf.push(...u.subarray(1))}else{tlog("QiYi stray "+hex(u));rx=null;return}
+  const need=Math.ceil(rx.total/16)*16;if(rx.total<14||rx.buf.length<need)return;const ct=Uint8Array.from(rx.buf.slice(0,need)),pt=new Uint8Array(need);
+  for(let i=0;i<need;i+=16)pt.set(V99AES.dec(K,ct.subarray(i,i+16)),i);const m=pt.subarray(0,rx.total);rx=null;
+  if(crcModbus(m,0,m.length-2)!==((m[m.length-2]<<8)|m[m.length-1])){tlog("QiYi checksum failed "+hex(m));return}onMsg(m)});
+ await rc.startNotifications();
+ const v2=/^QY-Timer-V2-/i.test(dev.name||"");await send(1,0,0x0001,[...(v2?[0,0,0,0,0,0x24,0x05,0,0x04,0x4D,0x14]:[0,0,0,0,0,0x21,0x08,0,0x01,0x05,0x5A]),...mac]);
+ const nm=dev.name||"QiYi timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+ catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("QiYi error "+m);toast("QiYi timer: "+m)}}
+
+/* ---- MoYu timers (beta): MoYu has not published how its timers talk, so this listens on the usual
+   timer services, understands GAN-style and QiYi-style packets if it sees them, and keeps a log you can send us ---- */
+async function connectMoyu(){if(needBT())return;try{
+ const S16=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0],SV=[...S16,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7"];
+ const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SV});
+ toast("Connecting to "+(dev.name||"the MoYu timer")+"…");const gatt=await dev.gatt.connect();let subs=0;
+ for(const s of await gatt.getPrimaryServices()){let cs=[];try{cs=await s.getCharacteristics()}catch(e){}tlog("MoYu service "+s.uuid);
+  for(const c of cs){tlog(" char "+c.uuid+" "+Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(","));
+   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("MoYu "+c.uuid.slice(4,8)+" "+hex(u));if(u[0]===0xFE)ganPacket(u,null,"MoYu")});try{await c.startNotifications();subs++}catch(e){}}}}
+ const nm=dev.name||"MoYu timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));
+ if(!subs){toast("MoYu timer: connected, but it did not share any timer data. Open Timer data in this sheet and send it to us.");}
+ connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+ catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("MoYu error "+m);toast("MoYu timer: "+m)}}
+
+/* ---- the sheet ---- */
+const IC={bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
+const sv=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+function timerSheet(){const row=(k,ic,b,s)=>`<button class="cl-row v99tr" data-v99t="${k}"><span>${sv(ic)}</span><div><b>${b}</b><small>${s}</small></div></button>`;
+ openSheet(`<h3>Connect a timer</h3><p class="mu" style="margin:0 0 10px">${ext?"Connected: <b>"+ext.name+"</b>. ":""}Turn the timer on first. Bluetooth needs Chrome or Edge on a computer or an Android phone.</p>
+ <div class="v99tl">${row("gan",IC.bt,"GAN Smart Timer / GAN Halo","Starts and stops on the timer. The time comes from the timer.")}
+ ${row("qiyi",IC.bt,"QiYi Smart Timer","Also the QiYi timer Bluetooth adapter")}
+ ${row("moyu",IC.bt,"MoYu timer <i class=\"v99beta\">beta</i>","MoYu has not shared how its timers talk. If yours does not start or stop, send us the timer data below.")}
+ ${row("sm",IC.mic,"Stackmat","Through the microphone or a line-in cable")}
+ ${ext?`<button class="v99toff" data-v99t="off">Disconnect ${String(ext.name).replace(/</g,"&lt;")}</button>`:""}</div>
+ <details class="v99td"><summary>Timer data</summary><pre id="v99tlog">${(TM.log.slice(-25).join("\n")||"Nothing yet").replace(/</g,"&lt;")}</pre><button data-v99t="copy">Copy timer data</button></details>`)}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-v99t],[data-v3='in-bt']");if(!t)return;
+ if(t.dataset.v3==="in-bt"){e.preventDefault();e.stopImmediatePropagation();timerSheet();return}
+ e.preventDefault();e.stopImmediatePropagation();const k=t.dataset.v99t;
+ if(k==="gan")connectGan2();else if(k==="qiyi")connectQiyi();else if(k==="moyu")connectMoyu();else if(k==="sm")connectStackmat();else if(k==="off")disconnectExt();
+ else if(k==="copy"){const s=TM.log.join("\n")||"(empty)";try{navigator.clipboard.writeText(s).then(()=>toast("Timer data copied"))}catch(x){}}},true);
+try{$("bt").onclick=timerSheet}catch(e){}
+try{window.connectGan=connectGan2}catch(e){}
+window.__v99t={sheet:timerSheet,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
+})();
+</script>
+<div id="v58test" aria-hidden="true">TEST PAGE · v99</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
