@@ -3455,9 +3455,9 @@ body.run #v9d{opacity:0}
 .v9fl{display:flex;gap:8px;margin-bottom:8px}.v9fl input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;color:inherit}
 .v9fl select{padding:10px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;color:inherit}
 .v9fl.s{font-size:12px;color:var(--mu);gap:16px;flex-wrap:wrap}.v9fl.s label{display:flex;gap:6px;align-items:center}
-.v9oh,.v9of{display:grid;grid-template-columns:42px 1.2fr 1fr 1fr 64px;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
-.v9oh{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);padding:6px 8px}
-.v9of{padding:9px 8px;cursor:pointer;border-radius:10px}
+.v9oh,.v9of{display:grid;grid-template-columns:calc(var(--v9d,3)*1ch + 12px) 1.2fr 1fr 1fr 64px;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.v9oh>span{font-size:10px}.v9oh{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);padding:6px 8px}
+.v9of{padding:9px 8px;cursor:pointer;border-radius:10px;font-size:13px}.v9of>span{white-space:nowrap}
 .v9of:hover{background:#ffffff08}
 .v9of span{color:var(--mu)}.v9of em{font-style:normal;color:var(--mu);font-size:13px}.v9of small{color:var(--mu);font-size:11px;text-align:right}
 .v9of b{font-size:15px}.v9of b.dn{color:var(--bad)}
@@ -3496,7 +3496,7 @@ body.run #v9d{opacity:0}
 .v9th{display:flex;gap:3px;flex:none}.v9th i{width:22px;height:34px;border-radius:7px;background:#ffffff12;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--ac2)}
 .v9tl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v9tl button{text-align:left;padding:11px 12px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14}.v9tl button.on{border-color:var(--ac2)}.v9tl b{display:block;font-size:13px}.v9tl small{display:block;color:var(--mu);font-size:11px;margin-top:2px;line-height:1.3}
 .v9gf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-size:14px}.v9gf input{width:90px;padding:9px;border-radius:11px;background:#ffffff0a;border:1px solid #ffffff14;color:inherit;text-align:right}
-@media(max-width:560px),(max-device-width:560px){.v9oh,.v9of{grid-template-columns:34px 1.1fr 1fr 1fr 0}.v9oh span:last-child,.v9of small:last-child{display:none}.v9of small.why{grid-column:2/-1}.v9tl{grid-template-columns:1fr}.v9mp{max-height:calc(92*var(--vh));border-radius:22px}}
+@media(max-width:560px),(max-device-width:560px){.v9oh,.v9of{grid-template-columns:calc(var(--v9d,3)*1ch + 12px) 1.1fr 1fr 1fr 0}.v9oh span:last-child,.v9of small:last-child{display:none}.v9of small.why{grid-column:2/-1}.v9tl{grid-template-columns:1fr}.v9mp{max-height:calc(92*var(--vh));border-radius:22px}}
 
 .v9mh,.v9mt{flex:none}.v9mb{flex:1 1 auto;min-height:0}
 
@@ -5484,12 +5484,12 @@ function ovBody(){const T=OV.tab;
  if(T==="times"){let L=ovList();const q=OV.q.trim().toLowerCase();if(q)L=L.filter(o=>(FM(vv(o.t))+" "+(o.t.sc||"")+" "+(o.t.cm||"")).toLowerCase().includes(q));
   if(OV.f==="dnf")L=L.filter(o=>o.t.d);else if(OV.f==="p2")L=L.filter(o=>o.t.p&&!o.t.d);else if(OV.f==="pb"){let b=Infinity;const pbs=new Set();for(const o of ovList()){const x=vv(o.t);if(isFinite(x)&&x<b){b=x;pbs.add(o.t)}}L=L.filter(o=>pbs.has(o.t))}
   if(DK.inv)L=L.slice();else L=L.slice().reverse();
-  const rows=L.slice(0,400).map(o=>{const t=o.t,x=o.v[o.i],sel=OV.open&&OV.open.t===t;return `<div class="v9or ${sel?"sel":""}"><div class="v9of" data-v9o="open" data-id="${o.id}" data-i="${o.i}"><span>${o.i+1}</span><b class="${t.d?"dn":""}">${FM(x)}${t.p&&!t.d?"+":""}</b><em>${FM(calc(o.v,o.i,"ao5"))}</em><em>${FM(calc(o.v,o.i,"ao12"))}</em><small>${t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small><button type="button" class="v58del" data-v58del="${o.i}" data-v58k="${esc9(mode+"#"+o.id)}" title="Delete this solve" aria-label="Delete this solve">${v58Tr()}</button></div>${sel?`<div class="v9od"><div class="v9sc">${esc9(t.sc||"No scramble saved")}</div><input class="cl-in" data-v9o="cm" placeholder="Comment" value="${esc9(t.cm||"")}"><div class="v9pn"><button data-v9o="pen" data-k="ok" class="${!t.p&&!t.d?"on":""}">OK</button><button data-v9o="pen" data-k="p2" class="${t.p&&!t.d?"on":""}">+2</button><button data-v9o="pen" data-k="dnf" class="${t.d?"on":""}">DNF</button><button data-v9o="del" class="del">Delete</button><button data-v9o="cp">Copy scramble</button></div></div>`:""}</div>`}).join("");
+  const nd=Math.max(2,String(L.slice(0,400).reduce((m,o)=>Math.max(m,o.i+1),1)).length);const rows=L.slice(0,400).map(o=>{const t=o.t,x=o.v[o.i],sel=OV.open&&OV.open.t===t;return `<div class="v9or ${sel?"sel":""}"><div class="v9of" data-v9o="open" data-id="${o.id}" data-i="${o.i}"><span>${o.i+1}</span><b class="${t.d?"dn":""}">${FM(x)}${t.p&&!t.d?"+":""}</b><em>${FM(calc(o.v,o.i,"ao5"))}</em><em>${FM(calc(o.v,o.i,"ao12"))}</em><small>${t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small><button type="button" class="v58del" data-v58del="${o.i}" data-v58k="${esc9(mode+"#"+o.id)}" title="Delete this solve" aria-label="Delete this solve">${v58Tr()}</button></div>${sel?`<div class="v9od"><div class="v9sc">${esc9(t.sc||"No scramble saved")}</div><input class="cl-in" data-v9o="cm" placeholder="Comment" value="${esc9(t.cm||"")}"><div class="v9pn"><button data-v9o="pen" data-k="ok" class="${!t.p&&!t.d?"on":""}">OK</button><button data-v9o="pen" data-k="p2" class="${t.p&&!t.d?"on":""}">+2</button><button data-v9o="pen" data-k="dnf" class="${t.d?"on":""}">DNF</button><button data-v9o="del" class="del">Delete</button><button data-v9o="cp">Copy scramble</button></div></div>`:""}</div>`}).join("");
   return `<div class="v9fl"><input type="search" id="v9q" placeholder="Search times, scrambles, comments" value="${esc9(OV.q)}"><select id="v9f"><option value="all">All</option><option value="pb" ${OV.f==="pb"?"selected":""}>Records</option><option value="p2" ${OV.f==="p2"?"selected":""}>+2</option><option value="dnf" ${OV.f==="dnf"?"selected":""}>DNF</option></select></div>
    <div class="v9fl s"><label><input type="checkbox" id="v9all" ${OV.all?"checked":""}> All sessions of this event</label><label><input type="checkbox" id="v9inv" ${DK.inv?"checked":""}> Oldest first</label></div>
-   <div class="v9oh"><span>#</span><span>Time</span><span>Ao5</span><span>Ao12</span><span>Date</span><span></span></div><div class="v9ol">${rows||`<div class="v9em">Nothing here.</div>`}</div>${L.length>400?`<div class="v9ft">Showing 400 of ${L.length}. Use search to narrow it down.</div>`:""}`}
+   <div class="v9oh" style="--v9d:${nd}"><span>#</span><span>Time</span><span>Ao5</span><span>Ao12</span><span>Date</span><span></span></div><div class="v9ol" style="--v9d:${nd}">${rows||`<div class="v9em">Nothing here.</div>`}</div>${L.length>400?`<div class="v9ft">Showing 400 of ${L.length}. Use search to narrow it down.</div>`:""}`}
  if(T==="avgs"){const v=cur().map(vv);return `<div class="v9ol">${KS.map(k=>{const n=k==="mo3"?3:+k.slice(2);if(v.length<n)return`<div class="v9or"><div class="v9of"><b>${KN(k)}</b><em>needs ${n} solves</em></div></div>`;const c=calc(v,v.length-1,k),b=bestOf(v,k);const win=v.slice(b.at-n+1,b.at+1);return `<div class="v9or"><div class="v9of av"><b>${KN(k)}</b><em>Current ${FM(c)}</em><em class="pb">Best ${FM(b.b)}</em></div><div class="v9od"><small>Best ${KN(k)} ended at solve #${b.at+1}</small><div class="v9win">${win.map(x=>`<span>${FM(x)}</span>`).join("")}</div></div></div>`}).join("")}</div>`}
- if(T==="check"){const o=outliers();return o.length?`<p class="mu" style="font-size:13px;margin:0 0 8px">${o.length} solve${o.length===1?"":"s"} look odd. Nothing is changed until you choose.</p><div class="v9ol">${o.map(x=>{const t=cur()[x.i];return `<div class="v9or"><div class="v9of"><span>${x.i+1}</span><b>${FM(vv(t))}${t.p?"+":""}</b><small class="why">${x.why}</small></div><div class="v9pn"><button data-v9o="ck" data-i="${x.i}" data-k="keep">Looks fine</button><button data-v9o="ck" data-i="${x.i}" data-k="dnf">Make DNF</button><button data-v9o="ck" data-i="${x.i}" data-k="del" class="del">Delete</button></div></div>`}).join("")}</div>`:`<div class="v9em big">No outliers found in this session.<br><small class="mu">Checked for glitch times, long pauses and duplicates.</small></div>`}
+ if(T==="check"){const o=outliers();return o.length?`<p class="mu" style="font-size:13px;margin:0 0 8px">${o.length} solve${o.length===1?"":"s"} look odd. Nothing is changed until you choose.</p><div class="v9ol" style="--v9d:${Math.max(2,String(o.reduce((m,x)=>Math.max(m,x.i+1),1)).length)}">${o.map(x=>{const t=cur()[x.i];return `<div class="v9or"><div class="v9of"><span>${x.i+1}</span><b>${FM(vv(t))}${t.p?"+":""}</b><small class="why">${x.why}</small></div><div class="v9pn"><button data-v9o="ck" data-i="${x.i}" data-k="keep">Looks fine</button><button data-v9o="ck" data-i="${x.i}" data-k="dnf">Make DNF</button><button data-v9o="ck" data-i="${x.i}" data-k="del" class="del">Delete</button></div></div>`}).join("")}</div>`:`<div class="v9em big">No outliers found in this session.<br><small class="mu">Checked for glitch times, long pauses and duplicates.</small></div>`}
  if(T==="deleted"){const tr=TRASH();return tr.length?`<p class="mu" style="font-size:13px;margin:0 0 8px">Solves you deleted recently. Restore puts them back in their session.</p><div class="v9ol">${tr.map((x,i)=>`<div class="v9or"><div class="v9of"><b class="${x.t.d?"dn":""}">${FM(vv(x.t))}${x.t.p&&!x.t.d?"+":""}</b><small>${esc9(x.k.split("#")[0])} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small><button data-v9o="rest" data-i="${i}">Restore</button></div></div>`).join("")}</div><button style="margin-top:10px" data-v9o="empty">Empty bin</button>`:`<div class="v9em big">Nothing deleted lately.</div>`}
  return ""}
 function ovOpen(){let o=$("v9ov");if(!o){o=document.createElement("div");o.id="v9ov";document.body.appendChild(o)}o.className="on";ovDraw()}
@@ -9658,14 +9658,14 @@ window.__v58block=function(ev){const b=document.body.classList;
 .v59ob h4{margin:20px 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
 .v59ob>.v9ol{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;margin:0 -6px;padding:0 6px}
 #v9an .v59ob{overflow:auto;display:block}
-#v9ov .v9oh,#v9ov .v9of{grid-template-columns:34px minmax(64px,1.15fr) 1fr 1fr 52px 28px;gap:4px}
+#v9ov .v9oh,#v9ov .v9of{grid-template-columns:calc(var(--v9d,3)*1ch + 12px) minmax(64px,1.15fr) 1fr 1fr 52px 28px;gap:4px}
 #v9ov .v9oh{padding:4px 8px}
 #v9ov .v9of{padding:7px 8px}
-#v9ov .v9of .v58del{width:26px;height:26px;justify-self:end}
+#v9ov .v9of .v58del{width:26px;height:26px;justify-self:end;grid-column:6}@media (max-width:360px){#v9ov .v9oh,#v9ov .v9of{gap:3px;font-size:12px}#v9ov .v9of b{font-size:14px}#v9ov .v9of em{font-size:12px}}
 #v9ov .v9of small:last-of-type{text-align:right}
 #v9ov .v9fl input[type=search],#v9ov .v9fl select{padding:8px 11px}
 @media (hover:hover){#v9ov .v9of .v58del{opacity:0}#v9ov .v9of:hover .v58del,#v9ov .v9of .v58del:focus-visible{opacity:.85}}
-@media (max-width:700px){#v9ov .v9oh,#v9ov .v9of{grid-template-columns:30px minmax(60px,1.2fr) 1fr 1fr 0 28px}#v9ov .v9oh span:nth-child(5),#v9ov .v9of small{display:none}}
+@media (max-width:700px){#v9ov .v9oh,#v9ov .v9of{grid-template-columns:calc(var(--v9d,3)*1ch + 8px) minmax(60px,1.2fr) 1fr 1fr 0 28px}#v9ov .v9oh span:nth-child(5),#v9ov .v9of small{display:none}}
 .v9w1.v59ns .w34sum,.v9w1.v59nf .w34ft{display:none}
 #v45t .pad.v59off .big{font-size:clamp(26px,6vw,40px);opacity:.85}
 /* v59 top bar Input = stopwatch icon (computer); the phone bar already shows its own icon */
@@ -11357,6 +11357,13 @@ const MAXP=8,WIN=3,COL=["#a78bfa","#f472b6","#38bdf8","#4ade80","#fbbf24","#fb71
 const IC_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>';
 let F=null,DB=null,UID=null,fbP=null,SKEW=0;
 const R=p=>F.ref(DB,p),now=()=>Date.now()+SKEW;
+/* v100: how many people have Battles open (shown beside Quick 1 vs 1). Uses the queue rules: queue/_online/<uid>, written only by its owner */
+const ONK="queue/_online";let onOn=false,onUn=null,onN=null;
+function onSet(){if(!F||!UID)return;const me=R(ONK+"/"+UID);if(onOn){F.onDisconnect(me).remove().then(()=>F.set(me,{t:F.serverTimestamp()})).catch(()=>{})}else{try{F.onDisconnect(me).cancel()}catch(e){}F.remove(me).catch(()=>{})}}
+function presence(on){on=!!on;if(on===onOn)return;onOn=on;if(!on){if(onUn){try{onUn()}catch(e){}onUn=null}onN=null;if(F)onSet();return}
+ fbLoad().then(()=>{if(!onOn)return;onSet();if(!onUn)onUn=F.onValue(R(ONK),s=>{const v=s.val()||{},t=now();onN=Object.keys(v).filter(u=>u!==UID&&v[u]&&(!v[u].t||t-v[u].t<6*3600e3)).length+1;onPaint()},()=>{onN=null;onUn=null;onPaint()})}).catch(()=>{})}
+function onPaint(){const e=$("v100on");if(!e)return;if(onN==null){e.hidden=true;return}e.hidden=false;e.classList.toggle("solo",onN<=1);e.lastChild.textContent=onN<=1?"Only you":onN+" online";e.title=onN<=1?"No one else has Battles open right now":onN+" cubers have Battles open right now"}
+
 let fbI=null;
 function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=95";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
   const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");
@@ -11368,7 +11375,7 @@ function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new P
   const u=await new Promise(r=>{const un=X.onAuthStateChanged(auth,x=>{un();r(x)})});
   UID=u?u.uid:(await X.signInAnonymously(auth)).user.uid;F=X;DB=db;
   try{X.onValue(X.ref(db,".info/serverTimeOffset"),s=>{SKEW=+s.val()||0})}catch(e){}
-  try{X.onValue(X.ref(db,".info/connected"),s=>{BT.online=!!s.val();bpStatus()})}catch(e){}
+  try{X.onValue(X.ref(db,".info/connected"),s=>{BT.online=!!s.val();if(BT.online&&onOn)onSet();bpStatus()})}catch(e){}
   return X})().catch(e=>{fbP=null;throw e});return fbP}
 const BT={pg:"home",ev:LG("v95_bev","3x3"),kind:null,base:null,id:null,d:null,unsub:null,rd:0,sc:"",L0:0,myT:null,prevMode:null,online:false,err:"",sr:null,seen:{},adv:0,joinT:0,busy:0,over:null,lastRd:0,flash:null};
 const myName=()=>{let n="";try{n=(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim()}catch(e){}return(n||"Cuber").slice(0,18)};
@@ -11400,7 +11407,7 @@ function pg(){let e=$("v95bp");if(!e){e=document.createElement("div");e.id="v95b
   const tm=$("tm");if(tm)new MutationObserver(()=>{if(e.classList.contains("on"))sync()}).observe(tm,{childList:true,characterData:true,subtree:true,attributes:true})}
  return e}
 function show(on){const e=pg();if(on&&!e.classList.contains("on")){try{if(typeof view!=="undefined"&&view!=="timer")go("timer")}catch(x){}try{const dr=$("drawer");if(dr)dr.classList.remove("on")}catch(x){}}
- e.classList.toggle("on",!!on);B().toggle("v95bon",!!on);if(on)render();else if(!inMatch())BT.pg="home"}
+ e.classList.toggle("on",!!on);B().toggle("v95bon",!!on);if(on)render();else if(!inMatch())BT.pg="home";presence(on)}
 function head(title,sub,right,back){return `<div class="cph"><button class="cpb" data-bt="${back||"close"}">${back==="leave"?"‹ Leave":"‹ Timer"}</button><div class="cpt"><span class="v95ic">${IC_X}</span><div><b>${title}</b><small>${sub}</small></div></div><div class="cpx">${right||""}</div></div>`}
 const inpBtn='<button class="cpb v95inb" data-bt="input" title="Timer input: keyboard, smart cube, Bluetooth timer, typing">Input</button>';
 function evChips(sel,attr){return `<div class="cpevs v95evs">${BEV.map(x=>`<button data-bt="${attr}" data-e="${E(x)}" class="${x===sel?"on":""}">${E(evName(x))}</button>`).join("")}</div>`}
@@ -11408,8 +11415,8 @@ function homeHTML(){const sr=BT.sr,el=sr?Math.floor((Date.now()-sr.t0)/1000):0;
  /* v99: one clean list of battle options, all the same size: pick one and go */
  const I={q:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',c:'<path d="M12 5v14M5 12h14"/>',j:'<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>'};
  const ic=k=>`<span class="v99bi v99bi-${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg></span>`;
- const quick=sr?`<div class="v99bo v99srch"><span class="v99bi v99bi-q"><span class="v95spin"></span></span><div class="v99bt"><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small>Waiting <span id="v95srt">${el}s</span> · keep this page open</small></div><button class="cpb2 v99bx" data-bt="cancel">Cancel</button></div>`
-  :`<button class="v99bo" data-bt="find"${BT.busy?" disabled":""}>${ic("q")}<div class="v99bt"><b>Quick 1 vs 1</b><small>A random cuber · same scramble · first to ${WIN} wins</small></div><i class="v99ch" aria-hidden="true">›</i></button>`;
+ const quick=sr?`<div class="v99bo v99srch"><span class="v99bi v99bi-q"><span class="v95spin"></span></span><div class="v99bt"><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small>Waiting <span id="v95srt">${el}s</span> · keep this page open</small><span class="v100on" id="v100on" hidden><i></i><span></span></span></div><button class="cpb2 v99bx" data-bt="cancel">Cancel</button></div>`
+  :`<button class="v99bo" data-bt="find"${BT.busy?" disabled":""}>${ic("q")}<div class="v99bt"><b>Quick 1 vs 1<span class="v100on" id="v100on" hidden><i></i><span></span></span></b><small>A random cuber · same scramble · first to ${WIN} wins</small></div><i class="v99ch" aria-hidden="true">›</i></button>`;
  return head("Battles","Race other cubers on the same scramble",inpBtn)+`<div class="cpm v95home v99bh">
 <div class="cpcard v99bs"><label class="v99bn"><small>Your name</small><input id="v95nm" maxlength="18" value="${E(myName())}" aria-label="Your name in battles"></label><div class="v99be"><small>Event</small>${evChips(BT.ev,"ev")}</div></div>
 <div class="v99bhd"><b>Choose a battle</b><small>${E(evName(BT.ev))}</small></div>
@@ -11428,7 +11435,7 @@ function matchHTML(){const d=BT.d,room=BT.kind==="room";
 function render(){const e=pg();if(!e.classList.contains("on"))return;e.dataset.pg=inMatch()?"m":"h";
  if(inMatch()){if(e.dataset.k!==BT.kind+BT.id){e.innerHTML=matchHTML();e.dataset.k=BT.kind+BT.id}upd()}
  else{e.dataset.k="";const f=document.activeElement&&document.activeElement.id,pv=$("v95pin")&&$("v95pin").value;e.innerHTML=homeHTML();if(pv&&$("v95pin"))$("v95pin").value=pv;if(f&&$(f))try{$(f).focus()}catch(x){}bpStatus()}}
-function bpStatus(){const s=$("v95st");if(!s)return;s.textContent=BT.err&&!F?"":F?(BT.online?"● Online":"○ Connecting…"):"";s.className="v95st"+(BT.online?" on":"")}
+function bpStatus(){onPaint();const s=$("v95st");if(!s)return;s.textContent=BT.err&&!F?"":F?(BT.online?"● Online":"○ Connecting…"):"";s.className="v95st"+(BT.online?" on":"")}
 function setErr(m){BT.err=m||"";const e=$("v95err");if(e)e.textContent=BT.err}
 function sync(){const t=$("v95tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.dataset.c=m.className}}
 function scFit(){const s=$("v95sc");if(!s)return;const box=s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(56,box.clientHeight-34);for(let i=0;i<34&&f>9&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
@@ -11905,7 +11912,8 @@ button.v99bo:disabled{opacity:.55;cursor:default}
 .v99how .cprl{font-size:13px}
 @media (max-width:860px){
  #v95bp .v99bh{margin-top:12px}
- .v99bs{grid-template-columns:1fr;gap:12px}
+ .v99bs{grid-template-columns:minmax(0,1fr);gap:12px}
+ .v99bs>*{min-width:0}
 }
 @media (max-width:520px){
  .v99bo{gap:12px;padding:12px;min-height:78px}
@@ -11918,6 +11926,17 @@ button.v99bo:disabled{opacity:.55;cursor:default}
  .v99jn #v95pin{width:70px;height:42px;font-size:18px}
  .v99jn .v95jb{height:42px;min-width:0;padding:0 12px}
 }
+
+/* v100: online count beside Quick 1 vs 1 */
+.v100on{display:inline-flex;align-items:center;gap:6px;margin-left:9px;padding:3px 9px 3px 8px;border-radius:999px;vertical-align:2px;white-space:nowrap;font:700 12px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;color:color-mix(in srgb,#22c55e 70%,var(--tx,#fff));background:#22c55e1c;border:1px solid #22c55e4d}
+.v100on[hidden]{display:none}
+.v100on i{width:7px;height:7px;flex:none;border-radius:50%;background:#22c55e;animation:v100p 2s ease-out infinite}
+.v100on.solo{color:var(--mu);background:color-mix(in srgb,var(--mu) 12%,transparent);border-color:color-mix(in srgb,var(--mu) 30%,transparent)}
+.v100on.solo i{background:var(--mu);animation:none}
+.v99srch .v100on{margin:6px 0 0}
+.v99srch .v99bt{display:flex;flex-direction:column;align-items:flex-start}
+@keyframes v100p{0%{box-shadow:0 0 0 0 #22c55e88}70%,100%{box-shadow:0 0 0 6px #22c55e00}}
+@media (prefers-reduced-motion:reduce){.v100on i{animation:none}}
 </style>
 <script id="v99js">
 /* ===== v99 ===== */
@@ -12106,4 +12125,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v99e</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v100</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
