@@ -1532,7 +1532,7 @@ const pt=s=>{s=String(s).trim().toLowerCase();if(!s)return null;const m=s.split(
 function typeTime(){const v=prompt("Time in seconds (e.g. 12.34 or 1:02.5)");const ms=v&&pt(v);if(!ms)return;sess().push({t:ms,ts:Date.now(),sc:curSc});save();try{stats();recent()}catch(e){}try{chk()}catch(e){}nextScr();toast("Added "+fmt(ms))}
 function inp(){const con=typeof ext!=="undefined"&&ext;openSheet(`<h3>Input</h3><p class="mu" style="margin:0 0 10px">How do you time your solves?${con?" Connected: <b>"+esc(con.name)+"</b>":""}</p>
 <button class="cl-row" data-v3="in-timer"><span>${SVG('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>')}</span><div><b>Touch / keyboard timer</b><small>Hold space or the screen \u2013 the default</small></div></button>
-<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer</b><small>GAN, QiYi or MoYu \u2013 start and stop on the timer itself</small></div></button>
+<button class="cl-row" data-v3="in-bt"><span>${SVG('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>')}</span><div><b>Bluetooth timer</b><small>Any brand: GAN, QiYi, MoYu and more \u2013 pick it from the Bluetooth list</small></div></button>
 <button class="cl-row" data-v3="in-smart"><span>${SVG('<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M12 12l9-4M12 12v9M12 12L3 8"/>')}</span><div><b>Bluetooth smart cube</b><small>Pair your cube \u2013 move streaming depends on the model</small></div></button>
 <button class="cl-row" data-v3="in-stack"><span>${SVG('<rect x="3" y="9" width="18" height="9" rx="2"/><path d="M8 9V6M16 9V6"/>')}</span><div><b>Stackmat (microphone)</b><small>Reads a Stackmat timer through the audio jack</small></div></button>
 ${window.__v92tyRow?window.__v92tyRow():""}${window.__v55insRow?window.__v55insRow():""}`)}
@@ -1679,10 +1679,10 @@ function cqInput(){try{if(localStorage.getItem("v92_typ")==="1")return["type","T
  let x=null;try{x=typeof ext!=="undefined"?ext:null}catch(e){}
  if(x){const n=String(x.name||"");if(/^smart cube/i.test(n))return["smart","Smart cube"];if(/stackmat/i.test(n))return["stack","Stackmat"];return["bt",/qiyi|qy-/i.test(n)?"QiYi timer":/moyu/i.test(n)?"MoYu timer":/gan/i.test(n)?"GAN timer":"Bluetooth timer"]}
  return matchMedia("(pointer:coarse)").matches?["touch","Touch"]:["key","Keyboard"]}
-const cqInBtn=()=>{const[k,l]=cqInput();return `<button class="cpb cqin" data-v94="inp" data-k="${k}" title="Change how you time: keyboard, typing, Bluetooth timer, smart cube or Stackmat"><span class="cqini">${cqIcon(k)}</span><b>${esc(l)}</b><i aria-hidden="true">▾</i></button>`};
+const cqInBtn=()=>{const[k,l]=cqInput();return `<button class="cpb cqin" data-v94="inp" data-cqk="${k}" title="Change how you time: keyboard, typing, Bluetooth timer, smart cube or Stackmat"><span class="cqini">${cqIcon(k)}</span><b>${esc(l)}</b><i aria-hidden="true">▾</i></button>`};
 const JSIG=c=>`<svg class="cqjs${c?" "+c:""}" viewBox="0 0 132 40" role="img" aria-label="Judge signature: Cyrubix"><text x="5" y="27" class="cqjt">Cyrubix</text><path class="cqjf" d="M7 33c20-4.5 50-6 79-3 16 1.6 28 .4 41-7"/><path class="cqjf" d="M118 9l6 4"/></svg>`;
 const cqStamp=d=>`<div class="cqstamp" aria-label="Cyrubix official practice stamp"><svg viewBox="0 0 200 200"><defs><path id="cqsp" d="M100,100 m-73,0 a73,73 0 1,1 146,0 a73,73 0 1,1 -146,0"/></defs><circle cx="100" cy="100" r="95" class="o"/><circle cx="100" cy="100" r="89" class="i"/><circle cx="100" cy="100" r="58" class="i"/><text class="t"><textPath href="#cqsp">CYRUBIX ★ OFFICIAL PRACTICE ★ SIGNED ROUND ★</textPath></text><svg x="73" y="60" width="54" height="54" viewBox="0 0 100 100"><use href="#v74cb"/></svg><text x="100" y="133" class="d" text-anchor="middle">${esc(d)}</text></svg></div>`;
-let cqAnim="",cqScroll=0,cqBusy=0;
+let cqAnim="",cqScroll=0,cqBusy=0,cqNeedAt=0;
 function cqCard(o){
  const rows=[0,1,2,3,4].map(i=>{const t=o.a[i],pend=i===o.pend,nx=i===o.next,ok=!!(o.jg[i]&&o.cs[i]);
   const res=t?(t.d?"DNF":esc(fm(t.v))+(t.p?"<u>+2</u>":"")):nx?'<span class="cqnx">Next</span>':"";
@@ -1700,23 +1700,26 @@ function cpPg(){let e=$("v94cp");if(!e){e=document.createElement("div");e.id="v9
   e.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-v94]");if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.v94;
    if(k==="exit"){if(comp){if(Date.now()-cpArm<3000){compStop();toast("Round cancelled");cpShow(false)}else{cpArm=Date.now();b.textContent="Tap again to cancel the round";setTimeout(()=>{if(b.isConnected)b.textContent="‹ Leave"},3000)}}else cpShow(false)}
    else if(k==="ev"){try{mode=b.dataset.e;pool=null;save();nextScr();try{stats();recent()}catch(x){}}catch(x){}cpRender()}
-   else if(k==="inp"){try{window.clInput&&window.clInput()}catch(x){}}
+   else if(k==="inp")cqMenu(b);
    else if(k==="pdf"||k==="story")cqExport(k);
    else if(k==="last"){try{const L=JSON.parse(localStorage.getItem("v99_lastcard")||"null");if(L&&L.raw){cpLast=L;cpSt="done";cpRender()}}catch(x){}}
    else if(k==="go")compGo();else if(k==="lobby"){cpSt="lobby";cpRender()}},true);
   new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe($("tm"),{childList:true,characterData:true,subtree:true,attributes:true});
   const sc=$("scr");if(sc)new MutationObserver(()=>{if(e.classList.contains("on"))cpSync()}).observe(sc,{childList:true,characterData:true,subtree:true});
   const s3=$("sc3d");if(s3)new MutationObserver(()=>{if(e.classList.contains("on"))cqPic()}).observe(s3,{childList:true,subtree:true,attributes:true,attributeFilter:["class","fill"]});
-  setInterval(()=>{if(!e.classList.contains("on"))return;const b=e.querySelector(".cqin");if(b){const[k,l]=cqInput();if(b.dataset.k!==k||b.querySelector("b").textContent!==l){b.dataset.k=k;b.querySelector("b").textContent=l;b.querySelector(".cqini").innerHTML=cqIcon(k)}}if(!document.body.classList.contains("run"))cqPic()},700)}
+  setInterval(()=>{if(!e.classList.contains("on"))return;const b=e.querySelector(".cqin");if(b){const[k,l]=cqInput();if(b.dataset.cqk!==k||b.querySelector("b").textContent!==l){b.dataset.cqk=k;b.querySelector("b").textContent=l;b.querySelector(".cqini").innerHTML=cqIcon(k)}}if(!document.body.classList.contains("run"))cqPic()},700)}
  return e}
 function cpShow(on){const e=cpPg();e.classList.toggle("on",!!on);document.body.classList.toggle("v94cpon",!!on);if(on){cpRender()}else{if(cpSt==="done")cpSt="lobby";const p=$("cqpad");if(p)p.remove()}}
-function cqPic(){const d=$("v99pic");if(!d)return;const src=$("sc3d");let h="";
- if(src){try{h=[...src.querySelectorAll(src.classList.contains("v8h")?".v8p svg":"svg")].filter(s=>!s.closest("button,.v8pc,.v25ct")&&!(s.parentElement&&s.parentElement.closest("svg"))).slice(0,2).map(s=>s.outerHTML).join("")}catch(e){}}
+function cqPic(){const d=$("v99pic");if(!d)return;let h="",sc="";try{sc=typeof curSc==="string"?curSc:""}catch(e){}
+ const key=(typeof mode!=="undefined"?mode:"")+"|"+sc;if(d.__k===key&&d.__h)return;
+ if(window.__v99pic)h=window.__v99pic(sc)||"";d.__k=key;
+ const src=$("sc3d");if(!h&&src){try{h=[...src.querySelectorAll(src.classList.contains("v8h")?".v8p svg":"svg")].filter(s=>!s.closest("button,.v8pc,.v25ct")&&!(s.parentElement&&s.parentElement.closest("svg"))).slice(0,2).map(s=>s.outerHTML).join("")}catch(e){}}
  if(d.__h!==h){d.__h=h;d.innerHTML=h;const p=d.closest(".cpsc");if(p)p.classList.toggle("nopic",!h);cpFit()}}
 function cpSync(){const t=$("v94tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.style.fontFamily=c.fontFamily;t.dataset.c=m.className}
  const s=$("v94sc"),sc=$("scr");if(s&&sc&&s.textContent!==sc.textContent){s.textContent=sc.textContent;cpFit();setTimeout(cqPic,60)}
  const h=$("v94h");if(h&&comp){const ph=innerWidth<=700,ty=(()=>{try{return localStorage.getItem("v92_typ")==="1"}catch(e){return false}})();
-  h.textContent=comp.need?"Sign attempt "+comp.n+" to unlock scramble "+Math.min(comp.n+1,5):ty?"Solve with your own timer, then type the time and press Enter":typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go to start":"Inspecting · hold Space, let go to start"):(ph?"Tap to start the 15 s inspection":"Press Space to start the 15 s inspection")}}
+  const ins=typeof cfg!=="undefined"&&cfg.ins,kb=!matchMedia("(pointer:coarse)").matches;
+  h.textContent=comp.need?(kb?"Press Space to sign attempt "+comp.n+", then Enter":"Tap ✍ You sign to sign attempt "+comp.n):ty?"Solve with your own timer, then type the time and press Enter":typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go to start":"Inspecting · hold Space, let go to start"):ins?(ph?"Tap to start the 15 s inspection":"Press Space to start the 15 s inspection"):(ph?"Hold until green, let go to start":"Hold Space until green, let go to start")}}
 function cpFit(){const s=$("v94sc");if(!s)return;let f=innerWidth>700?24:17;s.style.fontSize=f+"px";for(let i=0;i<34&&f>9&&s.scrollHeight>s.clientHeight+2;i++){f-=.75;s.style.fontSize=f+"px"}}
 function cpHead(sub,right){return `<div class="cph"><button class="cpb" data-v94="exit">${comp?"‹ Leave":"‹ Timer"}</button><div class="cpt"><svg class="cqlogo" viewBox="0 0 100 100" aria-hidden="true"><use href="#v74cb"/></svg><div><b><span class="cqtl">Cyrubix Practice </span>Competition</b><small>${sub}</small></div></div><div class="cpx">${cqInBtn()}${right||""}</div></div>`}
 function cpRender(){const e=cpPg();if(!e.classList.contains("on"))return;if(comp)cpSt="round";const st0=e.dataset.st;e.dataset.st=cpSt;
@@ -1730,7 +1733,7 @@ function cpLobbyHTML(){const R=cpRounds(),ev=evName(mode),mine=R.filter(r=>r.sg&
 <div class="cpevs">${CPEV.map(x=>`<button data-v94="ev" data-e="${esc(x)}" class="${x===ev?"on":""}">${esc(x)}</button>`).join("")}</div>
 <button class="cpgo" data-v94="go">Start round ${next}</button></div>
 <div class="cpst"><div><small>Best official Ao5</small><b>${cpF(best)}</b></div><div><small>Signed rounds</small><b>${mine.length}</b></div><div><small>Last round</small><b>${mine.length?cpF(mine[mine.length-1].a):"–"}</b></div></div></div>
-<div class="cpr"><div class="cpcard"><div class="cpch"><b>Round rules</b></div><ol class="cprl"><li><b>15 s inspection.</b> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you.</li><li><b>5 attempts.</b> Best and worst are dropped; the middle three make your average.</li><li><b>Two signatures.</b> After each solve the judge signs and you sign with your finger or mouse, in any order. Then the next scramble shows.</li><li><b>Leaving</b> cancels the round.</li></ol></div>
+<div class="cpr"><div class="cpcard"><div class="cpch"><b>Round rules</b></div><ol class="cprl"><li><b>15 s inspection.</b> Start after 15 s is +2, after 17 s is DNF. The timer adds it for you. Turn it on or off in Input.</li><li><b>5 attempts.</b> Best and worst are dropped; the middle three make your average.</li><li><b>Two signatures.</b> After each solve the judge signs by himself; you sign with Space and Enter, the mouse or your finger. Then the next scramble shows.</li><li><b>Leaving</b> cancels the round.</li></ol></div>
 <div class="cpcard"><div class="cpch"><b>Recent rounds</b>${last?'<button class="cqlink" data-v94="last">Last scorecard ›</button>':""}</div>${list.length?list.map(r=>`<div class="cprr"><span>${r.rd?"Round "+r.rd+" · ":""}${esc(r.ev)}<small>${new Date(r.ts).toLocaleDateString()}${r.sg?" · ✓ signed":""}</small></span><b>${cpF(isFinite(r.a)?r.a:Infinity)}</b></div>`).join(""):'<p class="cpmu">No rounds yet.</p>'}</div></div></div>`}
 function cpRoundHTML(){const a=sess().slice(comp.start,comp.start+5),nm=compSig(),sg=comp.sig.filter(Boolean).length,at=Math.min(sg+1,5);
  const v=a.map(val),done=v.length,bestS=done?Math.min(...v):null,mean=done?(v.includes(Infinity)?Infinity:v.reduce((x,y)=>x+y,0)/done):null;
@@ -1738,8 +1741,8 @@ function cpRoundHTML(){const a=sess().slice(comp.start,comp.start+5),nm=compSig(
  const card=cqCard({ev:comp.ev,rd:comp.rd||1,nm,id:cqWca(),yr:new Date(comp.t0||Date.now()).getFullYear(),no:comp.no||"0001",a:a.map(t=>({v:val(t),p:!!t.p,d:!!t.d})),jg:comp.jg,cs:comp.cs,pend,next,
   sum:`<span>Best <b>${cpF(bestS)}</b> · ${done>=5?"Ao5":"Mean"} <b>${done>=5?cpF(ao5(v)):cpF(mean)}</b></span>`});
  const l=comp.need?a[comp.n-1]:null,j=l&&comp.jg[pend],c=l&&comp.cs[pend];
- const act=l?`<div class="cpact cqact"><p class="cqstep"><b>Attempt ${comp.n}</b> · check the result, then both sign, in any order</p><div class="cpseg"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div>
-<div class="cqsg2"><button class="cqbtn${j?" done":""}" data-v92c="jsign">${j?"✓ Judge signed":"Judge signs"}</button><button class="cqbtn cqpri${c?" done":""}" data-v92c="csign">${c?"✓ You signed":"✍ You sign"}</button></div></div>`:"";
+ const act=l?`<div class="cpact cqact"><p class="cqstep"><b>Attempt ${comp.n}</b> · the judge has signed. Check the result, then sign</p><div class="cpseg"><button data-v92c="ok" class="${!l.p&&!l.d?"on":""}">OK</button><button data-v92c="p2" class="${l.p&&!l.d?"on":""}">+2</button><button data-v92c="dnf" class="${l.d?"on":""}">DNF</button></div>
+<div class="cqsg2"><button class="cqbtn${j?" done":""}" data-v92c="jsign">${j?"✓ Judge signed":"Judge signs"}</button><button class="cqbtn cqpri${c?" done":""}" data-v92c="csign">${c?"✓ You signed":"✍ You sign"}${!c&&!matchMedia("(pointer:coarse)").matches?' <kbd>Space</kbd>':""}</button></div></div>`:"";
  return cpHead(`${esc(cqEv(comp.ev))} · Round ${comp.rd||1}`,`<span class="cpchip">Attempt ${at} / 5</span>`)+`<div class="cpm cprnd"><div class="cpl"><div class="cpsc"><div class="cqsch"><small>Scramble ${Math.min(comp.n+1,5)} of 5</small><span>Scrambled by Cyrubix</span></div><div class="cqscb"><div id="v94sc"></div><div id="v99pic"></div></div></div>
 <div id="v94z"><div id="v94tm">0.00</div><p id="v94h"></p></div></div>
 <div class="cpr"><div class="cpcard cqcard">${card}${act}</div></div></div>`}
@@ -1755,27 +1758,29 @@ function cpDoneHTML(){const L=cpLast,f=cpF,a=L.a||[],best=a.length?Math.min(...a
 <div class="cpcard"><button class="cpgo" data-v94="go">Another round</button><button class="cpb2" data-v94="lobby">Competition home</button><button class="cpb2" data-v94="exit">Back to the timer</button></div></div></div>`}
 function compBanner(){const C=document.body.classList;C.toggle("v92comp",!!comp);C.toggle("v92sign",!!(comp&&comp.need));const o=$("cl-comp");if(o){o.style.display="none";o.innerHTML=""}cpRender()}
 function compUI(){cpSt=comp?"round":"lobby";cpShow(true)}
-function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=cpRounds().filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ins:cfg.ins,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],jg:[],cs:[],need:false,rd,t0:Date.now(),no:String(cpRounds().length+1).padStart(4,"0")};cfg.ins=true;save();applyCfg();cpSt="round";cpShow(true);compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
-function compStop(){if(comp){cfg.ins=comp.ins;save();applyCfg()}comp=null;if(cpSt==="round")cpSt="lobby";const p=$("cqpad");if(p)p.remove();compBanner()}
-function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n){comp.need=true;for(let i=comp.n;i<n;i++){comp.jg[i]=false;comp.cs[i]=null}cqScroll=1}else{comp.sig.length=Math.min(comp.sig.length,n);comp.jg.length=Math.min(comp.jg.length,n);comp.cs.length=Math.min(comp.cs.length,n);comp.need=n>comp.sig.filter(Boolean).length;const p=$("cqpad");if(p)p.remove()}comp.n=n;compBanner()}}
+function compGo(){closeSheet();navk("timer");let rd=1;try{const ev=evName(mode);rd=cpRounds().filter(r=>r.ev===ev).length+1}catch(e){}comp={start:sess().length,ev:evName(mode),key:evName(mode)+sname(),n:0,sig:[],jg:[],cs:[],need:false,rd,t0:Date.now(),no:String(cpRounds().length+1).padStart(4,"0")};cpSt="round";cpShow(true);compBanner();toast("Round "+rd+" started · attempt 1 of 5")}
+function compStop(){comp=null;const mm=$("cqmenu");if(mm)mm.remove();if(cpSt==="round")cpSt="lobby";const p=$("cqpad");if(p)p.remove();compBanner()}
+function compCheck(){if(!comp)return;if(comp.key!==evName(mode)+sname()){compStop();return}const n=Math.max(0,Math.min(sess().length-comp.start,5));if(n!==comp.n){if(n>comp.n){comp.need=true;for(let i=comp.n;i<n;i++){comp.jg[i]=true;comp.cs[i]=null}cqAnim="j"+(n-1);cqNeedAt=Date.now();cqScroll=1}else{comp.sig.length=Math.min(comp.sig.length,n);comp.jg.length=Math.min(comp.jg.length,n);comp.cs.length=Math.min(comp.cs.length,n);comp.need=n>comp.sig.filter(Boolean).length;const p=$("cqpad");if(p)p.remove()}comp.n=n;compBanner()}}
 function compPen(k){const l=comp&&comp.need&&sess()[comp.start+comp.n-1];if(!l)return;const was=(l.d?"d":l.p?"p":"o");if(k==="p2"){l.p=true;delete l.d}else if(k==="dnf"){l.d=true;delete l.p}else{delete l.p;delete l.d}save();try{stats();recent()}catch(e){}
- const now=(l.d?"d":l.p?"p":"o"),i=comp.n-1;if(was!==now&&(comp.jg[i]||comp.cs[i])){comp.jg[i]=false;comp.cs[i]=null;try{toast("Result changed · both sign again")}catch(e){}}compBanner()}
-function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}cqScroll=2;compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready")}
+ const now=(l.d?"d":l.p?"p":"o"),i=comp.n-1;comp.jg[i]=true;if(was!==now&&comp.cs[i]){comp.cs[i]=null;try{toast("Result changed · sign again")}catch(e){}}compBanner()}
+function compSign(){if(!comp||!comp.need)return;for(let i=0;i<comp.n;i++)comp.sig[i]=true;comp.need=false;if(comp.n>=5){compDone();return}cqScroll=2;compBanner();toast("Signed · scramble "+(comp.n+1)+" is ready");try{if(localStorage.getItem("v92_typ")==="1"&&!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{const i=$("v92ti");if(i&&!$("cqpad"))i.focus()},500)}catch(e){}}
 function cqBoth(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.jg[i]&&comp.cs[i]&&!cqBusy){cqBusy=1;setTimeout(()=>{cqBusy=0;if(comp&&comp.need&&comp.jg[comp.n-1]&&comp.cs[comp.n-1])compSign()},950)}}
 function cqJudge(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.jg[i])return;comp.jg[i]=true;cqAnim="j"+i;cpRender();cqBoth()}
 function cqComp(){if(!comp||!comp.need)return;const i=comp.n-1;if(comp.cs[i])return;cqPad(comp.n,url=>{if(!comp||!comp.need||comp.n-1!==i)return;comp.cs[i]=url;cqAnim="c"+i;cpRender();cqBoth()})}
 /* the competitor's signature: draw it with a finger or the mouse */
 function cqPad(n,done){let w=$("cqpad");if(w)w.remove();w=document.createElement("div");w.id="cqpad";let saved="";try{saved=localStorage.getItem("v99_sig")||""}catch(e){}
- w.innerHTML=`<div class="cqpc" role="dialog" aria-modal="true" aria-label="Sign attempt ${n}"><div class="cqph"><b>Competitor signature · attempt ${n}</b><small>Draw your signature with your finger or mouse</small></div><div class="cqpw"><canvas></canvas><em>Sign here</em><i class="cqpx">✕</i></div><div class="cqpb"><button data-cq="clear">Clear</button>${saved?'<button data-cq="saved">Use my last signature</button>':""}<span></span><button data-cq="cancel">Cancel</button><button data-cq="ok" class="cqpri" disabled>Sign</button></div></div>`;
+ const kb=!matchMedia("(pointer:coarse)").matches;
+ w.innerHTML=`<div class="cqpc" role="dialog" aria-modal="true" aria-label="Sign attempt ${n}"><div class="cqph"><b>Competitor signature · attempt ${n}</b><small id="cqpsub">${saved?(kb?"Your last signature is ready · press Enter or Sign · draw to make a new one":"Your last signature is ready · tap Sign · draw to make a new one"):"Draw your signature with your finger or mouse"}</small></div><div class="cqpw"><canvas></canvas><em>Sign here</em><i class="cqpx">✕</i></div><div class="cqpb"><button data-cq="clear">${saved?"New signature":"Clear"}</button><span></span><button data-cq="cancel">Cancel</button><button data-cq="ok" class="cqpri" disabled>Sign${kb?' <kbd>Enter</kbd>':""}</button></div></div>`;
  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));
- const cv=w.querySelector("canvas"),box=cv.parentElement,ok=w.querySelector('[data-cq="ok"]'),dpr=Math.min(3,devicePixelRatio||1);let c=null,ink=0,P=null,lw=0,bx=null;
+ const cv=w.querySelector("canvas"),box=cv.parentElement,ok=w.querySelector('[data-cq="ok"]'),dpr=Math.min(3,devicePixelRatio||1);let c=null,ink=0,P=null,lw=0,bx=null,useSaved=false;
  const upd=()=>{ok.disabled=!ink;box.classList.toggle("ink",!!ink)};
  const size=()=>{const r=box.getBoundingClientRect();cv.width=Math.max(10,Math.round(r.width*dpr));cv.height=Math.max(10,Math.round(r.height*dpr));c=cv.getContext("2d");c.lineCap="round";c.lineJoin="round";c.strokeStyle=c.fillStyle="#f4f6ff";ink=0;bx=null;upd()};
  size();const ro=new ResizeObserver(()=>{if(!ink)size()});ro.observe(box);
+ const showSaved=()=>{if(!saved)return;const im=new Image();im.onload=()=>{if(!w.isConnected||P||(ink&&!useSaved))return;if(cv.width<20)size();const s=Math.min((cv.width*.8)/im.width,(cv.height*.62)/im.height,2.2*dpr),dw=im.width*s,dh=im.height*s;c.clearRect(0,0,cv.width,cv.height);c.drawImage(im,(cv.width-dw)/2,cv.height*.74-dh,dw,dh);ink=1;useSaved=true;upd()};im.src=saved};showSaved();
  const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr,t:e.timeStamp||performance.now()}};
  const grow=p=>{const m=8*dpr;if(!bx)bx={a:p.x-m,b:p.y-m,c:p.x+m,d:p.y+m};else{bx.a=Math.min(bx.a,p.x-m);bx.b=Math.min(bx.b,p.y-m);bx.c=Math.max(bx.c,p.x+m);bx.d=Math.max(bx.d,p.y+m)}};
  const W0=2.9*dpr;
- cv.addEventListener("pointerdown",e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const p=pt(e);P=[p,p];lw=W0;c.beginPath();c.arc(p.x,p.y,W0/2,0,7);c.fill();grow(p);ink=1;upd()});
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}if(useSaved){useSaved=false;c.clearRect(0,0,cv.width,cv.height);ink=0;bx=null;const sb=$("cqpsub");if(sb)sb.textContent="Draw your signature with your finger or mouse"}const p=pt(e);P=[p,p];lw=W0;c.beginPath();c.arc(p.x,p.y,W0/2,0,7);c.fill();grow(p);ink=1;upd()});
  cv.addEventListener("pointermove",e=>{if(!P)return;e.preventDefault();const L=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(L.length?L:[e])){const p=pt(q),a=P[P.length-2],b=P[P.length-1];const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<.6*dpr)continue;const v=d/Math.max(1,p.t-b.t)/dpr;
    const tw=Math.max(1.15*dpr,Math.min(W0*1.15,W0*(1.25-.32*v)));lw=lw*.62+tw*.38;const m1={x:(a.x+b.x)/2,y:(a.y+b.y)/2},m2={x:(b.x+p.x)/2,y:(b.y+p.y)/2};
    c.lineWidth=lw;c.beginPath();c.moveTo(m1.x,m1.y);c.quadraticCurveTo(b.x,b.y,m2.x,m2.y);c.stroke();P.push(p);if(P.length>4)P.shift();grow(p)}});
@@ -1783,16 +1788,52 @@ function cqPad(n,done){let w=$("cqpad");if(w)w.remove();w=document.createElement
  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
  const close=()=>{ro.disconnect();removeEventListener("keydown",kd,true);w.classList.remove("on");setTimeout(()=>w.remove(),180)};
  const finish=url=>{close();if(url){try{localStorage.setItem("v99_sig",url)}catch(e){}done(url)}};
- const out=()=>{if(!ink||!bx)return"";const x=Math.max(0,bx.a),y=Math.max(0,bx.b),W=Math.min(cv.width,bx.c)-x,H=Math.min(cv.height,bx.d)-y;if(W<4||H<4)return"";const s=Math.min(1,150/H,520/W),o=document.createElement("canvas");o.width=Math.max(1,Math.round(W*s));o.height=Math.max(1,Math.round(H*s));const g=o.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(cv,x,y,W,H,0,0,o.width,o.height);return o.toDataURL("image/png")};
- const kd=e=>{if(!w.isConnected)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation();if(ink)finish(out())}else if(e.code==="Space"||e.key===" "){e.preventDefault();e.stopImmediatePropagation()}};addEventListener("keydown",kd,true);
+ const out=()=>{if(useSaved)return saved;if(!ink||!bx)return"";const x=Math.max(0,bx.a),y=Math.max(0,bx.b),W=Math.min(cv.width,bx.c)-x,H=Math.min(cv.height,bx.d)-y;if(W<4||H<4)return"";const s=Math.min(1,150/H,520/W),o=document.createElement("canvas");o.width=Math.max(1,Math.round(W*s));o.height=Math.max(1,Math.round(H*s));const g=o.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(cv,x,y,W,H,0,0,o.width,o.height);return o.toDataURL("image/png")};
+ const kd=e=>{if(!w.isConnected)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==="Enter"||e.code==="Space"||e.key===" "){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&ink&&!P&&Date.now()-t0p>250){const u=out();if(u)finish(u)}}};const t0p=Date.now();addEventListener("keydown",kd,true);
  w.addEventListener("click",e=>{const b=e.target.closest("[data-cq]");if(!b){if(e.target===w)close();return}const k=b.dataset.cq;
-  if(k==="clear"){c.clearRect(0,0,cv.width,cv.height);ink=0;bx=null;upd()}else if(k==="saved")finish(saved);else if(k==="cancel")close();else if(k==="ok"&&ink)finish(out())})}
+  if(k==="clear"){c.clearRect(0,0,cv.width,cv.height);ink=0;bx=null;useSaved=false;upd();const sb=$("cqpsub");if(sb)sb.textContent="Draw your signature with your finger or mouse"}else if(k==="cancel")close();else if(k==="ok"&&ink){const u=out();if(u)finish(u)}})}
 function compDone(){const S=sess().slice(comp.start,comp.start+5),a=S.map(val),r=ao5(a),R=cpRounds(),ev=comp.ev,nm=compSig(),rd=comp.rd||1,pb=R.filter(x=>x.ev===ev&&x.sg&&isFinite(x.a)).map(x=>x.a);
  R.push({ts:Date.now(),ev,a:r,t:a,sg:1,nm,rd});localStorage.setItem("cl_rounds",JSON.stringify(R.slice(-60)));const isPB=isFinite(r)&&(!pb.length||r<Math.min(...pb));
  let bi=0,wi=0;a.forEach((x,i)=>{if(x<a[bi])bi=i});wi=bi===0?1:0;a.forEach((x,i)=>{if(i!==bi&&x>=a[wi])wi=i});const D=new Date();
  cpLast={a,r,ev,nm,rd,bi,wi,pb:isPB,dt:D.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),dts:D.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).toUpperCase(),
   raw:S.map(t=>({v:val(t),p:!!t.p,d:!!t.d})),cs:comp.cs.slice(0,5),id:cqWca(),yr:D.getFullYear(),no:comp.no||String(R.length).padStart(4,"0")};
  try{localStorage.setItem("v99_lastcard",JSON.stringify(cpLast))}catch(e){}cqBlobs=null;cpSt="done";compStop();cpShow(true)}
+/* ===== v99: the input menu drops down on the Compete page itself ===== */
+const CQMENU=[["in-timer","key","Keyboard / touch","Hold Space or the screen, let go to start"],["type","type","Typing","Solve with your own timer, then type the time"],["in-bt","bt","Bluetooth timer","Any Bluetooth timer: GAN, QiYi, MoYu and more"],["in-smart","smart","Smart cube","Bluetooth smart cube"],["in-stack","stack","Stackmat","Through the microphone or a line-in cable"]];
+const cqAct=()=>{const k=cqInput()[0];return k==="type"?"type":k==="smart"?"in-smart":k==="stack"?"in-stack":k==="bt"?"in-bt":"in-timer"};
+function cqMenu(btn){let m=$("cqmenu");if(m){m.remove();return}m=document.createElement("div");m.id="cqmenu";m.setAttribute("role","menu");
+ const a=cqAct(),touch=matchMedia("(pointer:coarse)").matches;
+ m.innerHTML=`<div class="cqmh">How do you time your solves?</div>`+CQMENU.map(([k,ic,b,s])=>`<button type="button" role="menuitemradio" aria-checked="${k===a}" class="cqmi${k===a?" on":""}" data-cqm="${k}"><span class="cqmic">${cqIcon(ic==="key"&&touch?"touch":ic)}</span><span class="cqmt"><b>${k==="in-timer"?(touch?"Touch":"Keyboard"):b}</b><small>${s}</small></span>${k===a?'<i class="cqmon">Active</i>':""}</button>`).join("")+(window.__v55insRow?`<div class="cqmins">${window.__v55insRow()}</div>`:"");
+ document.body.appendChild(m);
+ const place=()=>{if(!btn.isConnected){const nb=document.querySelector("#v94cp .cqin");if(nb)btn=nb}const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-16);m.style.width=w+"px";m.style.top=Math.round(r.bottom+8)+"px";m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px";m.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+"px"};
+ place();requestAnimationFrame(()=>m.classList.add("on"));
+ const off=e=>{if(!m.isConnected){cleanup();return}if(e.type==="keydown"){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}return}if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".cqin")))close()};
+ const cleanup=()=>{removeEventListener("pointerdown",off,true);removeEventListener("keydown",off,true);removeEventListener("resize",place)};
+ const close=()=>{cleanup();m.classList.remove("on");setTimeout(()=>m.remove(),120)};
+ setTimeout(()=>{addEventListener("pointerdown",off,true);addEventListener("keydown",off,true);addEventListener("resize",place)},0);
+ const sync=setInterval(()=>{if(!m.isConnected){clearInterval(sync);return}const a2=cqAct();m.querySelectorAll("[data-cqm]").forEach(b=>{const on=b.dataset.cqm===a2;b.classList.toggle("on",on);let t=b.querySelector(".cqmon");if(on&&!t){t=document.createElement("i");t.className="cqmon";t.textContent="Active";b.appendChild(t)}else if(!on&&t)t.remove()})},400);
+ m.addEventListener("click",e=>{const b=e.target.closest("[data-cqm]");if(!b)return;e.preventDefault();e.stopPropagation();close();cqPick(b.dataset.cqm)})}
+function cqPick(k){const T=m=>{try{toast(m)}catch(e){}},coarse=matchMedia("(pointer:coarse)").matches;
+ const tyIs=()=>{try{return localStorage.getItem("v92_typ")==="1"}catch(e){return false}};
+ const tyOnNow=()=>{if(tyIs())return;const x=document.createElement("button");x.dataset.v92ty="tog";x.style.display="none";document.body.appendChild(x);x.click();x.remove()};
+ const tyOff=()=>{if(!tyIs())return;try{localStorage.setItem("v92_typ","0")}catch(e){}document.body.classList.remove("v92typ");const w=$("v92ty");if(w)w.style.display="none"};
+ const smOn=()=>{try{const a=window.__sc;return !!(a&&a.SCs&&a.SCs.on&&a.SCs.pz)}catch(e){return false}};
+ const smOff=()=>{if(!smOn())return false;try{window.__sc.disc()}catch(e){}return true};
+ const X=()=>{try{return typeof ext!=="undefined"?ext:null}catch(e){return null}};
+ const xOff=()=>{const x=X();if(!x)return false;try{x.stop&&x.stop()}catch(e){}try{setExt(null)}catch(e){}return true};
+ const cur=cqAct();
+ if(k==="type"){const s=smOff(),x=xOff();tyOnNow();if(s||x)setTimeout(()=>T((s?"Smart cube":"Timer")+" disconnected · Typing is on"),450)}
+ else if(k==="in-timer"){const w=tyIs();tyOff();const s=smOff(),x=xOff();if(cur!=="in-timer"||w)T((coarse?"Touch":"Keyboard")+" timer"+(s?" · smart cube disconnected":x?" · timer disconnected":""))}
+ else if(k==="in-bt"){tyOff();smOff();if(cur==="in-bt"&&X()){window.__v99t&&window.__v99t.sheet()}else{xOff();if(window.__v99t&&window.__v99t.any)window.__v99t.any();else if(window.connectGan)connectGan()}}
+ else if(k==="in-smart"){tyOff();if(smOn()){T("Smart cube connected");return}const x=X();if(x&&!/^smart cube/i.test(x.name||""))xOff();try{window.clSmart&&window.clSmart()}catch(e){}}
+ else if(k==="in-stack"){tyOff();smOff();if(cur!=="in-stack")xOff();try{connectStackmat()}catch(e){}}
+ setTimeout(()=>{try{cpRender()}catch(e){}},350)}
+/* sign without the mouse: after a solve press Space (or Enter) to open your signature, then Enter or Space to sign */
+addEventListener("keydown",e=>{if(!comp||!comp.need||!document.body.classList.contains("v94cpon"))return;if($("cqpad")||$("cqmenu"))return;
+ const sp=e.code==="Space"||e.key===" ",en=e.key==="Enter"||e.key==="NumpadEnter";if(!sp&&!en)return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")&&t.id!=="v92ti")return;
+ const sh=$("sheet");if(sh&&sh.classList.contains("on"))return;
+ e.preventDefault();e.stopImmediatePropagation();if(e.repeat||Date.now()-cqNeedAt<350)return;try{if(t&&t.blur)t.blur()}catch(x){}cqComp()},true);
 /* ===== v99: export the signed scorecard: an A4 PDF and a story-size picture ===== */
 let cqBlobs=null;
 const CQF="Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",CQM="ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono',monospace",CQJ="'Segoe Script','Snell Roundhand','Brush Script MT','Apple Chancery','Dancing Script','URW Chancery L',cursive";
@@ -2728,6 +2769,7 @@ function paint(sc){const e=$("sc3d");if(!e)return;e.querySelectorAll(".v8p").for
  if(want2||(want3&&!old))h+=`<div class="v8im">${want2?`<div class="v8n">${NX.net(S,pl)}</div>`:""}${want3&&!old?`<div class="v8i">${iso(S,pl)}</div>`:""}</div>`;
  w.innerHTML=h;e.insertBefore(w,e.firstChild);if(!(old&&want3))e.classList.add("v8h")}
 const sc0=window.sc3d;window.sc3d=function(sc){const r=sc0.apply(this,arguments);try{paint(sc)}catch(e){}return r};
+window.__v99pic=sc=>{try{const n=nOf(mode);sc=sc||curSc;if(!n||!sc)return"";const S=NX.run(NX.mkS(n),sc),pl=pal(),m=CF.pic;return (m!=="3d"?NX.net(S,pl):"")+(m==="3d"||m==="both"?iso(S,pl):"")}catch(e){return""}};
 /* ---------- extra statistics under the timer ---------- */
 function solvesOf(id){const o=[];for(const s of sl(id))for(const t of(S[id+"#"+s.id]||[]))o.push(t);return o}
 const meanOf=(a,n)=>{if(a.length<n)return null;const w=a.slice(-n).map(val);return w.reduce((x,y)=>x+y,0)/n};
@@ -11814,6 +11856,21 @@ body:has(#cqpad) #v92ty{display:none!important}
  .cqtb th:nth-child(2){width:34px}
  .cqtb td{padding:0 6px}
 }
+/* v99b: the input menu drops down under the button, on the Compete page */
+#cqmenu{position:fixed;z-index:96;box-sizing:border-box;overflow:auto;padding:8px;border-radius:18px;border:1px solid rgba(245,185,66,.28);background:var(--s1,#151826);color:var(--tx,#fff);box-shadow:0 24px 60px rgba(0,0,0,.55);font:500 14px Inter,system-ui,sans-serif;opacity:0;transform:translateY(-6px);transition:opacity .12s,transform .12s}
+#cqmenu.on{opacity:1;transform:none}
+.cqmh{padding:6px 10px 8px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.cqmi{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.cqmi:hover{background:rgba(255,255,255,.06)}
+.cqmi.on{background:rgba(245,185,66,.1);box-shadow:inset 0 0 0 1px rgba(245,185,66,.35)}
+.cqmic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06);color:#f5b942}
+.cqmt{flex:1;min-width:0}.cqmt b{display:block;font:700 14px Inter,system-ui,sans-serif}.cqmt small{display:block;margin-top:1px;font-size:12px;color:var(--mu);line-height:1.3}
+.cqmon{font-style:normal;flex:none;padding:3px 8px;border-radius:99px;background:#f5b942;color:#1a1300;font:800 10.5px Inter,system-ui,sans-serif}
+.cqmins{margin-top:6px;padding:8px 10px 4px;border-top:1px solid rgba(255,255,255,.08)}
+.cqmins .sec{font:800 10px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:2px 0 8px}
+.cqmins .v55irow{display:flex;align-items:center;gap:12px}
+.cqmins .v55irow>div{flex:1;min-width:0}.cqmins .v55irow b{display:block;font:700 14px Inter,system-ui,sans-serif}.cqmins .v55irow small{display:block;font-size:12px;color:var(--mu);line-height:1.35;margin-top:2px}
+#v94cp kbd,#cqpad kbd{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;border:1px solid currentColor;font:700 10.5px Inter,system-ui,sans-serif;opacity:.7;vertical-align:1px}
 /* v99 battles home: one list of equal options */
 #v95bp .v99bh{display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin:18px auto 0;flex:none}
 @media (min-width:861px){#v95bp .v99bh{margin-top:auto;margin-bottom:auto;padding-bottom:4vh}}
@@ -11948,14 +12005,16 @@ function ganPacket(u,readTime,tag){if(u.length<4||u[0]!==0xFE)return false;
  else if(s===7||s===5){if(K.running()&&readTime){readTime().then(m=>stopOnce(m,tag+" read time after "+(s===7?"finish":"idle")))}
   else if(s===5){const tap=TM.hon&&!TM.gs&&performance.now()-TM.hon<2500;TM.hon=0;K.idle();if(tap)K.tap()}}
  return true}
+const GSV="0000fff0-0000-1000-8000-00805f9b34fb",GF5="0000fff5-0000-1000-8000-00805f9b34fb";
 async function connectGan2(){if(needBT())return;try{
- const SV="0000fff0-0000-1000-8000-00805f9b34fb",dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GAN"},{namePrefix:"Gan"},{namePrefix:"gan"}],optionalServices:[SV]});
+ const SV=GSV,dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GAN"},{namePrefix:"Gan"},{namePrefix:"gan"}],optionalServices:[SV]});
  toast("Connecting to "+(dev.name||"the GAN timer")+"…");const sv=await(await dev.gatt.connect()).getPrimaryService(SV);
- const ch=await sv.getCharacteristic("0000fff5-0000-1000-8000-00805f9b34fb");let tc=null;try{tc=await sv.getCharacteristic("0000fff2-0000-1000-8000-00805f9b34fb")}catch(e){}
+ await runGan(dev,sv,await sv.getCharacteristic(GF5))}
+ catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("GAN error "+m);toast("GAN timer: "+m)}}
+async function runGan(dev,sv,ch){let tc=null;try{tc=await sv.getCharacteristic("0000fff2-0000-1000-8000-00805f9b34fb")}catch(e){}
  const readTime=tc?async()=>{try{const v=await tc.readValue();return v.getUint8(0)*60000+v.getUint8(1)*1000+v.getUint16(2,true)}catch(e){tlog("GAN read time failed");return 0}}:null;
  ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("GAN "+hex(u));ganPacket(u,readTime,"GAN")});
- await ch.startNotifications();const nm=dev.name||"GAN timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
- catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("GAN error "+m);toast("GAN timer: "+m)}}
+ await ch.startNotifications();const nm=dev.name||"GAN timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));tlog("using the GAN timer protocol");connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
 
 /* ---- QiYi Smart Timer (and the QiYi timer adapter): service fd50, AES-128 frames ---- */
 const QY={SV:"0000fd50-0000-1000-8000-00805f9b34fb",W:"00000001-0000-1001-8001-00805f9b07d0",R:"00000002-0000-1001-8001-00805f9b07d0",CID:0x0504};
@@ -11971,7 +12030,9 @@ async function qyMac(dev){
  return s.trim().split(/[:-]/).map(h=>parseInt(h,16)).reverse()}
 async function connectQiyi(){if(needBT())return;try{
  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"QY-Timer"},{namePrefix:"QY-Adapter"}],optionalServices:[QY.SV],optionalManufacturerData:[QY.CID]});
- toast("Connecting to "+(dev.name||"the QiYi timer")+"…");const mac=await qyMac(dev);if(!mac){toast("QiYi timer: the Bluetooth address is needed to connect");return}
+ toast("Connecting to "+(dev.name||"the QiYi timer")+"…");await runQiyi(dev)}
+ catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("QiYi error "+m);toast("QiYi timer: "+m)}}
+async function runQiyi(dev){const mac=await qyMac(dev);if(!mac){toast("QiYi timer: the Bluetooth address is needed to connect");return}
  const sv=await(await dev.gatt.connect()).getPrimaryService(QY.SV),wc=await sv.getCharacteristic(QY.W),rc=await sv.getCharacteristic(QY.R);
  const K=V99AES.key(new Array(16).fill(0x77));let rx=null,q=Promise.resolve();
  const send=(sn,ack,cmd,pl)=>{q=q.then(async()=>{const pt=qyFrame(sn,ack,cmd,pl),L=pt.length,pad=new Uint8Array(Math.ceil(L/16)*16).fill(1);pad.set(pt);
@@ -11989,42 +12050,57 @@ async function connectQiyi(){if(needBT())return;try{
   if(crcModbus(m,0,m.length-2)!==((m[m.length-2]<<8)|m[m.length-1])){tlog("QiYi checksum failed "+hex(m));return}onMsg(m)});
  await rc.startNotifications();
  const v2=/^QY-Timer-V2-/i.test(dev.name||"");await send(1,0,0x0001,[...(v2?[0,0,0,0,0,0x24,0x05,0,0x04,0x4D,0x14]:[0,0,0,0,0,0x21,0x08,0,0x01,0x05,0x5A]),...mac]);
- const nm=dev.name||"QiYi timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
- catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("QiYi error "+m);toast("QiYi timer: "+m)}}
+ const nm=dev.name||"QiYi timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));tlog("using the QiYi timer protocol");connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
 
 /* ---- MoYu timers (beta): MoYu has not published how its timers talk, so this listens on the usual
    timer services, understands GAN-style and QiYi-style packets if it sees them, and keeps a log you can send us ---- */
+const SVT=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0,0x180f,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7"],
+ SVCUBE=["6e400001-b5a3-f393-e0a9-e50e24dc4179","8653000a-43e6-47b7-9cb0-5fc21d4ae340","00000010-0000-fff7-fff6-fff5fff4fff0"];
 async function connectMoyu(){if(needBT())return;try{
- const S16=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0],SV=[...S16,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7"];
- const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SV});
- toast("Connecting to "+(dev.name||"the MoYu timer")+"…");const gatt=await dev.gatt.connect();let subs=0;
- for(const s of await gatt.getPrimaryServices()){let cs=[];try{cs=await s.getCharacteristics()}catch(e){}tlog("MoYu service "+s.uuid);
-  for(const c of cs){tlog(" char "+c.uuid+" "+Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(","));
-   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("MoYu "+c.uuid.slice(4,8)+" "+hex(u));if(u[0]===0xFE)ganPacket(u,null,"MoYu")});try{await c.startNotifications();subs++}catch(e){}}}}
- const nm=dev.name||"MoYu timer";dev.addEventListener("gattserverdisconnected",()=>lost(nm));
- if(!subs){toast("MoYu timer: connected, but it did not share any timer data. Open Timer data in this sheet and send it to us.");}
- connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+ const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SVT});
+ toast("Connecting to "+(dev.name||"the MoYu timer")+"…");const gatt=await dev.gatt.connect();await runAny(dev,gatt,await gatt.getPrimaryServices(),"MoYu timer")}
  catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("MoYu error "+m);toast("MoYu timer: "+m)}}
+async function runAny(dev,gatt,svs,label){let subs=0;tlog("listening on every service ("+(dev.name||label)+")");
+ for(const s of svs){let cs=[];try{cs=await s.getCharacteristics()}catch(e){}tlog("service "+s.uuid);
+  for(const c of cs){tlog(" char "+c.uuid+" "+Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(","));
+   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog((dev.name||label)+" "+c.uuid.slice(4,8)+" "+hex(u));if(u[0]===0xFE)ganPacket(u,null,label)});try{await c.startNotifications();subs++}catch(e){}}}}
+ const nm=dev.name||label;dev.addEventListener("gattserverdisconnected",()=>lost(nm));
+ if(!subs){toast(nm+": connected, but it did not share any timer data. Open Input › Bluetooth timer › Timer data and send it to us.");}
+ connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+/* ---- one button for every Bluetooth timer: the Bluetooth list shows every device near you, then the app works out the brand ---- */
+const looksCube=n=>/^(QY-QYSC|MG|GAN(?=\d|i|\s?cube)|GoCube|Rubik|WCU_MY|AiCube|GiC|Gi\d|XMD|Tornado|MHC-?S)/i.test(n||"");
+function connectAny(){if(needBT())return;let pr;
+ try{pr=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[...SVT,...SVCUBE],optionalManufacturerData:[QY.CID]})}catch(e){pr=Promise.reject(e)}
+ return pr.then(useDevice).catch(e=>{const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("Bluetooth error "+m);toast("Bluetooth timer: "+m)})}
+async function useDevice(dev){const nm=dev.name||"Bluetooth timer";tlog("picked "+nm);
+ if(looksCube(nm)){toast(nm+" looks like a smart cube · choose Smart cube in Input to connect it");return}
+ toast("Connecting to "+nm+"…");
+ if(/^QY-(Timer|Adapter)/i.test(nm))return runQiyi(dev);
+ const gatt=await dev.gatt.connect();let svs=[];try{svs=await gatt.getPrimaryServices()}catch(e){tlog("no services shared: "+(e.message||e))}
+ const ids=svs.map(s=>s.uuid);tlog("services "+(ids.join(", ")||"none"));
+ if(ids.includes(QY.SV)){try{gatt.disconnect()}catch(e){}await new Promise(r=>setTimeout(r,400));return runQiyi(dev)}
+ const gs=svs.find(s=>s.uuid===GSV);if(gs){let f5=null;try{f5=await gs.getCharacteristic(GF5)}catch(e){}if(f5)return runGan(dev,gs,f5)}
+ if(ids.some(u=>SVCUBE.includes(u))){try{gatt.disconnect()}catch(e){}toast(nm+" looks like a smart cube · choose Smart cube in Input to connect it");return}
+ return runAny(dev,gatt,svs,"Bluetooth timer")}
 
 /* ---- the sheet ---- */
 const IC={bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
 const sv=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 function timerSheet(){const row=(k,ic,b,s)=>`<button class="cl-row v99tr" data-v99t="${k}"><span>${sv(ic)}</span><div><b>${b}</b><small>${s}</small></div></button>`;
- openSheet(`<h3>Connect a timer</h3><p class="mu" style="margin:0 0 10px">${ext?"Connected: <b>"+ext.name+"</b>. ":""}Turn the timer on first. Bluetooth needs Chrome or Edge on a computer or an Android phone.</p>
- <div class="v99tl">${row("gan",IC.bt,"GAN Smart Timer / GAN Halo","Starts and stops on the timer. The time comes from the timer.")}
- ${row("qiyi",IC.bt,"QiYi Smart Timer","Also the QiYi timer Bluetooth adapter")}
- ${row("moyu",IC.bt,"MoYu timer <i class=\"v99beta\">beta</i>","MoYu has not shared how its timers talk. If yours does not start or stop, send us the timer data below.")}
+ openSheet(`<h3>Bluetooth timer</h3><p class="mu" style="margin:0 0 10px">${ext?"Connected: <b>"+String(ext.name).replace(/</g,"&lt;")+"</b>. ":""}Turn the timer on first. Bluetooth needs Chrome or Edge on a computer or an Android phone.</p>
+ <div class="v99tl">${row("any",IC.bt,ext?"Connect a different Bluetooth timer":"Connect a Bluetooth timer","Any brand: GAN, QiYi, MoYu or another one. Pick it from the Bluetooth list and the app finds out how it talks.")}
  ${row("sm",IC.mic,"Stackmat","Through the microphone or a line-in cable")}
  ${ext?`<button class="v99toff" data-v99t="off">Disconnect ${String(ext.name).replace(/</g,"&lt;")}</button>`:""}</div>
  <details class="v99td"><summary>Timer data</summary><pre id="v99tlog">${(TM.log.slice(-25).join("\n")||"Nothing yet").replace(/</g,"&lt;")}</pre><button data-v99t="copy">Copy timer data</button></details>`)}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-v99t],[data-v3='in-bt']");if(!t)return;
- if(t.dataset.v3==="in-bt"){e.preventDefault();e.stopImmediatePropagation();timerSheet();return}
+ if(t.dataset.v3==="in-bt"){e.preventDefault();e.stopImmediatePropagation();let x=null;try{x=typeof ext!=="undefined"?ext:null}catch(z){}
+  if(x&&!/^smart cube|stackmat/i.test(x.name||""))timerSheet();else connectAny();return}
  e.preventDefault();e.stopImmediatePropagation();const k=t.dataset.v99t;
- if(k==="gan")connectGan2();else if(k==="qiyi")connectQiyi();else if(k==="moyu")connectMoyu();else if(k==="sm")connectStackmat();else if(k==="off")disconnectExt();
+ if(k==="any")connectAny();else if(k==="gan")connectGan2();else if(k==="qiyi")connectQiyi();else if(k==="moyu")connectMoyu();else if(k==="sm")connectStackmat();else if(k==="off")disconnectExt();
  else if(k==="copy"){const s=TM.log.join("\n")||"(empty)";try{navigator.clipboard.writeText(s).then(()=>toast("Timer data copied"))}catch(x){}}},true);
 try{$("bt").onclick=timerSheet}catch(e){}
 try{window.connectGan=connectGan2}catch(e){}
-window.__v99t={sheet:timerSheet,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
+window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v99</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v99b</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
