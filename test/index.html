@@ -7278,7 +7278,7 @@ function c30apply(){const on=c30on(),b=document.body,was59=b.classList.contains(
  if(!on){b.classList.remove("v30e");if(!was59&&!document.querySelector(".v34c,.v9w1[data-v30]"))return;{const st=$("v34cfit");if(st)st.textContent=""}document.querySelectorAll(".v34c").forEach(el=>{el.classList.remove("v34c");el.removeAttribute("data-v30");el.removeAttribute("data-v30sel");["--cx","--cy","--cw","--ch","--cz"].forEach(p=>el.style.removeProperty(p));["font-size"].forEach(p=>{const t=el.querySelector("#scr,#tm");if(t)t.style.removeProperty(p)});const h=el.querySelector(":scope>.v30h");if(h)h.remove();el.querySelectorAll(":scope>.v30e2").forEach(x=>x.remove())});document.querySelectorAll("#scr,#tm").forEach(t=>t.style.removeProperty("font-size"));document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{el.removeAttribute("data-v30");el.removeAttribute("data-v30sel");["--cx","--cy","--cw","--ch"].forEach(p=>el.style.removeProperty(p));const h=el.querySelector(":scope>.v30h");if(h)h.remove()});return}
  c30cores().forEach(([k,el])=>{let c=C30.map[k];if(!c){c=Object.assign({},c30cdef(k));C30.map[k]=c;c30save()}el.classList.add("v34c");el.dataset.v30=k;el.style.setProperty("--cx",c.x);el.style.setProperty("--cy",c.y);el.style.setProperty("--cw",c.w);el.style.setProperty("--ch",c.h);el.toggleAttribute("data-v30sel",C30.sel===k);
   if(!el.querySelector(":scope>.v30h")){const h=document.createElement("div");h.className="v30h";el.appendChild(h);for(const[cl,m]of[["v30hr","rw"],["v30hb","rh"]]){const g=document.createElement("div");g.className="v30e2 "+cl;g.dataset.m=m;el.appendChild(g)}}});
- let n=0;try{if(!LS("v45wf",0)){c45fix();LW("v45wf",1)}}catch(e){}c30boxes().forEach(el=>{const k=wKey(el);if(!k)return;let c=C30.map[k];if(!c){c=k==="pic"?c30def(0):(innerWidth>700?c45slot(0,k,el.dataset.s):c30def(Object.keys(C30.map).filter(x=>!CORE[x]).length));C30.map[k]=c;c30save()}
+ let n=0;try{if(!LS("v45wf",0)){c45fix();LW("v45wf",1)}}catch(e){}c30boxes().forEach(el=>{const k=wKey(el);if(!k)return;let c=C30.map[k];if(!c){c=k==="pic"?c30def(0):(innerWidth>700?c45slot(0,k,el.dataset.s):c30def(Object.keys(C30.map).filter(x=>!CORE[x]).length));c.n97=1;C30.map[k]=c;c30save()}
   el.dataset.v30=k;el.style.setProperty("--cx",c.x);el.style.setProperty("--cy",c.y);el.style.setProperty("--cw",c.w);el.style.setProperty("--ch",c.h);el.toggleAttribute("data-v30sel",C30.sel===k);
   if(!el.querySelector(":scope>.v30h")){const h=document.createElement("div");h.className="v30h";el.appendChild(h);for(const[cl,m]of[["v30hr","rw"],["v30hb","rh"]]){const g=document.createElement("div");g.className="v30e2 "+cl;g.dataset.m=m;el.appendChild(g)}}n++});c30fit()}
 /* content follows the box size: zoom the content so it fills the box */
@@ -7291,9 +7291,63 @@ function c30fitCore(){c30cores().forEach(([k,el])=>{const w=el.clientWidth,h=el.
   else if(k==="tm"){const t=$("tm");if(!t||document.body.classList.contains("run")||document.body.classList.contains("v65dr"))return;const ts=Math.max(.3,Math.min(2.5,+cfg.tsize||1)),key=w+"x"+h+"|"+t.textContent.length+"|"+ts;{const cs=$("v34cfit");if(el.dataset.v34k===key&&cs&&cs.textContent)return}el.dataset.v34k=key;
    t.style.setProperty("font-size","100px","important");t.style.setProperty("white-space","nowrap");const m=t.scrollWidth||200;const len=Math.max(4,(t.textContent||"").length);const f=Math.max(20,Math.min(Math.min(h*(innerWidth>700?.45:.72),100*(w*.94)/(m*Math.max(1,5/len)),(innerWidth>700?Math.min(420,innerHeight*.12):420))*ts,100*(innerWidth*.96)/(m*Math.max(1,5/len)),Math.max(h*1.2,innerHeight*.3),700));t.style.setProperty("font-size",f+"px","important");let st=$("v34cfit");if(!st){st=document.createElement("style");st.id="v34cfit";document.head.appendChild(st)}st.textContent=`html body.v30c #v-timer #tm#tm{font-size:${Math.round(f)}px!important}`}
   else if(k==="ln"){const key=w+"x"+h;if(el.dataset.v34k===key)return;el.dataset.v34k=key;el.style.setProperty("--cz",Math.max(.5,Math.min(2.2,w/(innerWidth>700?420:376))))}})}
-function c30fit(){c30fitCore();document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const uf=parseFloat(el.style.getPropertyValue("--w19z"))||1,key=w+"x"+h+"|"+el.children.length+"|"+uf;if(el.dataset.v33k===key)return;el.dataset.v33k=key;
+/* v97: a widget box gets the height its content needs, so there is no empty space in it.
+   It happens when a widget is added, when a layout is chosen, when Edit copies the layout, and once for boxes saved before v97.
+   The boxes under it move up with it. A height the user sets by hand is kept. */
+const C97L={times:1,rtimes:1};
+const c97skip=el=>el.id==="v16pw"||el.classList.contains("v16pw")||!el.dataset.v30||CORE[el.dataset.v30]||el.dataset.v30==="pic";
+function c97z(el,k){const PC=innerWidth>700,w=el.clientWidth,uf=parseFloat(el.style.getPropertyValue("--w19z"))||1;
+ if(k==="rtimes"||k==="qstats")return Math.max(.6,Math.min(2.2,uf*Math.max(.8,Math.min(1.6,w/(PC?270:230)))));
+ return Math.max(.55,Math.min(2.2,uf*w/(PC?270:230)))}
+/* the height of the content alone (px), at zoom z (or at the zoom it has now) */
+function c97nat(el,z){const s=el.style,z0=s.getPropertyValue("--cz"),hv=s.getPropertyValue("height"),hp=s.getPropertyPriority("height");
+ if(z!=null)s.setProperty("--cz",z);s.setProperty("height","auto","important");const v=el.getBoundingClientRect().height;
+ if(hv)s.setProperty("height",hv,hp);else s.removeProperty("height");if(z!=null){if(z0)s.setProperty("--cz",z0);else s.removeProperty("--cz")}return v}
+function c97pass(){try{if(D30.mode)return 0}catch(e){}const b=document.body;if(b.classList.contains("v51drag")||!b.classList.contains("v30c"))return 0;
+ const M=C30.map,PC=innerWidth>700,vp=innerWidth+"x"+innerHeight,now=performance.now(),todo=[];
+ const hov=(a,b)=>a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5,free=(r,self)=>{for(const k2 in M){const o=M[k2];if(!o||o===self)continue;if(c45hit(r,o))return false}return true};
+ /* free height under a box: up to the next box below it, or the bottom of the screen */
+ const room=(c,y)=>{let lim=99-y;for(const k2 in M){const o=M[k2];if(!o||o===c||!hov(o,c))continue;if(o.y>=y-.3)lim=Math.min(lim,o.y-.8-y)}return lim};
+ for(const el of document.querySelectorAll(".v9w1[data-v30]")){if(c97skip(el))continue;const k=el.dataset.v30,c=M[k];if(!c||!(c.h>0)||!(c.w>0))continue;
+  const r=el.getBoundingClientRect();if(r.width<40||r.height<14||getComputedStyle(el).display==="none")continue;
+  const auto=c.f97===1&&Math.abs(c.h-(c.a97||0))<.02;let why=0;
+  if(!c.f97)why=1;
+  else if(auto&&!C97L[k]){if(c.v97!==vp||Math.abs(c.w-(c.w97||0))>.02)why=2;
+   /* the content changed: it got cut (and there is room to grow) or it left empty space */
+   else if(!(el.__t97>now-3000)){el.__t97=now;const z=parseFloat(el.style.getPropertyValue("--cz"))||0,zb=c97z(el,k),per=r.height/c.h;
+    if(z<zb*.985||c97nat(el)<r.height-Math.max(10,per*1.2))why=3}}
+  if(why)todo.push({el,k,c,why,y0:c.y,h0:c.h,per:r.height/c.h})}
+ if(!todo.length)return 0;
+ const run=todo.sort((a,b)=>a.y0-b.y0),moving=new Set(run.map(t=>t.c)),orig=new Map(run.map(t=>[t.c,{y:t.y0,h:t.h0}])),done=new Set(),O=o=>orig.get(o)||o;
+ for(const t of run){const{el,k,c}=t;let y=c.y;
+  if(C97L[k]){/* lists scroll: they keep their size; a new one starts tall */
+   if(t.why===1&&c.n97){const h=Math.max(c.h,Math.min(45,room(c,y)));c.h=+h.toFixed(2)}done.add(c);continue}
+  const per=t.per,zb=c97z(el,k),zmin=k==="qstats"?zb:Math.max(.5,zb*.74),cap=PC?62:55,P=px=>(px+2)/per;
+  const n0=c97nat(el,zb);if(!(n0>=30)){t.retry=1;continue}
+  /* a new widget goes to the first place it fits whole: its own column first, top to bottom */
+  if(t.why===1&&c.n97){const h=Math.max(7,Math.min(cap,P(n0)));if(h>c.h+.05){const xs=[c.x].concat(PC?[.8,83.6,18,63]:[2,51]).filter((x,i,a)=>a.indexOf(x)===i),y1=PC?9:8,g=PC?.9:1.2;let spot=null;
+    for(const x of xs){const w=x===c.x?c.w:(PC?(x<17||x>83?15.6:19):47);for(let yy=y1;yy+h<=99&&!spot;yy+=.25){if(free({x,y:yy-g,w,h:h+2*g},c))spot={x,y:yy,w,h:+h.toFixed(2)}}if(spot)break}
+    if(spot){Object.assign(c,spot);done.add(c);continue}}}
+  /* sit right under the box above it */
+  if(t.why===1){let top=null;for(const k2 in M){const o=M[k2];if(!o||o===c||!hov(o,c))continue;const oo=O(o);if(oo.y+oo.h>t.y0+.6||oo.y>=t.y0)continue;
+    const gap=Math.max(0,Math.min(t.y0-(oo.y+oo.h),PC?1.2:1.5)),bt=(moving.has(o)&&!done.has(o)?oo.y+oo.h:o.y+o.h)+gap;if(top===null||bt>top)top=bt}
+   if(top!==null&&top<y)y=+top.toFixed(2)}
+  /* the height: all of the content at its normal size if there is room; if not, the biggest size of the content that fits */
+  const lim=room(c,y);let avail=Math.min(cap,Math.max(lim,t.h0)),h=P(n0);
+  /* the content grew (more solves, a longer tip): the boxes under it move down, if there is room at the bottom */
+  if(t.why===3&&h>avail+.3){const S=new Map(),q=[c];while(q.length){const a=q.shift();for(const k2 in M){const o=M[k2];if(!o||o===c||S.has(o)||!hov(o,a))continue;if(o.y>=a.y+a.h-.5){S.set(o,k2);q.push(o)}}}
+   const ks=[...S.values()];if(ks.length&&!ks.some(x=>CORE[x]||x==="pic")){const bot=Math.max(...[...S.keys()].map(o=>o.y+o.h)),d=Math.min(Math.min(cap,h)-avail,99-bot);
+    if(d>.3){S.forEach((k2,o)=>{o.y=+(o.y+d).toFixed(2);const e2=document.querySelector('.v9w1[data-v30="'+k2+'"]');if(e2){e2.style.setProperty("--cy",o.y);delete e2.dataset.v33k}});avail+=d}}}
+  if(h>avail){h=null;for(let z=zb*.93;z>=zmin-1e-6;z*=.93){const n=c97nat(el,z);if(P(n)<=avail){h=P(n);break}}if(h==null)h=avail}
+  c.y=y;c.h=+Math.max(7,Math.min(h,avail)).toFixed(2);done.add(c)}
+
+ for(const t of todo){if(t.retry)continue;const c=t.c;c.f97=1;c.a97=c.h;c.v97=vp;c.w97=c.w;c.v51=1;delete c.n97;const el=t.el;
+  el.style.setProperty("--cx",c.x);el.style.setProperty("--cy",c.y);el.style.setProperty("--cw",c.w);el.style.setProperty("--ch",c.h);delete el.dataset.v33k}
+ c30save();return 1}
+window.__v97pass=()=>{try{return c97pass()}catch(e){return-1}};
+function c30fit(){c30fitCore();try{c97pass()}catch(e){}document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const uf=parseFloat(el.style.getPropertyValue("--w19z"))||1,key=w+"x"+h+"|"+el.children.length+"|"+uf;if(el.dataset.v33k===key)return;el.dataset.v33k=key;
  if(el.id==="v16pw"){el.style.setProperty("--cz",1);return}if(el.dataset.v30==="times"){el.classList.remove("v59ns","v59nf");el.style.setProperty("--cz",Math.max(.6,Math.min(2.2,uf*Math.max(.85,Math.min(1.7,w/(innerWidth>700?260:230))))));const sc=el.querySelector(".w34sc");if(sc&&sc.clientHeight<48){el.classList.add("v59ns");if(sc.clientHeight<48)el.classList.add("v59nf")}return}if(el.dataset.v30==="rtimes"||el.dataset.v30==="qstats"){el.style.setProperty("--cz",Math.max(.6,Math.min(2.2,uf*Math.max(.8,Math.min(1.6,w/(innerWidth>700?270:230))))));return}let z=Math.max(.55,Math.min(2.2,uf*w/(innerWidth>700?270:230)));const zmin=Math.max(.5,z*.74);el.style.setProperty("--cz",z);
- for(let i=0;i<14&&z>zmin;i++){const kids=[...el.children].filter(k=>!k.classList.contains("v30h")&&!k.classList.contains("v30e2")&&!k.classList.contains("v51g")&&!k.classList.contains("v51r"));let need=0;kids.forEach(k=>{need+=k.getBoundingClientRect().height});if(need<=h+1&&el.scrollWidth<=w+2)break;z*=.93;el.style.setProperty("--cz",z)}})}
+ const hr=el.getBoundingClientRect().height;for(let i=0;i<14&&z>zmin;i++){if(c97nat(el)<=hr+1&&el.scrollWidth<=w+2)break;z*=.93;el.style.setProperty("--cz",z)}})}
 function c30tb(){let t=$("v30tb");if(!t){t=document.createElement("div");t.id="v30tb";t.innerHTML=`<span id="v30n">Drag a box to move it</span><div><button data-cz30="tb-col">Colour</button><button data-cz30="tb-sm">−</button><button data-cz30="tb-sp">+</button><button data-cz30="tb-rm">Remove</button><button data-cz30="tb-add">＋</button><button data-cz30="tb-norm">Normal layout</button><button class="ok" data-cz30="tb-done">Done</button></div>`;document.body.appendChild(t)}
  const n=$("v30n");if(n)n.textContent=C30.sel?c30name(C30.sel)+" · drag to move, corner or pinch to resize":"Tap a box, then drag it"}
 function c30edit(on,k){const b=document.body;if(on&&window.__v69se&&window.__v69se()){c30close();try{qpClose()}catch(e){}return}if(on){if(!c30on())c30custom(true);b.classList.add("v30e");if(k)C30.sel=k;c30close();try{qpClose()}catch(e){}c30apply();c30tb()}else{b.classList.remove("v30e");C30.sel=null;c30apply()}}
@@ -10790,6 +10844,19 @@ body.v65dr .mb-sh .v95pv2{margin-left:auto;margin-right:8px}
 #v95cz .v95czt{text-align:center;margin:6px 16px 10px;font-size:14px;opacity:.85}
 #v95cz .v95cza{display:block;margin:0 auto;padding:10px 16px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff10;color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 #v95cz code.v95cza{cursor:text;font:700 16px ui-monospace,Menlo,monospace;max-width:90%;text-align:center;white-space:normal}
+
+/* v97: in a free layout the size of the box decides the columns (the preset's fixed column counts made the numbers too narrow) */
+html body.v30c .v9w1[data-v30] .w34[data-w=avgs] .w34tg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+html body.v30c .v9w1[data-v30] .w34[data-w=avgs] .w34tg .w34tl:nth-child(n+5),html body.v30c .v9w1[data-v30] .w34[data-w=snap] .w34tl:nth-child(n+7){display:block}
+html body.v30c .v9w1[data-v30] .w34[data-w=snap] .w34cons{display:grid}
+html body.v30c .v9w1[data-v30] .w34[data-w=avgs] .w34tl b{font-size:21px}
+html body.v30c .v9w1[data-v30] .w34[data-w=avgs] .w34tl em,html body.v30c .v9w1[data-v30] .w34[data-w=avgs] .w34sp{display:block}
+/* v97: in Bento every cell has the same height: Averages and Session snapshot fill theirs instead of leaving it empty */
+html body.v9-bento:not(.v30c) .w34[data-w=avgs] .w34tg{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.v9-bento:not(.v30c) .w34[data-w=avgs] .w34tg .w34tl:nth-child(n+5){display:block}
+html body.v9-bento:not(.v30c) .w34[data-w=avgs] .w34tg,html body.v9-bento:not(.v30c) .w34[data-w=snap] .w34tg{flex:1 1 auto;grid-auto-rows:minmax(0,1fr);min-height:0}
+html body.v9-bento:not(.v30c) .w34[data-w=avgs] .w34tl,html body.v9-bento:not(.v30c) .w34[data-w=snap] .w34tl{display:flex;flex-direction:column;justify-content:center}
+@media(min-height:820px){html body.v9-bento:not(.v30c) .w34[data-w=snap] .w34tl:nth-child(n+7){display:flex}html body.v9-bento:not(.v30c) .w34[data-w=snap] .w34cons{display:grid}}
 </style>
 <script id="v92js">
 /* v92: notch / home bar detection for the layout fixes in v92css */
@@ -11398,4 +11465,4 @@ addEventListener("pagehide",()=>{try{if(BT.sr)cancelSearch(true)}catch(e){}});
   const fix=M.slice(bad.j).reverse().map(([f,q])=>nm(f,(4-q)%4)).join(" ");return{ok:0,g:bad.g,fix}}catch(e){return null}};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v96</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v97</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
