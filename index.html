@@ -11713,6 +11713,20 @@ body.run #v33fix{display:none!important}
 .v99td summary{cursor:pointer;font-weight:700}
 .v99td pre{max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-all;font:11px/1.45 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.25);padding:10px;border-radius:10px;margin:8px 0}
 .v99td button{height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer}
+/* v100b: smart cube screen steps aside for widgets */
+html body.v50on.v100t1 #v50st{display:none!important}
+html body.v50on.v100t2 #v50ls{display:none!important}
+html body.v50on.v100t3 #v50sm .v50cw{min-height:96px!important}
+html body.v50on.v100t3 #v50sm .v50sc{padding:6px 10px 7px}
+html body.v50on.v100t3 #v50tk{font-size:15px;line-height:1.25}
+html body.v50on.v100t3 #v50sm{gap:4px}
+/* v100b: smart cube buttons fit narrow phones */
+@media (max-width:440px){html body #v50sm .v50bt{max-width:100%;box-sizing:border-box;padding:0 6px;gap:6px}
+ html body #v50sm .v50bt button{flex:0 1 auto;min-width:0;padding:0 10px;line-height:1.15;font-size:13.5px}
+ html body #v50sm .v50bt [data-v95="cal"]{white-space:normal}
+ html body #v50sm .v50bt button[data-v50=more]{flex:0 0 40px;width:40px;padding:0}}
+@media (max-width:380px){html body #v50sm .v50bt{gap:5px}html body #v50sm .v50bt button{padding:0 7px;font-size:12.5px}
+ html body #v50sm .v50bt [data-v95="cal"]{white-space:normal}html body #v50sm .v50bt button[data-v50=more]{flex-basis:36px;width:36px}}
 /* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
 #v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
 #v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
@@ -11971,6 +11985,34 @@ if(typeof v99toast0==="function"){window.toast=function(m){const s=String(m==nul
  return v99toast0.apply(this,arguments)}}
 window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
 })();
+
+/* v100b: with a smart cube on, the 3D cube screen never sits on top of your widgets.
+   If a widget is under the cube, timer, stat cards or buttons, the cube screen ends just above it
+   (the cube gets smaller; then the four small stat cards, the last-solve line and finally some padding step aside). */
+(function(){const $=id=>document.getElementById(id),B=()=>document.body;let key="",on=0;const TS=["v100t1","v100t2","v100t3"];
+ const vis=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return null;return getComputedStyle(e).display==="none"?null:r};
+ const tight=e=>{if(!vis(e))return null;try{const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();if(r.width>3&&r.height>3)return r}catch(x){}return vis(e)};
+ const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>4&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4;
+ function wids(){const o=[];document.querySelectorAll(".v9w1").forEach(w=>{if(w.dataset.v30==="pic"||w.querySelector("#sc3d"))return;const cs=getComputedStyle(w);if(cs.visibility==="hidden"||+cs.opacity<.05)return;const r=vis(w);if(r)o.push(r)});return o}
+ function parts(sm){const o=[];[$("v50tm"),$("v50st"),$("v50ls"),sm.querySelector(".v50bt")].forEach(e=>{const r=tight(e);if(r)o.push(r)});
+  const cw=vis(sm.querySelector(".v50cw"));if(cw){const s=Math.min(cw.width,cw.height)*.72;o.push({left:cw.left+cw.width/2-s/2,right:cw.left+cw.width/2+s/2,top:cw.top+cw.height/2-s/2,bottom:cw.top+cw.height/2+s/2})}return o}
+ function hit(sm,ws){let t=Infinity;const ps=parts(sm);for(const w of ws)for(const p of ps)if(ov(w,p)){t=Math.min(t,w.top);break}return t}
+ function clear(sm){sm.style.removeProperty("height");sm.style.removeProperty("bottom");B().classList.remove(...TS)}
+ function tiers(sm){const L=sm.getBoundingClientRect().bottom,cube=()=>{const c=vis(sm.querySelector(".v50cw"));return c?c.height:0},
+  over=()=>{let m=0;[...sm.children].forEach(e=>{const r=vis(e);if(r)m=Math.max(m,r.bottom)});return m>L+1};
+  B().classList.remove(...TS);for(const [t,need] of [["v100t1",180],["v100t2",150],["v100t3",0]]){if(cube()<need||over())B().classList.add(t);else break}}
+ function fit(){const sm=$("v50sm");if(!sm)return;
+  if(!B().classList.contains("v50on")){if(on){clear(sm);on=0;key=""}return}
+  const ws=wids(),sc=vis(sm.querySelector(".v50sc"));
+  const k=innerWidth+"x"+innerHeight+"|"+(sc?Math.round(sc.height):0)+"|"+ws.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join(",")).join(";");
+  if(k===key)return;key=k;
+  clear(sm);on=1;let top=hit(sm,ws);if(top===Infinity)return;
+  const T=sm.getBoundingClientRect().top,MIN=220;
+  for(let i=0;i<4&&top!==Infinity;i++){const h=Math.max(MIN,Math.round(top-8-T));sm.style.setProperty("height",h+"px","important");sm.style.setProperty("bottom","auto","important");tiers(sm);
+   const t2=hit(sm,ws);if(t2===Infinity||t2>=top||h===MIN)break;top=t2}
+  try{if(window.__sm50)window.__sm50.dirty=1}catch(e){}}
+ setInterval(()=>{try{fit()}catch(e){}},400);addEventListener("resize",()=>{key="";try{fit()}catch(e){}});
+ window.__v100fit=()=>{key="";fit()}})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
 const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
  let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=(q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4))^0x63)&255;S[p]=x;SI[x]=p}while(p!==1);S[0]=0x63;SI[0x63]=0;
