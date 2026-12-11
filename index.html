@@ -41,7 +41,7 @@
  var f=document.getElementById("v101f"),box=document.getElementById("v101box");
  function fit(){var W=innerWidth,H=innerHeight-52,vw,vh,s=1;
   if(cur2==="m"){vw=Math.min(430,W-16);vh=Math.max(480,Math.min(940,H-10))}
-  else if(cur2==="sq"){var side=Math.max(300,Math.min(W-16,H-10));vw=vh=Math.max(side,phone?1000:1100);s=side/vw}
+  else if(cur2==="sq"){var side=Math.max(300,Math.min(W-16,H-10));vw=vh=Math.max(side,960);s=side/vw}
   else{vw=1280;s=W/1280;vh=Math.round(H/s)}
   f.style.width=vw+"px";f.style.height=vh+"px";f.style.transform=s===1?"":"scale("+s+")";box.style.width=Math.round(vw*s)+"px";box.style.height=Math.round(vh*s)+"px";box.style.borderRadius=cur2==="pc"?"0":"20px"}
  fit();addEventListener("resize",fit);
@@ -7489,10 +7489,10 @@ setInterval(()=>{if(innerWidth>700||!document.body.classList.contains("c5e"))ret
 
 /* ---------- v30: phone Customize page (Themes, Background, Layout, Widgets), custom free layout, hand move/resize ---------- */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const C30={tab:LS("v30_tab","widgets"),f:"clean",sel:null,mp:LS("v30_cz",{}),md:LS("v33_czd",{}),mq:LS("v101_czq2",{}),last:""};
+const C30={tab:LS("v30_tab","widgets"),f:"clean",sel:null,mp:LS("v30_cz",{}),md:LS("v33_czd",{}),mq:LS("v102_czq3",{}),last:""};
 Object.defineProperty(C30,"map",{get(){return document.documentElement.classList.contains("v101sq")?C30.mq:innerWidth>700?C30.md:C30.mp}});
 const c30on=()=>LS("v30_c",1)===1;
-const c30save=()=>{LW("v101_czq2",C30.mq);LW("v30_cz",C30.mp);LW("v33_czd",C30.md)};
+const c30save=()=>{LW("v102_czq3",C30.mq);LW("v30_cz",C30.mp);LW("v33_czd",C30.md)};
 const c30boxes=()=>innerWidth>700?[...document.querySelectorAll("#v9L .v9w1,#v9R .v9w1,#v9U .v9w1,#v9M .v9w1,.v16pw")].filter((e,i,a)=>a.indexOf(e)===i):[...document.querySelectorAll("#mbcar .v9w1")];
 const c30chip=(a,k,l,on)=>`<button class="cz30c ${on?"on":""}" data-cz30="${a}" data-k="${k}">${l}</button>`;
 function c30el(){let p=$("cz30");if(!p){p=document.createElement("div");p.id="cz30";document.body.appendChild(p)}return p}
@@ -7541,19 +7541,25 @@ function c30draw(){const p=c30el(),bd=p.querySelector(".cz30b"),sc=bd&&C30.last=
  const nb=p.querySelector(".cz30b");if(nb&&sc)nb.scrollTop=sc;try{miniDraw(p)}catch(e){};const on=p.querySelector(".cz30t .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 /* custom layout state */
 function c30custom(on){LW("v30_c",on?1:0);if(on){DK.simple=0;if(DK.layout==="focus"||DK.layout==="stream")DK.layout="classic";saveDK();try{render(1)}catch(e){}}c30apply()}
-const c30def=n=>innerWidth>700?(n===0?(document.documentElement.classList.contains("v101sq")?{x:38,y:47,w:24,h:22}:{x:41,y:50,w:18,h:30}):c45slot(n-1)):(n===0?{x:25,y:45,w:50,h:28}:{x:(n-1)%2?51:2,y:75+Math.floor((n-1)/2)*13,w:47,h:12});
+const c30def=n=>innerWidth>700?(n===0?(document.documentElement.classList.contains("v101sq")?{x:37.5,y:46,w:25,h:22}:{x:41,y:50,w:18,h:30}):c45slot(n-1)):(n===0?{x:25,y:45,w:50,h:28}:{x:(n-1)%2?51:2,y:75+Math.floor((n-1)/2)*13,w:47,h:12});
 /* v45: compact side columns, filled top to bottom, left then right */
-const C45S=(()=>{const o=[];if(document.documentElement.classList.contains("v101sq")){/* v102: square view slots, each box about as wide as on a PC */for(let r=0;r<6;r++){o.push({x:.8,y:8+r*15.2,w:23.6,h:14.4});o.push({x:75.6,y:8+r*15.2,w:23.6,h:14.4})}o.push({x:25.6,y:70,w:24,h:16.5});o.push({x:50.4,y:70,w:24,h:16.5});return o}for(let r=0;r<6;r++){o.push({x:.8,y:9+r*14.6,w:15.6,h:13.6});o.push({x:83.6,y:9+r*14.6,w:15.6,h:13.6})}
+const C45S=(()=>{const o=[];if(document.documentElement.classList.contains("v101sq")){/* v102: square view slots, each box about as wide as on a PC */for(let r=0;r<6;r++){o.push({x:.8,y:7.5+r*15.2,w:25,h:14.4});o.push({x:74.2,y:7.5+r*15.2,w:25,h:14.4})}o.push({x:26.6,y:70,w:23.2,h:16.5});o.push({x:50.2,y:70,w:23.2,h:16.5});return o}for(let r=0;r<6;r++){o.push({x:.8,y:9+r*14.6,w:15.6,h:13.6});o.push({x:83.6,y:9+r*14.6,w:15.6,h:13.6})}
  for(let r=0;r<2;r++){o.push({x:18,y:52+r*18,w:19,h:16.5});o.push({x:63,y:52+r*18,w:19,h:16.5})}return o})();
 const c45hit=(a,b)=>a&&b&&a.x<b.x+b.w-.3&&b.x<a.x+a.w-.3&&a.y<b.y+b.h-.3&&b.y<a.y+a.h-.3;
 function c45free(c,skip){const M=C30.map;for(const k in M){if(k===skip)continue;const o=M[k];if(!o)continue;if(c45hit(c,o))return false}return true}
 function c45slot(i,skip,side){const L=side==="L"?C45S.filter(c=>c.x<50):side==="R"?C45S.filter(c=>c.x>50):[];for(const c of L.concat(C45S))if(c45free(c,skip))return Object.assign({},c);return Object.assign({},C45S[i%C45S.length])}
+/* v102c: square view: the boxes stack neatly down the left and right sides the first time (no gaps, nothing off the square) */
+function c102pack(){const de=document.documentElement;if(!de.classList.contains("v101sq")||document.body.classList.contains("v30e")||!document.body.classList.contains("v30c"))return false;
+ const M=C30.map,H=innerHeight,W=innerWidth,col={L:[],R:[]};document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const k=el.dataset.v30;if(!k||k==="pic"||el.id==="v16pw"||!M[k])return;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return;(r.left+r.width/2<W/2?col.L:col.R).push({k,r})});
+ const extra=[],mh={times:36};for(const side of ["L","R"]){let y=7.5;col[side].sort((a,b)=>a.r.top-b.r.top).forEach(o=>{let h=o.r.height/H*100;if(mh[o.k]&&h<mh[o.k]){h=mh[o.k];M[o.k].h=h}if(y+h>99){extra.push(o);return}const c=M[o.k];c.x=side==="L"?.8:74.2;c.w=25;c.y=+y.toFixed(2);y+=h+1.3})}
+ let bx=0;extra.forEach(o=>{const c=M[o.k];c.x=bx%2?50.2:26.6;c.w=23.2;c.y=70;bx++});c30save();try{c30apply()}catch(e){}return true}
+if(document.documentElement.classList.contains("v101sq")){const pk=()=>{try{if(localStorage.getItem("v102_sqpk3"))return;if(c102pack())setTimeout(()=>{try{c102pack();localStorage.setItem("v102_sqpk3","1")}catch(e){}},900)}catch(e){}};setTimeout(pk,1600)}
 function c45fix(){if(innerWidth<=700||document.body.classList.contains("v30e"))return;let ch=0;const M=C30.map,cores=["scr","tm"].map(k=>M[k]||c30cdef(k));
  for(const k of Object.keys(M)){if(CORE[k]||k==="pic")continue;const c=M[k];if(!c)continue;if(cores.some(o=>c45hit(c,o))){const n=c45slot(0,k,c.x<50?"L":"R");if(!c45hit(n,cores[0])&&!c45hit(n,cores[1])){M[k]=n;ch=1}}}
  if(ch)c30save();return ch}
 /* the timer, scramble and averages line can be moved and resized as well */
 const CORE={scr:["#scrbox","Scramble"],tm:["#tpad","Timer"],ln:["#v28line","Averages line"]};
-const c30cdef=k=>document.documentElement.classList.contains("v101sq")?({scr:{x:25.4,y:8,w:49.2,h:13},tm:{x:27,y:22,w:46,h:22},ln:{x:27,y:88,w:46,h:9}})[k]:innerWidth>700?({scr:{x:14,y:9,w:72,h:12},tm:{x:30,y:23,w:40,h:25},ln:{x:35,y:86,w:30,h:12}})[k]:({scr:{x:3,y:9,w:94,h:13},tm:{x:4,y:23,w:92,h:21},ln:{x:3,y:88,w:94,h:10}})[k];
+const c30cdef=k=>document.documentElement.classList.contains("v101sq")?({scr:{x:26.6,y:7.5,w:46.8,h:14},tm:{x:27.5,y:23,w:45,h:21},ln:{x:27.5,y:88,w:45,h:9}})[k]:innerWidth>700?({scr:{x:14,y:9,w:72,h:12},tm:{x:30,y:23,w:40,h:25},ln:{x:35,y:86,w:30,h:12}})[k]:({scr:{x:3,y:9,w:94,h:13},tm:{x:4,y:23,w:92,h:21},ln:{x:3,y:88,w:94,h:10}})[k];
 const c30cores=()=>Object.keys(CORE).map(k=>[k,document.querySelector(CORE[k][0])]).filter(([k,e])=>e&&(k!=="ln"||getComputedStyle(e).display!=="none"));
 const c30name=k=>CORE[k]?CORE[k][1]:wsName(k);
 function c30apply(){const on=c30on(),b=document.body,was59=b.classList.contains("v30c");b.classList.toggle("v30c",on);
@@ -11838,6 +11844,13 @@ body:has(#v-timer.on) #cl-top .v101vw button{padding:0 9px;font-size:11.5px;bord
 .v102dv{display:grid;gap:8px;margin:8px 0}.v102dv button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1c;background:#ffffff0a;color:var(--tx);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .v102dv button.on{border-color:var(--ac,#ff5fa8);background:#ff5fa81a}.v102tp{font-size:12.5px;color:var(--mu);margin-top:10px;line-height:1.5}
 
+/* v102c: square view top bar: same size as on a PC, just shorter labels so everything fits */
+html.v101sq body #cl-top .v33p small:not(#v102a):not(#v102b),html.v101sq body #cl-top>button[data-cl] small:not(#v102a):not(#v102b){display:none!important}
+html.v101sq #cl-top #clt-s{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+html.v101sq #cl-top #v33tb>b,html.v101sq #cl-top #v53pen>b{display:none}
+html.v101sq #cl-top #v33tb,html.v101sq #cl-top #v53pen{padding-left:10px;padding-right:10px}
+html.v101sq .v9ar[data-v9l=open]::after{display:none!important}
+html.v101sq .v9ar[data-v9l=open]{width:auto!important;min-width:0!important;padding:0 10px!important}
 /* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
 #v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
 #v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
@@ -12143,8 +12156,8 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
 /* v102b: Square view: the whole top bar always fits (long session names, sign-in picture…), so the settings gear never drops off the edge */
 (function(){if(!document.documentElement.classList.contains("v101sq"))return;let z=1;
  function fit(){const t=document.getElementById("cl-top");if(!t||!t.clientWidth)return;const tr=t.getBoundingClientRect();let right=tr.left;
-  t.querySelectorAll("button,a,.v9tb2,#cl-hdr>*").forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)right=Math.max(right,r.right)});
-  const lim=Math.min(tr.right,document.documentElement.clientWidth||innerWidth)-4;const over=Math.max((t.scrollWidth-t.clientWidth)*z,right-lim,tr.right-(document.documentElement.clientWidth||innerWidth));let nz=z;
+  [...t.children].forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!="fixed")return;const r=e.getBoundingClientRect();if(r.width>0&&r.height>0&&r.right<tr.right+400)right=Math.max(right,r.right)});
+  const lim=Math.min(tr.right,document.documentElement.clientWidth||innerWidth)-4;const over=Math.max((t.scrollWidth-t.clientWidth-2)*z,right-lim);let nz=z;
   if(over>1)nz=Math.max(.6,z*tr.width/(tr.width+over+4));else if(z<1&&over<=0&&t.clientWidth-t.scrollWidth>=0){const sp=tr.left;let mx=0;t.querySelectorAll("button").forEach(e=>{const r=e.getBoundingClientRect();if(r.width)mx=Math.max(mx,r.right)});if(lim-mx>30)nz=Math.min(1,z*1.02)}
   if(Math.abs(nz-z)>.003){z=nz;t.style.setProperty("zoom",z.toFixed(3),"important")}}
  setInterval(fit,600);addEventListener("resize",fit);setTimeout(fit,200)})();
