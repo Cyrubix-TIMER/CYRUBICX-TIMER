@@ -11835,7 +11835,7 @@ body:has(#v-timer.on) #cl-top .v101vw button{padding:0 9px;font-size:11.5px;bord
 .v102sig em{font-style:normal;font-size:13px;font-weight:700;min-width:110px;text-align:right}
 .v102dv{display:grid;gap:8px;margin:8px 0}.v102dv button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1c;background:#ffffff0a;color:var(--tx);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .v102dv button.on{border-color:var(--ac,#ff5fa8);background:#ff5fa81a}.v102tp{font-size:12.5px;color:var(--mu);margin-top:10px;line-height:1.5}
-html.v101sq #cl-top{zoom:.97}
+
 /* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
 #v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
 #v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
@@ -12138,6 +12138,14 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
   const b=e.target.closest&&e.target.closest("[data-v101v]");if(!b||b.closest("#v101bar"))return;e.preventDefault();e.stopImmediatePropagation();const o=document.getElementById("v101pop");if(o)o.remove();const v=b.dataset.v101v;if(!window.__v101||v===window.__v101.cur)return;window.__v101.set(v)},true);
  function unSimple(){try{const D=window.__v9d&&window.__v9d.DK;if(D&&D.simple){D.simple=0;window.__v92L.save();window.__v9d.render(1);window.__v92L.apply()}}catch(e){}}
  setTimeout(unSimple,300);setTimeout(unSimple,2500)})();
+/* v102b: Square view: the whole top bar always fits (long session names, sign-in picture…), so the settings gear never drops off the edge */
+(function(){if(!document.documentElement.classList.contains("v101sq"))return;let z=1;
+ function fit(){const t=document.getElementById("cl-top");if(!t||!t.clientWidth)return;const tr=t.getBoundingClientRect();let right=tr.left;
+  t.querySelectorAll("button,a,.v9tb2,#cl-hdr>*").forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)right=Math.max(right,r.right)});
+  const over=Math.max((t.scrollWidth-t.clientWidth)*z,right-tr.right);let nz=z;
+  if(over>1)nz=Math.max(.6,z*tr.width/(tr.width+over+4));else if(z<1&&over<=0&&t.clientWidth-t.scrollWidth>=0){const sp=tr.left;let mx=0;t.querySelectorAll("button").forEach(e=>{const r=e.getBoundingClientRect();if(r.width)mx=Math.max(mx,r.right)});if(tr.right-mx>30)nz=Math.min(1,z*1.02)}
+  if(Math.abs(nz-z)>.003){z=nz;t.style.setProperty("zoom",z.toFixed(3),"important")}}
+ setInterval(fit,600);addEventListener("resize",fit);setTimeout(fit,200)})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
 const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
  let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=(q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4))^0x63)&255;S[p]=x;SI[x]=p}while(p!==1);S[0]=0x63;SI[0x63]=0;
@@ -12294,4 +12302,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v102</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v102b</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
