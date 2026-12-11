@@ -1894,7 +1894,7 @@ function cqMenu(btn){let m=$("cqmenu");if(m){m.remove();return}m=document.create
  const a=cqAct(),touch=matchMedia("(pointer:coarse)").matches;
  m.innerHTML=`<div class="cqmh">How do you time your solves?</div>`+CQMENU.map(([k,ic,b,s])=>`<button type="button" role="menuitemradio" aria-checked="${k===a}" class="cqmi${k===a?" on":""}" data-cqm="${k}"><span class="cqmic">${cqIcon(ic==="key"&&touch?"touch":ic)}</span><span class="cqmt"><b>${k==="in-timer"?(touch?"Touch":"Keyboard"):b}</b><small>${s}</small></span>${k===a?'<i class="cqmon">Active</i>':""}</button>`).join("")+(window.__v55insRow?`<div class="cqmins">${window.__v55insRow()}</div>`:"");
  document.body.appendChild(m);
- const place=()=>{if(!btn.isConnected){const nb=document.querySelector("#v94cp .cqin");if(nb)btn=nb}const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-16);m.style.width=w+"px";m.style.top=Math.round(r.bottom+8)+"px";m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px";m.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+"px"};
+ const place=()=>{if(!btn.isConnected){const nb=document.querySelector("#v95bp.on .cqin")||document.querySelector("#v94cp .cqin");if(nb)btn=nb}const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-16);m.style.width=w+"px";m.style.top=Math.round(r.bottom+8)+"px";m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px";m.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+"px"};
  place();requestAnimationFrame(()=>m.classList.add("on"));
  const off=e=>{if(!m.isConnected){cleanup();return}if(e.type==="keydown"){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}return}if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".cqin")))close()};
  const cleanup=()=>{removeEventListener("pointerdown",off,true);removeEventListener("keydown",off,true);removeEventListener("resize",place)};
@@ -1999,7 +1999,7 @@ async function cqSave(blob,name,what){if(!blob){toast("Could not make the "+what
  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);pop("Saved successfully",name)}
 async function cqExport(k){const L=cpLast;if(!L)return;let b=cqBlobs&&cqBlobs.L===L?cqBlobs:null;if(!b){toast("Preparing your scorecard…");b=await cqPrep()}if(!b)return toast("Could not make the scorecard · try again");
  if(k==="pdf")cqSave(b.pdf,cqName(L,"pdf"),"PDF");else cqSave(b.story,cqName(L,"png"),"story picture")}
-window.__cq={card:cqCard,pad:cqPad,canvas:cqCanvas,pdf:cqPdf,make:cqMake,input:cqInput};
+window.__cq={card:cqCard,pad:cqPad,canvas:cqCanvas,pdf:cqPdf,make:cqMake,input:cqInput,icon:cqIcon,menu:cqMenu};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v92c]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v92c;
  if(k==="open"){try{const dr=$("drawer");if(dr)dr.classList.remove("on");const nv=$("nav");if(nv&&nv.classList.contains("on")){const x=document.querySelector("#nav [data-k=timer]");x&&x.click()}}catch(x){}try{navk("timer")}catch(x){}compUI()}else if(k==="sign")compSign();else if(k==="jsign")cqJudge();else if(k==="csign")cqComp();else compPen(k)},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("v94cpon")&&!comp&&!$("sheet").classList.contains("on")&&!$("cqpad")){e.preventDefault();cpShow(false)}},true);
@@ -11531,7 +11531,8 @@ function pg(){let e=$("v95bp");if(!e){e=document.createElement("div");e.id="v95b
 function show(on){const e=pg();if(on&&!e.classList.contains("on")){try{if(typeof view!=="undefined"&&view!=="timer")go("timer")}catch(x){}try{const dr=$("drawer");if(dr)dr.classList.remove("on")}catch(x){}}
  e.classList.toggle("on",!!on);B().toggle("v95bon",!!on);if(on)render();else if(!inMatch())BT.pg="home";presence(on)}
 function head(title,sub,right,back){return `<div class="cph"><button class="cpb" data-bt="${back||"close"}">${back==="leave"?"‹ Leave":"‹ Timer"}</button><div class="cpt"><span class="v95ic">${IC_X}</span><div><b>${title}</b><small>${sub}</small></div></div><div class="cpx">${right||""}</div></div>`}
-const inpBtn='<button class="cpb v95inb" data-bt="input" title="Timer input: keyboard, smart cube, Bluetooth timer, typing">Input</button>';
+const inpBtn=()=>{let k="key",l="Input",ic="";try{const q=window.__cq;if(q&&q.input){[k,l]=q.input();ic=q.icon?q.icon(k):""}}catch(e){}return `<button class="cpb cqin v95inb" data-bt="input" data-cqk="${E(k)}" title="Change how you time: keyboard, touch, typing, Bluetooth timer, smart cube or Stackmat"><span class="cqini">${ic}</span><b>${E(l)}</b><i aria-hidden="true">▾</i></button>`};
+function inpSync(){const b=document.querySelector("#v95bp.on .v95inb");if(!b)return;try{const q=window.__cq;if(!q||!q.input)return;const[k,l]=q.input(),lb=b.querySelector("b");if(b.dataset.cqk!==k||(lb&&lb.textContent!==l)){b.dataset.cqk=k;if(lb)lb.textContent=l;const i=b.querySelector(".cqini");if(i&&q.icon)i.innerHTML=q.icon(k)}}catch(e){}}
 function evChips(sel,attr){return `<div class="cpevs v95evs">${BEV.map(x=>`<button data-bt="${attr}" data-e="${E(x)}" class="${x===sel?"on":""}">${E(evName(x))}</button>`).join("")}</div>`}
 function homeHTML(){const sr=BT.sr,el=sr?Math.floor((Date.now()-sr.t0)/1000):0;
  /* v99: one clean list of battle options, all the same size: pick one and go */
@@ -11539,7 +11540,7 @@ function homeHTML(){const sr=BT.sr,el=sr?Math.floor((Date.now()-sr.t0)/1000):0;
  const ic=k=>`<span class="v99bi v99bi-${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg></span>`;
  const quick=sr?`<div class="v99bo v99srch"><span class="v99bi v99bi-q"><span class="v95spin"></span></span><div class="v99bt"><b>Searching for a ${E(evName(sr.ev))} opponent…</b><small>Waiting <span id="v95srt">${el}s</span> · keep this page open</small><span class="v100on" id="v100on" hidden><i></i><span></span></span></div><button class="cpb2 v99bx" data-bt="cancel">Cancel</button></div>`
   :`<button class="v99bo" data-bt="find"${BT.busy?" disabled":""}>${ic("q")}<div class="v99bt"><b>Quick 1 vs 1<span class="v100on" id="v100on" hidden><i></i><span></span></span></b><small>A random cuber · same scramble · first to ${WIN} wins</small></div><i class="v99ch" aria-hidden="true">›</i></button>`;
- return head("Battles","Race other cubers on the same scramble",inpBtn)+`<div class="cpm v95home v99bh">
+ return head("Battles","Race other cubers on the same scramble",inpBtn())+`<div class="cpm v95home v99bh">
 <div class="cpcard v99bs"><label class="v99bn"><small>Your name</small><input id="v95nm" maxlength="18" value="${E(myName())}" aria-label="Your name in battles"></label><div class="v99be"><small>Event</small>${evChips(BT.ev,"ev")}</div></div>
 <div class="v99bhd"><b>Choose a battle</b><small>${E(evName(BT.ev))}</small></div>
 <div class="v99bl">${quick}
@@ -11549,24 +11550,54 @@ ${sr&&el>=30?`<p class="cpmu v95sug">No one found yet. Create a room and send th
 <div class="cpcard v99how"><div class="cpch"><b>How it works</b></div><ol class="cprl"><li><b>Same scramble</b> for everyone in the battle.</li><li><b>Next scramble</b> only when everyone has finished.</li><li><b>See every time</b> live, round by round.</li><li><b>Use any input:</b> keyboard, touch, smart cube, Bluetooth timer or typing.</li></ol></div>
 <p class="v95st" id="v95st"></p></div>`}
 function matchHTML(){const d=BT.d,room=BT.kind==="room";
- const title=room?"Room "+E(BT.id):"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
- const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn;
- return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m"><div class="cpl"><div class="cpsc"><small id="v95rl">Round ${BT.rd}</small><div id="v95sc"></div></div>
+ const title=room?`Room<span class="v109tn"> ${E(BT.id)}</span>`:"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
+ const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn();
+ return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m v109m ${room?"v109room":"v109duel"}"><div class="cpl"><div id="v109ar" class="v109ar"></div><div class="cpsc v109sc nopic"><div class="v109sch"><small id="v95rl">Round ${BT.rd}</small><span>${E(evName(d.ev))}</span></div><div class="v109scb"><div id="v95sc"></div><div id="v109pic" aria-label="Scramble picture"></div></div></div>
 <div id="v95z"><div id="v95tm">0.00</div><div id="v95ta"></div><p id="v95h"></p></div></div>
 <div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div></div></div>`}
+/* v109: scramble picture, the arena strip (1 vs 1 card or the room's players) and the round effects */
+function picUpd(){const d=$("v109pic");if(!d)return;const sc=BT.sc||"";let key="";try{key=mode+"|"+sc}catch(e){key=sc}if(d.__k===key)return;let h="";try{if(sc&&window.__v99pic)h=window.__v99pic(sc)||""}catch(e){h=""}
+ d.__k=key;if(d.__h!==h){d.__h=h;d.innerHTML=h;const p=d.closest(".cpsc");if(p)p.classList.toggle("nopic",!h);scFit()}}
+const ini=n=>{const w=String(n||"?").trim().split(/\s+/).filter(Boolean);return E(((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase())};
+function arenaHTML(ps,res,lead){const d=BT.d,mine=myRes(),rd=BT.rd;
+ if(BT.kind==="duel"){const sc=duelScore(),o=oppId(),pp=d.p||{},on=(pp[o]||{}).nm||((d.n||{})[o])||"Opponent",w=sc?sc.w:{};
+  const stt=u=>{const r=res[u];if(BT.over)return["",u===BT.over||(BT.over==="left"&&u===UID)?"Winner 🏆":""];if(!pp[u])return["off",u===o?(BT.seen[o]?"Left":"Joining…"):""];if(r)return["done",u===UID||mine?fmT(r):"Finished ✓"];return["run","Solving…"]};
+  const blk=(u,nm,cls)=>{const[k,t]=stt(u);return `<div class="v109p ${cls}" style="--c:${colOf(u||"x")}"><span class="v109av">${ini(nm)}</span><div class="v109pi"><b>${E(nm)}</b><small class="v109s ${k}">${E(t)}</small></div></div>`};
+  const a1=w[UID]||0,a2=w[o]||0;
+  return `<div class="v109vs">${blk(UID,"You","me")}<div class="v109vsm"><div class="v109sco"><strong class="v109n${a1>a2?" lead":""}">${a1}</strong><i>VS</i><strong class="v109n${a2>a1?" lead":""}">${a2}</strong></div><small>First to ${WIN}</small></div>${blk(o,on,"opp")}</div>`}
+ const nf=ps.filter(p=>res[p.u]).length,pc=ps.length?Math.round(nf/ps.length*100):0;
+ const chip=p=>{const r=res[p.u],k=r?"done":"run";return `<div class="v109c ${k}${p.u===UID?" me":""}" style="--c:${colOf(p.u)}"><span class="v109av">${ini(p.nm||"Cuber")}${lead&&lead===p.u?'<em class="v109cr" aria-label="leader">👑</em>':""}</span><b>${p.u===UID?"You":E(p.nm||"Cuber")}</b><small>${r?E(fmT(r)):"Solving…"}</small></div>`};
+ return `<div class="v109rh"><span class="v109rp">${BT.over?"Over":"Round "+rd}</span><div class="v109bar"><i style="width:${pc}%"></i></div><small>${nf}/${ps.length} finished</small></div><div class="v109ps">${ps.map(chip).join("")}${ps.length<MAXP?`<button class="v109c v109inv" data-bt="share" title="Invite a friend"><span class="v109av">+</span><b>Invite</b><small>PIN ${E(BT.id)}</small></button>`:""}</div>`}
+const FX={k:"",rd:0,w:0,f:{},over:null};
+function fxEl(){let f=$("v109fx");if(!f){f=document.createElement("div");f.id="v109fx";f.setAttribute("aria-live","polite");document.body.appendChild(f)}return f}
+function fxShow(cls,html,ms){const f=fxEl();if(/\b(rd|won|big)\b/.test(cls))f.querySelectorAll(".v109x.rd,.v109x.won,.v109x.big").forEach(x=>x.remove());const n=document.createElement("div");n.className="v109x "+cls;n.innerHTML=html;f.appendChild(n);setTimeout(()=>{n.classList.add("out");setTimeout(()=>n.remove(),500)},ms||1600)}
+function confetti(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}const f=fxEl(),c=document.createElement("div");c.className="v109cf";const cols=["#a78bfa","#f472b6","#fbbf24","#34d399","#60a5fa","#f87171"];let h="";
+ for(let i=0;i<70;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};--d:${(1.7+Math.random()*1.4).toFixed(2)}s;--x:${Math.round(Math.random()*180-90)}px;--r:${Math.round(Math.random()*900-450)}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`;
+ c.innerHTML=h;f.appendChild(c);setTimeout(()=>c.remove(),3800)}
+function fxTick(ps,res){const pgE=$("v95bp");if(!pgE||!pgE.classList.contains("on"))return;const k=BT.kind+BT.id;if(FX.k!==k){FX.k=k;FX.rd=0;FX.w=0;FX.f={};FX.over=null}
+ const rd=BT.rd;
+ if(BT.over){if(FX.over!==BT.over){FX.over=BT.over;const won=BT.over===UID||BT.over==="left";fxShow("big "+(won?"win":"lose"),won?`<b>VICTORY</b><small>${BT.over==="left"?"Your opponent left":"You won the match"} 🏆</small>`:"<b>DEFEAT</b><small>Good battle · go again!</small>",2800);if(won)confetti()}return}
+ if(!rd||!BT.sc)return;
+ if(FX.rd!==rd){FX.rd=rd;FX.w=0;FX.f={};for(const u in res)FX.f[u]=1;fxShow("rd",`<small>${BT.kind==="duel"?"1 vs 1":"Room "+E(BT.id)}</small><b>Round ${rd}</b><span>Get ready</span>`,1500);return}
+ const all=ps.length>1&&ps.every(p=>res[p.u]);
+ for(const p of ps)if(res[p.u]&&!FX.f[p.u]){FX.f[p.u]=1;if(p.u!==UID&&!all)fxShow("v109pl",`<i style="--c:${colOf(p.u)}"></i><span>${E(p.nm||"Cuber")} finished${myRes()?" · "+E(fmT(res[p.u])):""}</span>`,1900)}
+ if(all&&FX.w!==rd){FX.w=rd;let w=null;for(const p of ps)if(vT(res[p.u])<Infinity&&(!w||vT(res[p.u])<vT(res[w.u])))w=p;
+  if(w){const me=w.u===UID;fxShow("won"+(me?" me":""),`<small>Round ${rd}</small><b>${me?"You win the round!":E(w.nm||"Cuber")+" wins the round"}</b><span>${E(fmT(res[w.u]))}</span>`,2200);if(me)confetti()}
+  else fxShow("won",`<small>Round ${rd}</small><b>No winner</b><span>Everyone DNF</span>`,2000)}}
 function render(){const e=pg();if(!e.classList.contains("on"))return;e.dataset.pg=inMatch()?"m":"h";
  if(inMatch()){if(e.dataset.k!==BT.kind+BT.id){e.innerHTML=matchHTML();e.dataset.k=BT.kind+BT.id}upd()}
  else{e.dataset.k="";const f=document.activeElement&&document.activeElement.id,pv=$("v95pin")&&$("v95pin").value;e.innerHTML=homeHTML();if(pv&&$("v95pin"))$("v95pin").value=pv;if(f&&$(f))try{$(f).focus()}catch(x){}bpStatus()}}
 function bpStatus(){onPaint();const s=$("v95st");if(!s)return;s.textContent=BT.err&&!F?"":F?(BT.online?"● Online":"○ Connecting…"):"";s.className="v95st"+(BT.online?" on":"")}
 function setErr(m){BT.err=m||"";const e=$("v95err");if(e)e.textContent=BT.err}
 function sync(){const t=$("v95tm"),m=$("tm");if(t&&m){if(t.innerHTML!==m.innerHTML)t.innerHTML=m.innerHTML;const c=getComputedStyle(m);t.style.color=c.color;t.dataset.c=m.className}}
-function scFit(){const s=$("v95sc");if(!s)return;const box=s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(56,box.clientHeight-34);for(let i=0;i<34&&f>9&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
+function scFit(){const s=$("v95sc");if(!s)return;const box=s.closest(".cpsc")||s.parentElement;let f=innerWidth>700?26:17;s.style.fontSize=f+"px";const max=Math.max(56,box.clientHeight-34);for(let i=0;i<34&&f>9&&s.scrollHeight>max;i++){f-=.75;s.style.fontSize=f+"px"}}
 function hint(){const h=$("v95h");if(!h)return;const ph=innerWidth<=700;let m="";const mine=myRes();
  if(BT.over)m="";else if(BT.kind==="duel"&&!(BT.d.p||{})[oppId()])m=BT.seen[oppId()]?"Your opponent left":"Waiting for your opponent to join…";
  else if(mine){const ps=players().filter(p=>!resOf(BT.rd)[p.u]);m=ps.length?"Waiting for "+ps.map(p=>p.nm||"Cuber").slice(0,3).join(", ")+(ps.length>3?" +"+(ps.length-3):"")+"…":"Everyone finished · next scramble coming"}
  else if(tyOn())m="Type your time and press Enter";
  else{const a=window.__sc&&window.__sc.SCs;if(a&&a.on&&a.pz)m="Scramble your smart cube · the timer starts with your first turn";else m=typeof inspT!=="undefined"&&inspT?(ph?"Inspecting · hold, then let go":"Inspecting · hold Space, let go to start"):(ph?"Hold, then let go to start":"Hold Space, let go to start")}
  if(h.textContent!==m)h.textContent=m}
+let LEAD=null;
 function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room",ps=players(),rd=BT.rd,res=resOf(rd);
  const rl=$("v95rl");if(rl)rl.textContent=(BT.over?"Match over":"Round "+rd)+(BT.sc?"":" · getting the scramble…");
  const s=$("v95sc");if(s&&s.textContent!==BT.sc){s.textContent=BT.sc;scFit()}
@@ -11586,15 +11617,15 @@ function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room
   for(let i=1;i<=rd;i++){const r=resOf(i),ids=Object.keys(r).filter(u=>st[u]);if(!ids.length)continue;const done=i<rd||ids.length>=ps.length;let w=null;
    for(const u of ids){const v=vT(r[u]);if(v<Infinity){st[u].n++;st[u].s+=v;st[u].b=Math.min(st[u].b,v)}else st[u].dn++;if(done&&v<Infinity&&(!w||v<vT(r[w])))w=u}
    if(done&&w&&ids.length>1){st[w].w++;hist.push({i,w,t:r[w]})}}
-  const ord=Object.keys(st).sort((a,b)=>st[b].w-st[a].w||(st[a].n?st[a].s/st[a].n:1e12)-(st[b].n?st[b].s/st[b].n:1e12));
+  const ord=Object.keys(st).sort((a,b)=>st[b].w-st[a].w||(st[a].n?st[a].s/st[a].n:1e12)-(st[b].n?st[b].s/st[b].n:1e12));LEAD=ord.length&&st[ord[0]].w>0?ord[0]:null;
   c2=`<div class="cpch"><b>Standings</b><small>wins · mean · best</small></div><div class="v95tb">`+ord.map(u=>{const x=st[u];return `<div class="${u===UID?"me":""}"><i style="--c:${colOf(u)}"></i><span>${E(x.nm||"Cuber")}</span><b>${x.w}</b><em>${x.n?E(fmt(x.s/x.n)):"–"}</em><em>${isFinite(x.b)?E(fmt(x.b)):"–"}</em></div>`}).join("")+`</div>`+
    (hist.length?`<div class="v95hist">`+hist.slice(-5).reverse().map(h=>`<div><small>R${h.i}</small><span>${E((st[h.w]||{}).nm||"Cuber")}</span><b>${E(fmT(h.t))}</b></div>`).join("")+`</div>`:`<p class="cpmu v95tip">Share the PIN <b>${E(BT.id)}</b> so friends can join.</p>`)}
  else{const sc=duelScore(),o=oppId(),pp=d.p||{},on=(pp[o]||{}).nm||((d.n||{})[o])||"Opponent",mn=myName();
-  c1=`<div class="v95sb"><div class="${sc&&sc.w[UID]>sc.w[o]?"lead":""}"><i style="--c:${colOf(UID)}"></i><small>You</small><b>${sc?sc.w[UID]:0}</b></div><span>–</span><div class="${sc&&sc.w[o]>sc.w[UID]?"lead":""}"><i style="--c:${colOf(o)}"></i><small>${E(on)}</small><b>${sc?sc.w[o]:0}</b></div></div><p class="cpmu v95ft">First to ${WIN} round wins</p>`;
-  const r=res;c2=`<div class="cpch"><b>Rounds</b><small>${E(mn)} vs ${E(on)}</small></div><div class="v95dr">`+(sc?sc.rows:[]).slice().reverse().slice(0,8).map(x=>{const me=d.a===UID?x.ra:x.rb,ot=d.a===UID?x.rb:x.ra;return `<div><small>R${x.i}</small><b class="${x.win===UID?"w":""}">${E(fmT(me))}</b><b class="${x.win===o?"w":""}">${E(fmT(ot))}</b></div>`}).join("")+
+  const r=res;c1=`<div class="cpch"><b>Rounds</b><small>${E(mn)} vs ${E(on)}</small></div><div class="v95dr">`+(sc?sc.rows:[]).slice().reverse().slice(0,8).map(x=>{const me=d.a===UID?x.ra:x.rb,ot=d.a===UID?x.rb:x.ra;return `<div><small>R${x.i}</small><b class="${x.win===UID?"w":""}">${E(fmT(me))}</b><b class="${x.win===o?"w":""}">${E(fmT(ot))}</b></div>`}).join("")+
    (!BT.over&&(r[UID]||r[o])?`<div class="cur"><small>R${rd}</small><b>${r[UID]?E(fmT(r[UID])):"…"}</b><b>${r[o]?"done":"solving…"}</b></div>`:"")+`</div>`}
  const e1=$("v95c1"),e2=$("v95c2");if(e1.innerHTML!==c1)e1.innerHTML=c1;if(e2.innerHTML!==c2)e2.innerHTML=c2;
- hint();sync()}
+ try{let lead=null;if(room&&typeof LEAD!=="undefined")lead=LEAD;const ar=$("v109ar"),ah=arenaHTML(ps,res,lead);if(ar&&ar.__h!==ah){ar.__h=ah;ar.innerHTML=ah}picUpd();fxTick(ps,res)}catch(e){}
+ hint();sync();inpSync()}
 /* the round's scramble goes into the app's own timer */
 function applyScr(force){if(!inMatch()||!BT.sc)return;try{if(BT.prevMode==null)BT.prevMode=mode;if(mode!==BT.d.ev){mode=BT.d.ev;pool=null;save();nextScr();try{stats();recent()}catch(x){}}}catch(x){}
  if(force||curSc!==BT.sc){if(typeof st!=="undefined"&&st==="run")return;curSc=BT.sc;const s=$("scr");if(s)s.textContent=BT.sc;try{sc3d(BT.sc)}catch(x){}}}
@@ -11615,7 +11646,7 @@ function maybeAdvance(){const d=BT.d;if(!d||!isHost()||BT.over)return;const rd=B
 /* a solve was added: it is your time for this round */
 setInterval(()=>{if(!inMatch()||!BT.sc)return;try{const a=sess();if(!myRes()&&a.length>BT.L0){const t=a[a.length-1];BT.L0=a.length;if(t&&t.sc===BT.sc)submit(t)}
   if(!myRes()&&!BT.over&&curSc!==BT.sc&&(typeof st==="undefined"||st!=="run"))applyScr(false);
-  if(B().contains("v95bon"))hint();const srt=$("v95srt");if(srt&&BT.sr)srt.textContent=Math.floor((Date.now()-BT.sr.t0)/1000)+"s"}catch(e){}},200);
+  if(B().contains("v95bon")){hint();inpSync();if(inMatch()){picUpd();const ty=tyOn();if(BT.ty!==ty){BT.ty=ty;upd()}}}const srt=$("v95srt");if(srt&&BT.sr)srt.textContent=Math.floor((Date.now()-BT.sr.t0)/1000)+"s"}catch(e){}},200);
 setInterval(()=>{if(BT.sr&&B().contains("v95bon")&&!inMatch()){const el=Math.floor((Date.now()-BT.sr.t0)/1000);if(el===30||el===31)render()}},1000);
 function submit(t){BT.myT=t;try{t.bt=BT.kind==="room"?"room "+BT.id:"1v1"}catch(e){}const r={t:Math.round(t.t),p:t.p?1:0,d:t.d?1:0};
  F.set(R(BT.base+"/r/k"+BT.rd+"/"+UID),r).catch(e=>T("Could not send your time · check your internet"));
@@ -11679,7 +11710,7 @@ function onClick(ev){const b=ev.target.closest&&ev.target.closest("[data-bt]");i
  else if(k==="share")share();
  else if(k==="again"){const ev=BT.d&&BT.d.ev;leave(true).then(()=>findOpp(ev))}
  else if(k==="home")leave(true);
- else if(k==="input"){const x=document.querySelector('#cl-top [data-cl="inp"]');if(x)x.click()}}
+ else if(k==="input"){const q=window.__cq;if(q&&q.menu)q.menu(b);else{const x=document.querySelector('#cl-top [data-cl="inp"]');if(x)x.click()}}}
 window.__v95bat=()=>{show(true);fbLoad().then(()=>{bpStatus();render()}).catch(e=>{setErr(errMsg(e));render()})};
 window.__v95BT=BT;
 /* the Battles buttons (top bar, side menu) open this page */
@@ -12385,6 +12416,153 @@ html body #cl-top>button.v107st b{max-width:none!important;overflow:visible}
 html body .mb-sh>button.v107ph{display:inline-flex!important;align-items:center;flex:none!important;width:auto!important;height:22px!important;min-width:0!important;min-height:0!important;max-width:60vw!important;margin:0 auto 0 8px!important;padding:0 9px!important;border-radius:999px!important;position:static!important;transform:none!important;font:700 11px Inter,system-ui,sans-serif!important;line-height:1!important;color:var(--tx,#eef)!important;box-shadow:none!important;opacity:1!important}
 html body .mb-sh>button.v107ph span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v107m .v107no{margin:4px 10px 6px;font-size:11.5px;color:var(--mu,#aab)}
+/* ===== v109: phone top bar (no Settings gear; small Compete + Battles), battle arena ===== */
+@media (max-width:700px){
+ html:not(.v101sq) body #cl-top>#mbctl{display:none!important}
+ html:not(.v101sq) body #cl-top>#v92cpb,html:not(.v101sq) body #cl-top>#v58bat{display:flex!important;align-items:center;justify-content:center;flex:none;width:38px!important;height:40px!important;padding:0!important;border-radius:14px!important;gap:0!important}
+ html:not(.v101sq) body #cl-top>#v92cpb b,html:not(.v101sq) body #cl-top>#v58bat b,html:not(.v101sq) body #cl-top>#v92cpb span:not(:has(svg)),html:not(.v101sq) body #cl-top>#v58bat i{display:none!important}
+ html:not(.v101sq) body #cl-top>#v92cpb svg,html:not(.v101sq) body #cl-top>#v58bat svg{width:18px;height:18px}
+ html:not(.v101sq) body #cl-top>#v58bat{border:1px solid #a78bfa44!important;background:#8b5cf61c!important;color:#c4b5fd!important}
+ html:not(.v101sq) body #cl-top>#v92cpb{border:1px solid #f5b94240!important;background:#f5b94214!important}
+}
+@media (max-width:400px){
+ html:not(.v101sq) body #cl-top{gap:3px!important}
+ html:not(.v101sq) body #cl-top>#mbburger,html:not(.v101sq) body #cl-top>#mbboxes,html:not(.v101sq) body #cl-top>#mbsync,html:not(.v101sq) body #cl-top>#v33tb,html:not(.v101sq) body #cl-top>button[data-cl=ss],html:not(.v101sq) body #cl-top>button[data-cl=inp],html:not(.v101sq) body #cl-top>#v92cpb,html:not(.v101sq) body #cl-top>#v58bat{width:34px!important;border-radius:12px!important}
+}
+@media (max-width:360px){
+ html:not(.v101sq) body #cl-top>#mbburger,html:not(.v101sq) body #cl-top>#mbboxes,html:not(.v101sq) body #cl-top>#mbsync,html:not(.v101sq) body #cl-top>#v33tb,html:not(.v101sq) body #cl-top>button[data-cl=ss],html:not(.v101sq) body #cl-top>button[data-cl=inp],html:not(.v101sq) body #cl-top>#v92cpb,html:not(.v101sq) body #cl-top>#v58bat{width:31px!important}
+}
+
+/* --- battle arena: moving glow behind the match --- */
+#v95bp[data-pg="m"]::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+ background:radial-gradient(38% 32% at 22% 28%,#8b5cf633,transparent 70%),radial-gradient(34% 30% at 80% 72%,#ec489929,transparent 70%),radial-gradient(28% 26% at 70% 18%,#22d3ee1a,transparent 70%);
+ animation:v109orb 18s ease-in-out infinite alternate}
+@keyframes v109orb{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3%,-2%,0) rotate(8deg)}100%{transform:translate3d(-3%,3%,0) rotate(-6deg)}}
+#v95bp .cpcard:empty{display:none}
+
+/* the arena strip */
+.v109ar:empty{display:none}
+.v109ar{flex:none;position:relative;overflow:hidden;border-radius:20px;border:1px solid #a78bfa33;padding:12px 16px;
+ background:linear-gradient(120deg,#8b5cf626,#ec489914 55%,#22d3ee12),color-mix(in srgb,var(--s1,#1e1617) 70%,transparent);box-shadow:0 10px 30px #0000002e,inset 0 1px 0 #ffffff10;transition:opacity .2s}
+.v109ar::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,#ffffff12 48%,transparent 66%);transform:translateX(-120%);animation:v109sh 5.5s ease-in-out infinite}
+@keyframes v109sh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.v109av{flex:none;position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 17px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #0006;
+ background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));
+ box-shadow:0 0 0 3px #0d0b16,0 0 0 5px var(--c),0 0 22px color-mix(in srgb,var(--c) 50%,transparent)}
+/* 1 vs 1 */
+.v109vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.v109p{display:flex;align-items:center;gap:11px;min-width:0}
+.v109p.opp{flex-direction:row-reverse;text-align:right}
+.v109pi{min-width:0;display:flex;flex-direction:column;gap:4px}
+.v109p.opp .v109pi{align-items:flex-end}
+.v109pi b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.v109s{display:inline-flex;align-items:center;gap:6px;font:700 11.5px Inter,system-ui,sans-serif;color:var(--mu);white-space:nowrap;min-height:14px}
+.v109s.run::before,.v109c.run small::before{content:"";width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:v109pu 1.1s ease-in-out infinite}
+.v109s.done{color:#4ade80}.v109s.off{color:#f87171}
+@keyframes v109pu{50%{opacity:.25;transform:scale(.7)}}
+.v109sco{display:flex;align-items:center;gap:14px}
+.v109n{font:900 44px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;opacity:.9;min-width:.7em;text-align:center}
+.v109n.lead{color:#fbbf24;text-shadow:0 0 20px #fbbf2466;opacity:1}
+.v109vsm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 4px}
+.v109vsm i{font:italic 900 30px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(135deg,#c4b5fd,#f472b6 60%,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #f472b655);animation:v109vs 2.4s ease-in-out infinite}
+@keyframes v109vs{50%{transform:scale(1.1)}}
+.v109vsm small{font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);white-space:nowrap}
+/* room */
+.v109rh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.v109rp{flex:none;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 4px 14px #ec489944}
+.v109bar{flex:1;height:7px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.v109bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#ec4899,#fbbf24);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.v109rh small{flex:none;font:700 11.5px Inter,system-ui,sans-serif;color:var(--mu);font-variant-numeric:tabular-nums}
+.v109ps{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:6px 4px 2px}
+.v109ps::-webkit-scrollbar{display:none}
+.v109c{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.v109c b{max-width:100%;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v109c small{display:inline-flex;align-items:center;gap:5px;font:700 11.5px ui-monospace,"SF Mono",Menlo,monospace;color:var(--mu);white-space:nowrap}
+.v109c.run small{font-family:Inter,system-ui,sans-serif;font-size:10.5px}
+.v109c.done small{color:#4ade80}
+.v109c.done .v109av::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:#22c55e;color:#fff;font:900 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0d0b16}
+.v109c.run .v109av{animation:v109rg 1.6s ease-in-out infinite}
+@keyframes v109rg{50%{box-shadow:0 0 0 3px #0d0b16,0 0 0 5px var(--c),0 0 30px color-mix(in srgb,var(--c) 80%,transparent)}}
+.v109c.me b{color:#ddd6fe}
+.v109cr{position:absolute;top:-15px;left:50%;transform:translateX(-50%) rotate(-10deg);font-style:normal;font-size:16px;filter:drop-shadow(0 2px 4px #0008)}
+#v95bp .v109inv{background:none;border:0;padding:0;color:var(--mu);font-family:inherit;cursor:pointer}
+.v109inv .v109av{background:#ffffff08;box-shadow:none;border:2px dashed #ffffff33;color:var(--mu);font-size:22px;font-weight:600;box-sizing:border-box}
+.v109inv:hover .v109av{border-color:#a78bfa;color:#c4b5fd}
+.v109inv small{font-family:Inter,system-ui,sans-serif!important;font-size:10.5px!important}
+
+/* scramble card with the picture */
+#v95bp .v109sc{display:flex;flex-direction:column;gap:6px}
+#v95bp .v109sc{border-color:#a78bfa2e}
+.v109sch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.v109sch small{font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
+.v109sch span{font:700 11px Inter,system-ui,sans-serif;color:var(--mu);padding:3px 9px;border-radius:99px;border:1px solid #ffffff1a;white-space:nowrap}
+.v109scb{flex:1;min-height:0;display:flex;align-items:center;gap:14px}
+.v109scb #v95sc{flex:1;min-width:0;height:100%}
+#v109pic{flex:none;height:100%;max-width:40%;display:flex;gap:8px;align-items:center;justify-content:center}
+#v109pic svg{height:100%;width:auto;max-width:100%;max-height:210px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+#v109pic:has(svg+svg) svg{max-width:50%}
+.v109sc.nopic #v109pic{display:none}
+@media (min-width:861px){#v95bp .v109sc{height:clamp(150px,26vh,250px)}}
+@media (max-width:860px){
+ #v95bp .v109m .v109sc{height:auto;max-height:none}
+ .v109scb{min-height:96px}
+ #v109pic{height:100px;max-width:38%}
+ .v109ar{padding:10px 12px;border-radius:18px}
+ .v109av{width:38px;height:38px;font-size:14px}
+ .v109n{font-size:34px}
+ .v109vsm i{font-size:22px}
+ .v109sco{gap:9px}
+ .v109pi b{font-size:13.5px}
+ .v109c{width:62px}
+ .v109ps{gap:10px}
+}
+@media (max-width:520px){#v95bp .v109tn{display:none}#v95bp .cph .v95ic{display:none}}
+/* the timer stays the star while you solve */
+body.run #v95bp .v109ar{opacity:.45}
+#v95bp .v109m #v95z{position:relative}
+#v95bp .v109m #v95z::before{content:"";position:absolute;left:50%;top:50%;width:min(520px,86%);aspect-ratio:2.2;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1;
+ background:radial-gradient(closest-side,#8b5cf622,transparent);animation:v109gl 4s ease-in-out infinite}
+@keyframes v109gl{50%{opacity:.5;transform:translate(-50%,-50%) scale(1.08)}}
+
+/* effects on top of the battle */
+#v109fx{position:fixed;inset:0;z-index:70;pointer-events:none;display:none}
+body.v95bon #v109fx{display:block}
+.v109x{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;font-family:Inter,system-ui,sans-serif;transition:opacity .45s,transform .45s}
+.v109x.out{opacity:0}
+.v109x.rd{top:42%;display:flex;flex-direction:column;align-items:center;gap:4px;animation:v109in .55s cubic-bezier(.2,1.4,.3,1) backwards}
+.v109x.rd small,.v109x.won small,.v109x.big small{font:800 12px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#c4b5fd}
+.v109x.rd b{font:italic 900 clamp(54px,11vw,110px)/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(135deg,#fff,#c4b5fd 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px #8b5cf688)}
+.v109x.rd span{font:800 13px Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fbbf24}
+.v109x.won{top:30%;min-width:min(420px,88vw);padding:16px 22px;border-radius:22px;border:1px solid #a78bfa55;background:color-mix(in srgb,#14101f 88%,transparent);box-shadow:0 20px 60px #000a,0 0 40px #8b5cf644;display:flex;flex-direction:column;gap:4px;animation:v109in .5s cubic-bezier(.2,1.4,.3,1) backwards;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.v109x.won b{font-size:20px;font-weight:900}
+.v109x.won span{font:800 30px ui-monospace,"SF Mono",Menlo,monospace;color:#fbbf24}
+.v109x.won.me{border-color:#fbbf2499;box-shadow:0 20px 60px #000a,0 0 50px #fbbf2455}
+.v109x.big{top:40%;display:flex;flex-direction:column;align-items:center;gap:6px;animation:v109in .6s cubic-bezier(.2,1.4,.3,1) backwards}
+.v109x.big b{font:italic 900 clamp(56px,13vw,130px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.v109x.big.win b{background:linear-gradient(135deg,#fde68a,#fbbf24 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 34px #fbbf2477)}
+.v109x.big.lose b{color:#e5e7eb;opacity:.85;filter:drop-shadow(0 8px 30px #0009)}
+.v109x.v109pl{top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:#14101fee;border:1px solid #ffffff22;box-shadow:0 10px 30px #0008;font-weight:700;font-size:13.5px;white-space:nowrap;animation:v109dn .35s ease-out backwards}
+.v109x.v109pl i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.v109x.v109pl.out{transform:translate(-50%,-10px)}
+@keyframes v109in{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes v109dn{0%{opacity:0;transform:translate(-50%,-14px)}100%{opacity:1;transform:translate(-50%,0)}}
+.v109cf{position:absolute;inset:0;overflow:hidden}
+.v109cf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:v109cf var(--d) cubic-bezier(.25,.6,.5,1) forwards}
+@keyframes v109cf{to{transform:translate3d(var(--x),105vh,0) rotate(var(--r));opacity:.9}}
+/* match over: winner styling */
+#v95bp .v95ov.win>b{font-size:26px;background:linear-gradient(135deg,#fde68a,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){#v95bp[data-pg="m"]::before,.v109ar::after,.v109vsm i,.v109c.run .v109av,#v95bp .v109m #v95z::before{animation:none}}
+@media (max-width:860px){#v95bp .v109m>.cpl{flex:none!important;min-height:calc(100svh - 84px)}#v95bp .v109m #v95z{flex:1 0 auto;min-height:190px}}
+.v109ps{padding-top:14px}.v109rh{margin-bottom:0}
+.v109x.v109pl{text-transform:none;letter-spacing:0;color:#fff}
+@media (max-width:520px){
+ .v109vs{gap:6px}
+ .v109p,.v109p.opp{flex-direction:column;align-items:center;text-align:center;gap:6px}
+ .v109p.opp .v109pi,.v109pi{align-items:center}
+ .v109s{font-size:11px}
+}
+/* trainer modes add their own chips to the phone bar: Compete + Battles step aside there (still in the side menu) */
+@media (max-width:700px){html:not(.v101sq) body #cl-top:has(>.v65ss)>#v92cpb,html:not(.v101sq) body #cl-top:has(>.v65ss)>#v58bat{display:none!important}}
 </style>
 <script id="v107js">
 /* v107: Cyrubix two-phase 3x3 solver, used to build scrambles for training states
@@ -12612,4 +12790,4 @@ window.__v107cards=(eid,c9,IC9)=>{const l=ST[eid];if(!l)return[];const out=[];
  return out};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v108</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v109</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
