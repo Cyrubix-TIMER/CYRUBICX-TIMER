@@ -9,7 +9,7 @@
   NM={pc:"PC",m:"Mobile",sq:"Square"};IC.vw='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="14" height="10" rx="1.8"/><path d="M6.5 18h6M9.5 14v4"/><rect x="16.5" y="9" width="5.5" height="10.5" rx="1.4"/></svg>';
  var cur=inF?((q.match(/v101f=(pc|m|sq)/)||[])[1]||nat):nat;
  window.__v101={cur:cur,nat:nat,inF:inF,
-  set:function(v){try{localStorage.setItem("cyx_view",v)}catch(e){}try{(inF?window.top:window).location.reload()}catch(e){location.reload()}},
+  set:function(v){try{(inF?window.top:window).sessionStorage.setItem("cyx_view",v)}catch(e){try{sessionStorage.setItem("cyx_view",v)}catch(x){}}try{(inF?window.top:window).location.reload()}catch(e){location.reload()}},
   btn:function(){return '<button type="button" class="v9ar v101vb" data-v101m="1" title="View: '+NM[cur]+'" aria-label="View: '+NM[cur]+'" aria-haspopup="menu">'+IC.vw+'</button>'},
   menu:function(a){var o=document.getElementById("v101pop");if(o){o.remove();return}
    if(!document.getElementById("v101pcss")){var st=document.createElement("style");st.id="v101pcss";st.textContent="#v101pop{position:fixed;z-index:2147483000;min-width:190px;padding:6px;border-radius:16px;background:rgba(18,20,30,.97);border:1px solid #ffffff22;box-shadow:0 18px 50px #000b;font-family:Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#v101pop b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9aa0b4;padding:6px 10px 4px}#v101pop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#e9ebf3;font:600 14px Inter,system-ui,sans-serif;padding:10px;border-radius:11px;cursor:pointer;text-align:left}#v101pop button svg{width:18px;height:18px;flex:none}#v101pop button:hover{background:#ffffff12}#v101pop button.on{background:linear-gradient(135deg,#ff3b6b,#ff7a45);color:#fff}#v101pop button i{margin-left:auto;font-style:normal}";(document.head||document.documentElement).appendChild(st)}
@@ -20,7 +20,9 @@
   html:function(cls){return '<span class="'+(cls||"v101vw")+'" role="group" aria-label="View">'+["pc","m","sq"].map(function(k){return '<button type="button" data-v101v="'+k+'" class="'+(k===cur?"on":"")+'" title="'+NM[k]+' view">'+IC[k]+'<span>'+NM[k]+'</span></button>'}).join("")+'</span>'}};
  if(inF){de.classList.add("v101in");if(cur==="sq")de.classList.add("v101sq");try{/* the frame is the screen: PC view on a phone gets the PC layout */Object.defineProperty(screen,"width",{configurable:true,get:function(){return innerWidth}});Object.defineProperty(screen,"height",{configurable:true,get:function(){return innerHeight}})}catch(e){}return}
  if(window.top!==window.self)return;
- var v="";try{v=localStorage.getItem("cyx_view")||""}catch(e){}
+ /* the view picked only lasts for this visit: opening the site again always starts in PC view on a computer and Mobile view on a phone */
+ try{localStorage.removeItem("cyx_view")}catch(e){}
+ var v="";try{v=sessionStorage.getItem("cyx_view")||""}catch(e){}
  if(!/^(pc|m|sq)$/.test(v)||v===nat)return;
  /* shell: stop loading the app here and show it in a frame instead */
  window.stop();
@@ -12142,8 +12144,8 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
 (function(){if(!document.documentElement.classList.contains("v101sq"))return;let z=1;
  function fit(){const t=document.getElementById("cl-top");if(!t||!t.clientWidth)return;const tr=t.getBoundingClientRect();let right=tr.left;
   t.querySelectorAll("button,a,.v9tb2,#cl-hdr>*").forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)right=Math.max(right,r.right)});
-  const over=Math.max((t.scrollWidth-t.clientWidth)*z,right-tr.right);let nz=z;
-  if(over>1)nz=Math.max(.6,z*tr.width/(tr.width+over+4));else if(z<1&&over<=0&&t.clientWidth-t.scrollWidth>=0){const sp=tr.left;let mx=0;t.querySelectorAll("button").forEach(e=>{const r=e.getBoundingClientRect();if(r.width)mx=Math.max(mx,r.right)});if(tr.right-mx>30)nz=Math.min(1,z*1.02)}
+  const lim=Math.min(tr.right,document.documentElement.clientWidth||innerWidth)-4;const over=Math.max((t.scrollWidth-t.clientWidth)*z,right-lim,tr.right-(document.documentElement.clientWidth||innerWidth));let nz=z;
+  if(over>1)nz=Math.max(.6,z*tr.width/(tr.width+over+4));else if(z<1&&over<=0&&t.clientWidth-t.scrollWidth>=0){const sp=tr.left;let mx=0;t.querySelectorAll("button").forEach(e=>{const r=e.getBoundingClientRect();if(r.width)mx=Math.max(mx,r.right)});if(lim-mx>30)nz=Math.min(1,z*1.02)}
   if(Math.abs(nz-z)>.003){z=nz;t.style.setProperty("zoom",z.toFixed(3),"important")}}
  setInterval(fit,600);addEventListener("resize",fit);setTimeout(fit,200)})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
