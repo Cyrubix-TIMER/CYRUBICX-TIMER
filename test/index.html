@@ -1100,10 +1100,16 @@ async function connectStackmat(devId){let ac=null;try{ac=new(window.AudioContext
    if(c===Math.round(T*.5)&&l){ph=0;return}for(let i=0;i<9;i++)if(c===Math.round(T*(1.5+i)))bits.push(l);
    if(c>=Math.round(T*9.5)){ph=0;if(l&&bits.length>=8){let b=0;for(let i=0;i<8;i++)b|=bits[i]<<i;buf.push(b);if(buf.length>24)buf.shift();
     if(b===13&&buf.length>=9){if((buf.length>=10&&pkt(buf.slice(-10),6))||pkt(buf.slice(-9),5)){SMS.pk++;buf=[]}}}}}};
-  const decs=[mkDec(1),mkDec(-1)];let last="",lastT=0;
-  const sm=(s,t)=>{SMS.s=s;dbg=s+" "+t;const tm=$("tm");
-   if(s===" "){if(st!=="run"&&t>0)startRun(performance.now()-t)}
-   else if(s==="S"){if(st==="run"&&last!=="S")finishRun(t);else if(last===" "&&t>0){startRun(performance.now()-t);finishRun(t)}}
+  const decs=[mkDec(1),mkDec(-1)];let last="",lastT=0,chg=0,same=0,armed=true,ours=false;
+  /* v108: some timers (QiYi and others) never send "S" when they stop: the time just stops moving.
+     So a run ends on "S", on a hand status with a frozen time, or when the time has not moved for a moment.
+     After a stop the timer must be reset to 0 before it can start the app again (like a real Stackmat). */
+  const sm=(s,t)=>{SMS.s=s;dbg=s+" "+t;const tm=$("tm"),now=performance.now();
+   if(last===""||t!==lastT){chg=now;same=0}else same++;
+   if(t===0)armed=true;if(st!=="run")ours=false;
+   if(st==="run"&&ours){if(t>0&&(s==="S"||(s!==" "&&same>=1)||(same>=3&&now-chg>=280))){ours=false;armed=false;finishRun(t)}}
+   else if(s===" "){if(st!=="run"&&armed&&t>0&&last!==""&&t>lastT&&t-lastT<1500){startRun(now-t);ours=true}}
+   else if(s==="S"){if(st!=="run"&&armed&&last===" "&&t>0){startRun(now-t);finishRun(t);armed=false}}
    else if(s==="C"||s==="A"){if(st!=="run"&&tm)tm.className="rd"}
    else if(s==="L"||s==="R"){if(st!=="run"&&tm)tm.className="hd"}
    else if(s==="I"){if(st!=="run"&&tm){tm.className="";if(last&&last!=="I")tm.innerHTML=fh(0)}}
@@ -2932,8 +2938,7 @@ function tabTrain(e){const sets=[],ind=[],hasAlg=e.drills==="cfop"||e.sets.lengt
  ind.push(c9("split","Stage splits","Time each stage of a solve",'data-v9u="sp:open"'),c9("quiz","Knowledge quiz","Questions for "+esc(e.name),'data-v9u="qz:open"'));
  if(e.id==="3x3"||e.id==="3x3 OH"||e.id==="3x3 FMC")ind.push(c9("count","Move counter","Count moves in half-turn metric",'data-v9u="mc:open"'));
  if(e.drills==="memo")ind.push(c9("letters","Speffz letters","Learn which letter is which sticker",'data-v9u="sf:open"'));
- if(e.id==="3x3 BLD")ind.unshift(c9("v107e","Edges only","Corners solved: drill edges",'data-v8="time" data-id="3x3 BLD~edges"'),c9("v107c","Corners only","Edges solved: drill corners",'data-v8="time" data-id="3x3 BLD~corners"'));
- if(e.id==="3x3 Roux")ind.unshift(c9("v107b","2nd Block","First block solved",'data-v8="time" data-id="3x3 Roux~2b"'),c9("v107m","CMLL","Both blocks solved",'data-v8="time" data-id="3x3 Roux~cmll"'),c9("v107l","LSE","Last six edges",'data-v8="time" data-id="3x3 Roux~lse"'),c9("v107u","LSE ‹M, U›","M and U moves only",'data-v8="time" data-id="3x3 Roux~lsemu"'));
+ {const x=window.__v107cards?window.__v107cards(e.id,c9,IC9):[];if(x.length)ind.unshift(...x)}
  ind.push(c9("metro","Metronome","Turn on the beat",'data-v9u="met:open"'));
  return `<button class="big v8pri" data-v8="time" data-id="${e.id}"><b>Time ${esc(e.name)} solves</b><small>Opens the timer with a fresh scramble and the scramble picture</small></button><div class="v9s">Trainer Sets</div><div class="v9cs">${sets.join("")}</div>${ind.length?`<div class="v9s">Individual Trainers</div><div class="v9cs">${ind.join("")}</div>`:""}`}
 function tabStd(e){const b=userBest(e.id),u=e.unit;let rows="",me=e.unit==="moves"?LG("v8_fmc_best",null):b.single!=null?b.single/1000:null,tI=tierOf(e,me);
@@ -9124,7 +9129,7 @@ function exec(){const b=shell("Execution trainer",HELP.exec[1]);const SETS=[];tr
    const msg=`${fm(ms)} · ${tps.toFixed(1)} turns per second${pb?' · <span class="ok">best</span>':""}`;later(()=>{nw();draw(msg)},900)});T={key:()=>W.toggle(),stop:()=>W.stop()}};
  b.onclick=e=>{const x=e.target.closest("[data-k]");if(x){k=x.dataset.k;LSs("v45_exK",k);nw();draw();return}if(e.target.closest('[data-a="skip"]')){nw();draw()}};nw();draw()}
 const RUN={track,follow,attack,freepair:()=>f2l(1),inf:()=>f2l(0),lxe,exec};
-window.addEventListener("click",e=>{const q=e.target.closest(".v45q");if(q){e.preventDefault();e.stopPropagation();const h=HELP[q.dataset.h];if(h)try{openSheet(`<h3>${esc(h[0])}</h3><p class="mu" style="font-size:15px;line-height:1.6">${esc(h[1])}</p><button class="pri" style="width:100%;margin-top:10px" onclick="closeSheet()">Got it</button>`)}catch(x){alert(h[1])}return}
+window.addEventListener("click",e=>{const q=e.target.closest(".v45q");if(q){e.preventDefault();e.stopPropagation();const h=HELP[q.dataset.h]||(window.__v108help&&window.__v108help[q.dataset.h]);if(h)try{openSheet(`<h3>${esc(h[0])}</h3><p class="mu" style="font-size:15px;line-height:1.6">${esc(h[1])}</p><button class="pri" style="width:100%;margin-top:10px" onclick="closeSheet()">Got it</button>`)}catch(x){alert(h[1])}return}
  const t=e.target.closest("[data-v45t]");if(t){e.preventDefault();e.stopPropagation();const f=RUN[t.dataset.v45t];if(f)f();return}
  const x=e.target.closest("[data-v45x]");if(x){e.preventDefault();if(x.dataset.v45x==="close")close();else{const o=$("v45t");try{openSheet(`<h3>How it works</h3><p class="mu" style="font-size:15px;line-height:1.6">${esc(o.dataset.help)}</p><button class="pri" style="width:100%;margin-top:10px" onclick="closeSheet()">Got it</button>`)}catch(z){alert(o.dataset.help)}}}},true);
 window.__v45tr=RUN;
@@ -12379,6 +12384,7 @@ html body #cl-top>button.v107st b{max-width:none!important;overflow:visible}
 .mb-sh .v107ph i{font-style:normal;opacity:.7;margin-left:4px}
 html body .mb-sh>button.v107ph{display:inline-flex!important;align-items:center;flex:none!important;width:auto!important;height:22px!important;min-width:0!important;min-height:0!important;max-width:60vw!important;margin:0 auto 0 8px!important;padding:0 9px!important;border-radius:999px!important;position:static!important;transform:none!important;font:700 11px Inter,system-ui,sans-serif!important;line-height:1!important;color:var(--tx,#eef)!important;box-shadow:none!important;opacity:1!important}
 html body .mb-sh>button.v107ph span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v107m .v107no{margin:4px 10px 6px;font-size:11.5px;color:var(--mu,#aab)}
 </style>
 <script id="v107js">
 /* v107: Cyrubix two-phase 3x3 solver, used to build scrambles for training states
@@ -12464,7 +12470,15 @@ function muScramble(cond){const g=muBuild();let i;do{i=ri(g.N)}while(g.D[i]<=0||
  return{state:g.dec(i),moves:sol.slice().reverse().map(k=>NM[k-(k%3)+(2-k%3)]).join(" ")}}
 /* the states */
 const ALLC=[0,1,2,3,4,5,6,7],ALLE=[0,1,2,3,4,5,6,7,8,9,10,11];
+const R0=(fc,fe,o)=>{const c=randState(fc,fe);if(o.co)fc.forEach(p=>c.co[p]=0);if(o.eo)fe.forEach(p=>c.eo[p]=0);return c};
 const GEN={
+ rs:()=>randState(ALLC,ALLE),
+ ll:()=>randState([0,1,2,3],[0,1,2,3]),
+ ls:()=>randState([0,1,2,3,4],[0,1,2,3,8]),
+ zbll:()=>R0([0,1,2,3],[0,1,2,3],{eo:1}),
+ pll:()=>R0([0,1,2,3],[0,1,2,3],{co:1,eo:1}),
+ eo:()=>R0(ALLC,ALLE,{eo:1}),
+ dr:()=>{const c=id(),cs=shuffle(ALLC.slice()),ud=shuffle([0,1,2,3,4,5,6,7]),sl=shuffle([8,9,10,11]);ALLC.forEach((p,i)=>c.cp[p]=cs[i]);ud.forEach((x,i)=>c.ep[i]=x);sl.forEach((x,i)=>c.ep[8+i]=x);if(par(c.cp)!==par(c.ep))[c.cp[0],c.cp[1]]=[c.cp[1],c.cp[0]];return c},
  edges:()=>randState([],ALLE),
  corners:()=>randState(ALLC,[]),
  "2b":()=>randState([0,1,2,3,4,7],[0,1,2,3,4,5,7,8,11]),
@@ -12477,63 +12491,125 @@ G.__cx107={scramble,solve,build,step,mul,MV,MN,id,fmt,inv,ready:()=>!!T};
 })(typeof window!=="undefined"?window:globalThis);
 
 
-/* v107: event states (3x3 BLD: edges / corners only, 3x3 Roux: 2nd block, CMLL, LSE, LSE <M,U>) */
+/* v108: Cyrubix 2x2 solver (optimal, U R F moves, the DBL corner stays put), for 2x2 training states. Written for Cyrubix. */
+(function(G){const X=G.__cx107;if(!X)return;
+const P7=[0,1,2,3,4,5,7],NP=5040,NT=729,M=9;
+const pv=x=>x===7?6:x,vp=x=>x===6?7:x;
+const pEnc=c=>{const a=P7.map(p=>pv(c.cp[p]));let r=0;for(let i=0;i<7;i++){let k=0;for(let j=i+1;j<7;j++)if(a[j]<a[i])k++;r=r*(7-i)+k}return r};
+const pDec=(c,r)=>{const d=[];for(let i=6;i>=0;i--){d[i]=r%(7-i);r=(r/(7-i))|0}const left=[0,1,2,3,4,5,6];P7.forEach((p,i)=>{c.cp[p]=vp(left.splice(d[i],1)[0])})};
+const tEnc=c=>{let r=0;for(let i=0;i<6;i++)r=r*3+c.co[i];return r};
+const tDec=(c,r)=>{let s=0;for(let i=5;i>=0;i--){c.co[i]=r%3;s+=c.co[i];r=(r/3)|0}c.co[7]=(3-s%3)%3;c.co[6]=0};
+let T=null,B=null;
+function plan(){if(B)return B;const b=B={pm:new Uint16Array(NP*M),tm:new Uint16Array(NT*M),D:null,d:0,i:0};
+ b.L=[()=>{for(let r=0;r<NP;r++){const c=X.id();pDec(c,r);for(let m=0;m<M;m++)b.pm[r*M+m]=pEnc(X.mul(c,X.MV[m]))}
+   for(let r=0;r<NT;r++){const c=X.id();tDec(c,r);for(let m=0;m<M;m++)b.tm[r*M+m]=tEnc(X.mul(c,X.MV[m]))}b.D=new Int8Array(NP*NT).fill(-1);b.D[0]=0}];
+ for(let L=0;L<14;L++)b.L.push(()=>{const D=b.D,d=b.d;let n=0;for(let i=0;i<NP*NT;i++){if(D[i]!==d)continue;const p=(i/NT)|0,t=i%NT;for(let m=0;m<M;m++){const j=b.pm[p*M+m]*NT+b.tm[t*M+m];if(D[j]<0){D[j]=d+1;n++}}}b.d++;if(!n)b.done=1});
+ return b}
+function step(){if(T)return true;const b=plan();if(!b.done&&b.i<b.L.length)b.L[b.i++]();if(b.done||b.i>=b.L.length){T={pm:b.pm,tm:b.tm,D:b.D};B=null}return !!T}
+function build(){while(!step());return T}
+function solve(c){const t=build();let p=pEnc(c),w=tEnc(c),d=t.D[p*NT+w];const out=[];if(d<0)return null;
+ while(d>0){let ok=false;for(let m=0;m<M;m++){const p2=t.pm[p*M+m],w2=t.tm[w*M+m];if(t.D[p2*NT+w2]===d-1){out.push(m);p=p2;w=w2;d--;ok=true;break}}if(!ok)return null}return out}
+const ri=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* U layer random, D layer as given (positions 4 DFR, 5 DLF, 7 DRB; DBL is fixed) */
+function st(dl,orientAll){const c=X.id();const u=shuffle([0,1,2,3]);u.forEach((x,i)=>c.cp[i]=x);
+ if(dl==="all"){const a=shuffle([0,1,2,3,4,5,7]);P7.forEach((p,i)=>c.cp[p]=a[i])}else{c.cp[4]=dl[0];c.cp[5]=dl[1];c.cp[7]=dl[2]}
+ if(!orientAll){let s=0;for(let i=0;i<3;i++){c.co[i]=ri(3);s+=c.co[i]}c.co[3]=(3-s%3)%3}return c}
+const K={cll:()=>st([4,5,7]),eg1:()=>st(Math.random()<.5?[5,4,7]:[7,5,4]),eg2:()=>st([4,7,5]),pbl:()=>st("all",1)};
+function scramble(kind){const g=K[kind];if(!g)return null;for(let k=0;k<30;k++){const s=solve(g());if(s&&s.length>=4)return X.fmt(X.inv(s))}return null}
+G.__cx108={scramble,solve,build,step,ready:()=>!!T};
+})(typeof window!=="undefined"?window:globalThis);
+
+
+/* v107/v108: event states. Every event has a State choice; each state keeps its own times.
+   Scrambles for the states come from our own solvers (v107s.js for 3x3, v108s.js for 2x2). */
 (function(){
-const ST={"3x3 BLD":[["","Normal","Random state, full solve"],["edges","Edges only","Corners solved, edges scrambled"],["corners","Corners only","Edges solved, corners scrambled"]],
- "3x3 Roux":[["","Normal","Random state, full solve"],["2b","2nd Block","First block solved"],["cmll","CMLL","Both blocks solved"],["lse","LSE","Blocks and corners solved"],["lsemu","LSE ‹M, U›","Last six edges, M and U moves only"]]};
-const SH={edges:"Edges",corners:"Corners","2b":"2nd Block",cmll:"CMLL",lse:"LSE",lsemu:"LSE ‹M,U›"};
-const fam=id=>String(id||"").split("~")[0],kind=id=>String(id||"").split("~")[1]||"";
+const N=["","Normal","The standard scramble for this event"];
+/* [key, label, short description, longer help]. key "@x" = the app's own trainer mode x */
+const ST={
+ "2x2":[N,["cll","CLL","Bottom layer solved","The bottom layer is solved. Solve the top layer with one CLL algorithm."],["eg1","EG-1","Bottom face done, adjacent swap","The bottom face is made but two bottom pieces next to each other are swapped. Practise EG-1 cases."],["eg2","EG-2","Bottom face done, diagonal swap","The bottom face is made but two bottom pieces across from each other are swapped. Practise EG-2 cases."],["pbl","PBL","Both layers oriented","Top and bottom faces are made. Permute both layers."]],
+ "3x3":[N,["@cross","Cross","Time only the cross"],["@c2f","Cross → F2L","Cross solved, the 4 pairs scrambled"],["@f2l","F2L","One F2L case, reveal the algorithm"],["@oll","OLL","All 57 OLL cases"],["@pll","PLL","All 21 PLL cases"],
+  ["ls","Last slot","Last pair and the last layer","Everything is solved except the last F2L pair and the last layer."],["ll","Last layer","F2L solved, last layer random","The first two layers are solved. The last layer is a random state: OLL then PLL."],["zbll","ZBLL","Last layer with edges oriented","F2L is solved and the last layer edges are oriented. Practise ZBLL or COLL + EPLL."],["eo","EO (ZZ)","All edges oriented","A random state with every edge oriented, as after ZZ EO. Build the line and F2L with R, U and L."]],
+ "3x3 OH":[N,["ls","Last slot","Last pair and the last layer","Everything is solved except the last F2L pair and the last layer. One-handed."],["ll","Last layer","F2L solved, last layer random","The first two layers are solved. Finish the last layer one-handed."],["pll","PLL","Last layer oriented","Only the last layer permutation is left. Practise one-handed PLLs."]],
+ "3x3 BLD":[N,["edges","Edges only","Corners solved, edges scrambled","A 3x3 scramble with every corner solved. Memorise and solve just the edges."],["corners","Corners only","Edges solved, corners scrambled","A 3x3 scramble with every edge solved. Memorise and solve just the corners."]],
+ "3x3 Roux":[N,["2b","2nd Block","First block solved","The first block (left 1x2x3) is solved. Build the second block on the right without breaking it."],["cmll","CMLL","Both blocks solved","Both blocks are solved. Solve the four top corners, then the edges."],["lse","LSE","Blocks and corners solved","Blocks and corners are solved. Finish the last six edges and the centres."],["lsemu","LSE ‹M, U›","Last six edges, M and U moves only","Last six edges scrambled with M and U moves only, so it is always solvable with M and U."]],
+ "3x3 FMC":[N,["eo","EO done","Edges oriented","All edges are oriented. Find a short solution from there."],["dr","Domino","Domino reduction done","Corners and edges are oriented and the E-slice edges are in the E slice. Finish with R2 L2 F2 B2 U D moves."]]};
+for(const n of [4,5,6,7])ST[n+"x"+n]=[N,["rs","3x3 stage","Centres and edges done","Centres and edges are already done. Solve the rest like a 3x3."]];
+for(const n of [4,5])ST[n+"x"+n+" BLD"]=[N,["corners","Corners only","Only the corners scrambled","Only the corners are scrambled. Memorise and solve the corners blindfolded."]];
+const FAM={};for(const f in ST)for(const s of ST[f])if(s[0][0]==="@")FAM[s[0].slice(1)]=f;
+const fam=id=>{id=String(id||"");return FAM[id]||id.split("~")[0]};
+const kind=id=>{id=String(id||"");return FAM[id]?"@"+id:(id.split("~")[1]||"")};
+const sts=f=>ST[f]||[N];
+const idOf=(f,k)=>!k?f:k[0]==="@"?k.slice(1):f+"~"+k;
 const has=id=>!!ST[fam(id)];
-const sName=id=>{const l=ST[fam(id)];if(!l)return"";const s=l.find(x=>x[0]===kind(id));return s?s[1]:"Normal"};
+const sName=id=>{const s=sts(fam(id)).find(x=>x[0]===kind(id));return s?s[1]:"Normal"};
+const fName=f=>{try{return evName(f)}catch(e){return f}};
 const phone=()=>!document.documentElement.classList.contains("v101sq")&&innerWidth<=700;
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const solver=f=>f==="2x2"?window.__cx108:window.__cx107;
 window.__v107={ST,fam,kind,has,sName};
-window.__v107n=id=>fam(id)+(kind(id)?" · "+sName(id):"");
-/* scrambles: our own two-phase solver (v107s.js) builds random states for each stage */
+window.__v107n=id=>fName(fam(id))+(kind(id)?" · "+sName(id):"");
+/* scrambles for the states */
 const g0=window.gen;
-window.gen=function(p){if(typeof p==="string"&&has(p)){const k=kind(p);if(k){try{const s=window.__cx107&&window.__cx107.scramble(k);if(s)return s}catch(e){}}return g0.call(this,"3x3")}return g0.apply(this,arguments)};
-/* top bar: State button beside Event (PC), short state on the Event button (phone) */
-function bar(){const top=document.getElementById("cl-top");if(!top)return;const ev=top.querySelector('[data-cl="ev"]'),lab=document.getElementById("clt-e");let b=top.querySelector(".v107st");
- const on=has(mode)&&!(window.TRN&&TRN[mode]),ph=phone();
- if(lab&&on){const t=fam(mode);if(lab.textContent!==t)lab.textContent=t}
- /* phone: the state sits beside the SCRAMBLE heading; tap it to change */
+window.gen=function(p){if(typeof p==="string"){const i=p.indexOf("~");
+  if(i>0){const f=p.slice(0,i),k=p.slice(i+1);try{const X=solver(f),s=X&&X.scramble(k);if(s)return s}catch(e){}try{return g0.call(this,base(f))}catch(e){return g0.call(this,"3x3")}}
+  if(p==="3x3 Roux")return g0.call(this,"3x3")}
+ return g0.apply(this,arguments)};
+/* top bar: State button beside Event (PC); on the phone the state sits beside the SCRAMBLE heading */
+function bar(){const top=document.getElementById("cl-top");if(!top||typeof mode==="undefined")return;const ev=top.querySelector('[data-cl="ev"]'),lab=document.getElementById("clt-e");let b=top.querySelector(".v107st");
+ const f=fam(mode),ph=phone();
+ if(lab){const t=fName(f);if(lab.textContent!==t)lab.textContent=t}
  const hd=document.querySelector(".mb-sh>b");let c=document.querySelector(".mb-sh .v107ph");
- if(on&&ph&&hd){if(!c){c=document.createElement("button");c.type="button";c.className="v107ph";c.innerHTML='<span></span><i>▾</i>';hd.after(c)}const t=sName(mode);if(c.firstChild.textContent!==t)c.firstChild.textContent=t;c.title="State: "+t}else if(c)c.remove();
- if(!on||ph){if(b)b.remove();return}
- if(!b){b=document.createElement("button");b.type="button";b.className=(ev&&ev.className||"")+" v107st";b.dataset.cl="v107";b.title="Choose the state to practise";b.innerHTML='<small>State</small><b></b>';if(ev)ev.after(b);else top.prepend(b)}
+ if(ph&&hd){if(!c){c=document.createElement("button");c.type="button";c.className="v107ph";c.innerHTML='<span></span><i>▾</i>';hd.after(c)}const t=sName(mode);if(c.firstChild.textContent!==t)c.firstChild.textContent=t;c.title="State: "+t}else if(c)c.remove();
+ if(ph){if(b)b.remove();return}
+ if(!b){b=document.createElement("button");b.type="button";b.className=(ev&&ev.className||"")+" v107st";b.dataset.cl="v107";b.innerHTML='<small>State</small><b></b>';if(ev)ev.after(b);else top.prepend(b)}
+ if(ev&&ev.nextElementSibling!==b)ev.after(b);
  const t=sName(mode),bb=b.querySelector("b");if(bb.textContent!==t)bb.textContent=t;b.title="State: "+t}
 window.__v107bar=bar;
 /* the state chooser: a sheet on the phone, a small menu under the button on PC */
-function pick(f,anchor){const l=ST[f];if(!l)return;setTimeout(()=>later(warm),350);
+function pick(f,anchor){const l=sts(f);warmSoon(f);
  if(anchor&&!phone()){closeMenu();const r=anchor.getBoundingClientRect(),m=document.createElement("div");m.id="v107m";m.setAttribute("role","menu");
-  m.innerHTML=`<small>${E(f)} state</small>`+l.map(([k,n,d])=>{const id=k?f+"~"+k:f;return `<button type="button" role="menuitem" data-v107="${E(id)}" class="${id===mode?"on":""}"><b>${E(n)}</b><span>${E(d)}</span></button>`}).join("");
-  document.body.appendChild(m);const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";m.style.top=(r.bottom+6)+"px";return}
+  m.innerHTML=`<small>${E(fName(f))} state</small>`+l.map(([k,n,d])=>{const id=idOf(f,k);return `<button type="button" role="menuitem" data-v107="${E(id)}" class="${id===mode?"on":""}"><b>${E(n)}</b><span>${E(d)}</span></button>`}).join("")+(l.length<2?`<p class="v107no">This puzzle has only the normal state for now.</p>`:"");
+  document.body.appendChild(m);const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";m.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+6))+"px";return}
  const tile=(id,n,d)=>{const c=(SS[id]||[{id:1}]).reduce((a,s)=>a+(S[id+"#"+s.id]||[]).length,0);return `<div class="tile ${id===mode?"on":""}" data-ev="${E(id)}" data-v107ok="1"><b>${E(n)}</b><small>${E(d)} · ${c} solves</small></div>`};
- openSheet(`<h3>${E(f)}</h3><p class="mu" style="margin:0 0 10px">Choose what to practise. Each state keeps its own times.</p><div class="tiles v107t">${l.map(([k,n,d])=>tile(k?f+"~"+k:f,n,d)).join("")}</div><div style="margin-top:12px"><button data-cl="ev" style="width:100%">‹ All events</button></div>`)}
+ openSheet(`<h3>${E(fName(f))}</h3><p class="mu" style="margin:0 0 10px">Choose what to practise. Each state keeps its own times.</p><div class="tiles v107t">${l.map(([k,n,d])=>tile(idOf(f,k),n,d)).join("")}</div><div style="margin-top:12px"><button data-cl="ev" style="width:100%">‹ All events</button></div>`)}
 function closeMenu(){const m=document.getElementById("v107m");if(m)m.remove()}
-function go(id){mode=id;pool=null;try{$("ttl").textContent="Timer"}catch(e){}try{closeSheet()}catch(e){}try{setView("timer")}catch(e){}nextScr();try{evbar()}catch(e){}try{upd()}catch(e){}bar()}
+function go(id){mode=id;pool=null;try{$("ttl").textContent="Timer"}catch(e){}try{closeSheet()}catch(e){}try{setView("timer")}catch(e){}nextScr();try{evbar()}catch(e){}bar()}
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
  const m=t.closest("#v107m [data-v107]");if(m){e.preventDefault();e.stopPropagation();closeMenu();go(m.dataset.v107);return}
  if(document.getElementById("v107m")&&!t.closest("#v107m")){closeMenu();if(t.closest(".v107st")){e.preventDefault();e.stopPropagation();return}}
  const sb=t.closest(".v107st");if(sb){e.preventDefault();e.stopPropagation();pick(fam(mode),sb);return}
  if(t.closest(".v107ph")){e.preventDefault();e.stopPropagation();pick(fam(mode));return}
+ /* phone: an event with states asks for the state first */
  const d=t.closest("#sheet [data-ev]");if(d&&!d.dataset.v107ok&&ST[d.dataset.ev]&&phone()){e.preventDefault();e.stopPropagation();pick(d.dataset.ev);return}
 },true);
 addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 addEventListener("resize",()=>{closeMenu();bar()});
-/* build the solver tables when the page is idle, so the first state scramble is quick */
-let warming=0;const warm=()=>{if(warming||!window.__cx107||__cx107.ready())return;warming=1;const go=()=>{try{if(!__cx107.step())setTimeout(go,30);else warming=0}catch(e){warming=0}};go()};
-const later=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1500));
-if(has(mode))later(warm);
+/* the event list marks the event of the current state */
+if(typeof window.evPicker==="function"){const ep=window.evPicker;window.evPicker=function(){const r=ep.apply(this,arguments);try{const f=fam(mode);if(f!==mode)document.querySelectorAll(`#sheet .tile[data-ev="${CSS.escape(f)}"]`).forEach(x=>x.classList.add("on"))}catch(e){}return r}}
+/* build the solver tables in small steps when the page is idle, so the first state scramble is quick */
+const W={};const warm=f=>{const X=solver(f);if(!X||X.ready()||W[f==="2x2"?2:3])return;const k=f==="2x2"?2:3;W[k]=1;const go=()=>{try{if(!X.step())setTimeout(go,30);else W[k]=0}catch(e){W[k]=0}};go()};
+const later=fn=>(window.requestIdleCallback?requestIdleCallback(fn,{timeout:4000}):setTimeout(fn,1500));
+const warmSoon=f=>{if(sts(f).some(s=>s[0]&&s[0][0]!=="@"))setTimeout(()=>later(()=>warm(f)),350)};
+if(String(mode).indexOf("~")>0)later(()=>warm(fam(mode)));
 /* keep the top bar in step */
-const k0=setInterval(()=>{try{bar()}catch(e){}},600);bar();
-/* help text for the new trainer cards */
-try{Object.assign(HELP,{v107e:["Edges only","A 3x3 scramble with every corner solved. Memorise and solve just the edges, so you can drill your edge method on its own."],
- v107c:["Corners only","A 3x3 scramble with every edge solved. Memorise and solve just the corners."],
- v107b:["2nd Block","The first block (left 1x2x3) is solved. Build the second block on the right without breaking it."],
- v107m:["CMLL","Both blocks are solved. Solve the four top corners, then the edges."],
- v107l:["LSE","Blocks and corners are solved. Finish the last six edges and the centres."],
- v107u:["LSE ‹M, U›","Last six edges scrambled with M and U moves only, so it is always solvable with M and U."]})}catch(e){}
+setInterval(()=>{try{bar()}catch(e){}},600);bar();
+/* Algs & Trainer: a card for each state of the event (the app's own trainers already have cards) */
+const ICO={edges:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M24 9v7M24 32v7M9 24h7M32 24h7"/>',corners:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 18h10V8M30 8v10h10M40 30H30v10M18 40V30H8"/>',
+ "2b":'<rect x="7" y="12" width="12" height="26" rx="2"/><rect x="29" y="12" width="12" height="26" rx="2" stroke-dasharray="4 3"/>',cmll:'<rect x="8" y="8" width="32" height="32" rx="4"/><circle cx="15" cy="15" r="3"/><circle cx="33" cy="15" r="3"/><circle cx="15" cy="33" r="3"/><circle cx="33" cy="33" r="3"/>',
+ lse:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M24 8v32M18 17l6-6 6 6M18 31l6 6 6-6"/>',lsemu:'<path d="M24 6v36M17 13l7-7 7 7M8 30h32M33 23l7 7-7 7"/>',
+ ll:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 19h32" /><path d="M12 13h24" stroke-dasharray="3 4"/>',ls:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 19h32M29 19v21"/>',
+ zbll:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 19h32M14 13h4M22 13h4M30 13h4"/>',pll:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M14 14l20 0M34 14l-4-4M34 14l-4 4M34 34H14M14 34l4-4M14 34l4 4"/>',
+ eo:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M24 12v8M24 28v8M12 24h8M28 24h8"/>',dr:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 24h32" stroke-dasharray="4 3"/><path d="M14 14h20M14 34h20"/>',
+ rs:'<rect x="6" y="6" width="36" height="36" rx="4"/><rect x="14" y="14" width="20" height="20" rx="2"/>',cll:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 24h32"/><circle cx="16" cy="16" r="2.5"/><circle cx="32" cy="16" r="2.5"/>',
+ eg1:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 24h32M16 32h16M28 29l4 3-4 3"/>',eg2:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 24h32M15 28l18 8M33 28l-18 8"/>',pbl:'<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 24h32M14 16h20M14 32h20"/>'};
+const HLP=window.__v108help={};
+window.__v107cards=(eid,c9,IC9)=>{const l=ST[eid];if(!l)return[];const out=[];
+ for(const s of l){if(!s[0]||s[0][0]==="@")continue;const id=idOf(eid,s[0]),hk="v108:"+id;
+  try{if(typeof IC9==="object"&&!IC9[hk])IC9[hk]=`<svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICO[s[0]]||ICO.rs}</svg>`}catch(e){}
+  HLP[hk]=[s[1],s[3]||s[2]];
+  out.push(typeof c9==="function"?c9(hk,E(s[1]),E(s[2]),`data-v8="time" data-id="${E(id)}"`):`<button class="v9c" data-v8="time" data-id="${E(id)}"><b>${E(s[1])}</b><small>${E(s[2])}</small></button>`)}
+ return out};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v107</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v108</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
