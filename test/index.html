@@ -5684,8 +5684,7 @@ const TH=[
  ["carbon","Carbon","Racing carbon fibre","d","#0b0b0d","#17181c","#f2f3f5","#ff3b30","#ffcc00","#00c2ff","carbon","cut"],
  ["slate","Slate","Quiet and professional","d","#0e1117","#151a23","#e8ecf3","#6d7cff","#22d3ee","#ff5fa8","none","clean"]
 ].map(a=>{const l=a[3]==="l",[id,n,v,,b1,b2,tx,ac,ac2,pk,pat,ln]=a;return{id,n,v,l,b1,b2,tx,ac,ac2,pk,pat,ln,mu:mixc(tx,b1,l?.4:.5),s1:l?"#ffffff":mixc(b1,"#ffffff",.07),s2:l?mixc(b1,"#000000",.06):mixc(b1,"#ffffff",.13),pc:rgbs(ac2===("#ffffff")?ac:ac2)}});
-const v104pc=(()=>{try{const v=window.__v101;if(v&&v.nat)return v.nat==="pc";return!(Math.min(screen.width,screen.height)<760&&matchMedia("(pointer:coarse)").matches)}catch(e){return true}})();
-const LKD={theme:v104pc?"t_amethyst":"t_ruby",pat:v104pc?"galaxy":"",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
+const LKD={theme:"t_amethyst",pat:"galaxy",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
  stream:{key:"#00b140",scale:1.5,pic:0,scr:1,hint:0,outline:3,frame:"fit",pos:"center",guides:0,exit:1,col:"#ffffff"}};
 let LK=Object.assign({},LKD,LS("v9_lk",{}));LK.stream=Object.assign({},LKD.stream,LK.stream||{});
 const saveLK=()=>LW("v9_lk",LK);
@@ -7555,6 +7554,22 @@ function c102pack(){const de=document.documentElement;if(!de.classList.contains(
  const extra=[],mh={times:36};for(const side of ["L","R"]){let y=7.5;col[side].sort((a,b)=>a.r.top-b.r.top).forEach(o=>{let h=o.r.height/H*100;if(mh[o.k]&&h<mh[o.k]){h=mh[o.k];M[o.k].h=h}if(y+h>99){extra.push(o);return}const c=M[o.k];c.x=side==="L"?.8:74.2;c.w=25;c.y=+y.toFixed(2);y+=h+1.3})}
  let bx=0;extra.forEach(o=>{const c=M[o.k];c.x=bx%2?50.2:26.6;c.w=23.2;c.y=70;bx++});c30save();try{c30apply()}catch(e){}return true}
 if(document.documentElement.classList.contains("v101sq")){const pk=()=>{try{if(localStorage.getItem("v102_sqpk3"))return;if(c102pack())setTimeout(()=>{try{c102pack();localStorage.setItem("v102_sqpk3","1")}catch(e){}},900)}catch(e){}};setTimeout(pk,1600)}
+/* v104: PC: no widget sits on the top bar. Phone: the timer sits halfway between the scramble and the scramble picture */
+function c104tick(){const b=document.body;if(!b||b.classList.contains("v30e")||b.classList.contains("v50on")||!b.classList.contains("v30c")||b.classList.contains("run")||b.classList.contains("v55insp"))return;
+ const H=innerHeight,M=C30.map;let ch=0;
+ if(innerWidth>700){const t=document.getElementById("cl-top");if(!t)return;const tr=t.getBoundingClientRect();if(!tr.height||getComputedStyle(t).visibility==="hidden")return;const lim=tr.bottom+8;
+  document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const k=el.dataset.v30,c=M[k];if(!c||el.id==="v16pw")return;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return;if(r.top<lim&&r.right>tr.left&&r.left<tr.right){c.y=+((lim/H)*100).toFixed(2);el.style.setProperty("--cy",c.y);ch=1}});
+  if(ch)c30save();return}
+ if(document.documentElement.classList.contains("v101sq"))return;
+ const c=M.tm,el=document.querySelector('#tpad[data-v30="tm"]');if(!c||!el)return;
+ const dflt=c.x===4&&c.y===23&&c.w===92&&c.h===21&&!c.a104,auto=c.a104!=null&&Math.abs(c.y-c.a104)<.01;if(!dflt&&!auto)return;
+ const sc=document.getElementById("scr"),tm=document.getElementById("tm"),pw=document.getElementById("v16pw");if(!sc||!tm||!pw||!sc.textContent.trim())return;
+ const rg=document.createRange();rg.selectNodeContents(sc);const sb=rg.getBoundingClientRect().bottom;
+ let pt=1e9;pw.querySelectorAll("svg rect,svg path,svg polygon").forEach(e=>{const r=e.getBoundingClientRect();if(r.height>2&&r.width>2)pt=Math.min(pt,r.top)});
+ if(pt>=1e9||getComputedStyle(pw).display==="none"){const ln=document.getElementById("v28line");if(!ln)return;pt=ln.getBoundingClientRect().top}
+ const tr=tm.getBoundingClientRect();if(!tr.height||pt<=sb)return;const ink=tr.top+tr.height*.475,want=(sb+pt)/2,d=want-ink;
+ if(Math.abs(d)<2&&!dflt)return;c.y=+(c.y+d/H*100).toFixed(2);c.a104=c.y;el.style.setProperty("--cy",c.y);c30save()}
+setInterval(()=>{try{c104tick()}catch(e){}},700);
 function c45fix(){if(innerWidth<=700||document.body.classList.contains("v30e"))return;let ch=0;const M=C30.map,cores=["scr","tm"].map(k=>M[k]||c30cdef(k));
  for(const k of Object.keys(M)){if(CORE[k]||k==="pic")continue;const c=M[k];if(!c)continue;if(cores.some(o=>c45hit(c,o))){const n=c45slot(0,k,c.x<50?"L":"R");if(!c45hit(n,cores[0])&&!c45hit(n,cores[1])){M[k]=n;ch=1}}}
  if(ch)c30save();return ch}
@@ -12318,4 +12333,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v104</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v105</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
