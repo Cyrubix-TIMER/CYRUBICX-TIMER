@@ -11622,7 +11622,7 @@ function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room
    (hist.length?`<div class="v95hist">`+hist.slice(-5).reverse().map(h=>`<div><small>R${h.i}</small><span>${E((st[h.w]||{}).nm||"Cuber")}</span><b>${E(fmT(h.t))}</b></div>`).join("")+`</div>`:`<p class="cpmu v95tip">Share the PIN <b>${E(BT.id)}</b> so friends can join.</p>`)}
  else{const sc=duelScore(),o=oppId(),pp=d.p||{},on=(pp[o]||{}).nm||((d.n||{})[o])||"Opponent",mn=myName();
   const r=res;c1=`<div class="cpch"><b>Rounds</b><small>${E(mn)} vs ${E(on)}</small></div><div class="v95dr">`+(sc?sc.rows:[]).slice().reverse().slice(0,8).map(x=>{const me=d.a===UID?x.ra:x.rb,ot=d.a===UID?x.rb:x.ra;return `<div><small>R${x.i}</small><b class="${x.win===UID?"w":""}">${E(fmT(me))}</b><b class="${x.win===o?"w":""}">${E(fmT(ot))}</b></div>`}).join("")+
-   (!BT.over&&(r[UID]||r[o])?`<div class="cur"><small>R${rd}</small><b>${r[UID]?E(fmT(r[UID])):"…"}</b><b>${r[o]?"done":"solving…"}</b></div>`:"")+`</div>`}
+   (!BT.over&&(r[UID]||r[o])&&!(r[UID]&&r[o])?`<div class="cur"><small>R${rd}</small><b>${r[UID]?E(fmT(r[UID])):"…"}</b><b>${r[o]?"done":"solving…"}</b></div>`:"")+`</div>`}
  const e1=$("v95c1"),e2=$("v95c2");if(e1.innerHTML!==c1)e1.innerHTML=c1;if(e2.innerHTML!==c2)e2.innerHTML=c2;
  try{let lead=null;if(room&&typeof LEAD!=="undefined")lead=LEAD;const ar=$("v109ar"),ah=arenaHTML(ps,res,lead);if(ar&&ar.__h!==ah){ar.__h=ah;ar.innerHTML=ah}picUpd();fxTick(ps,res)}catch(e){}
  hint();sync();inpSync()}
