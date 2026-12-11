@@ -11867,6 +11867,10 @@ html.v101sq #cl-top #v33tb>b,html.v101sq #cl-top #v53pen>b{display:none}
 html.v101sq #cl-top #v33tb,html.v101sq #cl-top #v53pen{padding-left:10px;padding-right:10px}
 html.v101sq .v9ar[data-v9l=open]::after{display:none!important}
 html.v101sq .v9ar[data-v9l=open]{width:auto!important;min-width:0!important;padding:0 10px!important}
+/* v105b: iPhone Safari: the area behind the top status bar and the bottom toolbar (and the bounce area) takes the theme's colour, never white */
+html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+html body{background-color:var(--v105bg,#0d0716)!important}
+html body #v9bg,html body #cl-dim,html body #v6-scene,html body #cl-scene{top:0!important;bottom:auto!important;height:100%!important;height:100lvh!important}
 /* v99 competition: an official, classy look; scorecard laid out like the paper one, in the app's own style */
 #v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),color-mix(in srgb,var(--bg,#0b0d12) 95%,transparent)}
 #v94cp .cph{padding-bottom:12px;border-bottom:1px solid rgba(245,185,66,.2)}
@@ -12177,6 +12181,15 @@ window.__v99={hdr:v99hdr,fixPos:v99fixPos,pop:v99pop};window.__v99pop=v99pop;
   if(over>1)nz=Math.max(.6,z*tr.width/(tr.width+over+4));else if(z<1&&over<=0&&t.clientWidth-t.scrollWidth>=0){const sp=tr.left;let mx=0;t.querySelectorAll("button").forEach(e=>{const r=e.getBoundingClientRect();if(r.width)mx=Math.max(mx,r.right)});if(lim-mx>30)nz=Math.min(1,z*1.02)}
   if(Math.abs(nz-z)>.003){z=nz;t.style.setProperty("zoom",z.toFixed(3),"important")}}
  setInterval(fit,600);addEventListener("resize",fit);setTimeout(fit,200)})();
+/* v105b: keep the page colour behind Safari's bars matched to the background the user sees */
+(function(){const de=document.documentElement;let last="";
+ const rgb=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/g);return m?m.map(x=>x.match(/[\d.]+/g).map(Number)):[]};
+ function pick(){try{let c=null;const cv=document.getElementById("v9bg");
+  if(cv&&cv.width>4&&cv.height>4&&getComputedStyle(cv).display!=="none"){const x=cv.getContext("2d");const d=x.getImageData(2,cv.height-3,1,1).data;if(d[3]>200){c=[d[0],d[1],d[2]];const f=getComputedStyle(cv).filter||"",m=f.match(/brightness\(([\d.]+)\)/);if(m)c=c.map(v=>v*+m[1])}}
+  if(!c){const bs=getComputedStyle(document.body),g=rgb(bs.backgroundImage);if(g.length)c=g[g.length-1].slice(0,3);else{const k=rgb(bs.backgroundColor)[0];if(k&&(k[3]==null||k[3]>.5))c=k.slice(0,3)}}
+  if(!c)return;const dm=document.getElementById("cl-dim");if(dm){const o=+getComputedStyle(dm).opacity||0;if(o>0)c=c.map(v=>v*(1-o))}
+  const v="rgb("+c.map(v=>Math.max(0,Math.min(255,Math.round(v)))).join(",")+")";if(v!==last){last=v;de.style.setProperty("--v105bg",v)}}catch(e){}}
+ setInterval(pick,1500);setTimeout(pick,300);addEventListener("resize",()=>setTimeout(pick,200))})();
 /* small AES-128 (one 16-byte block at a time), used by the QiYi timer link */
 const V99AES=(()=>{const S=new Uint8Array(256),SI=new Uint8Array(256);
  let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=(q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4))^0x63)&255;S[p]=x;SI[x]=p}while(p!==1);S[0]=0x63;SI[0x63]=0;
@@ -12333,4 +12346,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v105</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v106</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
