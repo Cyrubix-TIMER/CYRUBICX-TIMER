@@ -5684,7 +5684,8 @@ const TH=[
  ["carbon","Carbon","Racing carbon fibre","d","#0b0b0d","#17181c","#f2f3f5","#ff3b30","#ffcc00","#00c2ff","carbon","cut"],
  ["slate","Slate","Quiet and professional","d","#0e1117","#151a23","#e8ecf3","#6d7cff","#22d3ee","#ff5fa8","none","clean"]
 ].map(a=>{const l=a[3]==="l",[id,n,v,,b1,b2,tx,ac,ac2,pk,pat,ln]=a;return{id,n,v,l,b1,b2,tx,ac,ac2,pk,pat,ln,mu:mixc(tx,b1,l?.4:.5),s1:l?"#ffffff":mixc(b1,"#ffffff",.07),s2:l?mixc(b1,"#000000",.06):mixc(b1,"#ffffff",.13),pc:rgbs(ac2===("#ffffff")?ac:ac2)}});
-const LKD={theme:"t_ruby",pat:"",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
+const v104pc=(()=>{try{const v=window.__v101;if(v&&v.nat)return v.nat==="pc";return!(Math.min(screen.width,screen.height)<760&&matchMedia("(pointer:coarse)").matches)}catch(e){return true}})();
+const LKD={theme:v104pc?"t_amethyst":"t_ruby",pat:v104pc?"galaxy":"",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
  stream:{key:"#00b140",scale:1.5,pic:0,scr:1,hint:0,outline:3,frame:"fit",pos:"center",guides:0,exit:1,col:"#ffffff"}};
 let LK=Object.assign({},LKD,LS("v9_lk",{}));LK.stream=Object.assign({},LKD.stream,LK.stream||{});
 const saveLK=()=>LW("v9_lk",LK);
@@ -12317,4 +12318,4 @@ try{window.connectGan=connectGan2}catch(e){}
 window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v103</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test" aria-hidden="true">TEST PAGE · v104</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
