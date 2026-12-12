@@ -1890,18 +1890,18 @@ function compDone(){const S=sess().slice(comp.start,comp.start+5),a=S.map(val),r
 /* ===== v99: the input menu drops down on the Compete page itself ===== */
 const CQMENU=[["in-timer","key","Keyboard / touch","Hold Space or the screen, let go to start"],["type","type","Typing","Solve with your own timer, then type the time"],["in-bt","bt","Bluetooth timer","GAN, QiYi or MoYu timer"],["in-smart","smart","Smart cube","Bluetooth smart cube"],["in-stack","stack","Stackmat","Through the microphone or a line-in cable"]];
 const cqAct=()=>{const k=cqInput()[0];return k==="type"?"type":k==="smart"?"in-smart":k==="stack"?"in-stack":k==="bt"?"in-bt":"in-timer"};
-function cqMenu(btn){let m=$("cqmenu");if(m){m.remove();return}m=document.createElement("div");m.id="cqmenu";m.setAttribute("role","menu");
+function cqMenu(btn,opt){opt=opt||{};let m=$("cqmenu");if(m){m.remove();return}m=document.createElement("div");m.id="cqmenu";m.setAttribute("role","menu");
  const a=cqAct(),touch=matchMedia("(pointer:coarse)").matches;
- m.innerHTML=`<div class="cqmh">How do you time your solves?</div>`+CQMENU.map(([k,ic,b,s])=>`<button type="button" role="menuitemradio" aria-checked="${k===a}" class="cqmi${k===a?" on":""}" data-cqm="${k}"><span class="cqmic">${cqIcon(ic==="key"&&touch?"touch":ic)}</span><span class="cqmt"><b>${k==="in-timer"?(touch?"Touch":"Keyboard"):b}</b><small>${s}</small></span>${k===a?'<i class="cqmon">Active</i>':""}</button>`).join("")+(window.__v55insRow?`<div class="cqmins">${window.__v55insRow()}</div>`:"");
+ m.innerHTML=`<div class="cqmh">How do you time your solves?</div>`+CQMENU.map(([k,ic,b,s])=>`<button type="button" role="menuitemradio" aria-checked="${k===a}" class="cqmi${k===a?" on":""}" data-cqm="${k}"><span class="cqmic">${cqIcon(ic==="key"&&touch?"touch":ic)}</span><span class="cqmt"><b>${k==="in-timer"?(touch?"Touch":"Keyboard"):b}</b><small>${s}</small></span>${k===a?'<i class="cqmon">Active</i>':""}</button>`).join("")+(window.__v55insRow?`<div class="cqmins">${window.__v55insRow()}</div>`:"")+(opt.more?`<button type="button" class="cqmore" data-cqm="more">More input options<i aria-hidden="true">›</i></button>`:"");
  document.body.appendChild(m);
- const place=()=>{if(!btn.isConnected){const nb=document.querySelector("#v95bp.on .cqin")||document.querySelector("#v94cp .cqin");if(nb)btn=nb}const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-16);m.style.width=w+"px";m.style.top=Math.round(r.bottom+8)+"px";m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px";m.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+"px"};
+ const place=()=>{if(!btn.isConnected){const nb=document.querySelector("#v95bp.on .cqin")||document.querySelector("#v94cp .cqin")||document.querySelector("#cl-top [data-cl=inp]");if(nb)btn=nb}const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-16);m.style.width=w+"px";m.style.top=Math.round(r.bottom+8)+"px";m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px";m.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+"px"};
  place();requestAnimationFrame(()=>m.classList.add("on"));
- const off=e=>{if(!m.isConnected){cleanup();return}if(e.type==="keydown"){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}return}if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".cqin")))close()};
+ const off=e=>{if(!m.isConnected){cleanup();return}if(e.type==="keydown"){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}return}if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".cqin,#cl-top [data-cl=inp]")))close()};
  const cleanup=()=>{removeEventListener("pointerdown",off,true);removeEventListener("keydown",off,true);removeEventListener("resize",place)};
  const close=()=>{cleanup();m.classList.remove("on");setTimeout(()=>m.remove(),120)};
  setTimeout(()=>{addEventListener("pointerdown",off,true);addEventListener("keydown",off,true);addEventListener("resize",place)},0);
  const sync=setInterval(()=>{if(!m.isConnected){clearInterval(sync);return}const a2=cqAct();m.querySelectorAll("[data-cqm]").forEach(b=>{const on=b.dataset.cqm===a2;b.classList.toggle("on",on);let t=b.querySelector(".cqmon");if(on&&!t){t=document.createElement("i");t.className="cqmon";t.textContent="Active";b.appendChild(t)}else if(!on&&t)t.remove()})},400);
- m.addEventListener("click",e=>{const b=e.target.closest("[data-cqm]");if(!b)return;e.preventDefault();e.stopPropagation();close();cqPick(b.dataset.cqm)})}
+ m.addEventListener("click",e=>{const b=e.target.closest("[data-cqm]");if(!b)return;e.preventDefault();e.stopPropagation();close();if(b.dataset.cqm==="more"){try{opt.more&&opt.more()}catch(x){}return}cqPick(b.dataset.cqm)})}
 function cqPick(k){const T=m=>{try{toast(m)}catch(e){}},coarse=matchMedia("(pointer:coarse)").matches;
  const tyIs=()=>{try{return localStorage.getItem("v92_typ")==="1"}catch(e){return false}};
  const tyOnNow=()=>{if(tyIs())return;const x=document.createElement("button");x.dataset.v92ty="tog";x.style.display="none";document.body.appendChild(x);x.click();x.remove()};
@@ -7913,8 +7913,10 @@ window.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("
 /* top bar with symbols */
 function top33(){const t=$("cl-top");if(!t)return;
  for(const k of ["ev","ss","inp"]){const b=t.querySelector(`button[data-cl=${k}]`);if(!b)continue;b.classList.add("v33p");
-  const txt=((b.querySelector("b")||{}).textContent||"").trim();let ico=b.querySelector(".v33i");const want=k==="ev"?"cube":k==="ss"?"layers":(/typ/i.test(txt)?"kbd":/blue|smart|cube/i.test(txt)?"bt":"stop");
-  if(!ico||ico.dataset.k!==want){if(ico)ico.remove();b.insertAdjacentHTML("afterbegin",ic33(want));ico=b.querySelector(".v33i");ico.dataset.k=want}
+  let txt=((b.querySelector("b")||{}).textContent||"").trim();let ico=b.querySelector(".v33i");let want=k==="ev"?"cube":k==="ss"?"layers":(/typ/i.test(txt)?"kbd":/blue|smart|cube/i.test(txt)?"bt":"stop");
+  /* v109: the Input button shows the input you use (touch, keyboard, typing, Bluetooth timer, smart cube, Stackmat) */
+  let qh="";if(k==="inp"){try{const q=window.__cq;if(q&&q.input&&q.icon){const[ck,cl]=q.input();want="q-"+ck;txt=cl;qh=q.icon(ck);const bb=b.querySelector("b");if(bb&&bb.dataset.k!==ck){bb.innerHTML=qh.replace(/width="17" height="17"/,'width="19" height="19"');bb.dataset.k=ck}}}catch(e){}}
+  if(!ico||ico.dataset.k!==want){if(ico)ico.remove();b.insertAdjacentHTML("afterbegin",qh?qh.replace("<svg ",'<svg class="v33i" ').replace(/width="17" height="17"/,'width="20" height="20"'):ic33(want));ico=b.querySelector(".v33i");ico.dataset.k=want}
   b.title=({ev:"Event",ss:"Session",inp:"Input"})[k]+": "+txt;
   if(k==="ss"){let bd=b.querySelector(".v33bd");if(!bd){bd=document.createElement("em");bd.className="v33bd";b.appendChild(bd)}const m=txt.match(/\d+/);bd.textContent=m?m[0]:"";bd.style.display=m?"":"none"}}
  if(!$("v33tb")){const x=document.createElement("button");x.id="v33tb";x.dataset.v33x="times";x.setAttribute("aria-label","All times");x.innerHTML='<svg class="v33i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9.5 3h5a1 1 0 0 1 1 1v1.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 11.5h6M9 15.5h4"/></svg><b>Times</b>';const bx=$("mbboxes");bx?bx.before(x):t.appendChild(x)}}
@@ -12563,6 +12565,12 @@ body.v95bon #v109fx{display:block}
 }
 /* trainer modes add their own chips to the phone bar: Compete + Battles step aside there (still in the side menu) */
 @media (max-width:700px){html:not(.v101sq) body #cl-top:has(>.v65ss)>#v92cpb,html:not(.v101sq) body #cl-top:has(>.v65ss)>#v58bat{display:none!important}}
+/* input menu: link to the full Input sheet; Input sheet rows get icons */
+#cqmenu .cqmore{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:6px;padding:11px 12px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:var(--mu);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+#cqmenu .cqmore:hover{color:var(--tx)}
+#cqmenu .cqmore i{font-style:normal;font-size:17px}
+#sheet .cl-row>span.v109ri{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
+#sheet .cl-row>span.v109ri svg{width:21px;height:21px;display:block}
 </style>
 <script id="v107js">
 /* v107: Cyrubix two-phase 3x3 solver, used to build scrambles for training states
@@ -12789,5 +12797,17 @@ window.__v107cards=(eid,c9,IC9)=>{const l=ST[eid];if(!l)return[];const out=[];
   out.push(typeof c9==="function"?c9(hk,E(s[1]),E(s[2]),`data-v8="time" data-id="${E(id)}"`):`<button class="v9c" data-v8="time" data-id="${E(id)}"><b>${E(s[1])}</b><small>${E(s[2])}</small></button>`)}
  return out};
 })();
+
+/* ===== v109: the top bar Input button opens the input menu with icons (the same one as Battles and Compete);
+   the Input sheet rows show the same icons ===== */
+(()=>{
+ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('#cl-top [data-cl="inp"]');if(!b||b.__v109pass)return;const q=window.__cq;if(!q||!q.menu)return;
+  const r=b.getBoundingClientRect();if(!r.width||!r.height)return;
+  e.preventDefault();e.stopImmediatePropagation();q.menu(b,{more:()=>{b.__v109pass=1;try{b.click()}finally{b.__v109pass=0}}})},true);
+ const fix=()=>{const s=document.getElementById("sheet");if(!s||!s.classList.contains("on"))return;const q=window.__cq;if(!q||!q.icon)return;
+  s.querySelectorAll(".cl-row").forEach(r=>{const k=r.dataset.v3;let ic="";try{ic=k==="in-timer"?(matchMedia("(pointer:coarse)").matches?"touch":"key"):k==="in-bt"?"bt":k==="in-smart"?"smart":k==="in-stack"?"stack":(/typ/i.test(r.textContent)?"type":"")}catch(x){}
+   if(!ic)return;const sp=r.querySelector(":scope>span");if(!sp||sp.dataset.v109===ic)return;sp.dataset.v109=ic;sp.classList.add("v109ri");sp.innerHTML=q.icon(ic)})};
+ const mo=new MutationObserver(()=>{try{fix()}catch(e){}});
+ const go=()=>{const s=document.getElementById("sheet");if(s){mo.observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});fix()}else setTimeout(go,500)};go()})();
 </script>
 <div id="v58test" aria-hidden="true">TEST PAGE · v109</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
