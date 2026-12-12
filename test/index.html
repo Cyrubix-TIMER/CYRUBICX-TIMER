@@ -7917,7 +7917,7 @@ function top33(){const t=$("cl-top");if(!t)return;
   if(!ico||ico.dataset.k!==want){if(ico)ico.remove();b.insertAdjacentHTML("afterbegin",ic33(want));ico=b.querySelector(".v33i");ico.dataset.k=want}
   b.title=({ev:"Event",ss:"Session",inp:"Input"})[k]+": "+txt;
   if(k==="ss"){let bd=b.querySelector(".v33bd");if(!bd){bd=document.createElement("em");bd.className="v33bd";b.appendChild(bd)}const m=txt.match(/\d+/);bd.textContent=m?m[0]:"";bd.style.display=m?"":"none"}}
- if(!$("v33tb")){const x=document.createElement("button");x.id="v33tb";x.dataset.v33x="times";x.setAttribute("aria-label","All times");x.innerHTML=ic33("list")+"<b>Times</b>";const bx=$("mbboxes");bx?bx.before(x):t.appendChild(x)}}
+ if(!$("v33tb")){const x=document.createElement("button");x.id="v33tb";x.dataset.v33x="times";x.setAttribute("aria-label","All times");x.innerHTML='<svg class="v33i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9.5 3h5a1 1 0 0 1 1 1v1.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 11.5h6M9 15.5h4"/></svg><b>Times</b>';const bx=$("mbboxes");bx?bx.before(x):t.appendChild(x)}}
 setInterval(()=>{try{top33()}catch(e){}},500);
 
 /* v28 minimal phone timer: scramble, big time, stats line, OK / +2 / DNF / delete, last solve. Hold and slide on the time for a gesture wheel */
