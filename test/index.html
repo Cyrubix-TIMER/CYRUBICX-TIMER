@@ -13194,6 +13194,91 @@ body.v30c .v9w1.v110row .w34tg{grid-template-columns:repeat(6,minmax(0,1fr))!imp
 /* v111: the phone "more" button: its own icon and colour */
 @media(max-width:700px){html body #cl-top>#v110mo#v110mo{background:linear-gradient(135deg,#22d3ee,#6366f1)!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px #6366f155}}
 
+/* v111: Analyze home: bold, animated */
+.v111tt{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.v111tt b{font:800 19px Sora,Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.v111tt span{font:800 10px Inter,system-ui,sans-serif;letter-spacing:.2em;background:linear-gradient(90deg,var(--ac,#a78bfa),var(--ac2,#22d3ee));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:560px){.v111tt{display:none}}
+#v110an .v110ab.v111hb{padding:clamp(12px,2.6vw,34px);display:flex;flex-direction:column;gap:clamp(16px,2.4vw,28px)}
+.v111hb>*{flex:none;width:100%;max-width:1200px;margin-left:auto;margin-right:auto}
+.v111hero{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;border:1px solid #ffffff1c;background:#080a14;padding:clamp(22px,4.4vw,60px);display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(20px,3.6vw,56px);align-items:center;box-shadow:0 30px 80px -30px #000c,inset 0 1px 0 #ffffff14}
+.v111bgx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.v111bgx i{position:absolute;width:52%;aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.55;animation:v111orb 14s ease-in-out infinite alternate}
+.v111bgx i:nth-child(1){background:var(--ac,#7c3aed);left:-14%;top:-30%}
+.v111bgx i:nth-child(2){background:var(--ac2,#06b6d4);right:-16%;top:10%;animation-duration:17s;animation-delay:-5s}
+.v111bgx i:nth-child(3){background:#ff3d8b;left:30%;bottom:-48%;opacity:.35;animation-duration:20s;animation-delay:-9s}
+.v111bgx s{position:absolute;inset:-40px;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(ellipse 70% 70% at 60% 40%,#000 20%,transparent 75%);mask:radial-gradient(ellipse 70% 70% at 60% 40%,#000 20%,transparent 75%);animation:v111grid 9s linear infinite}
+@keyframes v111orb{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,10%) scale(1.15)}100%{transform:translate(-6%,4%) scale(.95)}}
+@keyframes v111grid{to{transform:translate(44px,44px)}}
+.v111hl{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
+.v111pill{display:inline-flex;align-items:center;padding:7px 14px;border-radius:99px;border:1px solid #ffffff2a;background:linear-gradient(90deg,#ffffff10,#ffffff22,#ffffff10) 0 0/200% 100%;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#fff;box-shadow:0 0 24px -6px var(--ac,#8b5cf6);animation:v111shine 3.2s linear infinite}
+@keyframes v111shine{to{background-position:-200% 0}}
+.v111hl h1{margin:0;font:800 clamp(34px,5.4vw,70px)/1 Sora,Inter,system-ui,sans-serif;letter-spacing:-.035em;color:#fff}
+.v111hl h1 em{font-style:normal;background:linear-gradient(100deg,var(--ac,#a78bfa),var(--ac2,#22d3ee),#ff5fa8,var(--ac,#a78bfa)) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v111shine 7s linear infinite}
+.v111hl p{margin:0;max-width:46ch;font:400 clamp(14px,1.25vw,17px)/1.55 Inter,system-ui,sans-serif;color:#c9cde6}
+.v111cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.v111cta button{height:48px;padding:0 22px;border-radius:14px;font:800 15px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.v111b1{border:0;color:#fff;background:linear-gradient(135deg,var(--ac,#8b5cf6),var(--ac2,#22d3ee));box-shadow:0 10px 30px -8px var(--ac,#8b5cf6),inset 0 1px 0 #ffffff55}
+.v111b2{border:1px solid #ffffff30;color:#fff;background:#ffffff10;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.v111cta button:hover{transform:translateY(-2px)}.v111b1:hover{box-shadow:0 16px 40px -8px var(--ac,#8b5cf6),inset 0 1px 0 #ffffff55}
+.v111demo{position:relative;padding:22px;border-radius:24px;border:1px solid #ffffff22;background:linear-gradient(160deg,#ffffff16,#ffffff06);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 24px 60px -20px #000d,inset 0 1px 0 #ffffff22;display:flex;flex-direction:column;gap:16px;transform:perspective(1100px) rotateY(-7deg) rotateX(3deg);animation:v111float 7s ease-in-out infinite}
+@keyframes v111float{50%{transform:perspective(1100px) rotateY(-4deg) rotateX(1deg) translateY(-8px)}}
+.v111hud{display:flex;align-items:center;gap:12px}
+.v111hud small{font:800 10px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#9aa1c7;writing-mode:vertical-rl;transform:rotate(180deg)}
+.v111cnt{font:800 clamp(40px,4.6vw,60px)/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:#fff;text-shadow:0 0 28px var(--ac2,#22d3ee);min-width:4ch;transition:color .3s,text-shadow .3s}
+.v111demo.dn .v111cnt{color:#22e3a0;text-shadow:0 0 32px #22e3a0aa}
+.v111chip{margin-left:auto;padding:6px 12px;border-radius:99px;font:800 12px Inter,system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:color-mix(in srgb,var(--c,#5ab0ff) 26%,transparent);border:1px solid var(--c,#5ab0ff);box-shadow:0 0 18px -4px var(--c,#5ab0ff);transition:all .25s}
+.v111sp{display:flex;gap:4px}
+.v111sp>div{width:var(--w);min-width:0;display:flex;flex-direction:column;gap:6px}
+.v111sp>div i{display:block;height:12px;border-radius:6px;background:#ffffff14;position:relative;overflow:hidden}
+.v111sp>div i:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));box-shadow:0 0 14px var(--c);transform:scaleX(var(--p,0));transform-origin:left}
+.v111sp>div span{font:700 11px Inter,system-ui,sans-serif;color:#aab0d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v111rows{display:grid;gap:7px}
+.v111rows>div{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff12;opacity:.28;transform:translateX(10px);transition:opacity .35s,transform .35s,border-color .35s}
+.v111rows>div.on{opacity:1;transform:none;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.v111rows>div i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.v111rows>div span{font:700 13px Inter,system-ui,sans-serif;color:#dfe3ff}
+.v111rows>div b{font:800 14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.v111tip{padding:11px 14px;border-radius:14px;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#e9ecff;background:linear-gradient(135deg,color-mix(in srgb,var(--ac,#8b5cf6) 30%,transparent),color-mix(in srgb,var(--ac2,#22d3ee) 22%,transparent));border:1px solid #ffffff2a;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .4s,transform .4s}
+.v111tip.on{opacity:1;transform:none}.v111tip b{color:#fff}
+.v111st{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.v111st>div{padding:16px 18px;border-radius:18px;background:linear-gradient(160deg,#ffffff12,#ffffff05);border:1px solid #ffffff16}
+.v111st small{display:block;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9aa1c7}
+.v111st b{display:block;margin-top:6px;font:800 26px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.v111fg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.v111f{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding:22px;border-radius:22px;background:linear-gradient(160deg,#ffffff10,#ffffff04);border:1px solid #ffffff16;color:#eef0ff;transition:transform .2s,border-color .2s,box-shadow .2s}
+button.v111f{cursor:pointer}
+.v111f:before{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:var(--fc,transparent);filter:blur(50px);opacity:.25;pointer-events:none}
+.v111f:nth-child(1){--fc:#22d3ee}.v111f:nth-child(2){--fc:#a78bfa}.v111f:nth-child(3){--fc:#f472b6}
+button.v111f:hover,button.v111f:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--fc) 60%,transparent);box-shadow:0 18px 40px -18px var(--fc)}
+.v111f b{font:800 18px Sora,Inter,system-ui,sans-serif}
+.v111f span{font:400 14px/1.5 Inter,system-ui,sans-serif;color:#b9bedb}
+.v111f em{margin-top:auto;padding-top:4px;font:800 13px Inter,system-ui,sans-serif;font-style:normal;color:var(--fc)}
+.v111ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);box-shadow:0 0 22px -8px var(--c)}
+.v111h2{margin:6px auto -8px;font:800 22px Sora,Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.v111how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:x}
+.v111how>div{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:3px;align-items:center;padding:18px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff12}
+.v111how i{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font:800 16px Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(135deg,var(--ac,#8b5cf6),var(--ac2,#22d3ee));box-shadow:0 0 20px -6px var(--ac,#8b5cf6)}
+.v111how b{font:800 15px Inter,system-ui,sans-serif}.v111how span{font:400 13px/1.45 Inter,system-ui,sans-serif;color:#aab0d4}
+@media(max-width:900px){.v111hero{grid-template-columns:1fr}.v111demo{transform:none;animation:none}.v111fg,.v111how{grid-template-columns:1fr}.v111st{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.v111hero{border-radius:24px}.v111cta{width:100%}.v111cta button{flex:1 1 140px;padding:0 12px;white-space:nowrap;font-size:14px}.v111st b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.v111bgx i,.v111bgx s,.v111pill,.v111hl h1 em,.v111demo{animation:none}}
+/* v111: PC top bar folds away behind one glowing arrow beside the title */
+#v111tg{display:none}
+@media(min-width:701px){
+ html body #cl-top>#v111tg{display:grid!important;place-items:center;flex:none!important;width:34px;height:34px;padding:0;margin:0 4px 0 0;border-radius:12px;border:1px solid color-mix(in srgb,var(--ac,#8b5cf6) 60%,transparent);background:color-mix(in srgb,var(--ac,#8b5cf6) 18%,transparent);color:#fff;cursor:pointer;animation:v111pulse 1.6s ease-in-out infinite}
+ html body #cl-top>#v111tg:hover{background:color-mix(in srgb,var(--ac,#8b5cf6) 34%,transparent)}
+ #v111tg svg{animation:v111nr 1.6s ease-in-out infinite}
+ body.v111to #v111tg svg{animation-name:v111nl}
+ html body.v111tc:not(.v53edit) #cl-top#cl-top>*:not(#v111tg){display:none!important}
+ body.v111to #cl-top>*:not(#v111tg){animation:v111in .42s cubic-bezier(.2,.9,.3,1.15) both}
+ body.v111to #cl-top>:nth-child(3){animation-delay:.03s}body.v111to #cl-top>:nth-child(4){animation-delay:.06s}body.v111to #cl-top>:nth-child(5){animation-delay:.09s}body.v111to #cl-top>:nth-child(6){animation-delay:.12s}body.v111to #cl-top>:nth-child(7){animation-delay:.15s}body.v111to #cl-top>:nth-child(8){animation-delay:.18s}body.v111to #cl-top>:nth-child(n+9){animation-delay:.21s}body.v111to #cl-top>:nth-child(n+14){animation-delay:.26s}body.v111to #cl-top>:nth-child(n+17){animation-delay:.31s}
+}
+@keyframes v111pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac,#8b5cf6) 55%,transparent)}50%{box-shadow:0 0 16px 3px color-mix(in srgb,var(--ac,#8b5cf6) 70%,transparent)}}
+@keyframes v111nr{0%,100%{transform:translateX(-1px);opacity:1}50%{transform:translateX(3px);opacity:.55}}
+@keyframes v111nl{0%,100%{transform:rotate(180deg) translateX(-1px);opacity:1}50%{transform:rotate(180deg) translateX(3px);opacity:.55}}
+@keyframes v111in{from{opacity:0;transform:translateX(-14px) scale(.96)}to{opacity:1;transform:none}}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13294,12 +13379,38 @@ setInterval(()=>{const d=$("drawer");if(!d)return;d.querySelectorAll('button[dat
  if(!$("v110dan")){const t=d.querySelector('button[data-k="trainers"]');if(t){const b=document.createElement("button");b.id="v110dan";b.type="button";b.className=t.className.replace(/\bon\b/,"");b.innerHTML="Analyze · AI Coach";b.onclick=()=>{d.classList.remove("on");anOpen()};t.after(b)}}},1000);
 
 /* ---------- 7. Analyze ---------- */
-let AN={tab:"smart"};
+let AN={tab:"home"};
 function anOpen(tab){if(tab)AN.tab=tab;let o=$("v110an");if(!o){o=document.createElement("div");o.id="v110an";document.body.appendChild(o);o.addEventListener("click",anClick)}o.classList.add("on");document.body.classList.add("v110anon");anDraw()}
 window.__v110an=anOpen;
 function anClose(){const o=$("v110an");if(o){o.classList.remove("on");try{VA.vid&&VA.vid.pause()}catch(e){}}document.body.classList.remove("v110anon")}
-function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><b>Analyze · AI Coach</b><div class="v110at"><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab">${AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount()}
-function anClick(e){const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;if(a==="x")anClose();else if(a==="tab"){AN.tab=b.dataset.k;anDraw()}else vaAct(a,b,e)}
+function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><div class="v111tt"><b>Analyze</b><span>AI COACH</span></div><div class="v110at"><button type="button" data-a="tab" data-k="home" class="${AN.tab==="home"?"on":""}">Overview</button><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab${AN.tab==="home"?" v111hb":""}">${AN.tab==="home"?homeHTML():AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount();if(AN.tab==="home")homeAnim()}
+/* v111: the live demo on the Analyze home: the time counts up and each step fills in turn */
+let HA=0;function homeAnim(){const id=++HA,d=document.querySelector("#v110an .v111demo");if(!d)return;const c=d.querySelector(".v111cnt"),ch=d.querySelector(".v111chip"),sg=[...d.querySelectorAll(".v111sp>div")],rw=[...d.querySelectorAll(".v111rows>div")],tp=d.querySelector(".v111tip");
+ const T=[1.42,5.31,1.96,2.46],N=["Cross","F2L","OLL","PLL"],C=["#5ab0ff","#22c55e","#f59e0b","#ff5fa8"],E=[];let a=0;T.forEach(t=>E.push(a+=t));const tot=a,run=3.8,hold=3.4;let t0=performance.now();
+ const f=now=>{if(id!==HA||!d.isConnected)return;let el=(now-t0)/1000;if(el>run+hold){t0=now;el=0}const st=Math.min(tot,el/run*tot),k=E.findIndex(e=>st<e),ph=k<0?4:k;c.textContent=st.toFixed(2);
+  sg.forEach((s,i)=>s.style.setProperty("--p",i<ph?1:i===k?((st-(E[i-1]||0))/T[i]).toFixed(3):0));rw.forEach((r,i)=>r.classList.toggle("on",i<ph));tp.classList.toggle("on",k<0);d.classList.toggle("dn",k<0);
+  ch.textContent=k<0?"DONE":N[k];ch.style.setProperty("--c",k<0?"#22e3a0":C[k]);requestAnimationFrame(f)};requestAnimationFrame(f)}
+function anClick(e){const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;if(a==="x")anClose();else if(a==="tab"||a==="go"){AN.tab=b.dataset.k;anDraw();const ab=document.querySelector("#v110an .v110ab");if(ab)ab.scrollTop=0}else vaAct(a,b,e)}
+/* v111: the Analyze home page */
+function homeHTML(){let D=[];try{D=smartData()}catch(e){}const n=D.length,R=D.slice(-100);
+ const ic=(d,c)=>`<i class="v111ic" style="--c:${c}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></i>`;
+ let stats="";if(n){const tot=avg(R.map(x=>x.l.t+(x.l.p?2000:0))),tps=avg(R.map(x=>x.an.tps).filter(v=>v&&isFinite(v))),pa=PN.map((_,i)=>avg(R.map(x=>x.an.ph[i]&&x.an.ph[i].t).filter(v=>v!=null&&isFinite(v)))),sum=pa.reduce((a,b)=>a+(b||0),0)||1,ov=pa.map((v,i)=>(v||0)/sum-IDEAL[i]),w=ov.indexOf(Math.max(...ov));
+  stats=`<div class="v111st"><div><small>Solves analyzed</small><b>${n}</b></div><div><small>Average</small><b>${tot!=null?fmt(tot):"–"}</b></div><div><small>Turns / sec</small><b>${tps?tps.toFixed(2):"–"}</b></div><div><small>Train next</small><b style="color:${PC[w]}">${PN[w]}</b></div></div>`}
+ return `<section class="v111hero"><div class="v111bgx"><i></i><i></i><i></i><s></s></div>
+  <div class="v111hl"><span class="v111pill">✦ AI COACH · NEW</span><h1>See where every<br><em>second goes.</em></h1>
+   <p>Analyze splits each solve into Cross, F2L, OLL and PLL, finds the cases that slow you down and tells you exactly what to train next.</p>
+   <div class="v111cta"><button type="button" class="v111b1" data-a="go" data-k="video">Analyze a video</button><button type="button" class="v111b2" data-a="go" data-k="smart">Smart cube solves</button></div></div>
+  <div class="v111demo" aria-hidden="true"><div class="v111hud"><small>SOLVE TIME</small><b class="v111cnt"></b><span class="v111chip">PLL</span></div>
+   <div class="v111sp">${["Cross:#5ab0ff:13","F2L:#22c55e:47","OLL:#f59e0b:18","PLL:#ff5fa8:22"].map((x,i)=>{const[a,c,w]=x.split(":");return`<div style="--c:${c};--w:${w}%;--d:${i*.55}s"><i></i><span>${a}</span></div>`}).join("")}</div>
+   <div class="v111rows">${[["Cross","1.42","#5ab0ff"],["F2L","5.31","#22c55e"],["OLL","1.96","#f59e0b"],["PLL","2.46","#ff5fa8"]].map(([a,t,c],i)=>`<div style="--c:${c};--d:${.4+i*.55}s"><i></i><span>${a}</span><b>${t}</b></div>`).join("")}</div>
+   <div class="v111tip">✦ Your F2L takes 47% of the solve. Train <b>F2L 3</b> first.</div></div></section>
+  ${stats}
+  <div class="v111fg">
+   <button type="button" class="v111f" data-a="go" data-k="video">${ic('<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/>',"#22d3ee")}<b>Video coach</b><span>Upload any solve video. Get the step times, the cases and a video with your splits on it to share.</span><em>Upload a video →</em></button>
+   <button type="button" class="v111f" data-a="go" data-k="smart">${ic('<path d="M12 2.8l8.2 4.7v9L12 21.2l-8.2-4.7v-9z"/><path d="M3.8 7.5L12 12.2l8.2-4.7M12 12.2v9"/>',"#a78bfa")}<b>Smart cube coach</b><span>Every smart-cube solve is read move by move: step times, pauses, turns per second and your slowest OLL and PLL.</span><em>${n?"See "+n+" solves →":"Connect a cube →"}</em></button>
+   <div class="v111f">${ic('<path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"/>',"#f472b6")}<b>What to train next</b><span>The coach compares your steps with a good balance for your speed and points to the one that costs you the most.</span></div></div>
+  <h2 class="v111h2">How it works</h2>
+  <div class="v111how"><div><i>1</i><b>Record</b><span>Film your solve with the cube in view, or solve with a smart cube.</span></div><div><i>2</i><b>Analyze</b><span>Cyrubix finds the first and last move and every step in between.</span></div><div><i>3</i><b>Improve</b><span>Check the splits, fix a mark if needed and save the video with your times on it.</span></div></div>`}
 /* --- part 1: smart cube solves --- */
 const ACache=new Map();
 function smartData(){const out=[];try{for(const k in S){const a=S[k];if(!Array.isArray(a))continue;for(const l of a){if(!l||!l.smart||!Array.isArray(l.mv)||!l.mv.length||l.d)continue;const key=l.ts+"|"+l.t;let an=ACache.get(key);if(an===undefined){try{an=window.clAnalyze(l.scx||l.sc,l.mv)}catch(x){an=null}if(an&&an.fail)an=null;ACache.set(key,an)}if(an&&an.ph)out.push({l,an})}}}catch(e){}return out.sort((a,b)=>a.l.ts-b.l.ts).slice(-300)}
@@ -13378,7 +13489,9 @@ async function process(){const v=document.createElement("video");v.muted=true;v.
  const fps=10,N=Math.max(2,Math.floor(dur*fps));VA.fps=fps;const sum=new Float32Array(N),cnt=new Uint16Array(N),BX=Array(N).fill(null);let prev=null,pt=0;
  const pg=()=>{const b=document.querySelector("#v110an .v110pg b"),m=document.querySelector("#v110an .v110pg+p");if(b)b.style.width=Math.round(VA.prog*100)+"%";if(m)m.textContent="Checking the video… "+Math.round(VA.prog*100)+"%"};
  const rate=dur>60?10:dur>20?8:6;
- await sampler(v,cx,W,H,0,dur,rate,(t,d)=>{const g=gray(d,W*H);if(prev){const r=dif(g,prev,W),dt=Math.max(1/60,t-pt),k=Math.min(N-1,Math.floor(((t+pt)/2)*fps));sum[k]+=r.e*(0.1/dt);cnt[k]++;if(r.c&&!BX[k])BX[k]=[r.c[0]/W,r.c[1]/H,r.c[2]/W,r.c[3]/H]}prev=g;pt=t;VA.prog=Math.min(.9,t/dur*.9);pg()});
+ const cls=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),vv=mx/255,ss=mx?(mx-mn)/mx:0;if(vv<.22)return 0;if(ss<.2)return vv>.7?2:0;const d=mx-mn;let h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(ss<.55&&h<55)return 1;if(ss<.45)return 0;return h<14||h>=335?3:h<38?4:h<70?5:h<170?6:h<265?7:0};
+ const GX=12,GY=12,CF=[];let pcl=null;
+ await sampler(v,cx,W,H,0,dur,rate,(t,d)=>{const cl=new Uint8Array(W*H);for(let p=0,q=0;q<W*H;p+=4,q++)cl[q]=cls(d[p],d[p+1],d[p+2]);if(pcl&&t-pt<.6){const c2=new Uint16Array(GX*GY);for(let q=0;q<W*H;q++){const a1=pcl[q],b1=cl[q];if(a1>1&&b1>1&&a1!==b1)c2[((q/W|0)*GY/H|0)*GX+(((q%W)*GX/W)|0)]++}CF.push([Math.min(N-1,Math.floor(((t+pt)/2)*fps)),c2])}pcl=cl;const g=gray(d,W*H);if(prev){const r=dif(g,prev,W),dt=Math.max(1/60,t-pt),k=Math.min(N-1,Math.floor(((t+pt)/2)*fps));sum[k]+=r.e*(0.1/dt);cnt[k]++;if(r.c&&!BX[k])BX[k]=[r.c[0]/W,r.c[1]/H,r.c[2]/W,r.c[3]/H]}prev=g;pt=t;VA.prog=Math.min(.9,t/dur*.9);pg()});
  /* fill empty slots from their neighbours */
  const E=Array.from(sum,(s,i)=>cnt[i]?s/cnt[i]:NaN);for(let i=0;i<N;i++)if(isNaN(E[i])){let a=i-1,b=i+1;while(a>=0&&isNaN(E[a]))a--;while(b<N&&isNaN(E[b]))b++;E[i]=a<0&&b>=N?0:a<0?E[b]:b>=N?E[a]:E[a]+(E[b]-E[a])*(i-a)/(b-a)}
  /* smooth, find the solve (the long busy part) */
@@ -13389,11 +13502,34 @@ async function process(){const v=document.createElement("video");v.muted=true;v.
  /* the solve starts where the turning keeps going (not where the hands first move) */
  const win=Math.max(3,Math.round(fps*.5));let s0=best[0];for(let i=best[0];i<best[1]-win;i++){let k=0;for(let j=i;j<i+win;j++)if(sm[j]>th2)k++;if(k>=win*.7){s0=i;break}}
  VA.s=s0/fps;VA.e=(best[1]+1)/fps;VA.E=sm;
+ /* where the stickers change colour (a layer turns) — not where the hands move */
+ let ROI=null,cby=0;try{if(CF.length>8){const nc=GX*GY,ex=new Float32Array(nc);for(let i=0;i<nc;i++){const z=CF.map(f=>f[1][i]).sort((a,b)=>a-b),md=z[Math.floor(z.length*.5)];CF.forEach(f=>{ex[i]+=Math.max(0,f[1][i]-md)})}
+  let mx=0;ex.forEach(x=>{if(x>mx)mx=x});if(mx>0){let x0=GX,x1=-1,y0=GY,y1=-1;ex.forEach((x,i)=>{if(x>=mx*.3){const X=i%GX,Y=i/GX|0;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}});x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(GX-1,x1+1);y1=Math.min(GY-1,y1+1);ROI=[x0/GX,y0/GY,(x1+1)/GX,(y1+1)/GY];
+   const cin=i=>{const X=i%GX,Y=i/GX|0;return X>=x0&&X<=x1&&Y>=y0&&Y<=y1},area=(x1-x0+1)*(y1-y0+1)*(W/GX)*(H/GY),cs2=new Float32Array(N),cn2=new Uint16Array(N);
+   CF.forEach(([k,c2])=>{let m=0;for(let i=0;i<nc;i++)if(cin(i))m+=c2[i];cs2[k]+=m/area;cn2[k]++});
+   const C=Array.from(cs2,(x,i)=>cn2[i]?x/cn2[i]:NaN);for(let i=0;i<N;i++)if(isNaN(C[i]))C[i]=i?C[i-1]:0;const cm=C.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-1);j<=Math.min(N-1,i+1);j++){a+=C[j];n++}return a/n});
+   const z=cm.slice().sort((a,b)=>a-b),lo=z[Math.floor(z.length*.1)]||0,hi=z[Math.floor(z.length*.9)]||0;
+   if(hi-lo>.004){const thc=lo+(hi-lo)*.25,w2=Math.max(3,Math.round(fps*.5));let cs=-1,ce=-1;
+    for(let i=Math.max(0,best[0]-fps);i<=N-w2;i++){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){cs=i;while(cs<N-1&&cm[cs]<=thc)cs++;break}}
+    for(let i=N-w2;i>=0;i--){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){ce=i+w2-1;while(ce>0&&cm[ce]<=thc)ce--;break}}
+    if(cs>=0&&ce>cs+fps){VA.s=cs/fps;VA.e=Math.min(dur,(ce+1)/fps);cby=1}}}}}catch(e){console.warn(e)}
  /* exact first and last move: watch those moments at normal speed, every frame */
  const fine=async(a,b,first)=>{const T=[],D=[];let pv=null;await sampler(v,cx,W,H,Math.max(0,a),Math.min(dur,b),1,(t,d)=>{const g=gray(d,W*H);if(pv){T.push(t);D.push(dif(g,pv,W).e)}pv=g});if(D.length<4)return null;
   const s2=D.slice().sort((x,y)=>x-y),base=s2[Math.floor(s2.length*.15)],top=s2[Math.floor(s2.length*.85)],cut=base+(top-base)*.3;
   if(first){for(let k=0;k<D.length-1;k++)if(D[k]>cut&&D[k+1]>cut)return Math.max(0,T[k]-(T[1]-T[0]||1/30))}else{for(let k=D.length-1;k>0;k--)if(D[k]>cut&&D[k-1]>cut)return T[k]}return null};
- try{VA.prog=.92;pg();const a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<1)VA.s=a;VA.prog=.96;pg();const b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<1&&b>VA.s+1)VA.e=b}catch(e){}
+ /* the first layer turn: count pixels where one sticker colour turns into another inside the area where the cube is (hands and moving lights do not do that) */
+ const fineC=async(a,b,ref,first)=>{a=Math.max(0,a);b=Math.min(dur,b);const FW=200,FH=Math.max(60,Math.round(FW*(v.videoHeight||9)/(v.videoWidth||16))),c2=document.createElement("canvas");c2.width=FW;c2.height=FH;const x2=c2.getContext("2d",{willReadFrequently:true});
+  const n=FW*FH,TT=[],CL=[],CM=[];let pg2=null;
+  await sampler(v,x2,FW,FH,a,b,1,(t,d)=>{const cl=new Uint8Array(n),g=new Uint8Array(n),cm=new Float32Array(GX*GY);for(let p=0,q=0;q<n;p+=4,q++){const r=d[p],gg=d[p+1],bb=d[p+2];g[q]=(r*.3+gg*.59+bb*.11)|0;cl[q]=cls(r,gg,bb);if(pg2&&Math.abs(g[q]-pg2[q])>20)cm[((q/FW|0)*GY/FH|0)*GX+(((q%FW)*GX/FW)|0)]++}TT.push(t);CL.push(cl);CM.push(pg2?cm:null);pg2=g});
+  if(TT.length<6)return null;let X0,X1,Y0,Y1;if(ROI){X0=ROI[0]*FW|0;Y0=ROI[1]*FH|0;X1=Math.ceil(ROI[2]*FW);Y1=Math.ceil(ROI[3]*FH)}else{const tot=new Float32Array(GX*GY);TT.forEach((t,k)=>{if(CM[k]&&(first?t>=ref:t<=ref))CM[k].forEach((q2,i)=>tot[i]+=q2)});let mx=0;tot.forEach(q2=>{if(q2>mx)mx=q2});if(!(mx>0))return null;
+  let cx0=GX,cx1=-1,cy0=GY,cy1=-1;tot.forEach((q2,i)=>{if(q2>=mx*.35){const X=i%GX,Y=i/GX|0;cx0=Math.min(cx0,X);cx1=Math.max(cx1,X);cy0=Math.min(cy0,Y);cy1=Math.max(cy1,Y)}});
+  cx0=Math.max(0,cx0-1);cy0=Math.max(0,cy0-1);cx1=Math.min(GX-1,cx1+1);cy1=Math.min(GY-1,cy1+1);X0=cx0*FW/GX|0;X1=(cx1+1)*FW/GX|0;Y0=cy0*FH/GY|0;Y1=(cy1+1)*FH/GY|0}const area=Math.max(1,(X1-X0)*(Y1-Y0));
+  const C=[0];for(let k=1;k<TT.length;k++){const A1=CL[k-1],B1=CL[k];let m=0;for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const q=y*FW+x,p1=A1[q],p2=B1[q];if(p1>1&&p2>1&&p1!==p2)m++}C.push(m/area)}
+  const qn=(arr,pp)=>{const z=arr.slice().sort((x,y)=>x-y);return z.length?z[Math.min(z.length-1,Math.floor(z.length*pp))]:0};
+  const pre=C.filter((_,k)=>k>0&&(first?TT[k]<ref-.35:TT[k]>ref+.35)),mid=C.filter((_,k)=>k>0&&(first?TT[k]>=ref:TT[k]<=ref));
+  const base=pre.length>=3?qn(pre,.7):qn(C.slice(1),.2),peak=Math.max(qn(mid,.9),mid.slice().sort((x,y)=>y-x)[Math.min(2,mid.length-1)]||0);if(!(peak>base+.003))return null;const thr=base+(peak-base)*.3;
+  const hit=k=>C[k]>thr;if(first){for(let k=1;k<C.length;k++)if(hit(k)){for(let j=k+1;j<C.length&&TT[j]-TT[k]<=.45;j++)if(hit(j))return Math.max(TT[k-1],TT[k]-.034)}}else{for(let k=C.length-1;k>1;k--)if(hit(k)){for(let j=k-1;j>0&&TT[k]-TT[j]<=.45;j--)if(hit(j))return TT[k]}}return null};
+ try{VA.prog=.92;pg();let a=cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(cby?.8:1.6))VA.s=a;VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
  VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-3);j<=Math.min(BX.length-1,i+3);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
  v.remove();VA.marks=guessMarks();VA.busy=0;VA.prog=1;anDraw();T("Done. Check the step marks")}
 function guessMarks(){const fps=VA.fps,a=Math.round(VA.s*fps),b=Math.round(VA.e*fps),L=b-a,E=VA.E,pri=[.13,.25,.37,.49,.62,.80],out=[];let lo=a+2;
@@ -13482,6 +13618,10 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
   for(let k=ai;k<A.length;k++)A[k].className="";
   requestAnimationFrame(tick)};
  tick()})();
+/* v111: PC top bar folds away behind one glowing arrow */
+(()=>{const K="v111_tbo";const set=o=>{document.body.classList.toggle("v111tc",!o);document.body.classList.toggle("v111to",!!o);try{localStorage.setItem(K,o?"1":"0")}catch(e){}const b=$("v111tg");if(b){b.title=o?"Hide the top bar":"Show the top bar";b.setAttribute("aria-expanded",o?"true":"false")}};
+ let open=false;try{open=localStorage.getItem(K)==="1"}catch(e){}set(open);
+ setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test" aria-hidden="true">TEST PAGE · v111</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v111</div><style>#v58test{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483000;padding:3px 10px;border-radius:99px;background:#ff3d8b;color:#fff;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;opacity:.85}</style></body></html>
