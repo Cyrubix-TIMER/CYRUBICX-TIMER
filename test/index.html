@@ -5469,7 +5469,7 @@ const TOOLS={
  notes:["Notes","A note for this session"],cross:["Cross solver","Shortest cross for the current scramble (3x3)"],
  coach:["AI Coach","Tips from your times, and from your smart cube moves when one is connected"]
 };
-const DKD={layout:"zen",L:["times"],R:[],U:["avgs"],la:"top",nx:{ao5:1,ao12:1,best:1,mean:1,pen:1},simple:0,hideRun:1,
+const DKD={layout:"zen",L:innerWidth>700?["times"]:[],R:[],U:innerWidth>700?["avgs"]:[],la:"top",nx:{ao5:1,ao12:1,best:1,mean:1,pen:1},simple:0,hideRun:1,
  goals:{n:50,sub:10,subN:10,ao5:9},avgs:["mo3","ao5","ao12","ao25","ao50","ao100"],trim:5,delta:"prev",rows:14,range:100,xf:1,bpa:0,sum:1,inv:0};
 let DK=Object.assign({},DKD,LS("v9_tl",{}));DK.nx=Object.assign({},DKD.nx,DK.nx||{});DK.goals=Object.assign({},DKD.goals,DK.goals||{});
 const saveDK=()=>LW("v9_tl",DK);
@@ -10523,7 +10523,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 setInterval(()=>{const d=document.querySelector("#v50sm .v59cz");if(d&&!d.querySelector('[data-v59z="ok"]')){const k=document.createElement("button");k.type="button";k.dataset.v59z="ok";k.title="Done";k.textContent="✓";d.appendChild(k);const l=document.createElement("span");l.className="v65czl";l.textContent="Cube size";d.prepend(l)}},700);
 
 /* ---------- 3. Customize › Boxes: live 3D cube size ---------- */
-setInterval(()=>{const pen=document.querySelector('#cz30 [data-cz30="pen"]');if(!pen||pen.offsetParent===null)return;const host=pen.parentElement&&pen.parentElement.parentElement;if(!host||host.querySelector("#v65czr"))return;const v=+(localStorage.getItem("v59_cz")||.8)||.8;const d=document.createElement("div");d.id="v65czr";d.className="v65czr";d.innerHTML='<div><b>Live 3D cube size</b><small>The cube that shows your smart cube. You can also tap the cube to change it.</small></div><input type="range" min="0.45" max="1.6" step="0.05" value="'+v+'"><b class="v65v">'+Math.round(v*100)+"%</b>";const at=host.querySelector(".v59bmr")||pen.parentElement;at.after(d)},600);
+setInterval(()=>{const pen=document.querySelector('#cz30 .cz30b [data-cz30="pen"]');if(!pen||pen.offsetParent===null)return;const host=pen.parentElement&&pen.parentElement.parentElement;if(!host||host.querySelector("#v65czr"))return;const v=+(localStorage.getItem("v59_cz")||.8)||.8;const d=document.createElement("div");d.id="v65czr";d.className="v65czr";d.innerHTML='<div><b>Live 3D cube size</b><small>The cube that shows your smart cube. You can also tap the cube to change it.</small></div><input type="range" min="0.45" max="1.6" step="0.05" value="'+v+'"><b class="v65v">'+Math.round(v*100)+"%</b>";const at=host.querySelector(".v59bmr")||pen.parentElement;at.after(d)},600);
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#v65czr"))return;localStorage.setItem("v59_cz",String(+t.value));const s=window.__sm50;if(s)s.dirty=1;const l=t.parentElement.querySelector(".v65v");if(l)l.textContent=Math.round(t.value*100)+"%"},true);
 
 /* ---------- 4. Smart cube settings: connection and gyroscope first, the fun part last ---------- */
@@ -13744,8 +13744,8 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
  tick()})();
 /* v111: PC top bar folds away behind one glowing arrow */
 (()=>{const K="v111_tbo";const set=o=>{document.body.classList.toggle("v111tc",!o);document.body.classList.toggle("v111to",!!o);try{localStorage.setItem(K,o?"1":"0")}catch(e){}const b=$("v111tg");if(b){b.title=o?"Hide the top bar":"Show the top bar";b.setAttribute("aria-expanded",o?"true":"false")}};
- let open=false;try{open=localStorage.getItem(K)==="1"}catch(e){}set(open);
+ let open=false;try{const v=localStorage.getItem(K);open=v==null?innerWidth<=700:v==="1"}catch(e){}set(open);
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v115</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#f59e0b;color:#000;font:700 11px system-ui;padding:3px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v116</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#f59e0b;color:#000;font:700 11px system-ui;padding:3px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
