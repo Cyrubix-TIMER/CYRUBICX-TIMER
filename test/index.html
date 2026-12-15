@@ -9869,7 +9869,7 @@ function friendly(msg){const m=String(msg||"");BT.raw=m;
  if(/adapter|Bluetooth is|unavailable|globally disabled|GATT|Connection failed|NetworkError|out of range/i.test(m)){BT.tips=["Turn Bluetooth on in your computer or phone settings.",...base];return"Bluetooth could not reach the cube."}
  BT.tips=base;return"Could not connect to the cube."}
 async function v56conn(){const s=window.__sc;if(!s)return;
- if(BT.st==="loading"||BT.st==="connecting"||BT.st==="mac")return;
+ if((BT.st==="loading"||BT.st==="connecting"||BT.st==="mac")&&Date.now()-(BT.ts||0)<25000)return;try{BT.ac&&BT.ac.abort()}catch(e){}BT.ts=Date.now();
  if(!navigator.bluetooth){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   BT.st="err";BT.msg=ios?"Bluetooth cubes cannot connect on iPhone or iPad.":"This browser cannot use Bluetooth.";BT.tips=["Open Cyrubix in Chrome or Edge on a computer, or in Chrome on an Android phone."];BT.raw="";panel();toast(BT.msg);return}
  if(BT.cube){try{s.disc()}catch(e){}}
@@ -13165,13 +13165,16 @@ html body .v9b.w34 .v9bh .w34i svg{width:12px!important;height:12px!important}
 @media(min-width:701px){html body #cl-top>#v110trb,html body #cl-top>#v110anb{flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;justify-content:center!important}}
 /* v110b: middle of the screen while editing */
 #v110cg{display:none;position:fixed;inset:0;pointer-events:none;z-index:2147483000}
-body.v30e #v110cg{display:block}
-#v110cg i{position:absolute;background:repeating-linear-gradient(var(--d,90deg),#ffffff66 0 6px,transparent 6px 12px);opacity:.55;transition:opacity .15s,background .15s}
-#v110cg .v{left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;--d:180deg}
-#v110cg .h{top:50%;left:0;right:0;height:1px;margin-top:-.5px;--d:90deg}
-#v110cg b{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid #ffffffaa;border-radius:50%}
-body.v110drag #v110cg i{opacity:.9}
-#v110cg i.hit{background:var(--ac,#8b7bff);opacity:1;box-shadow:0 0 8px var(--ac,#8b7bff)}
+#v110cg.on{display:block}
+#v110cg i{position:absolute;opacity:.5;transition:opacity .12s}
+#v110cg .v{left:50%;top:0;bottom:0;width:0;border-left:1.5px dashed #ffffffaa;margin-left:-.75px}
+#v110cg .h{top:50%;left:0;right:0;height:0;border-top:1.5px dashed #ffffffaa;margin-top:-.75px}
+#v110cg b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid #ffffffbb;border-radius:50%}
+#v110cg.mv i{opacity:.8}
+#v110cg i.hit{opacity:1;border-color:#22e3a0;border-style:solid;filter:drop-shadow(0 0 5px #22e3a0)}
+#v110cg s{display:none;position:absolute;text-decoration:none}
+#v110cg s.av{display:block;width:0;border-left:1.5px solid #ff5fb0;margin-left:-.75px;filter:drop-shadow(0 0 4px #ff5fb0)}
+#v110cg s.ah{display:block;height:0;border-top:1.5px solid #ff5fb0;margin-top:-.75px;filter:drop-shadow(0 0 4px #ff5fb0)}
 /* v110b: a wide Averages box shows all averages in one row */
 body.v30c .v9w1.v110row .w34tg{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 /* v110b: fixed layouts on a computer: more room between scramble, time and picture */
@@ -13253,11 +13256,11 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 
 /* ---------- 6. top bars ---------- */
 const ICO={tr:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
- an:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+ an:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"/><path d="M5 17l.5 1.5L7 19l-1.5.5L5 21l-.5-1.5L3 19l1.5-.5z"/></svg>',
  more:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>'};
 function topbar(){const top=$("cl-top");if(!top)return;const bat=$("v58bat");
  const mk=(id,ic,l,tt,fn)=>{let b=$(id);if(!b){b=document.createElement("button");b.id=id;b.type="button";b.title=tt;b.setAttribute("aria-label",tt);b.innerHTML=ic+`<span>${l}</span>`;b.onclick=fn}return b};
- const tr=mk("v110trb",ICO.tr,"Trainer","Algorithm trainer",()=>{try{go("trainers")}catch(e){}}),an=mk("v110anb",ICO.an,"Analyze","Analyze: smart cube and video coach",()=>anOpen());
+ const tr=mk("v110trb",ICO.tr,"Trainer","Algorithm trainer",()=>{try{go("trainers")}catch(e){}}),an=mk("v110anb",ICO.an,"Analyze · AI Coach","AI Coach: analyze your smart cube solves and videos",()=>anOpen());
  if(bat&&bat.className!==tr.dataset.cls){tr.className=an.className=bat.className;tr.dataset.cls=bat.className}
  if(PH()){const ev=top.querySelector(".v33p");if(ev&&!tr.isConnected)ev.after(tr);if(!an.isConnected)top.appendChild(an);
   let mo=$("v110mo");if(!mo){mo=document.createElement("button");mo.id="v110mo";mo.type="button";mo.title="More: session, input, times, backup, compete, battles";mo.setAttribute("aria-label","More options");mo.innerHTML=ICO.more;mo.onclick=mpOpen}if(!mo.isConnected)top.appendChild(mo);
@@ -13273,14 +13276,14 @@ function mpOpen(){let p=$("v110mp");if(p){p.remove();return}const top=$("cl-top"
  p.querySelectorAll("[data-i]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const it=items[+b.dataset.i],el=it[1]();close();setTimeout(()=>{if(el&&el.click){if(el.classList&&el.classList.contains("v110h")){el.classList.remove("v110h");el.classList.add("v110ghost");setTimeout(()=>{el.click();setTimeout(()=>{el.classList.remove("v110ghost");el.classList.add("v110h")},60)},10)}else el.click()}else T("Not available here")},210)})}
 /* left menu: one profile entry at the top */
 setInterval(()=>{const d=$("drawer");if(!d)return;d.querySelectorAll('button[data-k="pro"]').forEach(b=>{b.style.display="none"});const pr=d.querySelector(".cl-prof small");if(pr&&!/Sign in/.test(pr.textContent)&&!pr.dataset.v110){pr.dataset.v110=1;pr.textContent=pr.textContent+" · Sign in · my data"}
- if(!$("v110dan")){const t=d.querySelector('button[data-k="trainers"]');if(t){const b=document.createElement("button");b.id="v110dan";b.type="button";b.className=t.className.replace(/\bon\b/,"");b.innerHTML="Analyze";b.onclick=()=>{d.classList.remove("on");anOpen()};t.after(b)}}},1000);
+ if(!$("v110dan")){const t=d.querySelector('button[data-k="trainers"]');if(t){const b=document.createElement("button");b.id="v110dan";b.type="button";b.className=t.className.replace(/\bon\b/,"");b.innerHTML="Analyze · AI Coach";b.onclick=()=>{d.classList.remove("on");anOpen()};t.after(b)}}},1000);
 
 /* ---------- 7. Analyze ---------- */
 let AN={tab:"smart"};
 function anOpen(tab){if(tab)AN.tab=tab;let o=$("v110an");if(!o){o=document.createElement("div");o.id="v110an";document.body.appendChild(o);o.addEventListener("click",anClick)}o.classList.add("on");document.body.classList.add("v110anon");anDraw()}
 window.__v110an=anOpen;
 function anClose(){const o=$("v110an");if(o){o.classList.remove("on");try{VA.vid&&VA.vid.pause()}catch(e){}}document.body.classList.remove("v110anon")}
-function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><b>Analyze</b><div class="v110at"><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab">${AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount()}
+function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><b>Analyze · AI Coach</b><div class="v110at"><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab">${AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount()}
 function anClick(e){const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;if(a==="x")anClose();else if(a==="tab"){AN.tab=b.dataset.k;anDraw()}else vaAct(a,b,e)}
 /* --- part 1: smart cube solves --- */
 const ACache=new Map();
@@ -13386,13 +13389,25 @@ async function exportVid(){const v=VA.vid,st=$("v110exs");if(!v)return;if(!windo
  await new Promise(r=>{rec.onstop=r;setTimeout(()=>rec.stop(),300)});const blob=new Blob(ch,{type:type.split(";")[0]}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cyrubix-solve-"+new Date().toISOString().slice(0,10)+(type.includes("mp4")?".mp4":".webm");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);if(st)st.textContent="Saved to your downloads"}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110an").classList.contains("on")){e.stopImmediatePropagation();anClose()}},true);
 })();
-/* v110b: show the middle of the screen while editing; the line lights up when a box is centred */
-(()=>{const g=document.createElement("div");g.id="v110cg";g.setAttribute("aria-hidden","true");g.innerHTML='<i class="v"></i><i class="h"></i><b></b>';document.body.appendChild(g);
- const V=g.querySelector(".v"),H=g.querySelector(".h");let el=null,q=0;
- const chk=()=>{q=0;if(!el||!el.isConnected){V.classList.remove("hit");H.classList.remove("hit");return}const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;V.classList.toggle("hit",Math.abs(cx-innerWidth/2)<=Math.max(3,innerWidth*.004));H.classList.toggle("hit",Math.abs(cy-innerHeight/2)<=Math.max(3,innerHeight*.006))};
- addEventListener("pointerdown",e=>{if(!document.body.classList.contains("v30e"))return;el=e.target.closest&&e.target.closest("[data-v30]");if(!el)return;document.body.classList.add("v110drag");chk()},true);
- addEventListener("pointermove",()=>{if(el&&!q)q=requestAnimationFrame(chk)},true);
- const up=()=>{document.body.classList.remove("v110drag");el=null;setTimeout(chk,30)};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)})();
+/* v110b: while editing, show the middle of the screen; lines light up when the box you move is centred or lines up with another box */
+(()=>{const g=document.createElement("div");g.id="v110cg";g.setAttribute("aria-hidden","true");g.innerHTML='<i class="v"></i><i class="h"></i><b></b>'+'<s></s>'.repeat(4);document.body.appendChild(g);
+ const V=g.querySelector(".v"),H=g.querySelector(".h"),A=[...g.querySelectorAll("s")],last=new Map();let mov=null,tl=0;
+ const ed=()=>{const b=document.body.classList;return b.contains("v53edit")||b.contains("v30e")};
+ const tick=()=>{if(!ed()){if(g.classList.contains("on")){g.classList.remove("on","mv");last.clear();mov=null}setTimeout(tick,250);return}
+  g.classList.add("on");const now=performance.now(),R=new Map();
+  document.querySelectorAll("[data-v30]").forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return;R.set(e,r);const o=last.get(e);if(o&&(Math.abs(o.x-r.x)>.5||Math.abs(o.y-r.y)>.5||Math.abs(o.width-r.width)>.5||Math.abs(o.height-r.height)>.5)){mov=e;tl=now}});
+  last.clear();R.forEach((r,e)=>last.set(e,r));
+  let ai=0;V.classList.remove("hit");H.classList.remove("hit");
+  if(mov&&now-tl<900&&R.has(mov)){g.classList.add("mv");const m=R.get(mov),W=innerWidth,Hh=innerHeight,tx=Math.max(3,W*.003),ty=Math.max(3,Hh*.004);
+   if(Math.abs(m.left+m.width/2-W/2)<=tx)V.classList.add("hit");if(Math.abs(m.top+m.height/2-Hh/2)<=ty)H.classList.add("hit");
+   const mx=[m.left,m.left+m.width/2,m.right],my=[m.top,m.top+m.height/2,m.bottom];
+   R.forEach((o,e)=>{if(e===mov||ai>=A.length)return;
+    for(const x of mx){if(ai>=A.length)break;if([o.left,o.left+o.width/2,o.right].some(v=>Math.abs(v-x)<=tx)){const s=A[ai++];s.className="av";s.style.cssText=`left:${x}px;top:${Math.min(m.top,o.top)}px;height:${Math.max(m.bottom,o.bottom)-Math.min(m.top,o.top)}px`;break}}
+    for(const y of my){if(ai>=A.length)break;if([o.top,o.top+o.height/2,o.bottom].some(v=>Math.abs(v-y)<=ty)){const s=A[ai++];s.className="ah";s.style.cssText=`top:${y}px;left:${Math.min(m.left,o.left)}px;width:${Math.max(m.right,o.right)-Math.min(m.left,o.left)}px`;break}}})}
+  else g.classList.remove("mv");
+  for(let k=ai;k<A.length;k++)A[k].className="";
+  requestAnimationFrame(tick)};
+ tick()})();
 
 </script>
 <div id="v58test" aria-hidden="true">TEST PAGE · v110</div><style>#v58test{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483600;pointer-events:none;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 7px;border-radius:7px;background:#f59e0b;color:#1a1000;opacity:.85}</style></body></html>
