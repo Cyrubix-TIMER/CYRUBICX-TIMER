@@ -13191,6 +13191,9 @@ body.v30c .v9w1.v110row .w34tg{grid-template-columns:repeat(6,minmax(0,1fr))!imp
 #v110mp .v110mpt button:nth-child(1){--c:#60a5fa}#v110mp .v110mpt button:nth-child(2){--c:#a78bfa}#v110mp .v110mpt button:nth-child(3){--c:#fbbf24}#v110mp .v110mpt button:nth-child(4){--c:#2dd4bf}#v110mp .v110mpt button:nth-child(5){--c:#38bdf8}#v110mp .v110mpt button:nth-child(6){--c:#34d399}#v110mp .v110mpt button:nth-child(7){--c:#f59e0b}#v110mp .v110mpt button:nth-child(8){--c:#f87171}#v110mp .v110mpt button:nth-child(9){--c:#e879f9}#v110mp .v110mpt button:nth-child(10){--c:#fb7185}#v110mp .v110mpt button:nth-child(11){--c:#fb923c}#v110mp .v110mpt button:nth-child(12){--c:#94a3b8}
 #v110mp .v110mpt i{background:color-mix(in srgb,var(--c,var(--ac,#8b7bff)) 18%,transparent)!important;color:var(--c,var(--ac,#8b7bff))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#8b7bff) 28%,transparent)}
 
+/* v111: the phone "more" button: its own icon and colour */
+@media(max-width:700px){html body #cl-top>#v110mo#v110mo{background:linear-gradient(135deg,#22d3ee,#6366f1)!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px #6366f155}}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13268,7 +13271,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 /* ---------- 6. top bars ---------- */
 const ICO={tr:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
  an:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"/><path d="M5 17l.5 1.5L7 19l-1.5.5L5 21l-.5-1.5L3 19l1.5-.5z"/></svg>',
- more:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>'};
+ more:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'};
 function topbar(){const top=$("cl-top");if(!top)return;const bat=$("v58bat");
  const mk=(id,ic,l,tt,fn)=>{let b=$(id);if(!b){b=document.createElement("button");b.id=id;b.type="button";b.title=tt;b.setAttribute("aria-label",tt);b.innerHTML=ic+`<span>${l}</span>`;b.onclick=fn}return b};
  const tr=mk("v110trb",ICO.tr,"Trainer","Algorithm trainer",()=>{try{go("trainers")}catch(e){}}),an=mk("v110anb",ICO.an,"Analyze · AI Coach","AI Coach: analyze your smart cube solves and videos",()=>anOpen());
@@ -13358,19 +13361,39 @@ async function vaAct(a,b,e){
  if(a==="export"){exportVid();return}}
 document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
 const seek=(v,t)=>new Promise(r0=>{let done=0;const r=()=>{if(v.requestVideoFrameCallback){let ok=0;v.requestVideoFrameCallback(()=>{if(!ok){ok=1;r0()}});setTimeout(()=>{if(!ok){ok=1;r0()}},120)}else r0()};const f=()=>{if(done)return;done=1;v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t;setTimeout(f,1500)});
-async function process(){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:160px;height:90px;opacity:0;pointer-events:none;z-index:-1";document.body.appendChild(v);v.src=VA.url;
+/* v111: read the video by playing it fast (no frame-by-frame seeking), then find the exact first and last cube move at normal speed */
+function sampler(v,cx,W,H,from,to,rate,onF){return new Promise(async res=>{let done=0,last=-1,raf=0,iv=0;const fin=()=>{if(done)return;done=1;cancelAnimationFrame(raf);clearInterval(iv);try{v.pause()}catch(e){}v.playbackRate=1;res()};
+ await seek(v,from);v.playbackRate=rate;
+ const grab=t=>{if(done)return;if(t>=to-1e-3||v.ended){fin();return}if(t<=last+1e-4)return;last=t;cx.drawImage(v,0,0,W,H);onF(t,cx.getImageData(0,0,W,H).data)};
+ let got=0;const vf=(n,md)=>{got=1;grab(md&&md.mediaTime!=null?md.mediaTime:v.currentTime);if(!done)v.requestVideoFrameCallback(vf)};
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(vf);
+ const loop=()=>{if(done)return;if(!got)grab(v.currentTime);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ iv=setInterval(()=>{if(v.ended||v.currentTime>=to-1e-3)fin()},100);setTimeout(fin,((to-from)/rate)*1000+6000);v.onended=fin;
+ try{await v.play()}catch(e){fin()}})}
+const gray=(d,n)=>{const g=new Float32Array(n);for(let p=0,q=0;q<n;p+=4,q++)g[q]=d[p]*.3+d[p+1]*.59+d[p+2]*.11;return g};
+const dif=(a,b,W)=>{let s=0,sx=0,sy=0,n=0,x0=W,x1=0,y0=1e9,y1=0;for(let q=0;q<a.length;q++){const df=Math.abs(a[q]-b[q]);if(df>18){s+=df;const x=q%W,y=q/W|0;sx+=x*df;sy+=y*df;n+=df;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}return{e:s/a.length,n,c:n?[sx/n,sy/n,x1-x0,y1-y0]:null}};
+async function process(){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:160px;height:90px;opacity:.01;pointer-events:none;z-index:-1";document.body.appendChild(v);v.src=VA.url;
  try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(r,10000)});}catch(e){v.remove();throw e}const dur=Math.min(v.duration||0,180);if(!(dur>1))throw new Error("no duration");VA.dur=dur;
  const W=96,H=Math.max(40,Math.round(96*(v.videoHeight||9)/(v.videoWidth||16))),cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d",{willReadFrequently:true});
- const fps=dur>90?6:10,N=Math.floor(dur*fps);VA.fps=fps;let prev=null;const E=[],BX=[];
- for(let i=0;i<N;i++){await seek(v,i/fps);cx.drawImage(v,0,0,W,H);const d=cx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let p=0,q=0;q<g.length;p+=4,q++)g[q]=d[p]*.3+d[p+1]*.59+d[p+2]*.11;
-  if(prev){let s=0,sx=0,sy=0,n=0,x0=W,x1=0,y0=H,y1=0;for(let q=0;q<g.length;q++){const df=Math.abs(g[q]-prev[q]);if(df>18){s+=df;const x=q%W,y=q/W|0;sx+=x*df;sy+=y*df;n+=df;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}E.push(s/(W*H));BX.push(n?[sx/n/W,sy/n/H,(x1-x0)/W,(y1-y0)/H]:null)}else{E.push(0);BX.push(null)}
-  prev=g;if(i%5===0){VA.prog=i/N;const pg=document.querySelector("#v110an .v110pg b");if(pg)pg.style.width=Math.round(VA.prog*100)+"%";const pm=document.querySelector("#v110an .v110pg+p");if(pm)pm.textContent="Checking the video… "+Math.round(VA.prog*100)+"%"}}
- /* smooth, find the solve (the long busy part) and the pauses inside it */
- const sm=E.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-2);j<=Math.min(E.length-1,i+2);j++){s+=E[j];n++}return s/n});
- const srt=sm.slice().sort((a,b)=>a-b),lo0=srt[Math.floor(srt.length*.08)]||0,hi=srt[Math.floor(srt.length*.92)]||1,th=lo0+(hi-lo0)*.12;
+ const fps=10,N=Math.max(2,Math.floor(dur*fps));VA.fps=fps;const sum=new Float32Array(N),cnt=new Uint16Array(N),BX=Array(N).fill(null);let prev=null,pt=0;
+ const pg=()=>{const b=document.querySelector("#v110an .v110pg b"),m=document.querySelector("#v110an .v110pg+p");if(b)b.style.width=Math.round(VA.prog*100)+"%";if(m)m.textContent="Checking the video… "+Math.round(VA.prog*100)+"%"};
+ const rate=dur>60?10:dur>20?8:6;
+ await sampler(v,cx,W,H,0,dur,rate,(t,d)=>{const g=gray(d,W*H);if(prev){const r=dif(g,prev,W),dt=Math.max(1/60,t-pt),k=Math.min(N-1,Math.floor(((t+pt)/2)*fps));sum[k]+=r.e*(0.1/dt);cnt[k]++;if(r.c&&!BX[k])BX[k]=[r.c[0]/W,r.c[1]/H,r.c[2]/W,r.c[3]/H]}prev=g;pt=t;VA.prog=Math.min(.9,t/dur*.9);pg()});
+ /* fill empty slots from their neighbours */
+ const E=Array.from(sum,(s,i)=>cnt[i]?s/cnt[i]:NaN);for(let i=0;i<N;i++)if(isNaN(E[i])){let a=i-1,b=i+1;while(a>=0&&isNaN(E[a]))a--;while(b<N&&isNaN(E[b]))b++;E[i]=a<0&&b>=N?0:a<0?E[b]:b>=N?E[a]:E[a]+(E[b]-E[a])*(i-a)/(b-a)}
+ /* smooth, find the solve (the long busy part) */
+ const sm=E.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-1);j<=Math.min(E.length-1,i+1);j++){s+=E[j];n++}return s/n});
+ const srt=sm.slice().sort((a,b)=>a-b),lo0=srt[Math.floor(srt.length*.08)]||0,hi=srt[Math.floor(srt.length*.92)]||1,th=lo0+(hi-lo0)*.12,th2=lo0+(hi-lo0)*.3;
  const act=sm.map(x=>x>th);let best=[0,0],cs=-1,gap=0;for(let i=0;i<=act.length;i++){if(i<act.length&&act[i]){if(cs<0)cs=i;gap=0}else if(cs>=0){gap++;if(gap>fps*1.2||i===act.length){const e2=i-gap;if(e2-cs>best[1]-best[0])best=[cs,e2];cs=-1;gap=0}}}
- if(best[1]-best[0]<fps*2)best=[0,sm.length-1];VA.s=best[0]/fps;VA.e=(best[1]+1)/fps;VA.E=sm;
- /* track box: smoothed motion centre and size */
+ if(best[1]-best[0]<fps*2)best=[0,sm.length-1];
+ /* the solve starts where the turning keeps going (not where the hands first move) */
+ const win=Math.max(3,Math.round(fps*.5));let s0=best[0];for(let i=best[0];i<best[1]-win;i++){let k=0;for(let j=i;j<i+win;j++)if(sm[j]>th2)k++;if(k>=win*.7){s0=i;break}}
+ VA.s=s0/fps;VA.e=(best[1]+1)/fps;VA.E=sm;
+ /* exact first and last move: watch those moments at normal speed, every frame */
+ const fine=async(a,b,first)=>{const T=[],D=[];let pv=null;await sampler(v,cx,W,H,Math.max(0,a),Math.min(dur,b),1,(t,d)=>{const g=gray(d,W*H);if(pv){T.push(t);D.push(dif(g,pv,W).e)}pv=g});if(D.length<4)return null;
+  const s2=D.slice().sort((x,y)=>x-y),base=s2[Math.floor(s2.length*.15)],top=s2[Math.floor(s2.length*.85)],cut=base+(top-base)*.3;
+  if(first){for(let k=0;k<D.length-1;k++)if(D[k]>cut&&D[k+1]>cut)return Math.max(0,T[k]-(T[1]-T[0]||1/30))}else{for(let k=D.length-1;k>0;k--)if(D[k]>cut&&D[k-1]>cut)return T[k]}return null};
+ try{VA.prog=.92;pg();const a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<1)VA.s=a;VA.prog=.96;pg();const b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<1&&b>VA.s+1)VA.e=b}catch(e){}
  VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-fps);j<=Math.min(BX.length-1,i+fps);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
  v.remove();VA.marks=guessMarks();VA.busy=0;VA.prog=1;anDraw();T("Done. Check the step marks")}
 function guessMarks(){const fps=VA.fps,a=Math.round(VA.s*fps),b=Math.round(VA.e*fps),L=b-a,E=VA.E,pri=[.13,.25,.37,.49,.62,.80],out=[];let lo=a+2;
@@ -13382,12 +13405,16 @@ function tlDown(e){const m=e.target.closest(".v110mk");if(!m)return;e.preventDef
  const mv=ev=>{let t=t0+(ev.clientX-r.left)/r.width*(t1-t0);const b=[VA.s,...VA.marks,VA.e];if(k==="s")VA.s=Math.min(t,VA.marks[0]-.1);else if(k==="e")VA.e=Math.max(t,VA.marks[VA.marks.length-1]+.1);else{const i=+k;VA.marks[i]=Math.max(b[i]+.05,Math.min(b[i+2]-.05,t))}if(VA.vid){VA.vid.currentTime=k==="s"?VA.s:k==="e"?VA.e:VA.marks[+k]}tlDraw()};
  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);const o=document.querySelector("#v110an .v110ab");const sc=o?o.scrollTop:0;anDraw();const o2=document.querySelector("#v110an .v110ab");if(o2)o2.scrollTop=sc};addEventListener("pointermove",mv);addEventListener("pointerup",up)}
 function stepAt(t){const b=[VA.s,...VA.marks,VA.e];if(t<VA.s)return -1;for(let i=0;i<STEPS.length;i++)if(t<b[i+1])return i;return 7}
+const LOGO=new Image();try{LOGO.src=(document.querySelector('link[rel="icon"][type="image/png"]')||{}).href||""}catch(e){}
+function brand(c,w,h,u){const L=30*u,f=`800 ${15*u}px Inter,system-ui,sans-serif`;c.font=f;const tw=c.measureText("CYRUBIX").width,pw=L+tw+22*u,ph=L+10*u,x=w-12*u-pw,y=h-34*u-ph;
+ c.fillStyle="rgba(0,0,0,.5)";c.beginPath();c.roundRect?c.roundRect(x,y,pw,ph,ph/2):c.rect(x,y,pw,ph);c.fill();
+ if(LOGO.complete&&LOGO.naturalWidth)c.drawImage(LOGO,x+7*u,y+5*u,L,L);c.fillStyle="#fff";c.textBaseline="middle";c.textAlign="left";c.fillText("CYRUBIX",x+L+13*u,y+ph/2+1*u)}
 function overlay(c,w,h,t,v){const u=Math.max(1,Math.min(w,h)/420),i=stepAt(t),b=[VA.s,...VA.marks,VA.e],el=Math.max(0,Math.min(t,VA.e)-VA.s);
  if(VA.box.length&&i>=0&&i<7){const q=VA.box[Math.min(VA.box.length-1,Math.round(t*VA.fps))];if(q){const bw=Math.max(.18,q[2]*1.1)*w,bh=Math.max(.18,q[3]*1.1)*h;c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=2*u;c.setLineDash([8*u,6*u]);c.strokeRect(q[0]*w-bw/2,q[1]*h-bh/2,bw,bh);c.setLineDash([])}}
  c.fillStyle="rgba(0,0,0,.55)";c.fillRect(0,0,w,46*u);c.font=`800 ${30*u}px Inter,system-ui,sans-serif`;c.fillStyle="#fff";c.textBaseline="middle";c.fillText(fmt(el*1000),12*u,24*u);
  const nm=i<0?"Ready":i>=7?"Solved":STEPS[i]+(i===5&&VA.oll?" · "+VA.oll:i===6&&VA.pll?" · "+VA.pll:"");c.font=`700 ${17*u}px Inter,system-ui,sans-serif`;c.fillStyle=i>=0&&i<7?SC[i]:"#fff";c.textAlign="right";c.fillText(nm,w-12*u,24*u);c.textAlign="left";
  const bw2=w-24*u;let x=12*u;const y=h-16*u,tot=VA.e-VA.s;STEPS.forEach((n,k)=>{const d=(b[k+1]-b[k])/tot*bw2,f=t>=b[k+1]?1:t>b[k]?(t-b[k])/(b[k+1]-b[k]):0;c.fillStyle="rgba(255,255,255,.15)";c.fillRect(x,y,d-2*u,8*u);c.fillStyle=SC[k];c.fillRect(x,y,(d-2*u)*f,8*u);x+=d});
- c.font=`700 ${12*u}px Inter,system-ui,sans-serif`;let yy=62*u;STEPS.forEach((n,k)=>{if(t<b[k+1])return;c.fillStyle="rgba(0,0,0,.5)";c.fillRect(8*u,yy-10*u,118*u,20*u);c.fillStyle=SC[k];c.fillRect(8*u,yy-10*u,4*u,20*u);c.fillStyle="#fff";c.fillText(n+"  "+fmt((b[k+1]-b[k])*1000),16*u,yy);yy+=22*u})}
+ c.font=`700 ${12*u}px Inter,system-ui,sans-serif`;let yy=62*u;STEPS.forEach((n,k)=>{if(t<b[k+1])return;c.fillStyle="rgba(0,0,0,.5)";c.fillRect(8*u,yy-10*u,118*u,20*u);c.fillStyle=SC[k];c.fillRect(8*u,yy-10*u,4*u,20*u);c.fillStyle="#fff";c.fillText(n+"  "+fmt((b[k+1]-b[k])*1000),16*u,yy);yy+=22*u});brand(c,w,h,Math.max(1,Math.min(w,h)/420))}
 function ovDraw(){const v=VA.vid,c=$("v110ov");if(!v||!c||!VA.marks.length)return;const r=v.getBoundingClientRect();c.width=r.width*(devicePixelRatio||1);c.height=r.height*(devicePixelRatio||1);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
  const vw=v.videoWidth||16,vh=v.videoHeight||9,s=Math.min(c.width/vw,c.height/vh),dw=vw*s,dh=vh*s;x.save();x.translate((c.width-dw)/2,(c.height-dh)/2);overlay(x,dw,dh,v.currentTime,v);x.restore()}
 function pickCase(k){const v=VA.vid,b=[VA.s,...VA.marks,VA.e];if(v){v.pause();v.currentTime=k==="oll"?b[5]+.15:b[6]+.15}const list=(LIB[k]||[]);const p=document.createElement("div");p.id="v110pk";p.innerHTML=`<div class="v110pkp"><div class="v110pkh"><b>Which ${k.toUpperCase()} case was it?</b><button type="button" data-a="pcx">✕</button></div><p class="v110mu">The video shows the moment the ${k.toUpperCase()} starts. Tap the case that matches.</p><div class="v110pkg">${list.map(c=>`<button type="button" data-a="pc" data-k="${k}" data-n="${esc(c.n)}">${c.svg||""}<b>${esc(c.n)}</b></button>`).join("")}</div></div>`;$("v110an").appendChild(p)}
