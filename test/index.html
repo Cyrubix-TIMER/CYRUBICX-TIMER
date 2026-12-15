@@ -13279,6 +13279,24 @@ button.v111f:hover,button.v111f:focus-visible{transform:translateY(-3px);border-
 @keyframes v111nl{0%,100%{transform:rotate(180deg) translateX(-1px);opacity:1}50%{transform:rotate(180deg) translateX(3px);opacity:.55}}
 @keyframes v111in{from{opacity:0;transform:translateX(-14px) scale(.96)}to{opacity:1;transform:none}}
 
+/* v111: first-turn picker */
+.v111fs{margin:12px 0 4px;padding:12px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff14}
+.v111fsh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}.v111fsh b{font:800 15px Inter,system-ui,sans-serif}.v111fsh span{font:500 12.5px Inter,system-ui,sans-serif;color:#aab0d4}
+.v111film{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.v111film button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:10px;border:2px solid transparent;background:#00000040}
+.v111film button canvas{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:7px;background:#ffffff0d;display:block}
+.v111film button small{font:700 11px Inter,system-ui,sans-serif;color:#aab0d4;text-align:center;font-variant-numeric:tabular-nums}
+.v111film button:hover{border-color:#ffffff40}.v111film button.on{border-color:#22e3a0;box-shadow:0 0 14px -2px #22e3a0}.v111film button.on small{color:#22e3a0}
+.v111fsb{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.v111fsb button{flex:1;height:36px;border-radius:10px;border:1px solid #ffffff24;background:#ffffff10;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+/* v111: phone top bar arrow (the menu button stays) */
+@media(max-width:700px){
+ html body #cl-top>#v111tg{display:grid!important;place-items:center;flex:none!important;width:34px!important;height:34px!important;padding:0!important;margin:0 2px!important;border-radius:11px;border:1px solid color-mix(in srgb,var(--ac,#8b5cf6) 60%,transparent);background:color-mix(in srgb,var(--ac,#8b5cf6) 18%,transparent);color:#fff;animation:v111pulse 1.6s ease-in-out infinite}
+ #v111tg svg{animation:v111nr 1.6s ease-in-out infinite}body.v111to #v111tg svg{animation-name:v111nl}
+ html body.v111tc:not(.v30e) #cl-top#cl-top>*:not(#v111tg):not(#mbburger){display:none!important}
+ body.v111to #cl-top>*:not(#v111tg):not(#mbburger){animation:v111in .4s cubic-bezier(.2,.9,.3,1.15) both}
+ body.v111to #cl-top>:nth-child(4){animation-delay:.05s}body.v111to #cl-top>:nth-child(5){animation-delay:.1s}body.v111to #cl-top>:nth-child(n+6){animation-delay:.15s}
+}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13449,7 +13467,7 @@ const STEPS=["Cross","F2L 1","F2L 2","F2L 3","F2L 4","OLL","PLL"],SC=["#5ab0ff",
 function videoHTML(){const guide=`<div class="v110ac v110gd"><h4>How to film your solve</h4><ul><li>📱 Phone on a stand or a pile of books. Do not hold it.</li><li>🧊 The cube and both hands in the picture all the time, from about 50 cm.</li><li>💡 Good light from the front. No window behind you.</li><li>⏱ Put your timer in the picture if you can, and keep still for a second before and after the solve.</li><li>🎞 One solve per video works best (up to 2 minutes).</li></ul></div>`;
  if(!VA.url)return `<div class="v110ag">${guide}<div class="v110ac v110up"><h4>Upload a solve</h4><p class="v110mu">The video stays on your device. It is checked in your browser, which takes about a minute.</p><label class="v110pri v110file">Choose a video<input type="file" accept="video/*" data-a="file" hidden></label></div><p class="v110mu" style="text-align:center">A normal video can't show every move, so the step marks are good guesses from your pauses. Drag a mark to fix it.</p></div>`;
  return `<div class="v110ag"><div class="v110ac v110vw"><div class="v110vbox"><video id="v110vid" playsinline muted preload="auto"></video><canvas id="v110ov"></canvas></div>
- ${VA.busy?`<div class="v110pg"><b style="width:${Math.round(VA.prog*100)}%"></b></div><p class="v110mu">Checking the video… ${Math.round(VA.prog*100)}%</p>`:`<div class="v110tl" id="v110tl"></div><div class="v110vc"><button type="button" data-a="play">▶ Play the solve</button><button type="button" data-a="pick" data-k="oll">OLL case${VA.oll?": "+esc(VA.oll):""}</button><button type="button" data-a="pick" data-k="pll">PLL case${VA.pll?": "+esc(VA.pll):""}</button><button type="button" data-a="new">Another video</button></div><p class="v110mu">Drag the coloured marks on the bar to where each step ends. Tap a step to jump there.</p>`}</div>
+ ${VA.busy?`<div class="v110pg"><b style="width:${Math.round(VA.prog*100)}%"></b></div><p class="v110mu">Checking the video… ${Math.round(VA.prog*100)}%</p>`:`<div class="v111fs"><div class="v111fsh"><b>First turn</b><span>Tap the first picture where a layer turns (not a whole-cube turn while you look at it). The timer starts there.</span></div><div class="v111film" id="v111film"></div><div class="v111fsb"><button type="button" data-a="fs" data-k="-1">‹ Earlier</button><button type="button" data-a="fs" data-k="1">Later ›</button></div></div><div class="v110tl" id="v110tl"></div><div class="v110vc"><button type="button" data-a="play">▶ Play the solve</button><button type="button" data-a="pick" data-k="oll">OLL case${VA.oll?": "+esc(VA.oll):""}</button><button type="button" data-a="pick" data-k="pll">PLL case${VA.pll?": "+esc(VA.pll):""}</button><button type="button" data-a="new">Another video</button></div><p class="v110mu">Drag the coloured marks on the bar to where each step ends. Tap a step to jump there.</p>`}</div>
  ${VA.busy?"":resHTML()}${guide}</div>`}
 function resHTML(){if(!VA.marks.length)return"";const b=[VA.s,...VA.marks,VA.e],st=STEPS.map((n,i)=>({n,t:(b[i+1]-b[i])*1000,c:SC[i]})),tot=(VA.e-VA.s)*1000;
  const D=smartData(),ref=D.length>=5?PN.map((_,i)=>avg(D.slice(-50).map(x=>x.an.ph[i]&&x.an.ph[i].t).filter(v=>v!=null))):null;
@@ -13460,16 +13478,29 @@ function resHTML(){if(!VA.marks.length)return"";const b=[VA.s,...VA.marks,VA.e],
  if(VA.oll)tips.push(`OLL case: ${esc(VA.oll)}. Drill it in the OLL trainer if it felt slow.`);if(VA.pll)tips.push(`PLL case: ${esc(VA.pll)}.`);
  return `<div class="v110ac"><h4>Your solve: ${fmt(tot)}</h4><div class="v110stp">${st.map(x=>`<div style="--c:${x.c}"><small>${x.n}</small><b>${fmt(x.t)}</b></div>`).join("")}</div><ol class="v110tips">${tips.map(t=>`<li>${t}</li>`).join("")}</ol>
  <div class="v110vc"><button type="button" class="v110pri" data-a="export">⬇ Download the video with the overlay</button></div><p class="v110mu" id="v110exs"></p></div>`}
-function vaMount(){const v=$("v110vid");if(!v||!VA.url)return;if(v.src!==VA.url)v.src=VA.url;VA.vid=v;v.onloadeddata=()=>{ovDraw()};v.ontimeupdate=()=>{ovDraw();tlDraw()};tlDraw();setTimeout(ovDraw,100)}
+function vaMount(){const v=$("v110vid");if(!v||!VA.url)return;if(!VA.busy&&VA.marks.length)filmDraw();if(v.src!==VA.url)v.src=VA.url;VA.vid=v;v.onloadeddata=()=>{ovDraw()};v.ontimeupdate=()=>{ovDraw();tlDraw()};tlDraw();setTimeout(ovDraw,100)}
 async function vaAct(a,b,e){
  if(a==="file"){return}
- if(a==="new"){if(VA.url)URL.revokeObjectURL(VA.url);Object.assign(VA,{url:"",marks:[],oll:"",pll:"",res:null});anDraw();return}
+ if(a==="new"){if(VA.url)URL.revokeObjectURL(VA.url);FC.clear();Object.assign(VA,{url:"",marks:[],oll:"",pll:"",res:null});anDraw();return}
  if(a==="play"){const v=VA.vid;if(!v)return;if(!v.paused){v.pause();return}v.currentTime=Math.max(0,VA.s-0.6);v.play();const stop=()=>{if(v.currentTime>=VA.e+0.6){v.pause();v.removeEventListener("timeupdate",stop)}};v.addEventListener("timeupdate",stop);return}
  if(a==="seek"){const v=VA.vid;if(v){v.pause();v.currentTime=+b.dataset.t}return}
  if(a==="pick"){pickCase(b.dataset.k);return}
  if(a==="pc"){VA[b.dataset.k]=b.dataset.n;const p=$("v110pk");if(p)p.remove();anDraw();return}
  if(a==="pcx"){const p=$("v110pk");if(p)p.remove();return}
- if(a==="export"){exportVid();return}}
+ if(a==="export"){exportVid();return}
+ if(a==="fs"){VA.fc=(VA.fc!=null?VA.fc:VA.s)+(+b.dataset.k)*1.8;filmDraw();return}
+ if(a==="fp"){const t=+b.dataset.t;VA.s=Math.max(0,t-.07);if(VA.e<VA.s+1.5)VA.e=Math.min(VA.dur,VA.s+1.5);VA.marks=guessMarks();const o=document.querySelector("#v110an .v110ab"),sc=o?o.scrollTop:0;anDraw();const o2=document.querySelector("#v110an .v110ab");if(o2)o2.scrollTop=sc;if(VA.vid){VA.vid.pause();VA.vid.currentTime=VA.s}T("Start set to "+VA.s.toFixed(2)+" s");return}}
+/* v111: pictures around the start, to pick the first turn by eye */
+const FC=new Map();let FV=null,FQ=0;
+async function filmDraw(){const el0=$("v111film");if(!el0||!VA.url)return;const id=++FQ,c=VA.fc!=null?VA.fc:VA.s,ts=[],b0=Math.max(0,Math.min(c-.75,VA.dur-.1-11*.15));if(VA.fc!=null)VA.fc=b0+.75;for(let i=0;i<12;i++){const t=+(b0+i*.15).toFixed(2);if(t>=0&&t<=VA.dur-.05)ts.push(t)}if(!ts.length)return;
+ let sel=-1,bd=1e9;ts.forEach((t,i)=>{const d=Math.abs(t-.07-VA.s);if(d<bd){bd=d;sel=i}});if(bd>.1)sel=-1;
+ el0.innerHTML=ts.map((t,i)=>`<button type="button" data-a="fp" data-t="${t}" class="${i===sel?"on":""}"><canvas width="8" height="8"></canvas><small>${t.toFixed(2)}s</small></button>`).join("");
+ try{if(!FV){FV=document.createElement("video");FV.muted=true;FV.playsInline=true;FV.preload="auto";FV.style.cssText="position:fixed;left:0;top:0;width:96px;height:54px;opacity:.01;pointer-events:none;z-index:-1";document.body.appendChild(FV)}
+  if(FV.dataset.u!==VA.url){FV.dataset.u=VA.url;FV.src=VA.url;await new Promise(r=>{FV.onloadeddata=r;setTimeout(r,5000)})}
+  const vw=FV.videoWidth||16,vh=FV.videoHeight||9;let R=null;try{const bx=(VA.box||[]).slice(Math.max(0,Math.round((ts[0]-.3)*VA.fps)),Math.round((ts[ts.length-1]+.3)*VA.fps)+1).filter(Boolean);if(bx.length)R=[0,1,2,3].map(k=>bx.map(b=>b[k]).sort((a,b)=>a-b)[Math.floor(bx.length/2)])}catch(e){}if(!R){const q=VA.roi||[0,0,1,1];R=[(q[0]+q[2])/2,(q[1]+q[3])/2,q[2]-q[0],q[3]-q[1]]}
+  const mn=Math.min(vw,vh),cx=R[0]*vw,cy=R[1]*vh,sd=Math.min(mn,Math.max(mn*.38,Math.max(R[2]*vw,R[3]*vh)*.72)),sw=sd,sh=sd,sx=Math.max(0,Math.min(vw-sw,cx-sw/2)),sy=Math.max(0,Math.min(vh-sh,cy-sh/2));
+  for(const t of ts){if(id!==FQ)return;const k=VA.url+"|"+t;let cv=FC.get(k);if(!cv){await seek(FV,t);cv=document.createElement("canvas");cv.width=150;cv.height=Math.round(150*sh/sw);cv.getContext("2d").drawImage(FV,sx,sy,sw,sh,0,0,cv.width,cv.height);FC.set(k,cv);if(FC.size>240)FC.delete(FC.keys().next().value)}
+   const el=$("v111film"),tc=el&&el.querySelector(`[data-t="${t}"] canvas`);if(tc){tc.width=cv.width;tc.height=cv.height;tc.getContext("2d").drawImage(cv,0,0)}}}catch(e){console.warn(e)}}
 document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
 const seek=(v,t)=>new Promise(r0=>{let done=0;const r=()=>{if(v.requestVideoFrameCallback){let ok=0;v.requestVideoFrameCallback(()=>{if(!ok){ok=1;r0()}});setTimeout(()=>{if(!ok){ok=1;r0()}},120)}else r0()};const f=()=>{if(done)return;done=1;v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t;setTimeout(f,1500)});
 /* v111: read the video by playing it fast (no frame-by-frame seeking), then find the exact first and last cube move at normal speed */
@@ -13513,6 +13544,7 @@ async function process(){const v=document.createElement("video");v.muted=true;v.
     for(let i=Math.max(0,best[0]-fps);i<=N-w2;i++){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){cs=i;while(cs<N-1&&cm[cs]<=thc)cs++;break}}
     for(let i=N-w2;i>=0;i--){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){ce=i+w2-1;while(ce>0&&cm[ce]<=thc)ce--;break}}
     if(cs>=0&&ce>cs+fps){VA.s=cs/fps;VA.e=Math.min(dur,(ce+1)/fps);cby=1}}}}}catch(e){console.warn(e)}
+ VA.roi=ROI;VA.insp=0;VA.ps=null;VA.fc=null;
  /* exact first and last move: watch those moments at normal speed, every frame */
  const fine=async(a,b,first)=>{const T=[],D=[];let pv=null;await sampler(v,cx,W,H,Math.max(0,a),Math.min(dur,b),1,(t,d)=>{const g=gray(d,W*H);if(pv){T.push(t);D.push(dif(g,pv,W).e)}pv=g});if(D.length<4)return null;
   const s2=D.slice().sort((x,y)=>x-y),base=s2[Math.floor(s2.length*.15)],top=s2[Math.floor(s2.length*.85)],cut=base+(top-base)*.3;
@@ -13529,7 +13561,7 @@ async function process(){const v=document.createElement("video");v.muted=true;v.
   const pre=C.filter((_,k)=>k>0&&(first?TT[k]<ref-.35:TT[k]>ref+.35)),mid=C.filter((_,k)=>k>0&&(first?TT[k]>=ref:TT[k]<=ref));
   const base=pre.length>=3?qn(pre,.7):qn(C.slice(1),.2),peak=Math.max(qn(mid,.9),mid.slice().sort((x,y)=>y-x)[Math.min(2,mid.length-1)]||0);if(!(peak>base+.003))return null;const thr=base+(peak-base)*.3;
   const hit=k=>C[k]>thr;if(first){for(let k=1;k<C.length;k++)if(hit(k)){for(let j=k+1;j<C.length&&TT[j]-TT[k]<=.45;j++)if(hit(j))return Math.max(TT[k-1],TT[k]-.034)}}else{for(let k=C.length-1;k>1;k--)if(hit(k)){for(let j=k-1;j>0&&TT[k]-TT[j]<=.45;j--)if(hit(j))return TT[k]}}return null};
- try{VA.prog=.92;pg();let a=cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(cby?.8:1.6))VA.s=a;VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
+ try{VA.prog=.92;pg();let a=VA.insp?await fine(Math.max(0,VA.ps-.05),VA.s+.6,1):cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(VA.insp){if(a!=null&&a>=VA.ps-.1&&a<=VA.s+.6)VA.s=a}else{if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(cby?.8:1.6))VA.s=a}VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
  VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-3);j<=Math.min(BX.length-1,i+3);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
  v.remove();VA.marks=guessMarks();VA.busy=0;VA.prog=1;anDraw();T("Done. Check the step marks")}
 function guessMarks(){const fps=VA.fps,a=Math.round(VA.s*fps),b=Math.round(VA.e*fps),L=b-a,E=VA.E,pri=[.13,.25,.37,.49,.62,.80],out=[];let lo=a+2;
@@ -13592,10 +13624,10 @@ function pickCase(k){const v=VA.vid,b=[VA.s,...VA.marks,VA.e];if(v){v.pause();v.
 async function exportVid(){const v=VA.vid,st=$("v110exs");if(!v)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){T("This browser can't make the video. Try Chrome.");return}
  const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(1,1280/Math.max(vw,vh)),W=Math.round(vw*sc/2)*2,H=Math.round(vh*sc/2)*2,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=types.find(t=>MediaRecorder.isTypeSupported(t))||"video/webm";
- const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:9e6}),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6}),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
  const t0=Math.max(0,VA.s-0.8),t1=Math.min(VA.dur,VA.e+1.2);v.pause();await seek(v,t0);if(st)st.textContent="Making the video… keep this page open";
- let raf=0,vfc=0;const comp=tt=>{x.globalAlpha=1;x.fillStyle="#000";x.fillRect(0,0,W,H);x.drawImage(v,0,0,W,H);overlay(x,W,H,tt,v)};const draw=()=>{comp(v.currentTime);if(v.currentTime<t1&&!v.paused)raf=requestAnimationFrame(draw)};if(v.requestVideoFrameCallback){const f=(n,md)=>{if(v.paused||v.currentTime>=t1)return;cancelAnimationFrame(raf);comp(md&&md.mediaTime!=null?md.mediaTime:v.currentTime);vfc=v.requestVideoFrameCallback(f)};vfc=v.requestVideoFrameCallback(f)}
- rec.start(200);v.play();draw();await new Promise(r=>{const f=()=>{if(v.currentTime>=t1||v.ended){v.removeEventListener("timeupdate",f);r()}};v.addEventListener("timeupdate",f)});v.pause();cancelAnimationFrame(raf);comp(v.currentTime);
+ let raf=0;const comp=()=>{if(v.readyState>=2){x.globalAlpha=1;x.drawImage(v,0,0,W,H)}overlay(x,W,H,v.currentTime,v)};const draw=()=>{comp();if(v.currentTime<t1&&!v.paused)raf=requestAnimationFrame(draw)};
+ x.fillStyle="#000";x.fillRect(0,0,W,H);comp();rec.start(200);await new Promise(r=>setTimeout(r,350));comp();await v.play().catch(()=>{});draw();await new Promise(r=>{const f=()=>{if(v.currentTime>=t1||v.ended){v.removeEventListener("timeupdate",f);r()}};v.addEventListener("timeupdate",f)});v.pause();cancelAnimationFrame(raf);comp();
  await new Promise(r=>{rec.onstop=r;setTimeout(()=>rec.stop(),300)});const blob=new Blob(ch,{type:type.split(";")[0]}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cyrubix-solve-"+new Date().toISOString().slice(0,10)+(type.includes("mp4")?".mp4":".webm");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);if(st)st.textContent="Saved to your downloads"}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110an").classList.contains("on")){e.stopImmediatePropagation();anClose()}},true);
 })();
@@ -13621,7 +13653,7 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
 /* v111: PC top bar folds away behind one glowing arrow */
 (()=>{const K="v111_tbo";const set=o=>{document.body.classList.toggle("v111tc",!o);document.body.classList.toggle("v111to",!!o);try{localStorage.setItem(K,o?"1":"0")}catch(e){}const b=$("v111tg");if(b){b.title=o?"Hide the top bar":"Show the top bar";b.setAttribute("aria-expanded",o?"true":"false")}};
  let open=false;try{open=localStorage.getItem(K)==="1"}catch(e){}set(open);
- setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}if(top.firstElementChild!==b)top.prepend(b)},600)})();
+ setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v111</div><style>#v58test{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483000;padding:3px 10px;border-radius:99px;background:#ff3d8b;color:#fff;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v112</div><style>#v58test{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483000;padding:3px 10px;border-radius:99px;background:#ff3d8b;color:#fff;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;opacity:.85}</style></body></html>
