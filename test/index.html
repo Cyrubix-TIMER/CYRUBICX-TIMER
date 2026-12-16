@@ -8944,7 +8944,7 @@ html body.v30c.v45bt #v-timer #scrbox.v34c[data-v30],html body.v30c.v45bt #v-tim
 </style>
 <script id="v45catjs">(()=>{
 const $=id=>document.getElementById(id);const FK="v45_fun";
-const F=()=>{try{return Object.assign({cat:1},JSON.parse(localStorage.getItem(FK)||"{}"))}catch(e){return{cat:1}}};
+const F=()=>{try{return Object.assign({cat:0},JSON.parse(localStorage.getItem(FK)||"{}"))}catch(e){return{cat:0}}};
 const setF=(k,v)=>{const f=F();f[k]=v;try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}};
 
 /* v52: more buddies that hold your cube: samurai, robot, penguin */
@@ -13324,6 +13324,14 @@ html body #cl-top>#v111tg.calm,html body #v111tg.calm svg{animation:none!importa
 #v111tg.calm svg{transform:none;transition:transform .25s ease}
 body.v111to #v111tg.calm svg{transform:rotate(180deg)}
 
+/* v122: smart cube screen like the owner's layout: no Averages box (the stats row shows the same),
+   no cards behind the scramble, stats and buttons */
+html body.v50on:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e) .v9w1[data-v30="avgs"]{display:none!important}
+html body.v50on #v50sm .v50sc{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body.v50on #v50sm .v50st div{background:transparent;border-color:transparent}
+html body.v50on #v50sm .v50bt button:not(.on){background:transparent;border-color:transparent}
+html body.v50on #v50sm .v50bt button:not(.on):hover{background:#ffffff12}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13876,4 +13884,4 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open);setTimeout(()=>b.classList.add("calm"),3200)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v121</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v122</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
