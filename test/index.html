@@ -13317,6 +13317,8 @@ button.v111f:hover,button.v111f:focus-visible{transform:translateY(-3px);border-
 .v119sl button small{font-size:10px;font-weight:600;opacity:.65;letter-spacing:.04em;text-transform:uppercase}
 .v119sl button.on{background:linear-gradient(135deg,#7c3aed,#06b6d4);border-color:transparent;color:#fff}.v119sl button.on small{opacity:.9}
 
+.v120un{margin:6px 0 10px;padding:9px 12px;border-radius:12px;background:#f5b94214;border:1px solid #f5b94240;color:#f5d08a;font:500 13px/1.45 Inter,system-ui,sans-serif}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13512,7 +13514,7 @@ function resHTML(){if(!VA.marks.length)return"";const b=[VA.s,...VA.marks,VA.e],
  else kp=`<p class="v115na">🔊 Moves and turns per second come from the sound of the cube. This video has no clear turning sound, so film with the sound on to see them.</p>`;
  const sty=[["neon","Neon"],["glass","Glass"],["clean","Minimal"]],tg=[["cube","3D cube"],["splits","Step times"],["stats","Moves and TPS"]];
  const cz=`<div class="v115cz"><b>Video style</b><div class="v115ch">${sty.map(([k,n])=>`<button type="button" data-a="ovs" data-k="${k}" class="${O.style===k?"on":""}">${n}</button>`).join("")}</div><div class="v115ch">${tg.map(([k,n])=>`<button type="button" data-a="ovt" data-k="${k}" class="${O[k]?"on":""}">${O[k]?"✓ ":""}${n}</button>`).join("")}</div><p class="v110mu">Press play above to see it. The video you download looks the same, ready for TikTok, Reels and Shorts.</p></div>`;
- return `<div class="v110ac"><h4>Your solve: ${fmt(tot)}</h4>${fbHTML()}${kp}<div class="v110stp">${st.map(x=>`<div style="--c:${x.c}"><small>${x.n}</small><b>${fmt(x.t)}</b></div>`).join("")}</div>${tb}${rh}<ol class="v110tips">${tips.map(t=>`<li>${t}</li>`).join("")}</ol>${au?`<p class="v110mu">Moves are counted from the turning clicks, so they are close but not exact.</p>`:""}
+ return `<div class="v110ac"><h4>Your solve: ${fmt(tot)}</h4>${VA.unsure&&VA.fb!==1?`<p class="v120un">No pause or turning sound before this solve, so the start may include looking at the cube. If the time is wrong, tap “No, fix it” and type your timer time.</p>`:""}${fbHTML()}${kp}<div class="v110stp">${st.map(x=>`<div style="--c:${x.c}"><small>${x.n}</small><b>${fmt(x.t)}</b></div>`).join("")}</div>${tb}${rh}<ol class="v110tips">${tips.map(t=>`<li>${t}</li>`).join("")}</ol>${au?`<p class="v110mu">Moves are counted from the turning clicks, so they are close but not exact.</p>`:""}
  ${cz}<div class="v110vc"><button type="button" class="v110pri" data-a="export">⬇ Download the video with the overlay</button></div><p class="v110mu" id="v110exs"></p></div>`}
 function vaMount(){const v=$("v110vid");if(!v||!VA.url)return;if(v.src!==VA.url)v.src=VA.url;VA.vid=v;v.onloadeddata=()=>{ovDraw()};v.ontimeupdate=()=>{ovDraw();tlDraw()};v.onplay=()=>{const lp=()=>{if(VA.vid!==v||v.paused||v.ended||!document.contains(v))return;ovDraw();requestAnimationFrame(lp)};requestAnimationFrame(lp)};tlDraw();setTimeout(ovDraw,100)}
 async function vaAct(a,b,e){
@@ -13567,6 +13569,14 @@ function fbRe(){const r=document.querySelector(".v117fb");if(!r)return;const d=d
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.id==="v117rt"){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();vaAct("fbs",t,e)}}},true);
 /* v119: split a video into solves. Breaks: a still moment (cube put down, hands on the timer) or a cut in the video.
    A part is a solve when the cube ends up solved (big one-colour faces). The end is where the solved cube comes to rest. */
+function endRule(E,cm,i0,i1,N){const q=(a,p)=>{const z=a.slice().sort((x,y)=>x-y);return z[Math.floor(z.length*p)]||0};
+ const mE=q(E.slice(i0,i1+1),.5)||1e-9,mc=q(cm.slice(i0,i1+1),.5)+1e-9,e=E.map(x=>x/mE),c=cm.map(x=>x/mc);
+ const mean=(a,x,y)=>{let t=0,n=0;for(let k=x;k<Math.min(N,y);k++){t+=a[k];n++}return n?t/n:NaN};
+ const solvingAfter=t=>{for(let a=t;a<Math.min(N-7,t+40);a++)if(mean(c,a,a+8)>=.8&&mean(e,a,a+8)<=1.8)return true;return false};
+ for(let k=i0+10;k<Math.min(N,i1+5);k++){
+  const L=Math.min(8,N-k);if(L>=3&&c[k]<.35){let n=0;for(let j=k;j<k+L;j++)if(c[j]<.35)n++;if(n>=(L===8?6:L-1)&&!solvingAfter(k+1))return [k-3,"rest"]}
+  if(e[k]>=2.2){let mn=9;for(let j=k+1;j<Math.min(N,k+6);j++)mn=Math.min(mn,c[j]);if(mn<=.75&&Math.min(N,k+11)-(k+3)>=2){const pc=mean(c,k+3,k+11),pe=mean(e,k+3,k+11);if((pc<=.75||(pe>=2&&pe/(pc+.05)>=2.5))&&!solvingAfter(k+3))return [k-1,"spike"]}}}
+ return null}
 function findSolves(P){const{E,sm,cm,fr,gd,CFs,FSn,R,W,H,N,fps}=P,nc=144,ca=(W/12)*(H/12);
  const q=(a,p)=>{const z=Array.from(a).filter(x=>!isNaN(x)).sort((x,y)=>x-y);return z.length?z[Math.min(z.length-1,Math.floor(z.length*p))]:0};
  const medE=q(sm,.5),cmed=q(cm,.5);let nr=0;R.forEach(x=>{if(x)nr++});const area=nr*ca;if(!(medE>0)||!(cmed>0)||!nr)return[];
@@ -13604,7 +13614,7 @@ async function filmDraw(){const el0=$("v111film");if(!el0||!VA.url)return;const 
   const mn=Math.min(vw,vh),cx=R[0]*vw,cy=R[1]*vh,sd=Math.min(mn,Math.max(mn*.38,Math.max(R[2]*vw,R[3]*vh)*.72)),sw=sd,sh=sd,sx=Math.max(0,Math.min(vw-sw,cx-sw/2)),sy=Math.max(0,Math.min(vh-sh,cy-sh/2));
   for(const t of ts){if(id!==FQ)return;const k=VA.url+"|"+t;let cv=FC.get(k);if(!cv){await seek(FV,t);cv=document.createElement("canvas");cv.width=150;cv.height=Math.round(150*sh/sw);cv.getContext("2d").drawImage(FV,sx,sy,sw,sh,0,0,cv.width,cv.height);FC.set(k,cv);if(FC.size>240)FC.delete(FC.keys().next().value)}
    const el=$("v111film"),tc=el&&el.querySelector(`[data-t="${t}"] canvas`);if(tc){tc.width=cv.width;tc.height=cv.height;tc.getContext("2d").drawImage(cv,0,0)}}}catch(e){console.warn(e)}}
-document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.fb=0;VA.F=null;VA.sols=null;VA.si=0;VA.aud=0;VA.E2=null;VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
+document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.fb=0;VA.F=null;VA.unsure=0;VA.sols=null;VA.si=0;VA.aud=0;VA.E2=null;VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
 const seek=(v,t)=>new Promise(r0=>{let done=0;const r=()=>{if(v.requestVideoFrameCallback){let ok=0;v.requestVideoFrameCallback(()=>{if(!ok){ok=1;r0()}});setTimeout(()=>{if(!ok){ok=1;r0()}},120)}else r0()};const f=()=>{if(done)return;done=1;v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t;setTimeout(f,1500)});
 /* v111: read the video by playing it fast (no frame-by-frame seeking), then find the exact first and last cube move at normal speed */
 function sampler(v,cx,W,H,from,to,rate,onF){return new Promise(async res=>{let done=0,last=-1,raf=0,iv=0,lp=-1,lt=Date.now();const fin=()=>{if(done)return;done=1;cancelAnimationFrame(raf);clearInterval(iv);try{v.pause()}catch(e){}v.playbackRate=1;res(Math.max(last,from))};
@@ -13664,15 +13674,18 @@ async function process(){const audP=audioClicks(VA.url);const v=document.createE
     for(let i=Math.max(0,best[0]-fps);i<=N-w2;i++){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){cs=i;while(cs<N-1&&cm[cs]<=thc)cs++;break}}
     for(let i=N-w2;i>=0;i--){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){ce=i+w2-1;while(ce>0&&cm[ce]<=thc)ce--;break}}
     if(cs>=0&&ce>cs+fps){VA.s=cs/fps;VA.e=Math.min(dur,(ce+1)/fps);cby=1}}}}}catch(e){console.warn(e)}
- VA.roi=ROI;VA.insp=0;VA.ps=null;VA.fc=null;VA.gs=null;VA.F={E:E.slice(),sm:sm.slice(),cm:CMv?CMv.slice():null,fps};
+ VA.roi=ROI;VA.aS=0;VA.aE=0;VA.ew=null;VA.e0=null;VA.insp=0;VA.ps=null;VA.fc=null;VA.gs=null;VA.F={E:E.slice(),sm:sm.slice(),cm:CMv?CMv.slice():null,fps};
  /* the cube was put down and nothing moved (hands on the timer): the solve starts after that still moment, not with the looking around before it */
  const qv=(a,p)=>{const z=a.slice().sort((x,y)=>x-y);return z.length?z[Math.min(z.length-1,Math.floor(z.length*p))]:0};
  try{const i0=Math.max(0,Math.round(VA.s*fps)),i1=Math.min(N-1,Math.round(VA.e*fps)),med=qv(sm.slice(i0,i1+1),.5),cmed=CMv?qv(CMv.slice(i0,i1+1),.5):0;
   const LR=lrnRule(),lim=Math.min(i0+(i1-i0)*.55,i0+fps*15);let gB=-1,gA=-1;
   const find=(still,minL)=>{for(let i=i0+1;i<lim;i++){if(!still(i))continue;let j=i;while(j<i1&&still(j))j++;if(j-i>=minL&&i1-j>=fps*1.5){let k=0;for(let q=j;q<=i1;q++)if(sm[q]>med*.3)k++;if(k>=(i1-j+1)*.6){gA=i;gB=j}}i=j}};
   if(LR)find(i=>E[i]<med*LR.thr&&(!CMv||CMv[i]<=cmed*Math.max(.12,LR.thr)),LR.L);
-  if(gB<0)find(i=>E[i]<med*.15&&(!CMv||CMv[i]<=cmed*.12),3);
+  if(gB<0)find(i=>E[i]<med*.15&&(!CMv||CMv[i]<=cmed*.12),3);if(gB<0)find(i=>sm[i]<med*.15&&(!CMv||CMv[i]<=cmed*.5),3);if(gB<0)find(i=>sm[i]<med*.15,4);
   if(gB>0&&med>0){VA.gs=gA/fps;VA.s=gB/fps}}catch(e){console.warn(e)}
+ /* v120: the solve ends right before the cube is put down (a fast hand move to the timer, then the cube lies still) */
+ if(SOLS.length<=1&&CMv)try{const i0=Math.max(0,Math.round(VA.s*fps)),i1=Math.min(N-1,Math.round(VA.e*fps));if(i1-i0>=15){const r=endRule(E,CMv,i0,i1,N);if(r&&r[0]>i0+8){VA.e0=VA.e;VA.e=Math.min(dur,r[0]/fps+.05);VA.ew=r[1]}}}catch(e){console.warn(e)}
+ 
  VA.sols=SOLS.length>1?SOLS.slice(0,12):null;VA.si=0;const multi=!!VA.sols;if(multi){VA.gs=null;VA.s=VA.sols[0].s;VA.e=VA.sols[0].e}
  /* exact first and last move: watch those moments at normal speed, every frame */
  const fine=async(a,b,first)=>{const T=[],D=[];let pv=null;await sampler(v,cx,W,H,Math.max(0,a),Math.min(dur,b),1,(t,d)=>{const g=gray(d,W*H);if(pv){T.push(t);D.push(dif(g,pv,W).e)}pv=g});if(D.length<4)return null;
@@ -13700,14 +13713,20 @@ async function process(){const audP=audioClicks(VA.url);const v=document.createE
    if(tot&&st/tot>.2)okA=false;
    if(multi&&okA){const S=VA.sols;let inn2=0,inT=0,out2=0,outT=0,hit=0;S.forEach((o,k)=>{inT+=o.e-o.s;inn2+=aud.filter(t=>t>=o.s&&t<=o.e).length;const f=aud.find(t=>t>=o.s-.3&&t<=o.e);if(f!=null&&f<=o.s+.8)hit++;if(k){const g0=S[k-1].e+.3,g1=o.s-.3;if(g1>g0){outT+=g1-g0;out2+=aud.filter(t=>t>=g0&&t<=g1).length}}});
     if(hit<S.length*.6||(outT>=1.5&&out2/outT>inn2/Math.max(.5,inT)*.35))okA=false}if(s2<v0-.5||e2>v1+1.5)okA=false;if(!okA)VA.musicA=1}
-  if(okA){if(!multi){VA.s=Math.max(0,s2-.03);VA.e=Math.min(dur,e2+.1)}VA.aud=1;VA.clk=multi?aud:C;
+  if(okA){if(!multi){const dn=(x,y)=>C.filter(t=>t>=x&&t<=y).length/Math.max(1,y-x);let a1=null;
+   /* looking around before the solve makes no turning sound: a long quiet stretch, then steady clicking */
+   if(VA.gs==null&&s2-VA.s>=1.5&&dn(s2,VA.e)>=2.5&&!C.some(t=>t>=VA.s&&t<s2-.4)){let mg=0,pv=s2;for(const t of C){if(t<=s2)continue;if(t>s2+3)break;mg=Math.max(mg,t-pv);pv=t}if(mg<=1.2)a1=s2}
+   /* otherwise the sound only fine-tunes the start: never before the hands leave the timer */
+   if(a1==null){const f=C.find(t=>t>=VA.s-.3);if(f!=null&&f<=VA.s+(VA.gs!=null?1:.5))a1=f}
+   if(a1!=null){VA.s=Math.max(0,a1-.03);VA.aS=1}
+   if(!VA.ew&&e2>VA.s+1&&e2<VA.e&&e2>VA.e-1.5){VA.e=Math.min(dur,e2+.05);VA.aE=1}else if(!VA.ew&&dn(VA.s,VA.e)>=2.5){let l=null;for(const t of C)if(t>=VA.e-.5&&t<=VA.e+.1)l=t;if(l!=null&&l>VA.s+1){VA.e=Math.min(dur,l+.05);VA.aE=1}}}VA.aud=1;VA.clk=multi?aud:C;
    /* pauses in the clicking show where one step ends and the next starts */
    const D=E.map((_,i)=>{const t=i/fps;let k=0;for(const c of C)if(Math.abs(c-t)<=.3)k++;return k}),me=E.slice().sort((a,b)=>a-b)[Math.floor(E.length*.5)]||1,md=D.slice().sort((a,b)=>a-b)[Math.floor(D.length*.75)]||1;VA.E2=E.map((x,i)=>x/me+1.5*D[i]/md)}}}catch(e){console.warn(e)}
  VA.stage="Finding the first and last move";if(multi)try{for(let k=0;k<VA.sols.length;k++){const o=VA.sols[k];VA.prog=.92+.06*k/VA.sols.length;pg();
   {const a=o.pre?await fineC(o.s-.25,o.s+1.4,o.s,1):await fineC(Math.max(0,o.s-(o.cut?0:.5)),o.s+1.2,o.s,1);if(a!=null&&a>=o.s-(o.pre||o.cut?.25:.6)&&a<o.s+1.4&&a<o.e-1)o.s=a}
   o.e=Math.max(o.s+1,o.e-.1)}VA.s=VA.sols[0].s;VA.e=VA.sols[0].e}catch(e){console.warn(e)}
- else if(!VA.aud)try{VA.prog=.92;pg();let a=VA.insp?await fine(Math.max(0,VA.ps-.05),VA.s+.6,1):VA.gs!=null?await fineC(VA.s-.25,VA.s+1.4,VA.s,1):cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(VA.insp){if(a!=null&&a>=VA.ps-.1&&a<=VA.s+.6)VA.s=a}else{if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(VA.gs!=null?1.4:cby?.8:1.6)&&(VA.gs==null||a>=VA.s-.25))VA.s=a}VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
- VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-3);j<=Math.min(BX.length-1,i+3);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
+ else try{VA.prog=.92;pg();if(!VA.aS){let a=VA.insp?await fine(Math.max(0,VA.ps-.05),VA.s+.6,1):VA.gs!=null?await fineC(VA.s-.25,VA.s+1.4,VA.s,1):cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(VA.insp){if(a!=null&&a>=VA.ps-.1&&a<=VA.s+.6)VA.s=a}else{if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);const s0=VA.s;if(a!=null&&Math.abs(a-VA.s)<(VA.gs!=null?1.4:cby?.8:1.6)&&(VA.gs==null||a>=VA.s-.25)&&(VA.gs!=null||!cby||a>=VA.s-.3))VA.s=a+(VA.gs!=null?.1:0);if(VA.gs!=null)VA.s=Math.max(VA.s,s0+.25)}}VA.prog=.96;pg();if(!VA.ew&&!VA.aE){let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}}catch(e){console.warn(e)}
+ VA.unsure=!VA.sols&&VA.gs==null&&!VA.aS;VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-3);j<=Math.min(BX.length-1,i+3);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
  VA.stage="Splitting the steps";VA.prog=.98;pg();await new Promise(r=>setTimeout(r,250));v.remove();VA.marks=guessMarks();VA.stage="";VA.busy=0;VA.prog=1;anDraw();T(VA.aud?"Done. Timer starts at your first turn":"Done. No turning sound found, so check the start")}
 function guessMarks(){const fps=VA.fps,a=Math.round(VA.s*fps),b=Math.round(VA.e*fps),L=b-a,E=VA.aud&&VA.E2?VA.E2:VA.E,pri=[.13,.25,.37,.49,.62,.80],out=[];let lo=a+2;
  pri.forEach((p,k)=>{const c=a+p*L,w=L*.08;let bi=-1,bv=1e9;for(let i=Math.max(lo,Math.round(c-w));i<=Math.min(b-Math.max(3,Math.round(L*.06))*(pri.length-k),Math.round(c+w));i++){const v=E[i]+Math.abs(i-c)/L*E[Math.round(c)]*.6;if(v<bv){bv=v;bi=i}}if(bi<0)bi=Math.max(lo,Math.round(c));out.push(bi/fps);lo=bi+Math.max(3,Math.round(L*.06))});return out}
@@ -13852,4 +13871,4 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v119</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v120</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
