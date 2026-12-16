@@ -1208,7 +1208,7 @@ applyCfg();nav();nextScr();
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const allSolves=()=>Object.entries(S||{}).flatMap(([key,arr])=>arr.map(t=>({...t,_key:key,_event:key.split("#")[0]}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
+const allSolves=()=>Object.entries(S||{}).filter(([k])=>!window.__v127real||window.__v127real(k)).flatMap(([key,arr])=>arr.map(t=>({...t,_key:key,_event:key.split("#")[0]}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
 const sec=t=>val(t)<Infinity?val(t)/1000:null;
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const fmtS=n=>n==null?"—":n.toFixed(2)+"s";
@@ -1505,8 +1505,8 @@ function streak(a){const d=new Set(a.map(x=>day(x.ts)));let n=0,t=Date.now();if(
 const RANK=["Rookie Twister","Sticker Spotter","Corner Cutter","Edge Explorer","Layer Lord","Algo Ace","Speed Runner","Cube Wizard","Turbo Titan","Cube Legend"];
 const TIPS=["Look ahead during F2L \u2013 plan your next pair while inserting the last one!","Smooth beats fast. Speed comes after accuracy.","Use your full 15 seconds of inspection to plan the cross.","Practise PLLs slowly first, then speed them up.","Stuck on a plateau? A 5-minute break really helps.","Keep your fingers relaxed \u2013 tense hands slow you down.","Try learning just one new algorithm each week.","Slow down at the end of a solve \u2013 don\u2019t lose time with a mistake!"];
 const cubi=()=>{const c=[0,1,2,3,5,4,4,2,1].map((k,i)=>i===4?"#fff":COL[k]);return`<svg viewBox="0 0 96 96" class="cl-cubi" data-cl-tip><rect x="3" y="3" width="90" height="90" rx="18" fill="#0b0f1f" stroke="#8b7bff" stroke-width="2"/>${c.map((f,i)=>`<rect x="${9+i%3*27}" y="${9+(i/3|0)*27}" width="24" height="24" rx="6" fill="${f}"/>`).join("")}<g><ellipse class="e" cx="40" cy="45" rx="3.4" ry="4.6" fill="#0b0f1f"/><ellipse class="e" cx="56" cy="45" rx="3.4" ry="4.6" fill="#0b0f1f"/><path d="M40 54q8 8 16 0" stroke="#0b0f1f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="53" r="3" fill="#ff5fa855"/><circle cx="61" cy="53" r="3" fill="#ff5fa855"/></g></svg>`};
-function stats(){const a=all(),ok=a.filter(x=>x.v!=null),td=day(Date.now()),today=a.filter(x=>day(x.ts)===td),dl=daily(),dn=Object.keys(dl).length,ev=new Set(a.map(x=>x.e)).size,best=ok.length?Math.min(...ok.map(x=>x.v)):null,st=streak(a),lr=learned();
-const before=ok.filter(x=>day(x.ts)!==td),pbToday=before.length&&today.some(x=>x.v!=null&&x.v<Math.min(...before.map(y=>y.v)));
+function stats(){const a=all(),ok=a.filter(x=>x.v!=null),td=day(Date.now()),today=a.filter(x=>day(x.ts)===td),dl=daily(),dn=Object.keys(dl).length,ev=new Set(a.map(x=>x.e)).size,rk=ok.filter(x=>!window.__v127re||window.__v127re(x.e)),best=rk.length?Math.min(...rk.map(x=>x.v)):null,st=streak(a),lr=learned();
+const before=rk.filter(x=>day(x.ts)!==td),pbToday=before.length&&today.some(x=>x.v!=null&&(!window.__v127re||window.__v127re(x.e))&&x.v<Math.min(...before.map(y=>y.v)));
 const B=[["\u26A1","First solve",a.length>=1],["\u2B50","10 solves",a.length>=10],["\uD83D\uDCAA","100 solves",a.length>=100],["\uD83D\uDE80","500 solves",a.length>=500],["\uD83D\uDC22","Sub-30",best!=null&&best<30],["\uD83D\uDC07","Sub-20",best!=null&&best<20],["\uD83D\uDD25","Sub-15",best!=null&&best<15],["\uD83D\uDC8E","Sub-10",best!=null&&best<10],["\uD83D\uDCC5","3-day streak",st>=3],["\uD83C\uDFC5","7-day streak",st>=7],["\uD83E\uDDE0","10 algs learned",lr>=10],["\uD83C\uDFC6","Daily challenge",dn>=1],["\uD83C\uDF0D","3 events tried",ev>=3]];
 const xp=a.length*10+lr*25+dn*60+B.filter(b=>b[2]).length*100,lv=Math.floor(.5+Math.sqrt(.25+xp/50)),lo=50*lv*(lv-1),hi=50*lv*(lv+1);
 return{a,ok,today,st,lr,dn,B,xp,lv,lo,hi,pbToday,best}}
@@ -1649,7 +1649,7 @@ function metStop(){clearInterval(mt);mt=null;const e=$("cl-met");e&&(e.style.dis
 /* ---------- train / stats / profile injections ---------- */
 function injTrain(){const c=$("trl");if(!c||c.querySelector(".cl-tabs")||!c.querySelector(".cl-arc"))return;c.querySelector(".cl-arc").insertAdjacentHTML("afterend",`<div class="cl-lt cl-tabs"><button data-v3="drills" class="on">Drills</button><button data-v3="daily">Daily</button><button data-v3="lab">Training Lab</button><button data-v3="coach">AI Coach</button></div><div class="cl-c" id="cl-coachc" style="margin-bottom:14px"><h4>\uD83E\uDDE0 AI Coach</h4><small>reads your solves and phase splits</small><p class="mu" style="margin:8px 0">Analyzes your ${esc(evName(mode))} solves \u2013 including solves from a connected Bluetooth device \u2013 and builds a training plan.</p><button class="pri" data-v3="coachrun">Analyze my solves</button><div class="coach" id="coachout" style="margin-top:10px"></div></div>`)}
 function injStats(){const c=$("trk");if(!c||!c.children.length)return;const co=c.querySelector("#coachout");co&&co.closest(".card")&&co.closest(".card").remove();if(c.querySelector(".cl-tabs2"))return;c.insertAdjacentHTML("afterbegin",`<div class="cl-lt cl-tabs2 cl-tabs"><button class="on">Overview</button><button data-v3="report">Competition report</button><button data-v3="csv">Export CSV</button><button data-v3="coachgo">AI Coach</button></div>`)}
-function injProf(){const c=$("procontent"),h=c&&c.querySelector(".cl-hero");if(!h||c.querySelector(".cl-pf"))return;const nm=localStorage.getItem("cl_name")||"Cuber",a=Object.entries(S).flatMap(([k,x])=>x.map(t=>({e:k.split("#")[0],v:val(t),t:t.t,ts:t.ts||0}))),ev={};a.forEach(x=>(ev[x.e]=ev[x.e]||[]).push(x));const tot=a.reduce((s,x)=>s+(x.t||0),0)/1000,first=a.length?Math.min(...a.map(x=>x.ts||Date.now())):null,fav=Object.entries(ev).sort((x,y)=>y[1].length-x[1].length)[0];
+function injProf(){const c=$("procontent"),h=c&&c.querySelector(".cl-hero");if(!h||c.querySelector(".cl-pf"))return;const nm=localStorage.getItem("cl_name")||"Cuber",a=Object.entries(S).filter(([k])=>!window.__v127real||window.__v127real(k)).flatMap(([k,x])=>x.map(t=>({e:k.split("#")[0],v:val(t),t:t.t,ts:t.ts||0}))),ev={};a.forEach(x=>(ev[x.e]=ev[x.e]||[]).push(x));const tot=a.reduce((s,x)=>s+(x.t||0),0)/1000,first=a.length?Math.min(...a.map(x=>x.ts||Date.now())):null,fav=Object.entries(ev).sort((x,y)=>y[1].length-x[1].length)[0];
 const sm=h.querySelector(".cl-hm small");sm&&(sm.innerHTML=`<span data-v3="name" style="cursor:pointer;text-decoration:underline dotted" title="Tap to change your name">${esc(nm).toUpperCase()}</span> \u00b7 ${sm.textContent.split("\u00b7")[1]||""}`);
 h.insertAdjacentHTML("afterend",`<div class="cl-c cl-pf" style="margin-bottom:12px"><h4>Profile</h4><small>your cubing story</small><div class="cl-r"><span>Name</span><b data-v3="name" style="cursor:pointer">${esc(nm)} \u270E</b></div><div class="cl-r"><span>Cubing since</span><b>${first?new Date(first).toLocaleDateString():"\u2013"}</b></div><div class="cl-r"><span>Time practised</span><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div class="cl-r"><span>Favourite event</span><b>${fav?esc(fav[0])+" ("+fav[1].length+")":"\u2013"}</b></div>${Object.entries(ev).map(([e,x])=>{const v=okv(x.map(y=>y.v));return`<div class="cl-r"><span>${esc(e)} \u00b7 ${x.length} solves</span><b>${v.length?"PB "+fmt(Math.min(...v)):"\u2013"}</b></div>`}).join("")}</div>`)}
 /* ---------- auto coach + sound ---------- */
@@ -2154,7 +2154,7 @@ window.clAnalyze=analyze;window.clReport=report;window.clSC=SCs;
 </script>
 <script id="cl-dash-js">
 (()=>{const $=id=>document.getElementById(id),C=["#7c6cff","#2ee6c5","#ff7ab6","#f5b942","#5ab0ff","#a3e635"];
-const get=()=>{try{const S=JSON.parse(localStorage.getItem("cubelab")||"{}");return Object.entries(S).flatMap(([k,a])=>a.map(t=>({e:k.split("#")[0],v:t.d?null:(t.t+(t.p?2000:0))/1000,ts:t.ts||0}))).sort((x,y)=>x.ts-y.ts)}catch(e){return[]}};
+const get=()=>{try{const S=JSON.parse(localStorage.getItem("cubelab")||"{}");return Object.entries(S).filter(([k])=>!window.__v127real||window.__v127real(k)).flatMap(([k,a])=>a.map(t=>({e:k.split("#")[0],v:t.d?null:(t.t+(t.p?2000:0))/1000,ts:t.ts||0}))).sort((x,y)=>x.ts-y.ts)}catch(e){return[]}};
 const sp=(v,c)=>{if(v.length<2)return'<svg class="cl-sp"></svg>';const mn=Math.min(...v),r=Math.max(...v)-mn||1;return`<svg class="cl-sp" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" points="${v.map((x,i)=>(i/(v.length-1)*100).toFixed(1)+","+(28-(x-mn)/r*26).toFixed(1)).join(" ")}"/></svg>`};
 const kp=(l,v,s,c)=>`<div class="cl-c"><small>${l}</small><b class="v">${v}</b>${sp(s,c)}</div>`;
 function build(){const a=get(),ok=a.filter(x=>x.v!=null),v=ok.map(x=>x.v),day=t=>new Date(t).toDateString(),td=day(Date.now());
@@ -6374,7 +6374,7 @@ const SGEN={};
 const PBK=["ao5","ao12","ao50","ao100"];
 Object.assign(TOOLS,{
  confirm:["Confirm time","OK, +2 and DNF buttons for the last solve"],metro:["Metronome","Keep a steady turning rhythm"],trend:["Time trend","Single, Ao5 and Ao12 on one graph"],
- report:["Statistics report","Plain-text report you can copy"],scrgen:["Scramble generator","Five scrambles ahead, ready to copy"],pbs:["Personal bests","Best single, Ao5, Ao12, Ao50, Ao100 in every session"],smart:["Smart cube","Connect a Bluetooth cube"]});
+ report:["Statistics report","Plain-text report you can copy"],scrgen:["Scramble generator","Five scrambles ahead, ready to copy"],pbs:["Personal bests","Best single, Ao5, Ao12, Ao50, Ao100 in this session"],smart:["Smart cube","Connect a Bluetooth cube"]});
 Object.assign(R,{
  confirm(s){const l=s.a[s.a.length-1];if(!l)return box("Confirm time",`<div class="v9em">Solve once to use this.</div>`);const st=l.d?"DNF":l.p?"+2":"OK";
   return box("Confirm time",`<div class="v9cf"><b>${FM(s.v[s.v.length-1])}${l.p&&!l.d?"+":""}</b><span>${st}</span></div><div class="v9cs2">${[["ok","OK"],["p2","+2"],["dnf","DNF"],["del","Delete"]].map(([k,t])=>`<button data-v9w="cf" data-k="${k}" class="${(k==="ok"&&st==="OK")||(k==="p2"&&st==="+2")||(k==="dnf"&&st==="DNF")?"on":""}">${t}</button>`).join("")}</div>`)},
@@ -6383,7 +6383,7 @@ Object.assign(R,{
  report(s){return box("Statistics report",`<pre class="v9pre">${esc9(reportText(s))}</pre><button class="v9lk" data-v9w="rc">Copy report</button>`)},
  scrgen(){const k=mode;let L=SGEN[k];if(!L){L=SGEN[k]=[];for(let i=0;i<5;i++){try{L.push(String(gen(k)).trim())}catch(e){}}}
   return box("Scramble generator",L.map((x,i)=>`<div class="v9sg"><code>${esc9(x)}</code><button data-v9w="sc" data-i="${i}" title="Copy">⧉</button></div>`).join("")+`<button class="v9lk" data-v9w="sn">New five</button>`)},
- pbs(){const rows=[],all=sl(mode).map(q=>({n:q.name,v:(S[mode+"#"+q.id]||[]).map(vv)}));
+ pbs(){const rows=[],all=[{n:"",v:sess().map(vv)}];
   const bestSingle=Math.min(...all.flatMap(x=>x.v.filter(isFinite)),Infinity);rows.push(`<tr><td>Single</td><td class="pb">${isFinite(bestSingle)?FM(bestSingle):"–"}</td></tr>`);
   for(const k of PBK){let b=Infinity;for(const x of all){if(x.v.length>=+k.slice(2)){const r=bestOf(x.v,k).b;if(r<b)b=r}}rows.push(`<tr><td>${KN(k)}</td><td class="${isFinite(b)?"pb":""}">${isFinite(b)?FM(b):"–"}</td></tr>`)}
   return box("Personal bests",`<table class="v9t"><tbody>${rows.join("")}</tbody></table>`)},
@@ -10656,7 +10656,7 @@ const toks=a=>String(a||"").replace(/[()]/g," ").split(/\s+/).filter(Boolean);
 function trkTargets(a){const t=toks(a),o=[];for(const x of t){const r=/^([URFDLB])(2'?|')?$/.exec(x);if(!r)return null;o.push({f:r[1],q:r[2]?(r[2][0]==="2"?2:3):1})}return o}
 function hintState(){const c=cur,s=sess65(mode),tk=toks(c&&c.a);if(s.hint==="hide")return null;let n=s.hint==="always"?tk.length:s.hint==="all"?(H.n?tk.length:0):Math.min(H.n,tk.length);
  const live=s.track&&H.T&&smartOn();if(live&&H.i>0)n=Math.max(n,Math.min(tk.length,H.i+(H.n?1:0)));
- if(!n)return{html:'<span class="v65hl">Press to show hint</span>',k:"0"};
+ if(!n)return{html:'<span class="v65hl">Show solution<kbd class="v127k">→</kbd></span>',k:"0"};
  const raw=String(c.a||"").split(/\s+/).filter(Boolean);let j=0;const out=raw.map(x=>{const pure=x.replace(/[()]/g,"");if(!pure)return esc(x);const idx=j++;if(idx>=n)return"";const cls=live&&idx<H.i?"d":live&&idx===H.i?"nx":"";return '<b class="'+cls+'">'+esc(x)+"</b>"}).filter(Boolean).join(" ");
  const more=n<tk.length?' <i class="v65more">… tap for more</i>':"";const err=live&&H.err?'<em class="v65err">Off track – undo your last moves</em>':"";
  return{html:'<span class="v65alg">'+out+more+"</span>"+err,k:n+"|"+H.i+"|"+H.err}}
@@ -10790,7 +10790,7 @@ document.addEventListener("click",e=>{if(!drillOn()||sess65(mode).timer)return;c
 /* keys and taps: → next case; with the timer off Space goes to the next case and taps never start the timer */
 window.__v59toff=()=>{try{return drillMode()&&!sess65(mode).timer}catch(e){return false}};
 const typing=t=>t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName||""));
-const kd=e=>{if(!drillOn()||typing(e.target)||($("v65set")&&$("v65set").classList.contains("on")))return;if(e.code==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)try{nextScr()}catch(x){}return}
+const kd=e=>{if(!drillOn()||typing(e.target)||($("v65set")&&$("v65set").classList.contains("on")))return;if(e.code==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)try{const s=sess65(mode),tk=toks(cur&&cur.a);if(!cur||s.hint==="hide"||s.hint==="always"){nextScr()}else{const full=s.hint==="all"?!!H.n:H.n>=tk.length;H.n=full?0:(s.hint==="all"?1:tk.length);render(1)}}catch(x){}return}
  if(e.code==="Space"&&!sess65(mode).timer){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&e.type==="keydown")try{nextScr()}catch(x){}}};
 window.addEventListener("keydown",kd,true);window.addEventListener("keyup",e=>{if(drillOn()&&!sess65(mode).timer&&e.code==="Space"&&!typing(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
 ["pointerdown","mousedown","touchstart","touchend","mouseup","pointerup"].forEach(n=>window.addEventListener(n,e=>{const t=e.target;if(!t||!t.closest)return;
@@ -13379,6 +13379,59 @@ html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp:hover{background:#5eea
 html body:not(.u-hide):not(.v59toff):not(#v125a):not(#v125b) #tm{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
 html body:not(#v125a):not(#v125b) #tpad{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;isolation:isolate}
 html body:not(.v30c) #tpad{position:relative;z-index:2}
+/* v127: no settings gear in the PC top bars (Settings stays in the side menu) */
+@media (min-width:701px){html body #v9gear,html body #cl-top [data-v16="gear"],html body #gear{display:none!important}}
+/* v127: trainer solution row with a case settings button */
+.v127hr{display:flex;gap:8px;align-items:stretch;justify-content:center;width:min(92vw,440px);margin:0 auto;max-width:100%}
+.v127hr .v65hb{flex:1 1 auto;width:auto!important;min-width:0}
+.v127cg{flex:none;width:46px;min-height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid #ffffff24;background:#ffffff0d;color:var(--tx,#eef);cursor:pointer;padding:0}
+.v127cg:hover{background:#ffffff1c}
+html body.v50on #v50sm .v127cg{pointer-events:auto!important}
+.v127k{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid #ffffff33;border-radius:5px;font:600 11px/16px ui-monospace,monospace;color:var(--mu);vertical-align:1px}
+@media (max-width:700px){.v127k{display:none}}
+.v127al{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.v127al code{flex:1;min-width:0}
+.v127use{flex:none;padding:5px 10px;border-radius:9px;border:1px solid #ffffff26;background:#ffffff0d;color:var(--tx);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.v127use.on{border-color:transparent;background:none;color:var(--ac2,#a5b4fc);cursor:default}
+/* v127: profile overview */
+.v127hd{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+.v127hd .v53pic{flex:none}
+.v127nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.v127nm input{font:700 18px Inter,system-ui,sans-serif;background:transparent;border:1px solid transparent;border-radius:9px;padding:4px 6px;margin-left:-6px;color:var(--tx);width:100%;box-sizing:border-box}
+.v127nm input:hover,.v127nm input:focus{border-color:#ffffff26;outline:none}
+.v127nm small{color:var(--mu);font-size:12px}
+.v127si{flex:none;padding:9px 14px;border-radius:12px;border:1px solid #ffffff2e;background:linear-gradient(135deg,#8b7bff33,#5eead422);color:var(--tx);font:700 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.v127si:hover{filter:brightness(1.15)}
+.v127kp,.v127pb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.v127kp>div,.v127pb>div{padding:10px 8px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff12;text-align:center;min-width:0}
+.v127kp small,.v127pb small{display:block;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.v127kp b,.v127pb b{display:block;font:700 17px ui-monospace,Menlo,monospace;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v127pb b{color:var(--ac2,#a5b4fc)}
+.v127ev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.v127ev button{padding:5px 10px;border-radius:999px;border:1px solid #ffffff24;background:none;color:var(--tx);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.v127ev button.on{background:var(--ac,#8b7bff);border-color:transparent;color:#fff}
+.v127ch{width:100%;height:110px;display:block;margin:2px 0 4px}
+.v127ch polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.v127ch .a{stroke:#ffffff55;stroke-width:1.4}.v127ch .b{stroke:var(--ac,#8b7bff);stroke-width:2.6}
+.v127lg{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--mu);margin-bottom:8px}
+.v127lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:#ffffff55}.v127lg i.b{background:var(--ac,#8b7bff)}
+.v127an{display:grid;gap:2px}
+.v127ar{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff10;font-size:13.5px}
+.v127ar span{color:var(--mu)}.v127ar b{font-weight:700;text-align:right}.v127ar b.up{color:#34d399}.v127ar b.dn{color:#fb7185}
+.v127bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.v127bt button{flex:1 1 auto;padding:10px 12px;border-radius:12px;border:1px solid #ffffff24;background:#ffffff0a;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.v127full{display:inline-block;margin:0 0 8px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff24;background:#ffffff0a;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+@media (max-width:420px){.v127kp,.v127pb{grid-template-columns:repeat(2,1fr)}.v127hd{flex-wrap:wrap}.v127si{width:100%}}
+/* v128: event page tabs (Train, How to solve, Algorithms, Standards): each one its own bright colour */
+html body .v8tabs button.chip[data-v8="tab"]{--c1:#2ee6c5;--c2:#22c55e;position:relative;display:inline-flex;align-items:center;gap:8px;color:color-mix(in srgb,var(--c1) 78%,#fff)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 20%,transparent),color-mix(in srgb,var(--c2) 12%,transparent))!important;border:1.5px solid color-mix(in srgb,var(--c1) 55%,transparent)!important;font-weight:700!important;opacity:1!important;filter:none!important;transition:transform .15s,box-shadow .2s,background .2s}
+html body .v8tabs button.chip[data-v8="tab"]::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 10px var(--c1)}
+html body .v8tabs button.chip[data-v8="tab"]:hover{transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb,var(--c1) 35%,transparent)}
+html body .v8tabs button.chip[data-v8="tab"].on{color:#fff!important;background:linear-gradient(135deg,var(--c1),var(--c2))!important;border-color:transparent!important;box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 55%,transparent)!important;text-shadow:0 1px 2px #0005}
+html body .v8tabs button.chip[data-v8="tab"].on::before{background:#fff;box-shadow:0 0 8px #fff}
+html body .v8tabs button.chip[data-v8="tab"][data-v="train"]{--c1:#2ee6c5;--c2:#10b981}
+html body .v8tabs button.chip[data-v8="tab"][data-v="learn"]{--c1:#fbbf24;--c2:#f97316}
+html body .v8tabs button.chip[data-v8="tab"][data-v="algs"]{--c1:#a78bfa;--c2:#ec4899}
+html body .v8tabs button.chip[data-v8="tab"][data-v="std"]{--c1:#38bdf8;--c2:#6366f1}
 
 </style>
 <script id="v110js">
@@ -13930,6 +13983,72 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
 (()=>{const K="v111_tbo";const set=o=>{document.body.classList.toggle("v111tc",!o);document.body.classList.toggle("v111to",!!o);try{localStorage.setItem(K,o?"1":"0")}catch(e){}const b=$("v111tg");if(b){b.title=o?"Hide the top bar":"Show the top bar";b.setAttribute("aria-expanded",o?"true":"false")}};
  let open=false;try{const v=localStorage.getItem(K);open=v==null?innerWidth<=700:v==="1"}catch(e){}set(open);
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open);setTimeout(()=>b.classList.add("calm"),3200)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
+
+/* v127: real solves only for profile PBs, a profile overview, a settings button beside the trainer solution */
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const T=x=>{try{toast(x)}catch(e){}};
+/* trainer drills, algorithm sets and partial states (last slot, last layer …) are not real solves */
+window.__v127re=e=>{e=String(e||"");if(!e||e.indexOf("~")>0)return false;try{if(TRN[e])return false}catch(x){}try{if(LIB[e])return false}catch(x){}return true};
+window.__v127real=k=>window.__v127re(String(k||"").split("#")[0]);
+const F=ms=>{if(ms==null||!isFinite(ms))return"–";const s=ms/1000;return s>=60?Math.floor(s/60)+":"+(s%60).toFixed(2).padStart(5,"0"):s.toFixed(2)};
+const V=t=>t.d?Infinity:t.t+(t.p?2000:0);
+const aoAt=(v,i,n)=>{const w=v.slice(i-n+1,i+1).sort((a,b)=>a-b),c=n>=12?Math.ceil(n*.05):1,m=w.slice(c,n-c);if(m.some(x=>!isFinite(x)))return Infinity;return m.reduce((a,b)=>a+b,0)/m.length};
+const bestAo=(v,n)=>{let b=Infinity;for(let i=n-1;i<v.length;i++){const x=aoAt(v,i,n);if(x<b)b=x}return b};
+const day=t=>new Date(t).toDateString();
+function data(){const out={};try{for(const k in S){if(!window.__v127real(k)||!(S[k]||[]).length)continue;const e=k.split("#")[0];(out[e]=out[e]||[]).push((S[k]||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0)))}}catch(e){}return out}
+let EV=null;
+function overview(){const D=data(),evs=Object.keys(D).sort((a,b)=>D[b].flat().length-D[a].flat().length);
+ if(!EV||!D[EV])EV=(D[mode]&&D[mode].flat().length)?mode:evs[0]||null;
+ const all=Object.values(D).flat(2),n=all.length,tot=all.reduce((s,t)=>s+(t.t||0),0)/1000,days=new Set(all.map(t=>day(t.ts||0)));
+ let st=0,tt=Date.now();if(!days.has(day(tt)))tt-=864e5;while(days.has(day(tt))){st++;tt-=864e5}
+ const ses=Object.values(D).reduce((s,x)=>s+x.filter(a=>a.length).length,0);
+ const nm=localStorage.getItem("cl_name")||"",ph=localStorage.getItem("cl_photo")||"";
+ let lv="";try{const s=clStats();lv="Level "+s.lv+" · "+clRank[Math.min(s.lv-1,9)]}catch(e){}
+ const av=ph?`<img class="v53av" src="${ph}" alt="Your photo" style="width:64px;height:64px">`:`<span class="v53av v53av0" style="width:64px;height:64px">${esc((nm||"C").charAt(0).toUpperCase())}</span>`;
+ let g="",signed="";try{const x=JSON.parse(localStorage.getItem("v9_gd")||"null");if(x&&x.on)signed="Signed in with Google"}catch(e){}
+ let pbs="",an="",chart="";
+ if(EV){const SS=D[EV],flat=SS.flat().sort((a,b)=>(a.ts||0)-(b.ts||0)),v=flat.map(V),ok=v.filter(isFinite);
+  const single=ok.length?Math.min(...ok):null,bo=n=>{let b=Infinity;for(const s of SS){const x=s.map(V);if(x.length>=n){const r=bestAo(x,n);if(r<b)b=r}}return b};
+  pbs=`<div class="v127pb">${[["Single",single],["Ao5",bo(5)],["Ao12",bo(12)],["Ao100",bo(100)]].map(([l,x])=>`<div><small>${l}</small><b>${F(x)}</b></div>`).join("")}</div>`;
+  const r=ok.slice(-50),p=ok.slice(-100,-50),mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,mr=mean(r),mp=mean(p);
+  const sd=r.length>2?Math.sqrt(r.reduce((s,x)=>s+(x-mr)*(x-mr),0)/r.length):null,dnf=flat.length?flat.slice(-100).filter(t=>t.d).length/Math.min(100,flat.length):0;
+  const imp=mr&&mp?(mp-mr)/mp*100:null,td=flat.filter(t=>day(t.ts||0)===day(Date.now())).length;
+  const row=(l,x,c)=>`<div class="v127ar"><span>${l}</span><b${c?` class="${c}"`:""}>${x}</b></div>`;
+  an=row("Recent mean (last "+r.length+")",F(mr))+(imp!=null?row("Change vs the 50 before",(imp>=0?"▲ "+imp.toFixed(1)+"% faster":"▼ "+(-imp).toFixed(1)+"% slower"),imp>=0?"up":"dn"):row("Change","Solve 100 times to see it"))+
+   (sd!=null?row("Consistency (spread)","± "+(sd/1000).toFixed(2)+" s · "+(sd/mr*100).toFixed(0)+"%"):"")+row("DNF rate (last 100)",(dnf*100).toFixed(0)+"%")+row("Solves today",td)+row("Solves in "+esc(evName(EV)),flat.length.toLocaleString());
+  const w=ok.slice(-100);if(w.length>1){const mn=Math.min(...w),mx=Math.max(...w),rg=mx-mn||1,pt=(x,i)=>(i/(w.length-1)*300).toFixed(1)+","+(76-(x-mn)/rg*68).toFixed(1);
+   const ra=w.map((_,i)=>i<4?null:mean(w.slice(i-4,i+1))),rl=ra.map((x,i)=>x==null?null:pt(x,i)).filter(Boolean).join(" ");
+   chart=`<svg class="v127ch" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="${w.map(pt).join(" ")}" class="a"/>${rl?`<polyline points="${rl}" class="b"/>`:""}</svg><div class="v127lg"><span><i class="a"></i>Each solve</span><span><i class="b"></i>Mean of 5</span><span>Fastest ${F(mn)} · slowest ${F(mx)}</span></div>`}}
+ return `<h3>Your profile</h3>
+ <i class="v53pf" hidden></i><div class="v127hd"><button type="button" class="v53pic" data-v53p="photo" title="Change photo" aria-label="Change photo">${av}</button><div class="v127nm"><input id="v53name" maxlength="28" placeholder="Your name" value="${esc(nm)}" autocomplete="nickname" aria-label="Your name"><small>${esc(lv)}</small></div>
+  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button></div>
+ <div class="sec">Overview</div><div class="v127kp"><div><small>Solves</small><b>${n.toLocaleString()}</b></div><div><small>Time solving</small><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div><small>Sessions</small><b>${ses}</b></div><div><small>Day streak</small><b>${st}</b></div></div>
+ ${EV?`<div class="sec">Personal bests · real solves</div>${evs.length>1?`<div class="v127ev">${evs.map(e=>`<button type="button" class="${e===EV?"on":""}" data-v127e="${esc(e)}">${esc(evName(e))}</button>`).join("")}</div>`:""}${pbs}
+ <div class="sec">Analysis · ${esc(evName(EV))}</div>${chart}<div class="v127an">${an}</div>`:`<p class="mu" style="margin:14px 0">No solves yet. Time a few solves and your bests and analysis show here. Trainer solves are not counted.</p>`}
+ <div class="v127bt"><button type="button" data-v127p="an">Analyze a solve</button><button type="button" data-v53p="stats">All stats and badges</button><button type="button" data-v53p="keys">Keyboard shortcuts</button></div>`}
+const full0=window.__v53prof;
+const openFull=()=>{try{full0()}catch(e){}const sh=$("sheet");if(sh&&!sh.querySelector(".v127full")){const h=sh.querySelector("h3");const b=document.createElement("button");b.type="button";b.className="v127full";b.dataset.v127p="ov";b.textContent="‹ Profile";if(h){h.before(b);h.textContent="Sign in, sync and import"}}};
+const openOv=()=>{try{openSheet(overview())}catch(e){console.warn(e)}};
+window.__v53prof=()=>{const sh=$("sheet");if(sh&&sh.classList.contains("on")&&sh.querySelector(".v127full"))openFull();else openOv()};
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v127p],[data-v127e]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.v127e){EV=b.dataset.v127e;openOv();return}const k=b.dataset.v127p;
+ if(k==="full")openFull();else if(k==="ov")openOv();else if(k==="an"){try{closeSheet()}catch(x){}try{window.__v110an&&window.__v110an()}catch(x){}}},true);
+
+/* trainer: a settings button beside the solution opens the case page (video, algorithms, add or change the solution) */
+const caseIdx=()=>{try{const n=(cur.m65&&cur.m65.src?cur.m65.src.n:cur.n);return(LIB[mode]||[]).findIndex(c=>c.n===n)}catch(e){return -1}};
+const GI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
+setInterval(()=>{try{document.querySelectorAll(".v65hb").forEach(h=>{if(h.parentElement&&h.parentElement.classList.contains("v127hr"))return;const w=document.createElement("div");w.className="v127hr";h.before(w);w.appendChild(h);const g=document.createElement("button");g.type="button";g.className="v127cg";g.dataset.v127c="1";g.title="Case page: video, algorithms, change the solution";g.setAttribute("aria-label","Case settings");g.innerHTML=GI;w.appendChild(g)})}catch(e){}},300);
+["pointerdown","mousedown","touchstart","pointerup","mouseup","touchend"].forEach(n=>window.addEventListener(n,e=>{if(e.target.closest&&e.target.closest("[data-v127c]"))e.stopPropagation()},true));
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v127c]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{b.blur()}catch(x){}const i=caseIdx();if(i<0){T("Open a case from the list to see its page");return}try{detail(mode,i)}catch(x){}},true);
+
+/* the case page: any listed algorithm can be made the one the trainer shows */
+const _d1=detail0;detail0=function(k,i){_d1(k,i);try{const c=LIB[k][i],sh=$("sheet");if(!sh)return;const L=(c.algs||[c.a]);const codes=[...sh.querySelectorAll("code")].filter(x=>L.includes(x.textContent.trim()));
+ codes.forEach(cd=>{const a=cd.textContent.trim();if(cd.parentElement.classList.contains("v127al"))return;const w=document.createElement("div");w.className="v127al";cd.before(w);w.appendChild(cd);const b=document.createElement("button");b.type="button";const on=a===c.a;b.className="v127use"+(on?" on":"");b.textContent=on?"★ In use":"Use this";if(!on){b.dataset.v127u=k+"|"+i;b.dataset.a=a}else b.disabled=true;w.appendChild(b)})}catch(e){}};
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v127u]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const[k,i]=b.dataset.v127u.split("|"),c=LIB[k]&&LIB[k][+i];if(!c)return;const a=b.dataset.a;
+ try{const K="v92_myalg",o=JSON.parse(localStorage.getItem(K)||"{}"),id=k+":"+c.n,r=o[id]||{l:[]};r.l=r.l||[];const orig=c.__a0||c.a;r.main=a===orig&&!r.l.includes(a)?"":a;if(!r.l.length&&!r.main)delete o[id];else o[id]=r;localStorage.setItem(K,JSON.stringify(o));
+  if(!c.__a0){c.__a0=c.a;c.__as0=c.algs?c.algs.slice():null}const base=c.__as0||[c.__a0];if(r.main){c.a=r.main;c.algs=[r.main,...base.filter(x=>x!==r.main)]}else{c.a=c.__a0;if(c.__as0)c.algs=c.__as0.slice();else delete c.algs;delete c.__a0;delete c.__as0}
+  T("The trainer now shows this algorithm");detail(k,+i)}catch(x){}},true);
+})();
 
 </script>
 </body></html>
