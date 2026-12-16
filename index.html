@@ -13348,6 +13348,12 @@ html body.v50on #v50sm .v50bt button:not(.on):hover{background:#ffffff12}
 html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp{background:#5eead417!important;border-color:#5eead44d!important}
 html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp:hover{background:#5eead42a!important}
 
+/* v125: the big time is always solid and drawn in front of the background
+   (not while a "hide the time while solving" option is on) */
+html body:not(.u-hide):not(.v59toff):not(#v125a):not(#v125b) #tm{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+html body:not(#v125a):not(#v125b) #tpad{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;isolation:isolate}
+html body:not(.v30c) #tpad{position:relative;z-index:2}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */

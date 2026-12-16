@@ -13348,6 +13348,12 @@ html body.v50on #v50sm .v50bt button:not(.on):hover{background:#ffffff12}
 html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp{background:#5eead417!important;border-color:#5eead44d!important}
 html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp:hover{background:#5eead42a!important}
 
+/* v125: the big time is always solid and drawn in front of the background
+   (not while a "hide the time while solving" option is on) */
+html body:not(.u-hide):not(.v59toff):not(#v125a):not(#v125b) #tm{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+html body:not(#v125a):not(#v125b) #tpad{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;isolation:isolate}
+html body:not(.v30c) #tpad{position:relative;z-index:2}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13900,4 +13906,4 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open);setTimeout(()=>b.classList.add("calm"),3200)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v124</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v125</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
