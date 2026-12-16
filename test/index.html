@@ -13422,6 +13422,16 @@ html body.v50on #v50sm .v127cg{pointer-events:auto!important}
 .v127bt button{flex:1 1 auto;padding:10px 12px;border-radius:12px;border:1px solid #ffffff24;background:#ffffff0a;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .v127full{display:inline-block;margin:0 0 8px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff24;background:#ffffff0a;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 @media (max-width:420px){.v127kp,.v127pb{grid-template-columns:repeat(2,1fr)}.v127hd{flex-wrap:wrap}.v127si{width:100%}}
+/* v128: event page tabs (Train, How to solve, Algorithms, Standards): each one its own bright colour */
+html body .v8tabs button.chip[data-v8="tab"]{--c1:#2ee6c5;--c2:#22c55e;position:relative;display:inline-flex;align-items:center;gap:8px;color:color-mix(in srgb,var(--c1) 78%,#fff)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 20%,transparent),color-mix(in srgb,var(--c2) 12%,transparent))!important;border:1.5px solid color-mix(in srgb,var(--c1) 55%,transparent)!important;font-weight:700!important;opacity:1!important;filter:none!important;transition:transform .15s,box-shadow .2s,background .2s}
+html body .v8tabs button.chip[data-v8="tab"]::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 10px var(--c1)}
+html body .v8tabs button.chip[data-v8="tab"]:hover{transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb,var(--c1) 35%,transparent)}
+html body .v8tabs button.chip[data-v8="tab"].on{color:#fff!important;background:linear-gradient(135deg,var(--c1),var(--c2))!important;border-color:transparent!important;box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 55%,transparent)!important;text-shadow:0 1px 2px #0005}
+html body .v8tabs button.chip[data-v8="tab"].on::before{background:#fff;box-shadow:0 0 8px #fff}
+html body .v8tabs button.chip[data-v8="tab"][data-v="train"]{--c1:#2ee6c5;--c2:#10b981}
+html body .v8tabs button.chip[data-v8="tab"][data-v="learn"]{--c1:#fbbf24;--c2:#f97316}
+html body .v8tabs button.chip[data-v8="tab"][data-v="algs"]{--c1:#a78bfa;--c2:#ec4899}
+html body .v8tabs button.chip[data-v8="tab"][data-v="std"]{--c1:#38bdf8;--c2:#6366f1}
 
 </style>
 <script id="v110js">
@@ -14041,4 +14051,4 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 })();
 
 </script>
-<div id="v58test">TEST PAGE · v127</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v128</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
