@@ -8762,6 +8762,12 @@ window.__v110look={get:v110look,put:v110lookIn};
 /* debug */
 try{window.__v110i={TH,PAT,BGCAT,LAYS,C30,get DK(){return DK},get LK(){return LK},FIL,c30open,c30draw,c30apply,v110look,v110lookIn}}catch(e){}
 
+/* v123: Stats row widget: AO5, AO12, BEST and MEAN in one row, the same look as the smart cube screen */
+try{TOOLS.strow=["Stats row","AO5, AO12, best and mean in one row, like the smart cube screen"];
+ try{W34C.strow="#94a3b8";W34I.strow='<path d="M4 9h3M10.5 9h3M17 9h3M4 15h3M10.5 15h3M17 15h3"/>'}catch(e){}
+ R.strow=function(s){const v=s.v,c=n=>v.length>=n?calc(v,v.length-1,"ao"+n):null,g=(l,x)=>`<div><small>${l}</small><b>${x==null?"–":FM(x)}</b></div>`;
+  return `<div class="v9b v123sr" data-w="strow"><div class="v123r">${g("Ao5",c(5))}${g("Ao12",c(12))}${g("Best",isFinite(s.best)?s.best:null)}${g("Mean",s.mean)}</div></div>`}}catch(e){console.warn("v123 strow",e)}
+
 })();
 </script>
 
@@ -8944,7 +8950,7 @@ html body.v30c.v45bt #v-timer #scrbox.v34c[data-v30],html body.v30c.v45bt #v-tim
 </style>
 <script id="v45catjs">(()=>{
 const $=id=>document.getElementById(id);const FK="v45_fun";
-const F=()=>{try{return Object.assign({cat:1},JSON.parse(localStorage.getItem(FK)||"{}"))}catch(e){return{cat:1}}};
+const F=()=>{try{return Object.assign({cat:0},JSON.parse(localStorage.getItem(FK)||"{}"))}catch(e){return{cat:0}}};
 const setF=(k,v)=>{const f=F();f[k]=v;try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}};
 
 /* v52: more buddies that hold your cube: samurai, robot, penguin */
@@ -13319,6 +13325,25 @@ button.v111f:hover,button.v111f:focus-visible{transform:translateY(-3px);border-
 
 .v120un{margin:6px 0 10px;padding:9px 12px;border-radius:12px;background:#f5b94214;border:1px solid #f5b94240;color:#f5d08a;font:500 13px/1.45 Inter,system-ui,sans-serif}
 
+/* v121: the top bar arrow glows only for a moment when the page opens, then stays calm */
+html body #cl-top>#v111tg.calm,html body #v111tg.calm svg{animation:none!important}
+#v111tg.calm svg{transform:none;transition:transform .25s ease}
+body.v111to #v111tg.calm svg{transform:rotate(180deg)}
+
+/* v122: smart cube screen like the owner's layout: no Averages box (the stats row shows the same),
+   no cards behind the scramble, stats and buttons */
+html body.v50on:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e) .v9w1[data-v30="avgs"]{display:none!important}
+html body.v50on #v50sm .v50sc{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body.v50on #v50sm .v50st div{background:transparent;border-color:transparent}
+html body.v50on #v50sm .v50bt button:not(.on){background:transparent;border-color:transparent}
+html body.v50on #v50sm .v50bt button:not(.on):hover{background:#ffffff12}
+
+/* v123: Stats row widget (same look as the smart cube stats row) */
+.v9b.v123sr{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 4px}
+.v123r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-family:Inter,system-ui,sans-serif;color:var(--tx,#eef)}
+.v123r small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#99a)}
+.v123r b{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13868,7 +13893,7 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
 /* v111: PC top bar folds away behind one glowing arrow */
 (()=>{const K="v111_tbo";const set=o=>{document.body.classList.toggle("v111tc",!o);document.body.classList.toggle("v111to",!!o);try{localStorage.setItem(K,o?"1":"0")}catch(e){}const b=$("v111tg");if(b){b.title=o?"Hide the top bar":"Show the top bar";b.setAttribute("aria-expanded",o?"true":"false")}};
  let open=false;try{const v=localStorage.getItem(K);open=v==null?innerWidth<=700:v==="1"}catch(e){}set(open);
- setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
+ setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open);setTimeout(()=>b.classList.add("calm"),3200)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
 </body></html>
