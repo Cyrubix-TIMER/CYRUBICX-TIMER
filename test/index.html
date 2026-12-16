@@ -12488,7 +12488,7 @@ if(typeof module!=="undefined")module.exports=V99AES;
 (()=>{const $=i=>document.getElementById(i);
 const TM={log:[],stopAt:0,stopMs:-1,name:""};
 const hex=u=>[...u].map(x=>x.toString(16).padStart(2,"0")).join(" ");
-function tlog(s){TM.log.push(new Date().toTimeString().slice(0,8)+" "+s);if(TM.log.length>80)TM.log.shift();try{dbg=s.slice(0,80)}catch(e){}const p=$("v99tlog");if(p)p.textContent=TM.log.slice(-25).join("\n")}
+function tlog(s){TM.log.push(new Date().toTimeString().slice(0,8)+" "+s);if(TM.log.length>400)TM.log.shift();try{dbg=s.slice(0,80)}catch(e){}const p=$("v99tlog");if(p)p.textContent=TM.log.slice(-25).join("\n")}
 const blocked=()=>{try{return !!(window.__v58block&&window.__v58block())}catch(e){return false}};
 /* what the timer events do: the competition page can take them over with window.__v99sink */
 const MAIN={
@@ -12572,19 +12572,45 @@ async function runQiyi(dev){const mac=await qyMac(dev);if(!mac){toast("QiYi time
 
 /* ---- MoYu timers (beta): MoYu has not published how its timers talk, so this listens on the usual
    timer services, understands GAN-style and QiYi-style packets if it sees them, and keeps a log you can send us ---- */
-const SVT=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0,0x180f,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7"],
+const SVT=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0,0x180f,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7",0x1000,0x180a,0xfee0,0xfee1,0xffd0,0xffc0,0xffe5,0xae30,0x18f0,0xff10,0xff12,0xfff8,0xa000,0xab00,0xd0ff,0xfeea,0xfe95,"0783b03e-7735-b5a0-1760-a305d2795cb0","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000fff0-0000-1000-8000-00805f9b34fc"],
  SVCUBE=["6e400001-b5a3-f393-e0a9-e50e24dc4179","8653000a-43e6-47b7-9cb0-5fc21d4ae340","00000010-0000-fff7-fff6-fff5fff4fff0"];
 async function connectMoyu(){if(needBT())return;try{
  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SVT});
  toast("Connecting to "+(dev.name||"the MoYu timer")+"…");const gatt=await dev.gatt.connect();await runAny(dev,gatt,await gatt.getPrimaryServices(),"MoYu timer")}
  catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("MoYu error "+m);toast("MoYu timer: "+m)}}
-async function runAny(dev,gatt,svs,label){let subs=0;tlog("listening on every service ("+(dev.name||label)+")");
- for(const s of svs){let cs=[];try{cs=await s.getCharacteristics()}catch(e){}tlog("service "+s.uuid);
-  for(const c of cs){tlog(" char "+c.uuid+" "+Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(","));
-   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog((dev.name||label)+" "+c.uuid.slice(4,8)+" "+hex(u));if(u[0]===0xFE)ganPacket(u,null,label)});try{await c.startNotifications();subs++}catch(e){}}}}
- const nm=dev.name||label;dev.addEventListener("gattserverdisconnected",()=>lost(nm));
- if(!subs){toast(nm+": connected, but it did not share any timer data. Open Input › Bluetooth timer › Timer data and send it to us.");}
- connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}})}
+/* v126: unknown timers (MoYu): listen on every service the page may open, read what can be read,
+   understand GAN-style packets and Stackmat-style text packets (with their checksum), and say clearly
+   when the messages are not understood yet, so the "Timer data" log can be sent to us */
+const SMK={buf:"",st:"",ms:-1,run:0};
+function stackTime(d){const n=d.split("").map(Number);return d.length===6?n[0]*60000+(n[1]*10+n[2])*1000+n[3]*100+n[4]*10+n[5]:n[0]*60000+(n[1]*10+n[2])*1000+(n[3]*10+n[4])*10}
+function stackFeed(u,label){let ok=0;for(const b of u)SMK.buf+=String.fromCharCode(b);if(SMK.buf.length>240)SMK.buf=SMK.buf.slice(-80);
+ const re=/([ ACILRS])(\d{5,6})([\x40-\x7f])\r?\n\r?/g;let m,last=0;
+ while((m=re.exec(SMK.buf))){const d=m[2],sum=d.split("").reduce((a,c)=>a+(+c),0);last=re.lastIndex;if(m[3].charCodeAt(0)!==64+sum)continue;ok=1;
+  const st=m[1],ms=stackTime(d),K=sink(),ps=SMK.st;SMK.st=st;
+  if(st===" "){if(!SMK.run&&ms>0&&ms<SMK.ms+3000||!SMK.run&&ps!==" "){SMK.run=1;K.start(ms)}}
+  else if(st==="S"){if(SMK.run||ms!==SMK.ms){SMK.run=0;stopOnce(ms,label+" stopped")}}
+  else if(st==="A"){if(ps!=="A")K.ready()}
+  else if(st==="C"||st==="L"||st==="R"){if(ps!==st&&!SMK.run)K.hands()}
+  else if(st==="I"){SMK.run=0;if(ps&&ps!=="I"){K.idle();if(ps==="S"&&K.reset)K.reset()}}
+  SMK.ms=ms}
+ if(last)SMK.buf=SMK.buf.slice(last);return ok}
+const asc=u=>{let s="";for(const b of u)s+=b>=32&&b<127?String.fromCharCode(b):b===10?"\\n":b===13?"\\r":"·";return s};
+async function runAny(dev,gatt,svs,label){let subs=0,seen=0,known=0;const nm=dev.name||label;TM.seen=0;TM.known=0;SMK.buf="";SMK.st="";SMK.run=0;
+ tlog("listening on every service ("+nm+") · "+svs.length+" service(s) open");
+ for(const s of svs){let cs=[];try{cs=await s.getCharacteristics()}catch(e){tlog("service "+s.uuid+": characteristics hidden")}tlog("service "+s.uuid);
+  for(const c of cs){const pr=Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(",");tlog(" char "+c.uuid+" "+pr);
+   if(c.properties&&c.properties.read){try{const v=await c.readValue(),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("  read "+hex(u)+"  |"+asc(u)+"|")}catch(e){}}
+   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+     TM.seen=++seen;tlog(nm+" "+c.uuid.slice(4,8)+" "+hex(u)+"  |"+asc(u)+"|");
+     let ok=0;if(u[0]===0xFE&&u.length>=4){ganPacket(u,null,label);ok=1}else if(stackFeed(u,label))ok=1;if(ok)TM.known=++known;
+     if(!ok&&seen>=6&&!known&&!TM.warned){TM.warned=1;tlog("messages not understood yet");try{window.__v99pop(false,nm+": messages not understood yet","The timer is connected and sends data, but Cyrubix does not know its format yet. Do one solve on the timer, then open Input › Bluetooth timer › Timer data › Copy timer data and send it to us, so we can add your timer.")}catch(x){}}});
+    try{await c.startNotifications();subs++}catch(e){tlog("  could not listen: "+(e.message||e))}}}}
+ TM.warned=0;dev.addEventListener("gattserverdisconnected",()=>lost(nm));
+ if(!subs){tlog("no timer channel open");try{window.__v99pop(false,nm+": no timer data","The timer connected, but it did not open any channel Cyrubix can listen to. Open Input › Bluetooth timer › Timer data › Copy timer data and send it to us, so we can add your timer.")}catch(x){toast(nm+": connected, but it did not share any timer data")}
+  setExt({name:nm,stop:()=>{try{dev.gatt.disconnect()}catch(e){}}});return}
+ connected(nm,()=>{try{dev.gatt.disconnect()}catch(e){}});
+ setTimeout(()=>{if(!TM.seen)tlog("no messages yet: put your hands on the timer, then start and stop it once")},20000)}
+
 /* ---- one button for every Bluetooth timer: the Bluetooth list shows every device near you, then the app works out the brand ---- */
 const looksCube=n=>/^(QY-QYSC|MG|GAN(?=\d|i|\s?cube)|GoCube|Rubik|WCU_MY|AiCube|GiC|Gi\d|XMD|Tornado|MHC-?S)/i.test(n||"");
 /* only GAN, QiYi and MoYu timers show in the Bluetooth list; GAN and MoYu smart cubes are left out */
@@ -13906,4 +13932,4 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
  setInterval(()=>{const top=$("cl-top");if(!top)return;let b=$("v111tg");if(!b){b=document.createElement("button");b.id="v111tg";b.type="button";b.setAttribute("aria-label","Show or hide the top bar");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';b.onclick=e=>{e.stopPropagation();open=!document.body.classList.contains("v111to");set(open)};set(open);setTimeout(()=>b.classList.add("calm"),3200)}const bb=$("mbburger");if(bb&&bb.parentNode===top){if(bb.nextElementSibling!==b)bb.after(b)}else if(top.firstElementChild!==b)top.prepend(b)},600)})();
 
 </script>
-<div id="v58test">TEST PAGE · v125</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v126</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
