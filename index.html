@@ -13304,6 +13304,13 @@ button.v111f:hover,button.v111f:focus-visible{transform:translateY(-3px);border-
 .v115cz{margin:12px 0 6px;padding:12px;border-radius:14px;background:linear-gradient(160deg,#ffffff10,#ffffff04);border:1px solid #ffffff18}.v115cz>b{display:block;font-size:13px;margin-bottom:8px}.v115ch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.v115ch button{padding:7px 13px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff08;color:inherit;font:600 13px inherit;cursor:pointer}.v115ch button.on{border-color:var(--ac,#5ab0ff);background:color-mix(in srgb,var(--ac,#5ab0ff) 22%,transparent);color:#fff}
 @media(max-width:700px){.v115k{grid-template-columns:repeat(6,1fr);gap:6px}.v115k div{grid-column:span 2;padding:8px 4px}.v115k div:nth-child(n+4){grid-column:span 3}.v115k b{font-size:17px}.v115k small,.v115k i{font-size:9.5px}.v115tr{font-size:12px;padding:7px 8px;grid-template-columns:1.25fr 1fr 1.2fr .8fr .9fr}}
 
+.v117fb{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#7c3aed26,#06b6d41c);border:1px solid #ffffff24;margin:6px 0 12px}
+.v117fb>b{font-size:15px}.v117fb>span{font-size:12px;opacity:.75;line-height:1.35}
+.v117fr{display:flex;gap:8px;flex-wrap:wrap}
+.v117fr button{flex:1 1 auto;min-width:92px;padding:9px 12px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff10;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.v117fr button:hover{background:#ffffff1e}.v117fr .v117go{background:linear-gradient(135deg,#7c3aed,#06b6d4);border-color:transparent;color:#fff}
+.v117fr input{flex:1 1 110px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:inherit;font:inherit;font-size:16px}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13499,21 +13506,56 @@ function resHTML(){if(!VA.marks.length)return"";const b=[VA.s,...VA.marks,VA.e],
  else kp=`<p class="v115na">🔊 Moves and turns per second come from the sound of the cube. This video has no clear turning sound, so film with the sound on to see them.</p>`;
  const sty=[["neon","Neon"],["glass","Glass"],["clean","Minimal"]],tg=[["cube","3D cube"],["splits","Step times"],["stats","Moves and TPS"]];
  const cz=`<div class="v115cz"><b>Video style</b><div class="v115ch">${sty.map(([k,n])=>`<button type="button" data-a="ovs" data-k="${k}" class="${O.style===k?"on":""}">${n}</button>`).join("")}</div><div class="v115ch">${tg.map(([k,n])=>`<button type="button" data-a="ovt" data-k="${k}" class="${O[k]?"on":""}">${O[k]?"✓ ":""}${n}</button>`).join("")}</div><p class="v110mu">Press play above to see it. The video you download looks the same, ready for TikTok, Reels and Shorts.</p></div>`;
- return `<div class="v110ac"><h4>Your solve: ${fmt(tot)}</h4>${kp}<div class="v110stp">${st.map(x=>`<div style="--c:${x.c}"><small>${x.n}</small><b>${fmt(x.t)}</b></div>`).join("")}</div>${tb}${rh}<ol class="v110tips">${tips.map(t=>`<li>${t}</li>`).join("")}</ol>${au?`<p class="v110mu">Moves are counted from the turning clicks, so they are close but not exact.</p>`:""}
+ return `<div class="v110ac"><h4>Your solve: ${fmt(tot)}</h4>${fbHTML()}${kp}<div class="v110stp">${st.map(x=>`<div style="--c:${x.c}"><small>${x.n}</small><b>${fmt(x.t)}</b></div>`).join("")}</div>${tb}${rh}<ol class="v110tips">${tips.map(t=>`<li>${t}</li>`).join("")}</ol>${au?`<p class="v110mu">Moves are counted from the turning clicks, so they are close but not exact.</p>`:""}
  ${cz}<div class="v110vc"><button type="button" class="v110pri" data-a="export">⬇ Download the video with the overlay</button></div><p class="v110mu" id="v110exs"></p></div>`}
 function vaMount(){const v=$("v110vid");if(!v||!VA.url)return;if(v.src!==VA.url)v.src=VA.url;VA.vid=v;v.onloadeddata=()=>{ovDraw()};v.ontimeupdate=()=>{ovDraw();tlDraw()};v.onplay=()=>{const lp=()=>{if(VA.vid!==v||v.paused||v.ended||!document.contains(v))return;ovDraw();requestAnimationFrame(lp)};requestAnimationFrame(lp)};tlDraw();setTimeout(ovDraw,100)}
 async function vaAct(a,b,e){
  if(a==="file"){return}
- if(a==="new"){if(VA.url)URL.revokeObjectURL(VA.url);FC.clear();Object.assign(VA,{url:"",marks:[],oll:"",pll:"",res:null});anDraw();return}
+ if(a==="new"){if(VA.url)URL.revokeObjectURL(VA.url);FC.clear();Object.assign(VA,{url:"",marks:[],oll:"",pll:"",res:null,fb:0,F:null});anDraw();return}
  if(a==="play"){const v=VA.vid;if(!v)return;if(!v.paused){v.pause();return}v.currentTime=Math.max(0,VA.s-0.6);v.play();const stop=()=>{if(v.currentTime>=VA.e+2){v.pause();v.removeEventListener("timeupdate",stop)}};v.addEventListener("timeupdate",stop);return}
  if(a==="seek"){const v=VA.vid;if(v){v.pause();v.currentTime=+b.dataset.t}return}
  if(a==="pick"){pickCase(b.dataset.k);return}
  if(a==="pc"){VA[b.dataset.k]=b.dataset.n;const p=$("v110pk");if(p)p.remove();anDraw();return}
  if(a==="pcx"){const p=$("v110pk");if(p)p.remove();return}
  if(a==="export"){exportVid();return}
+ if(a==="fby"){lrnAdd();VA.fb=1;fbRe();return}
+ if(a==="fbn"){VA.fb=2;fbRe();setTimeout(()=>{const i=$("v117rt");if(i)i.focus()},60);return}
+ if(a==="fbx"){VA.fb=0;fbRe();return}
+ if(a==="fbs"){const i=$("v117rt"),R=parseRT(i?i.value:"");if(!(R>=1)||R>VA.dur){T("Type the time from your timer, like 12.34");return}if(!lrnFit(R)){T("That time does not fit this video");return}lrnAdd();VA.fb=1;
+  const o=document.querySelector("#v110an .v110ab"),sc=o?o.scrollTop:0;anDraw();const o2=document.querySelector("#v110an .v110ab");if(o2)o2.scrollTop=sc;if(VA.vid){VA.vid.pause();VA.vid.currentTime=VA.s}T("Fixed: "+fmt((VA.e-VA.s)*1000)+". Thanks, the analyzer learned from it");return}
  if(a==="ovs"||a==="ovt"){const o=ovOpt();if(a==="ovs")o.style=b.dataset.k;else o[b.dataset.k]=o[b.dataset.k]?0:1;ovSave(o);const r=document.querySelector(".v115cz");if(r){const n=document.createElement("div");n.innerHTML=resHTML();const nr=n.querySelector(".v115cz");if(nr)r.replaceWith(nr)}ovDraw();return}
  if(a==="fs"){VA.fc=(VA.fc!=null?VA.fc:VA.s)+(+b.dataset.k)*1.8;filmDraw();return}
  if(a==="fp"){const t=+b.dataset.t;VA.s=Math.max(0,t-.07);if(VA.e<VA.s+1.5)VA.e=Math.min(VA.dur,VA.s+1.5);VA.marks=guessMarks();const o=document.querySelector("#v110an .v110ab"),sc=o?o.scrollTop:0;anDraw();const o2=document.querySelector("#v110an .v110ab");if(o2)o2.scrollTop=sc;if(VA.vid){VA.vid.pause();VA.vid.currentTime=VA.s}T("Start set to "+VA.s.toFixed(2)+" s");return}}
+/* v117: "Was this time right?" The analyzer learns how still each person is just before the first turn. Kept on this device only. */
+const LK="v117_lrn";
+function lrnGet(){try{const o=JSON.parse(localStorage.getItem(LK)||"null");if(o&&Array.isArray(o.S))return o}catch(e){}return{S:[]}}
+function lrnSave(o){try{o.S=o.S.slice(-30);localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
+function lrnSample(F,s,e){if(!F)return null;const fps=F.fps,E=F.E,N=E.length,b=Math.round(s*fps),c=Math.min(N-1,Math.round(e*fps));if(c-b<fps)return null;
+ const seg=F.sm.slice(b,c+1).sort((x,y)=>x-y),med=seg[Math.floor(seg.length/2)]||0;if(!(med>0))return null;
+ const lv=(a,z,L)=>{let m=9;for(let i=Math.max(0,a);i+L<=Math.min(N,z);i++){let x=0;for(let j=i;j<i+L;j++)x=Math.max(x,E[j]/med);m=Math.min(m,x)}return+m.toFixed(3)};
+ const pre=[],ins=[];for(let L=2;L<=5;L++){pre.push(lv(b-15,b+1,L));ins.push(lv(b+5,c-4,L))}return{pre,ins}}
+function lrnAdd(){const x=lrnSample(VA.F,VA.s,VA.e);if(!x)return;const o=lrnGet();o.S.push(x);lrnSave(o)}
+/* from the answers so far: how long and how still the moment before the first turn is, compared with the stops inside a solve */
+function lrnRule(){const S=lrnGet().S;if(!S.length)return null;let best=null;
+ for(let k=0;k<4;k++){const ok=S.filter(x=>x.pre[k]<x.ins[k]*.8);if(ok.length<Math.max(1,S.length*.6))continue;
+  const md=a=>{const z=a.slice().sort((p,q)=>p-q);return z[Math.floor(z.length/2)]};
+  const thr=md(ok.map(x=>Math.min((x.pre[k]+x.ins[k])/2,x.pre[k]*2+.08))),sc=md(ok.map(x=>x.pre[k]/Math.max(.01,x.ins[k])));
+  if(thr>.02&&(!best||sc<best.sc))best={L:k+2,thr:Math.min(.6,thr),sc}}
+ return best}
+/* move the start and end so the time matches the timer, where the cube turns most */
+function lrnFit(R){const F=VA.F;if(!F)return false;const fps=F.fps,N=F.E.length,L=Math.round(R*fps);if(L<5||L>N)return false;
+ const nm=a=>{const z=a.slice().sort((p,q)=>p-q),m=z[Math.floor(z.length*.75)]||1e-6;return a.map(x=>Math.min(2,x/(m||1e-6)))};
+ let A;if(VA.aud&&VA.clk&&VA.clk.length>=8){const c=new Array(N).fill(0);VA.clk.forEach(t=>{for(let j=Math.max(0,Math.round((t-.15)*fps));j<=Math.min(N-1,Math.round((t+.15)*fps));j++)c[j]++});A=nm(c)}else A=nm(F.cm||F.sm);
+ const P=[0];for(let i=0;i<N;i++)P.push(P[i]+A[i]);const mean=(a,b)=>{a=Math.max(0,a);b=Math.min(N,b);return b>a?(P[b]-P[a])/(b-a):0};
+ let bi=-1,bs=-1e9;for(let i=0;i+L<=N;i++){const t0=i/fps,sc=mean(i,i+L)-.5*(mean(i-5,i)+mean(i+L,i+L+5))-.04*Math.min(Math.abs(t0-VA.s),Math.abs(t0+R-VA.e));if(sc>bs){bs=sc;bi=i}}
+ if(bi<0)return false;VA.s=bi/fps;VA.e=Math.min(VA.dur,VA.s+R);VA.marks=guessMarks();VA._st=null;return true}
+function parseRT(v){v=String(v||"").trim().replace(",",".");let m=v.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+(+m[2]);if(/^\d{3,}$/.test(v))return +v/100;return parseFloat(v)}
+function fbHTML(){if(!VA.F)return"";const n=lrnGet().S.length,pl=n===1?"":"s";
+ if(VA.fb===1)return`<div class="v117fb"><b>✓ Thanks!</b><span>The analyzer has learned from ${n} of your solves. It gets more exact each time you answer.</span></div>`;
+ if(VA.fb===2)return`<div class="v117fb"><b>What did your timer say?</b><div class="v117fr"><input id="v117rt" inputmode="decimal" placeholder="e.g. 12.34" autocomplete="off" enterkeyhint="done"><button type="button" data-a="fbs" class="v117go">Fix it</button><button type="button" data-a="fbx">Cancel</button></div><span>The app moves the start and end to match your time, then learns from it.</span></div>`;
+ return`<div class="v117fb"><b>Was this time right?</b><div class="v117fr"><button type="button" data-a="fby">👍 Yes</button><button type="button" data-a="fbn">👎 No, fix it</button></div><span>Your answer teaches the analyzer${n?` (learned from ${n} solve${pl} so far)`:""}. It stays on this device.</span></div>`}
+function fbRe(){const r=document.querySelector(".v117fb");if(!r)return;const d=document.createElement("div");d.innerHTML=fbHTML();if(d.firstElementChild)r.replaceWith(d.firstElementChild)}
+document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.id==="v117rt"){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();vaAct("fbs",t,e)}}},true);
 /* v111: pictures around the start, to pick the first turn by eye */
 const FC=new Map();let FV=null,FQ=0;
 async function filmDraw(){const el0=$("v111film");if(!el0||!VA.url)return;const id=++FQ,c=VA.fc!=null?VA.fc:VA.s,ts=[],b0=Math.max(0,Math.min(c-.75,VA.dur-.1-11*.15));if(VA.fc!=null)VA.fc=b0+.75;for(let i=0;i<12;i++){const t=+(b0+i*.15).toFixed(2);if(t>=0&&t<=VA.dur-.05)ts.push(t)}if(!ts.length)return;
@@ -13525,7 +13567,7 @@ async function filmDraw(){const el0=$("v111film");if(!el0||!VA.url)return;const 
   const mn=Math.min(vw,vh),cx=R[0]*vw,cy=R[1]*vh,sd=Math.min(mn,Math.max(mn*.38,Math.max(R[2]*vw,R[3]*vh)*.72)),sw=sd,sh=sd,sx=Math.max(0,Math.min(vw-sw,cx-sw/2)),sy=Math.max(0,Math.min(vh-sh,cy-sh/2));
   for(const t of ts){if(id!==FQ)return;const k=VA.url+"|"+t;let cv=FC.get(k);if(!cv){await seek(FV,t);cv=document.createElement("canvas");cv.width=150;cv.height=Math.round(150*sh/sw);cv.getContext("2d").drawImage(FV,sx,sy,sw,sh,0,0,cv.width,cv.height);FC.set(k,cv);if(FC.size>240)FC.delete(FC.keys().next().value)}
    const el=$("v111film"),tc=el&&el.querySelector(`[data-t="${t}"] canvas`);if(tc){tc.width=cv.width;tc.height=cv.height;tc.getContext("2d").drawImage(cv,0,0)}}}catch(e){console.warn(e)}}
-document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.aud=0;VA.E2=null;VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
+document.addEventListener("change",e=>{const i=e.target;if(!i||i.dataset.a!=="file"||!i.files||!i.files[0])return;const f=i.files[0];if(VA.url)URL.revokeObjectURL(VA.url);VA.url=URL.createObjectURL(f);VA.marks=[];VA.fb=0;VA.F=null;VA.aud=0;VA.E2=null;VA.oll=VA.pll="";VA.busy=1;VA.prog=0;anDraw();process().catch(err=>{VA.busy=0;T("Could not read this video");console.warn(err);anDraw()})});
 const seek=(v,t)=>new Promise(r0=>{let done=0;const r=()=>{if(v.requestVideoFrameCallback){let ok=0;v.requestVideoFrameCallback(()=>{if(!ok){ok=1;r0()}});setTimeout(()=>{if(!ok){ok=1;r0()}},120)}else r0()};const f=()=>{if(done)return;done=1;v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t;setTimeout(f,1500)});
 /* v111: read the video by playing it fast (no frame-by-frame seeking), then find the exact first and last cube move at normal speed */
 function sampler(v,cx,W,H,from,to,rate,onF){return new Promise(async res=>{let done=0,last=-1,raf=0,iv=0,lp=-1,lt=Date.now();const fin=()=>{if(done)return;done=1;cancelAnimationFrame(raf);clearInterval(iv);try{v.pause()}catch(e){}v.playbackRate=1;res(Math.max(last,from))};
@@ -13569,17 +13611,25 @@ async function process(){const audP=audioClicks(VA.url);const v=document.createE
  const win=Math.max(3,Math.round(fps*.5));let s0=best[0];for(let i=best[0];i<best[1]-win;i++){let k=0;for(let j=i;j<i+win;j++)if(sm[j]>th2)k++;if(k>=win*.7){s0=i;break}}
  VA.s=s0/fps;VA.e=(best[1]+1)/fps;VA.E=sm;
  /* where the stickers change colour (a layer turns) — not where the hands move */
- let ROI=null,cby=0;try{if(CF.length>8){const nc=GX*GY,ex=new Float32Array(nc);for(let i=0;i<nc;i++){const z=CF.map(f=>f[1][i]).sort((a,b)=>a-b),md=z[Math.floor(z.length*.5)];CF.forEach(f=>{ex[i]+=Math.max(0,f[1][i]-md)})}
+ let ROI=null,cby=0,CMv=null;try{if(CF.length>8){const nc=GX*GY,ex=new Float32Array(nc);for(let i=0;i<nc;i++){const z=CF.map(f=>f[1][i]).sort((a,b)=>a-b),md=z[Math.floor(z.length*.5)];CF.forEach(f=>{ex[i]+=Math.max(0,f[1][i]-md)})}
   let mx=0;ex.forEach(x=>{if(x>mx)mx=x});if(mx>0){let x0=GX,x1=-1,y0=GY,y1=-1;ex.forEach((x,i)=>{if(x>=mx*.3){const X=i%GX,Y=i/GX|0;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}});x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(GX-1,x1+1);y1=Math.min(GY-1,y1+1);ROI=[x0/GX,y0/GY,(x1+1)/GX,(y1+1)/GY];
    const cin=i=>{const X=i%GX,Y=i/GX|0;return X>=x0&&X<=x1&&Y>=y0&&Y<=y1},area=(x1-x0+1)*(y1-y0+1)*(W/GX)*(H/GY),cs2=new Float32Array(N),cn2=new Uint16Array(N);
    CF.forEach(([k,c2])=>{let m=0;for(let i=0;i<nc;i++)if(cin(i))m+=c2[i];cs2[k]+=m/area;cn2[k]++});
-   const C=Array.from(cs2,(x,i)=>cn2[i]?x/cn2[i]:NaN);for(let i=0;i<N;i++)if(isNaN(C[i]))C[i]=i?C[i-1]:0;const cm=C.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-1);j<=Math.min(N-1,i+1);j++){a+=C[j];n++}return a/n});
+   const C=Array.from(cs2,(x,i)=>cn2[i]?x/cn2[i]:NaN);for(let i=0;i<N;i++)if(isNaN(C[i]))C[i]=i?C[i-1]:0;const cm=C.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-1);j<=Math.min(N-1,i+1);j++){a+=C[j];n++}return a/n});CMv=cm;
    const z=cm.slice().sort((a,b)=>a-b),lo=z[Math.floor(z.length*.1)]||0,hi=z[Math.floor(z.length*.9)]||0;
    if(hi-lo>.004){const thc=lo+(hi-lo)*.25,w2=Math.max(3,Math.round(fps*.5));let cs=-1,ce=-1;
     for(let i=Math.max(0,best[0]-fps);i<=N-w2;i++){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){cs=i;while(cs<N-1&&cm[cs]<=thc)cs++;break}}
     for(let i=N-w2;i>=0;i--){let k=0;for(let j=i;j<i+w2;j++)if(cm[j]>thc)k++;if(k>=w2*.6){ce=i+w2-1;while(ce>0&&cm[ce]<=thc)ce--;break}}
     if(cs>=0&&ce>cs+fps){VA.s=cs/fps;VA.e=Math.min(dur,(ce+1)/fps);cby=1}}}}}catch(e){console.warn(e)}
- VA.roi=ROI;VA.insp=0;VA.ps=null;VA.fc=null;
+ VA.roi=ROI;VA.insp=0;VA.ps=null;VA.fc=null;VA.gs=null;VA.F={E:E.slice(),sm:sm.slice(),cm:CMv?CMv.slice():null,fps};
+ /* the cube was put down and nothing moved (hands on the timer): the solve starts after that still moment, not with the looking around before it */
+ const qv=(a,p)=>{const z=a.slice().sort((x,y)=>x-y);return z.length?z[Math.min(z.length-1,Math.floor(z.length*p))]:0};
+ try{const i0=Math.max(0,Math.round(VA.s*fps)),i1=Math.min(N-1,Math.round(VA.e*fps)),med=qv(sm.slice(i0,i1+1),.5),cmed=CMv?qv(CMv.slice(i0,i1+1),.5):0;
+  const LR=lrnRule(),lim=Math.min(i0+(i1-i0)*.55,i0+fps*15);let gB=-1,gA=-1;
+  const find=(still,minL)=>{for(let i=i0+1;i<lim;i++){if(!still(i))continue;let j=i;while(j<i1&&still(j))j++;if(j-i>=minL&&i1-j>=fps*1.5){let k=0;for(let q=j;q<=i1;q++)if(sm[q]>med*.3)k++;if(k>=(i1-j+1)*.6){gA=i;gB=j}}i=j}};
+  if(LR)find(i=>E[i]<med*LR.thr&&(!CMv||CMv[i]<=cmed*Math.max(.12,LR.thr)),LR.L);
+  if(gB<0)find(i=>E[i]<med*.15&&(!CMv||CMv[i]<=cmed*.12),3);
+  if(gB>0&&med>0){VA.gs=gA/fps;VA.s=gB/fps}}catch(e){console.warn(e)}
  /* exact first and last move: watch those moments at normal speed, every frame */
  const fine=async(a,b,first)=>{const T=[],D=[];let pv=null;await sampler(v,cx,W,H,Math.max(0,a),Math.min(dur,b),1,(t,d)=>{const g=gray(d,W*H);if(pv){T.push(t);D.push(dif(g,pv,W).e)}pv=g});if(D.length<4)return null;
   const s2=D.slice().sort((x,y)=>x-y),base=s2[Math.floor(s2.length*.15)],top=s2[Math.floor(s2.length*.85)],cut=base+(top-base)*.3;
@@ -13599,10 +13649,15 @@ async function process(){const audP=audioClicks(VA.url);const v=document.createE
  VA.aud=0;VA.stage="Listening for each turn";VA.prog=Math.max(VA.prog,.9);pg();try{const aud=await audP;if(aud&&aud.length>=12){const G=[];let g=[];for(const t of aud){if(g.length&&t-g[g.length-1]>3){G.push(g);g=[]}g.push(t)}if(g.length)G.push(g);const C=G.reduce((a,b)=>b.length>a.length?b:a,[]),cnt=(a,b)=>{let k=0;for(const t of C)if(t>=a&&t<b)k++;return k};let s2=null,e2=null;
   for(const t of C)if(cnt(t,t+1.6)>=4&&cnt(t,t+4)>=8){s2=t;break}
   for(let i=C.length-1;i>=0;i--)if(cnt(C[i]-1.6,C[i]+.001)>=4){e2=C[i];break}
-  if(C.length>=10&&s2!=null&&e2!=null&&e2-s2>1.5){VA.s=Math.max(0,s2-.03);VA.e=Math.min(dur,e2+.1);VA.aud=1;VA.clk=C;
+  let okA=C.length>=10&&s2!=null&&e2!=null&&e2-s2>1.5;
+  if(okA){const v0=Math.max(0,(VA.gs!=null?VA.gs:VA.s)-1),v1=Math.min(dur,VA.e+1),inn=aud.filter(t=>t>=v0&&t<=v1).length,oL=dur-(v1-v0),out=aud.length-inn;
+   if(oL>=2&&out/oL>inn/Math.max(.5,v1-v0)*.35)okA=false;
+   const i0=Math.round(VA.s*fps),i1=Math.round(VA.e*fps),med=qv(sm.slice(i0,i1+1),.5);let st=0,tot=0;for(const t of C){if(t<s2||t>e2)continue;tot++;const k=Math.round(t*fps);let q=1;for(let j=Math.max(0,k-2);j<=Math.min(N-1,k+2);j++)if(E[j]>med*.15)q=0;st+=q}
+   if(tot&&st/tot>.2)okA=false;if(s2<v0-.5||e2>v1+1.5)okA=false;if(!okA)VA.musicA=1}
+  if(okA){VA.s=Math.max(0,s2-.03);VA.e=Math.min(dur,e2+.1);VA.aud=1;VA.clk=C;
    /* pauses in the clicking show where one step ends and the next starts */
    const D=E.map((_,i)=>{const t=i/fps;let k=0;for(const c of C)if(Math.abs(c-t)<=.3)k++;return k}),me=E.slice().sort((a,b)=>a-b)[Math.floor(E.length*.5)]||1,md=D.slice().sort((a,b)=>a-b)[Math.floor(D.length*.75)]||1;VA.E2=E.map((x,i)=>x/me+1.5*D[i]/md)}}}catch(e){console.warn(e)}
- VA.stage="Finding the first and last move";if(!VA.aud)try{VA.prog=.92;pg();let a=VA.insp?await fine(Math.max(0,VA.ps-.05),VA.s+.6,1):cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(VA.insp){if(a!=null&&a>=VA.ps-.1&&a<=VA.s+.6)VA.s=a}else{if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(cby?.8:1.6))VA.s=a}VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
+ VA.stage="Finding the first and last move";if(!VA.aud)try{VA.prog=.92;pg();let a=VA.insp?await fine(Math.max(0,VA.ps-.05),VA.s+.6,1):VA.gs!=null?await fineC(VA.s-.25,VA.s+1.4,VA.s,1):cby?await fineC(VA.s-.9,VA.s+1,VA.s,1):await fineC(VA.s-1.5,VA.s+1.2,VA.s,1);if(VA.insp){if(a!=null&&a>=VA.ps-.1&&a<=VA.s+.6)VA.s=a}else{if(a==null&&!cby)a=await fine(VA.s-.8,VA.s+.5,1);if(a!=null&&Math.abs(a-VA.s)<(VA.gs!=null?1.4:cby?.8:1.6)&&(VA.gs==null||a>=VA.s-.25))VA.s=a}VA.prog=.96;pg();let b=cby?await fineC(VA.e-1.2,VA.e+.7,VA.e,0):await fineC(VA.e-1.2,VA.e+.8,VA.e,0);if(b==null&&!cby)b=await fine(VA.e-.6,VA.e+.6,0);if(b!=null&&Math.abs(b-VA.e)<(cby?.9:1.3)&&b>VA.s+1)VA.e=b}catch(e){console.warn(e)}
  VA.box=BX.map((b,i)=>{let n=0,a=[0,0,0,0];for(let j=Math.max(0,i-3);j<=Math.min(BX.length-1,i+3);j++){const q=BX[j];if(q){a=a.map((v,k)=>v+q[k]);n++}}return n?a.map(v=>v/n):null});
  VA.stage="Splitting the steps";VA.prog=.98;pg();await new Promise(r=>setTimeout(r,250));v.remove();VA.marks=guessMarks();VA.stage="";VA.busy=0;VA.prog=1;anDraw();T(VA.aud?"Done. Timer starts at your first turn":"Done. No turning sound found, so check the start")}
 function guessMarks(){const fps=VA.fps,a=Math.round(VA.s*fps),b=Math.round(VA.e*fps),L=b-a,E=VA.aud&&VA.E2?VA.E2:VA.E,pri=[.13,.25,.37,.49,.62,.80],out=[];let lo=a+2;
