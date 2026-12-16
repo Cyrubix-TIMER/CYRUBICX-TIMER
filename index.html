@@ -7934,7 +7934,7 @@ function top33(){const t=$("cl-top");if(!t)return;
  for(const k of ["ev","ss","inp"]){const b=t.querySelector(`button[data-cl=${k}]`);if(!b)continue;b.classList.add("v33p");
   let txt=((b.querySelector("b")||{}).textContent||"").trim();let ico=b.querySelector(".v33i");let want=k==="ev"?"cube":k==="ss"?"layers":(/typ/i.test(txt)?"kbd":/blue|smart|cube/i.test(txt)?"bt":"stop");
   /* v109: the Input button shows the input you use (touch, keyboard, typing, Bluetooth timer, smart cube, Stackmat) */
-  let qh="";if(k==="inp"){try{const q=window.__cq;if(q&&q.input&&q.icon){const[ck,cl]=q.input();want="q-"+ck;txt=cl;qh=q.icon(ck);const bb=b.querySelector("b");if(bb&&bb.dataset.k!==ck){bb.innerHTML=qh.replace(/width="17" height="17"/,'width="19" height="19"');bb.dataset.k=ck}}}catch(e){}}
+  let qh="";if(k==="inp"){try{const q=window.__cq;if(q&&q.input&&q.icon){const[ck,cl]=q.input();want="q-"+ck;txt=cl;qh='<svg class="v124in" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="#5eead4" stroke-width="2"><circle cx="10.5" cy="13.5" r="7.5"/><path d="M8.5 2.5h4M10.5 2.5V6M16.6 6.9l1.3-1.3"/><path d="M10.5 9.8v3.9l2.4 1.4"/></g><circle cx="18.6" cy="17.6" r="5.2" fill="#3b82f6" stroke="#0b1020" stroke-width="1.2"/><path d="M16.6 15.9l3.6 3.3-1.8 1.6v-6.4l1.8 1.6-3.6 3.3" stroke="#fff" stroke-width="1.25"/></svg>';const bb=b.querySelector("b");if(bb&&bb.dataset.k!==ck){bb.innerHTML=qh.replace(/width="17" height="17"/,'width="19" height="19"');bb.dataset.k=ck}}}catch(e){}}
   if(!ico||ico.dataset.k!==want){if(ico)ico.remove();b.insertAdjacentHTML("afterbegin",qh?qh.replace("<svg ",'<svg class="v33i" ').replace(/width="17" height="17"/,'width="20" height="20"'):ic33(want));ico=b.querySelector(".v33i");ico.dataset.k=want}
   b.title=({ev:"Event",ss:"Session",inp:"Input"})[k]+": "+txt;
   if(k==="ss"){let bd=b.querySelector(".v33bd");if(!bd){bd=document.createElement("em");bd.className="v33bd";b.appendChild(bd)}const m=txt.match(/\d+/);bd.textContent=m?m[0]:"";bd.style.display=m?"":"none"}}
@@ -13343,6 +13343,10 @@ html body.v50on #v50sm .v50bt button:not(.on):hover{background:#ffffff12}
 .v123r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-family:Inter,system-ui,sans-serif;color:var(--tx,#eef)}
 .v123r small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#99a)}
 .v123r b{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* v124: the Input button: one icon, a light teal tint so it is easy to find */
+html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp{background:#5eead417!important;border-color:#5eead44d!important}
+html body:not(#v124a) #cl-top#cl-top>button.v59inp.v59inp:hover{background:#5eead42a!important}
 
 </style>
 <script id="v110js">
