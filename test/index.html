@@ -9737,6 +9737,22 @@ const sdEvPz=ev=>/^3x3/.test(ev||"")?"3x3":(ev||"3x3");
 const sdAll=()=>LSg("v130_sd",{});
 const sdAo=(a,n)=>{if(a.length<n)return null;const w=a.slice(-n).sort((x,y)=>x-y),t=n>=5?w.slice(1,-1):w;return t.reduce((x,y)=>x+y,0)/t.length};
 const sdMean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+/* v141: setups with plain face moves only (R, U, F...): wide moves, slices and rotations are turned into face moves */
+const sdFace=a=>{const ROT={x:{F:"D",U:"F",B:"U",D:"B"},y:{F:"R",R:"B",B:"L",L:"F"},z:{U:"L",R:"U",D:"R",L:"D"}};
+ const WIDE={r:["L","x"],l:["R","x'"],u:["D","y"],d:["U","y'"],f:["B","z"],b:["F","z'"],M:["R L'","x'"],E:["U D'","y'"],S:["F' B","z"]};
+ let m={U:"U",D:"D",F:"F",B:"B",R:"R",L:"L"};const out=[];
+ const amt=t=>/2/.test(t.replace(/^\d+/,""))?2:/'$/.test(t)?3:1;
+ const rot=(ax,n)=>{for(let i=0;i<n;i++){const r=ROT[ax],o={...m};for(const k in r)m[k]=o[r[k]];m=m}};
+ const face=(f,n)=>out.push([m[f],n]);
+ for(let t of sdTok(a)){const n=amt(t);let base=t.replace(/['2]+$/,"").replace(/^\d+/,"");if(/^[RLUDFB]w$/.test(base))base=base[0].toLowerCase();
+  if(/^[xyz]$/.test(base)){rot(base,n);continue}
+  if(WIDE[base]){const [fs,r]=WIDE[base];for(const q of fs.split(" ")){const qn=/'$/.test(q)?(4-n)%4:n;face(q[0],qn)}rot(r[0],/'$/.test(r)?(4-n)%4:n);continue}
+  if(/^[RLUDFB]$/.test(base)){face(base,n);continue}return null}
+ const opp={R:"L",L:"R",U:"D",D:"U",F:"B",B:"F"},r=[];
+ for(const [f,n] of out){if(!n)continue;let j=r.length-1;if(j>=0&&r[j][0]!==f&&opp[r[j][0]]===f&&j>0&&r[j-1][0]===f)j--;
+  if(j>=0&&r[j][0]===f){const k=(r[j][1]+n)%4;if(k)r[j][1]=k;else r.splice(j,1)}else r.push([f,n])}
+ return r.map(([f,n])=>f+(n===2?"2":n===3?"'":"")).join(" ")};
+window.__v141face=sdFace;
 function sdrill(k,n){
  const sets=sdSets();
  if(!sets.length){const b0=shell("Speed drill",HELP.sdrill[1]);b0.innerHTML='<div class="mu">The algorithm library is not loaded yet.</div>';T=null;return}
@@ -9756,9 +9772,9 @@ function sdrill(k,n){
  /* the stopwatch: press to get ready, let go to start, press again to stop (or Space) */
  const sdW=(el,done)=>{const W={on:0,t0:0,raf:0,arm:0,skip:0};if(!el)return{toggle(){},stop(){}};const big=el.querySelector(".big");
   const loop=()=>{if(!W.on)return;big.textContent=fm(performance.now()-W.t0);W.raf=requestAnimationFrame(loop)};
-  W.start=()=>{W.on=1;W.t0=performance.now();el.classList.add("run");el.classList.remove("rdy");loop()};
+  W.start=off=>{W.on=1;W.t0=performance.now()-(+off||0);el.classList.add("run");el.classList.remove("rdy");loop()};
   W.end=()=>{W.on=0;cancelAnimationFrame(W.raf);el.classList.remove("run");const ms=performance.now()-W.t0;big.textContent=fm(ms);done(ms)};
-  W.toggle=()=>{W.on?W.end():W.start()};
+  W.toggle=()=>{W.on?W.end():W.start()};W.at=ms=>{W.on=0;W.arm=0;cancelAnimationFrame(W.raf);el.classList.remove("run","rdy");big.textContent=fm(ms);done(ms)};W.el=el;
   el.addEventListener("pointerdown",e=>{if(e.button>0||(e.target.closest&&e.target.closest("button")))return;if(W.on){W.end();W.skip=1}else{W.arm=1;el.classList.add("rdy")}});
   el.addEventListener("pointerup",()=>{if(W.skip){W.skip=0;return}if(W.arm){W.arm=0;W.start()}});
   el.addEventListener("pointercancel",()=>{W.arm=0;el.classList.remove("rdy")});
@@ -9782,8 +9798,11 @@ function sdrill(k,n){
   Object.assign(M,{on:1,ac,clk:ac?()=>ac.currentTime:()=>performance.now()/1000,q,b:0,loops:0,top:0,since:0,pend:[],dirty:0});M.next=M.clk()+.15;M.iv=setInterval(mSch,25);mSch();M.raf=requestAnimationFrame(mVis);mUI()};
  const mStop=()=>{if(!M.on)return;M.on=0;clearInterval(M.iv);cancelAnimationFrame(M.raf);const r=rec();r.bpm=S.bpm;if(M.top>(r.bb||0))r.bb=M.top;putRec(r);const q=$("v130seq");if(q){const o=q.querySelector("span.on");if(o)o.classList.remove("on")}mUI()};
  /* screens */
- const head=()=>{const c=S.c,setup=c.sc||(sdOK(c.a)?sdInv(c.a):"");return `<div class="v130sh"><div class="pic">${c.svg||""}</div><div class="v130si"><b>${esc(c.n)}</b><small>${esc(sdPz(S.k))} · ${esc(sdName(S.k))}</small><div class="v130al">${esc(c.a)}</div><small>${mv()} moves${setup?` · set up from solved: <code>${esc(setup)}</code>`:""}</small></div><div class="v130sb"><button class="chip" data-sd="pick">Change case</button><button class="chip" data-sd="nx" title="Next case (→)">Next case ›</button></div></div>
-  <div class="row"><button class="chip ${S.mode==="reps"?"on":""}" data-sd="m:reps">⏱ Reps</button><button class="chip ${S.mode==="met"?"on":""}" data-sd="m:met">♩ Metronome</button></div>`};
+ const head=()=>{const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),pz=sdPz(S.k),setup=raw&&(pz==="3x3"||pz==="2x2")?(sdFace(raw)||raw):raw;return `<div class="v130sh"><div class="pic">${c.svg||""}</div><div class="v130si"><b>${esc(c.n)}</b><small>${esc(sdPz(S.k))} · ${esc(sdName(S.k))}</small><div class="v130al">${esc(c.a)}</div><small>${mv()} moves</small></div><div class="v130sb"><button class="chip" data-sd="pick">Change case</button><button class="chip" data-sd="nx" title="Next case (→)">Next case ›</button></div></div>
+  ${setup?`<div class="v141su"><span>Setup</span><code>${esc(setup)}</code></div>`:""}
+  <div class="v141bar"><div class="v141seg"><button class="${S.mode==="reps"?"on":""}" data-sd="m:reps">Reps</button><button class="${S.mode==="met"?"on":""}" data-sd="m:met">Metronome</button></div><button class="v141bt" data-sd="bt" id="v141bt" title="Connect a Bluetooth timer">${btLbl()}</button></div>`};
+ const btLbl=()=>{let x=null;try{x=window.__v99t&&window.__v99t.ext&&window.__v99t.ext()}catch(e){}const ic='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
+  return x&&x.name&&!/smart cube|stackmat/i.test(x.name)?`<i class="dot"></i>${ic}<b>${esc(x.name)}</b>`:`${ic}<b>Bluetooth timer</b>`};
  const repsHTML=()=>`<div class="pad v130pad" id="v130sp"><div class="big">0.00</div><div class="mu" id="v130sm">Set up the case. Tap or press Space, do the algorithm, then tap again.</div></div><div id="v130ss" class="v130ss"></div>
   <div class="row v130ct"><span class="lbl">Goal</span>${[10,25,50,0].map(g=>`<button class="chip ${S.goal===g?"on":""}" data-sd="g:${g}">${g||"∞"}</button>`).join("")}<span class="lbl v130tl">Target</span><button class="chip" data-sd="t:-" aria-label="Lower target">−</button><b class="v130tg" id="v130tg">${S.tg?fm(S.tg):"–"}</b><button class="chip" data-sd="t:+" aria-label="Higher target">+</button><button class="chip ${S.tm?"":"on"}" data-sd="t:a" title="Target from your recent reps">Auto</button></div>
   <div class="row"><button class="chip" data-sd="del">Delete last rep</button><button class="chip" data-sd="new">Start over</button></div>`;
@@ -9821,8 +9840,17 @@ function sdrill(k,n){
   if(S.view==="pick"){b.innerHTML=pickHTML();T={key:()=>{},stop:()=>{}};return}
   b.innerHTML=head()+(S.mode==="met"?metHTML():repsHTML());
   if(S.mode==="met"){mUI();T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>mStop()}}
-  else{SW=sdW($("v130sp"),onRep);upd();T={key:()=>SW.toggle(),next:nextCase,stop:()=>{if(SW)SW.stop()}}}};
+  else{SW=sdW($("v130sp"),onRep);upd();btOn();T={key:()=>SW.toggle(),next:nextCase,stop:()=>{if(SW)SW.stop();btOff()}}}};
+ /* v141: a Bluetooth timer (or Stackmat) times the reps here while the drill is open, not the main timer */
+ let BK=null,btIv=0;
+ const btOff=()=>{if(window.__v99sink&&window.__v99sink===BK)window.__v99sink=null;BK=null;clearInterval(btIv);btIv=0};
+ const btOn=()=>{btOff();const W=SW;if(!W||!W.el)return;const pad=W.el,live=()=>{if(pad.isConnected&&SW===W)return true;btOff();return false},msg=t=>{const m=$("v130sm");if(m)m.textContent=t};
+  BK={hands(){if(live()&&!W.on){pad.classList.add("rdy");msg("Hands on the timer…")}},ready(){if(live()&&!W.on){pad.classList.add("rdy");msg("Let go to start")}},
+   idle(){if(live()&&!W.on)pad.classList.remove("rdy")},reset(){if(live()&&!W.on){const b=pad.querySelector(".big");if(b)b.textContent=fm(0)}},early(){},tap(){},
+   start(el){if(live()&&!W.on)W.start(el)},running(){return !!W.on},stop(ms){if(live())W.at(ms)}};
+  window.__v99sink=BK;btIv=setInterval(()=>{if(!live())return;const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}},1000)};
  b.onclick=e=>{const x=e.target.closest("[data-sd]");if(!x||x.tagName==="INPUT")return;const v=x.dataset.sd;
+  if(v==="bt"){try{window.__v99t.sheet()}catch(z){try{toast("Open Input to connect a Bluetooth timer")}catch(q){}}return}
   if(v==="pick"){S.view="pick";S.pz=null;S.ps=null;S.q="";draw();return}
   if(v==="back"){S.view="drill";draw();return}
   if(v==="nx"){nextCase();return}
@@ -13150,7 +13178,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
  else if(k==="copy"){const s=TM.log.join("\n")||"(empty)";try{navigator.clipboard.writeText(s).then(()=>toast("Timer data copied"))}catch(x){}}},true);
 try{$("bt").onclick=timerSheet}catch(e){}
 try{window.connectGan=connectGan2}catch(e){}
-window.__v99t={sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
+window.__v99t={ext:()=>ext,sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
 <style id="v107css">
@@ -14214,6 +14242,32 @@ body.v83z #v48ubg,body.v83z #v9bg,body.v83z #cl-media,body.v83z #cl-scene,body.v
 #v140rf:hover{background:#ffffff1c}#v140rf.spin svg{animation:v140sp .7s linear infinite}@keyframes v140sp{to{transform:rotate(360deg)}}
 body.run #v140rf{visibility:hidden}
 html body #cl-top#cl-top>#v140rf#v140rf{display:grid!important}
+/* v141: speed drill tidy */
+#v45t .v141su{width:min(100%,700px);display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#f59e0b1f,#f43f5e14);border:1px solid #f59e0b40;box-sizing:border-box}
+#v45t .v141su span{flex:none;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fbbf24}
+#v45t .v141su code{font:700 clamp(17px,3.6vw,24px)/1.35 "JetBrains Mono",ui-monospace,monospace;word-spacing:.25em;color:var(--tx,#fff);opacity:1}
+#v45t .v141bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#v45t .v141seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--s1,#151824);border:1px solid #ffffff14}
+#v45t .v141seg button{border:0;background:none;color:var(--mu,#aab);font:700 13px Inter,system-ui,sans-serif;padding:8px 18px;border-radius:999px;cursor:pointer;box-shadow:none}
+#v45t .v141seg button.on{background:var(--ac,#7c6cff);color:#fff}
+#v45t .v141bt{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #60a5fa55;background:#3b82f61f;color:#bfdbfe;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:none}
+#v45t .v141bt:hover{background:#3b82f633}
+#v45t .v141bt b{font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v45t .v141bt .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+#v45t .row,#v45t .v141bar,#v45t .row>*{border-bottom:0!important;text-decoration:none}
+#v45t .row::after,#v45t .row::before{display:none!important}
+#v45t .v130pad{border:1px solid #ffffff14!important;outline:0!important;box-shadow:0 10px 40px #0004;background:var(--s1,#151824)}
+#v45t .v130pad::before,#v45t .v130pad::after{display:none!important}
+#v45t .v130pad .big{font:800 clamp(56px,11vw,104px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
+#v45t .v130pad.run .big{color:var(--ac2,#22e6d0)}
+#v45t .v130ct .lbl{font-size:12.5px;color:var(--mu,#99a)}
+#v45t .v130ct .v130tg{min-width:56px}
+@media (max-width:640px){#v45t .v130sh{flex-wrap:wrap}#v45t .v130sb{flex-direction:row;width:100%}#v45t .v130sb .chip{flex:1}#v45t .v141su{flex-direction:column;align-items:flex-start;gap:4px}}
+#v45t .v130pad .big::after,#v45t .v130pad .big::before{display:none!important}
+#v45t .v130pad.rdy{border-color:#4ade8088!important}
+#v45t .v130pad.run{border-color:color-mix(in srgb,var(--ac2,#22e6d0) 55%,transparent)!important}
+#v45t .v130pg i[style*="width:0"]{display:none}
+@media (max-width:640px){#v45t .v130ss .stats{flex-wrap:nowrap;width:100%;gap:6px}#v45t .v130ss .stats div{min-width:0;flex:1;padding:8px 4px}#v45t .v130ss .stats b{font-size:15px}}
 
 </style>
 <script id="v110js">
@@ -15301,4 +15355,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
  put();setInterval(put,1500)})();
 
 </script>
-<div id="v58test">TEST PAGE · v141</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v142</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
