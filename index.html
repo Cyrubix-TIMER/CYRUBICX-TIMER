@@ -10922,7 +10922,7 @@ body.v69se #v59case{z-index:21!important}
 /* v83: hide everything while solving */
 #v83zen{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;pointer-events:none}
 body.v83z #v83zen{display:flex}
-body.v83z>*:not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v83zen):not(script):not(style):not(link){opacity:0!important;transition:none!important}
+body.v83z>*:not(#v9bg):not(#v48ubg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v83zen):not(script):not(style):not(link){opacity:0!important;transition:none!important}
 /* v83: cube address box */
 .v83in{display:flex;gap:8px;align-items:stretch}.v83in .cl-in{flex:1;min-width:0}.v83in button{flex:none;padding:0 16px}
 .v83auto{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(126,226,168,.10);border:1px solid rgba(126,226,168,.35)}.v83auto>b{display:block;margin-bottom:4px}
@@ -14199,6 +14199,8 @@ html body:not(#v130z){background-color:var(--v130root,var(--v105bg,#0d0716))!imp
 @media (max-width:700px){#v131ts{font-size:12px;gap:6px}#v131ts .ch i:nth-child(3){display:none}}
 @media (max-width:360px){#v131ts .ch i:nth-child(2){display:none}}
 html body.run #v131ts{opacity:0;pointer-events:none}
+/* v139: the solving screen keeps YOUR background (own photo/video too), softly blurred */
+body.v83z #v48ubg,body.v83z #v9bg,body.v83z #cl-media,body.v83z #cl-scene,body.v83z #v6-scene{filter:blur(16px) brightness(.82) saturate(1.1);transform:scale(1.06);transition:filter .35s ease,transform .35s ease}
 
 </style>
 <script id="v110js">
