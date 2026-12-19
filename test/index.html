@@ -9800,7 +9800,7 @@ function sdrill(k,n){
  const mStop=()=>{if(!M.on)return;M.on=0;clearInterval(M.iv);cancelAnimationFrame(M.raf);const r=rec();r.bpm=S.bpm;if(M.top>(r.bb||0))r.bb=M.top;putRec(r);const q=$("v130seq");if(q){const o=q.querySelector("span.on");if(o)o.classList.remove("on")}mUI()};
  /* screens */
  const head=()=>{const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),pz=sdPz(S.k),setup=raw&&(pz==="3x3"||pz==="2x2")?(sdFace(raw)||raw):raw;return `<div class="v130sh"><div class="pic">${c.svg||""}</div><div class="v130si"><b>${esc(c.n)}</b><small>${esc(sdPz(S.k))} · ${esc(sdName(S.k))}</small><div class="v130al">${esc(c.a)}</div><small>${mv()} moves</small></div><div class="v130sb"><button class="chip" data-sd="pick">Change case</button><button class="chip" data-sd="nx" title="Next case (→)">Next case ›</button></div></div>
-  ${setup?`<div class="v141su"><span>Setup</span><code>${esc(setup)}</code></div>`:""}
+  ${setup?`<div class="v141su"><span>Setup</span><code>${setup.split(" ").map(t=>`<i>${esc(t)}</i>`).join(" ")}</code></div>`:""}
   <div class="v141bar"><div class="v141seg"><button class="${S.mode==="reps"?"on":""}" data-sd="m:reps">Reps</button><button class="${S.mode==="met"?"on":""}" data-sd="m:met">Metronome</button></div><div class="v141in"><button class="v141bt" data-sd="bt" id="v141bt" title="Bluetooth timer or smart cube">${btLbl()}</button></div></div>`};
  const btLbl=()=>{let x=null;try{x=window.__v99t&&window.__v99t.ext&&window.__v99t.ext()}catch(e){}const ic='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
   const sc=scOn();if(sc)return `<i class="dot"></i>${ic}<b>${esc(sc)}</b><em>▾</em>`;
@@ -9823,7 +9823,7 @@ function sdrill(k,n){
    SC.solved=new Set(["","U","U2","U'"].map(a=>K.keyF(K.run(a))));if(sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
    SC.tok=su.split(" ");const map=new Map(),add=(k,v)=>{const l=map.get(k);l?l.push(v):map.set(k,[v])};
    ROTS.forEach((ro,o)=>{const T=(ro?sdFace(ro+" "+su):su).split(" ");if(T.length!==SC.tok.length)return;let done=[];
-    T.forEach((t,i)=>{const q=qt(t);if(q.length===2)add(K.keyF(K.run(done.concat(q[0]).join(" "))),{o,i,h:1});done=done.concat(t);add(K.keyF(K.run(done.join(" "))),{o,i:i+1,h:0})})});
+    T.forEach((t,i)=>{const q=qt(t);if(q.length===2){add(K.keyF(K.run(done.concat(q[0]).join(" "))),{o,i,h:1});add(K.keyF(K.run(done.concat(q[0]+"'").join(" "))),{o,i,h:1})}done=done.concat(t);add(K.keyF(K.run(done.join(" "))),{o,i:i+1,h:0})})});
    SC.map=map;SC.good=K.keyF(K.run(""))}catch(e){SC.map=null}};
  const scMsg=h=>{const m=$("v130sm");if(m)m.innerHTML=h};
  const suDraw=()=>{const el=document.querySelector("#v45t .v141su code");if(!el||!SC.tok)return;
@@ -14367,6 +14367,14 @@ body:has(#v45t.on .v130sh)>*:not(#v45t):not(#sheet):not(#sbg):not(#toast):not(#v
 #v45t .v141su code i.d{opacity:.32}
 #v45t .v141su code i.c{color:#fbbf24;text-shadow:0 0 12px #fbbf2466}
 #v45t .v141su code i.h{color:#4ade80}
+/* v147: nothing in the drill changes size while you turn the cube */
+#v45t #v130sm{min-height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45;max-width:100%}
+#v45t:has(.v142cb) #v130sp{contain:layout}
+#v45t .v141su code{min-height:1.35em}
+#v45t:has(.v130sh) .bd{overflow-anchor:none}
+#v45t .v141su code i{display:inline!important;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font:inherit!important;line-height:inherit!important;vertical-align:baseline!important;transform:none!important;animation:none!important}
+#v45t .v141su code i.c{color:#fbbf24!important}
+#v45t .v141su code i.h{color:#4ade80!important}
 
 </style>
 <script id="v110js">
@@ -15454,4 +15462,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
  put();setInterval(put,1500)})();
 
 </script>
-<div id="v58test">TEST PAGE · v146</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v147</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
