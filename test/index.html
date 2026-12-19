@@ -9051,8 +9051,15 @@ const PICS134=[["bg61","Sleepy cat","cute"],["bg62","Teddy room","cute"],["bg65"
  ["bg23","Sea of clouds","sky"],["bg33","Cloud sunset","sky"],["bg42","Sky castle","sky"],
  ["bg05","Golden dunes","gold"],["bg11","Gold waves","gold"],["bg27","Black marble","gold"],["bg14","Gold frames","gold"],["bg21","Gold blocks","gold"],["bg30","Gold cubes","gold"],["bg48","Gold drift","gold"],
  ["bg01","Planet edge","space"],["bg10","Blue vortex","abstract"],["bg03","Violet wave","abstract"],["bg06","Blue arc","abstract"],["bg32","Purple tide","abstract"],["bg08","Neon slashes","abstract"],["bg02","Carbon edges","abstract"]];
+/* on a phone (tall screen) the picture is cut at the sides: keep its main subject in view */
+const BLR134=im=>{if(im.__b)return im.__b;const k=document.createElement("canvas");k.width=40;k.height=Math.max(8,Math.round(40*im.naturalHeight/im.naturalWidth));k.getContext("2d").drawImage(im,0,0,k.width,k.height);return im.__b=k};
+const FX134={bg61:.3,bg62:.32,bg09:.6,bg12:.68,bg13:.63,bg19:.6,bg28:.52,bg17:.45,bg07:.45,bg20:.68,bg29:.68,bg24:.74,bg22:.3,bg31:.33,bg49:.38,bg18:.45},FY134={};
 PICS134.forEach(([f,n])=>{const id="ph_"+f;P(id,n,0,()=>({}),(c,w,h)=>{const big=w>420||h>300,im=img134(BGU134+(big?"":"t/")+f+".webp",id);
- if(im.complete&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);
+ if(im.complete&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;const fx=FX134[f]==null?.5:FX134[f],fy=FY134[f]==null?.5:FY134[f],ox=dw>w?Math.min(0,Math.max(w-dw,w/2-dw*fx)):(w-dw)/2,oy=dh>h?Math.min(0,Math.max(h-dh,h/2-dh*fy)):(h-dh)/2;if(dw>w*2.2){/* very wide picture on a tall screen: soft blurred copy behind, the picture itself less zoomed so its subject fits */
+   const sm=BLR134(im);c.drawImage(sm,0,0,sm.width,sm.height,(w-dw)/2,(h-dh)/2,dw,dh);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,0,w,h);
+   const s2=w/(im.naturalWidth*.62),dw2=im.naturalWidth*s2,dh2=im.naturalHeight*s2,ox2=Math.min(0,Math.max(w-dw2,w/2-dw2*fx)),oy2=h*.44-dh2/2;c.drawImage(im,ox2,oy2,dw2,dh2);
+   [[oy2,oy2+dh2*.22,1],[oy2+dh2,oy2+dh2*.78,1]].forEach(([a,b])=>{const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,"rgba(8,8,12,.95)");g.addColorStop(1,"rgba(8,8,12,0)");c.fillStyle=g;c.fillRect(0,Math.min(a,b),w,Math.abs(b-a))})}
+  else c.drawImage(im,ox,oy,dw,dh);
   if(big){c.fillStyle="rgba(0,0,0,.14)";c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,h*.45,Math.min(w,h)*.25,w/2,h*.45,Math.hypot(w,h)*.62);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=g;c.fillRect(0,0,w,h)}}
  else{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#1b1d2c");g.addColorStop(1,"#08090f");c.fillStyle=g;c.fillRect(0,0,w,h)}})});
 const CAT134=[["cute","Cute","🧸"],["cubes","Cubes","🧊"],["cyrubix","Cyrubix","✨"],["zen","Japan & Zen","⛩️"],["neon","Neon","💡"],["sky","Sky","☁️"],["gold","Gold & Dark","🌙"],["space","Space","🪐"],["abstract","Abstract","🌀"]];
@@ -15305,4 +15312,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 })();
 
 </script>
-<div id="v58test">TEST PAGE · v135</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v136</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
