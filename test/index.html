@@ -8687,10 +8687,16 @@ for(let n=0;n<4;n++)Object.keys(V110REP).forEach(k=>{if(V110REP[V110REP[k]]!==un
 TH.forEach(t=>{if(t.pat&&V110REP[t.pat]!==undefined)t.pat=V110REP[t.pat]});
 const V110STILL=["pic_space","pic_nebula","pic_aurorasky","pic_stardust","pic_silk","pic_trails","pic_contour_blue","pic_contour","pic_contour_violet","pic_contour_rose","pic_contour_amber","pic_contour_ice","pic_contour_grey","pic_contour_bw","pic_haze_violet","pic_haze_ember","pic_haze_teal","ripple","pic_carbonw","pic_graphite"].filter(k=>PAT[k]);
 /* ---- v130: moving abstract line backgrounds (own designs) ---- */
+/* ---- v132: every moving design gets its own colour vibe (its own sky, glow clouds and accents) ---- */
+const PALX={sets:[],cur:null},skyG0=skyG;
+const palSky=(c,w,h,s,y0,y1)=>{const P=PALX.cur;if(!P||!P.bg)return skyG0(c,w,h,s,y0,y1);skyG0(c,w,h,[[0,P.bg[0]],[.55,P.bg[1]],[1,P.bg[2]||P.bg[1]]]);palBlobs(c,w,h,P,P.ba||.3)};
+const palBlobs=(c,w,h,P,al)=>{const t=performance.now()/1000,M=Math.max(w,h);(P.bl||[]).forEach((k,i)=>{const x=w*(.5+.46*Math.sin(t*.045*(i+1)+i*2.1)),y=h*(.5+.42*Math.cos(t*.037*(i+1.3)+i*1.3)),r=M*(.5+.12*i),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${k},${al})`);g.addColorStop(.55,`rgba(${k},${al*.35})`);g.addColorStop(1,`rgba(${k},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)})};
 try{
+const skyG=palSky;
 const c130=col=>{const p=String(col||"139,92,246").split(",").map(x=>+x||0);return p.length>=3?p:[139,92,246]};
 const mx130=(A,B,f)=>`${Math.round(A[0]+(B[0]-A[0])*f)},${Math.round(A[1]+(B[1]-A[1])*f)},${Math.round(A[2]+(B[2]-A[2])*f)}`;
 const CY130=[60,220,255],PK130=[255,90,190],VI130=[150,100,255],BL130=[80,140,255];
+PALX.sets.push(k=>{const D=[[60,220,255],[255,90,190],[150,100,255],[80,140,255]];[CY130,PK130,VI130,BL130].forEach((A,i)=>{const v=k?k[i]:D[i];A[0]=v[0];A[1]=v[1];A[2]=v[2]})});
 const hue130=(A,f)=>f<.5?mx130(A,CY130,f*2):mx130(CY130,PK130,(f-.5)*2);
 
 /* a slowly turning wire globe, front lines bright, back lines faint */
@@ -8780,9 +8786,11 @@ P("mv_warp","Gravity grid",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#0406
 
 /* ---- v131: moving line backgrounds built around the timer (own designs) ---- */
 try{
+const skyG=palSky;
 const c131=col=>{const p=String(col||"139,92,246").split(",").map(x=>+x||0);return p.length>=3?p:[139,92,246]};
 const mx131=(A,B,f)=>`${Math.round(A[0]+(B[0]-A[0])*f)},${Math.round(A[1]+(B[1]-A[1])*f)},${Math.round(A[2]+(B[2]-A[2])*f)}`;
 const CY1=[60,220,255],PK1=[255,90,190],VI1=[150,100,255],BL1=[80,140,255];
+PALX.sets.push(k=>{const D=[[60,220,255],[255,90,190],[150,100,255],[80,140,255]];[CY1,PK1,VI1,BL1].forEach((A,i)=>{const v=k?k[i]:D[i];A[0]=v[0];A[1]=v[1];A[2]=v[2]})});
 const hue131=(A,f)=>{f=((f%1)+1)%1;return f<.5?mx131(A,CY1,f*2):mx131(CY1,PK1,(f-.5)*2)};
 /* where the big timer sits on the screen, so each design wraps around it (the small previews use their own middle) */
 const TC1={t:0,x:.5,y:.45,s:0,v:0,X:.5,Y:.45,S:0,V:0};
@@ -8973,17 +8981,6 @@ P("mv3_planet","Planet orbit",1,()=>({s:Array.from({length:90},()=>[rnd(),rnd(),
   if(o.rg){c.beginPath();c.ellipse(0,0,o.s*1.9,o.s*.5,-.35,0,Math.PI);c.stroke()}c.restore()};
  I.filter(o=>o.dz<0).forEach(dr);spot131(c,w,h,cx,cy,R,hw,hh,rgbA(mx131(A,[255,200,120],.4)),a,0,t);I.filter(o=>o.dz>=0).forEach(dr)});
 
-/* pearl ring: two rings of glossy pearls round the timer, turning opposite ways */
-P("mv3_pearl","Pearl ring",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#06051a"],[1,"#100826"]]);
- const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),I=[],ia=Math.min(1,a*1.4),Rr=Math.min(Math.max(hw*1.22,R*1.18),w*.47),vr=Math.max(hh*2.3,R*.5);
- const ring=(N,rx,ry,sp,sz,Kc,ph,wv)=>{for(let i=0;i<N;i++){const u=i/N*TAU+t*sp+ph,rr=1+.05*Math.sin(3*u+t*.8+ph),dz=Math.sin(u),x=cx+Math.cos(u)*rx*rr,y=cy+dz*ry*rr+Math.sin(2*u-t*1.1+ph)*R*wv,s=R*sz*(1+.3*dz);
-  I.push({x,y,s,dz,rgb:mx131(A,Kc[i%Kc.length],.55),al:fz131(x,y,s,cx,cy,hw,hh)*(.7+.15*(dz+1))*ia})}};
- ring(26,Rr,vr,.1,.075,[WH1,PK1,WH1,VI1],0,.05);ring(18,Rr*1.32,vr*1.45,-.07,.05,[CY1,WH1],1.3,.08);
- I.sort((p,q)=>p.dz-q.dz);
- const dr=o=>{c.globalAlpha=o.al;c.drawImage(spr131("ball",o.rgb),o.x-o.s,o.y-o.s,o.s*2,o.s*2)};
- glowC(c,cx,cy,R*2.2,mx131(A,PK1,.4),.12*a);
- I.filter(o=>o.dz<0).forEach(dr);c.globalAlpha=1;spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);I.filter(o=>o.dz>=0).forEach(dr);c.globalAlpha=1});
-
 /* bubble stream: bubbles rise from below and flow round the timer's light */
 P("mv3_rise","Bubble stream",1,()=>({b:Array.from({length:42},(_,i)=>({x:rnd(),y:rnd(),z:rnd(),v:.5+rnd()*.8,ph:rnd()*TAU,c:i%3}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04061a"],[1,"#0b0825"]]);
  const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),K=[CY1,PK1,VI1],ex=hw*1.2,ey=hh*1.8,L=[];
@@ -8996,11 +8993,54 @@ P("mv3_rise","Bubble stream",1,()=>({b:Array.from({length:42},(_,i)=>({x:rnd(),y
  L.filter(o=>o.z<.5).forEach(dr);c.globalAlpha=1;spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);L.filter(o=>o.z>=.5).forEach(dr);c.globalAlpha=1});
 
 /* removed designs: a saved choice falls back to a similar one */
-try{[["mv_tunnel","mv_vortex"],["mv_field","mv_dial"],["mv_hyper","mv_warp"],["mv3_tiles","mv3_blocks"],["mv3_gems","mv3_halo"]].forEach(([o,n])=>{if(!PAT[o]&&PAT[n])PAT[o]=PAT[n]})}catch(e){}
+try{[["mv_tunnel","mv_vortex"],["mv_field","mv_dial"],["mv_hyper","mv_warp"],["mv3_tiles","mv3_blocks"],["mv3_gems","mv3_halo"],["mv3_pearl","mv3_bub"]].forEach(([o,n])=>{if(!PAT[o]&&PAT[n])PAT[o]=PAT[n]})}catch(e){}
+
+/* v132 palettes: [sky top, middle, bottom], accents (replace cyan, pink, violet, blue), main colour, glow clouds */
+const PALS={
+ mv3_bub:{bg:["#02171a","#042621","#06302a"],k:[[90,245,225],[255,150,205],[130,210,255],[70,215,180]],acc:"50,210,190",bl:["20,170,150","40,110,170","140,60,150"]},
+ mv3_halo:{bg:["#1c0712","#250a0c","#2c1006"],k:[[255,175,70],[255,85,125],[255,130,200],[255,205,95]],acc:"255,125,80",bl:["255,95,40","205,40,115","130,35,95"]},
+ mv3_blocks:{bg:["#03140b","#061d11","#0a2614"],k:[[95,255,175],[205,255,95],[70,210,150],[45,190,205]],acc:"70,220,140",bl:["25,150,85","95,165,35","25,95,115"]},
+ mv3_planet:{bg:["#0f0703","#170a14","#1a0b20"],k:[[255,195,115],[255,115,150],[175,115,255],[255,160,90]],acc:"255,170,90",bl:["205,95,30","125,40,155","60,30,110"]},
+ mv3_rise:{bg:["#1a0614","#22081b","#2a0a20"],k:[[255,160,215],[255,85,155],[225,145,255],[255,195,220]],acc:"255,105,170",bl:["225,45,125","155,45,175","255,120,80"]},
+ mv_dial:{bg:["#120b02","#1a1104","#221606"],k:[[255,212,105],[255,150,60],[255,190,125],[255,232,165]],acc:"255,190,70",bl:["205,135,25","155,65,12","120,80,20"]},
+ mv_cube:{bg:["#170308","#21060c","#2a0910"],k:[[255,120,115],[255,60,95],[255,150,120],[255,205,155]],acc:"240,65,85",bl:["205,25,55","150,25,85","225,95,30"]},
+ mv_torus:{bg:["#13031b","#1c0625","#230830"],k:[[255,125,255],[255,75,175],[185,95,255],[255,150,230]],acc:"220,85,255",bl:["175,35,205","235,45,145","90,40,200"]},
+ mv_wave:{bg:["#091304","#0e1a06","#131f08"],k:[[195,255,85],[255,232,85],[115,255,150],[70,235,200]],acc:"165,240,65",bl:["105,185,25","35,145,85","165,155,25"]},
+ mv_vortex:{bg:["#170902","#1f0e03","#271205"],k:[[255,165,65],[255,95,45],[255,205,95],[255,125,95]],acc:"255,135,45",bl:["235,95,15","185,45,25","205,145,25"]},
+ mv_ripple:{bg:["#021318","#03191f","#052127"],k:[[95,235,255],[125,255,220],[145,185,255],[65,205,255]],acc:"65,205,240",bl:["25,145,195","25,175,150","65,85,195"]},
+ mv_globe:{bg:["#130804","#1a0c06","#211008"],k:[[255,175,115],[255,125,95],[255,212,175],[225,145,105]],acc:"240,145,85",bl:["200,95,40","150,55,35","185,125,60"]},
+ mv_string:{bg:["#190a11","#211019","#28141f"],k:[[255,185,155],[255,105,165],[255,155,225],[255,212,185]],acc:"255,145,165",bl:["230,90,120","175,60,150","240,150,90"]},
+ mv_orbits:{bg:["#0d0518","#150722","#1b0a2c"],k:[[200,140,255],[255,95,195],[150,100,255],[255,170,230]],acc:"175,105,255",bl:["120,45,200","200,45,150","60,40,170"]},
+ mv_lissa:{bg:["#061410","#0a1a13","#0e2017"],k:[[255,232,105],[125,255,205],[85,225,185],[205,255,125]],acc:"125,230,165",bl:["35,150,110","150,165,40","25,110,120"]},
+ mv_topo:{bg:["#0c1006","#121808","#171e0a"],k:[[205,240,125],[255,200,105],[145,220,125],[105,205,165]],acc:"175,210,95",bl:["115,155,35","175,125,30","45,125,90"]},
+ mv_spiro:{bg:["#160604","#1e0a05","#260e06"],k:[[255,212,85],[255,85,65],[255,145,65],[255,185,125]],acc:"255,115,55",bl:["225,65,25","255,150,20","165,30,40"]},
+ mv_warp:{bg:["#030a1a","#061228","#081834"],k:[[80,220,255],[255,95,190],[130,120,255],[80,150,255]],acc:"85,155,255",bl:["30,90,210","90,40,190","20,150,200"]},
+ rubydots:{acc:"255,60,95",ov:["205,25,60","150,20,90"]},
+ flow:{acc:"255,150,60",ov:["230,110,20","200,50,40"]},
+ mv_mesh:{acc:"60,230,185",ov:["20,170,140","30,120,160"]},
+ mv_silk:{acc:"255,110,190",ov:["225,50,140","160,50,180"]},
+ mv_waves:{acc:"125,255,125",ov:["40,180,70","120,180,30"]},
+ aurora34:{acc:"85,255,165",ov:["30,190,110","110,60,180"]},
+ galaxy:{acc:"255,190,120",ov:["200,110,40","130,50,160"]},
+ mv_swirl:{acc:"255,215,120",ov:["210,150,40","170,70,40"]},
+ nebula:{acc:"255,90,170",ov:["220,40,140","120,40,190"]},
+ mv_plasma:{acc:"255,120,60",ov:["235,80,20","200,30,70"]},
+ mv_rainglass:{acc:"90,220,200",ov:["25,150,140","40,100,150"]},
+ mv_ripples:{acc:"80,220,255",ov:["20,150,200","20,170,150"]},
+ embers:{acc:"255,125,40",ov:["230,80,10","170,30,20"]},
+ warp:{acc:"200,120,255",ov:["140,50,220","220,60,160"]},
+ abyss34:{acc:"40,205,200",ov:["15,140,140","20,80,130"]},
+ matrix:{acc:"60,255,120",ov:["20,150,60"]},
+ softdrift:{acc:"255,170,200",ov:["230,110,150","170,120,220"]},
+ bokeh:{acc:"255,200,120",ov:["220,140,40","200,70,90"]},
+ mv_rain:{acc:"175,190,215",ov:["110,125,150","150,110,165"]}};
+try{Object.keys(PALS).forEach(id=>{const p=PAT[id];if(!p||p.__pal)return;const d0=p.draw,P=PALS[id];p.__pal=1;
+ p.draw=(c,w,h,t,st,col,a)=>{PALX.cur=P;PALX.sets.forEach(f=>f(P.k||null));try{d0(c,w,h,t,st,P.acc||col,a)}finally{PALX.cur=null;PALX.sets.forEach(f=>f(null))}
+  if(P.ov){c.save();const g=c.createLinearGradient(0,0,w,h);P.ov.forEach((k,i)=>g.addColorStop(P.ov.length>1?i/(P.ov.length-1):0,`rgba(${k},.62)`));c.globalCompositeOperation="color";c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation="screen";palBlobs(c,w,h,{bl:P.ov},.24);c.restore()}}})}catch(e){console.warn("v132 palettes",e)}
 
 }catch(e){console.warn("v131 moving",e)}
 
-const V110MOV=["mv3_bub","mv3_halo","mv3_blocks","mv3_planet","mv3_pearl","mv3_rise","mv_dial","mv_cube","mv_torus","mv_wave","mv_vortex","mv_ripple","mv_globe","mv_string","mv_orbits","mv_lissa","mv_topo","mv_spiro","mv_warp","rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
+const V110MOV=["mv3_bub","mv3_halo","mv3_blocks","mv3_planet","mv3_rise","mv_dial","mv_cube","mv_torus","mv_wave","mv_vortex","mv_ripple","mv_globe","mv_string","mv_orbits","mv_lissa","mv_topo","mv_spiro","mv_warp","rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
 try{BGCAT.length=0;BGCAT.push(["Still",V110STILL],["Moving",V110MOV]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}catch(e){}
 try{if(LK.pat&&V110REP[LK.pat]!==undefined){LK.pat=V110REP[LK.pat];saveLK()}if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(img|user|photo)/.test(LK.pat)){LK.pat="";saveLK()}applyLook()}catch(e){}
 
@@ -15230,4 +15270,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 })();
 
 </script>
-<div id="v58test">TEST PAGE · v132</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v133</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
