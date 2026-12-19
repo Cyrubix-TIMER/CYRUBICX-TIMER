@@ -9815,20 +9815,35 @@ function sdrill(k,n){
  /* v142: smart cube in the drill. Reps: set up the case on the cube, the first turn starts the time, solving it stops the time.
     Metronome: every turn is checked against the beat */
  const SC={keys:null,solved:null,ready:0,run:0,t0:0,last:["",0]};
- const scPrep=()=>{SC.keys=new Set();SC.solved=null;try{const K=window.__sc;if(!K||!K.keyF)return;try{SC.solved=new Set(["","U","U2","U'"].map(a=>K.keyF(K.run(a))))}catch(e){}if(sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
-   const A=["","U","U2","U'"];SC.keys=new Set(A.map(a=>K.keyF(K.run((su+" "+a).trim()))));SC.solved=new Set(A.map(a=>K.keyF(K.run(a))))}catch(e){SC.keys=null}};
+ /* v146: the setup works like the smart scramble on the timer: every turn is checked, a wrong turn shows how to undo it,
+    and only when the whole setup is done does your first turn start the time (any colour on top) */
+ const ROTS=[];for(const u of["","x","x2","x'","z","z'"])for(const r of["","y","y2","y'"])ROTS.push((u+" "+r).trim());
+ const qt=t=>{const f=t[0];return /2/.test(t)?[f,f]:/'$/.test(t)?[f+"'"]:[f]};
+ const scPrep=()=>{SC.map=null;SC.tok=null;SC.solved=null;SC.o=-1;SC.i=0;SC.h=0;SC.bad=[];SC.good="";try{const K=window.__sc;if(!K||!K.keyF)return;
+   SC.solved=new Set(["","U","U2","U'"].map(a=>K.keyF(K.run(a))));if(sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
+   SC.tok=su.split(" ");const map=new Map(),add=(k,v)=>{const l=map.get(k);l?l.push(v):map.set(k,[v])};
+   ROTS.forEach((ro,o)=>{const T=(ro?sdFace(ro+" "+su):su).split(" ");if(T.length!==SC.tok.length)return;let done=[];
+    T.forEach((t,i)=>{const q=qt(t);if(q.length===2)add(K.keyF(K.run(done.concat(q[0]).join(" "))),{o,i,h:1});done=done.concat(t);add(K.keyF(K.run(done.join(" "))),{o,i:i+1,h:0})})});
+   SC.map=map;SC.good=K.keyF(K.run(""))}catch(e){SC.map=null}};
  const scMsg=h=>{const m=$("v130sm");if(m)m.innerHTML=h};
+ const suDraw=()=>{const el=document.querySelector("#v45t .v141su code");if(!el||!SC.tok)return;
+  el.innerHTML=SC.tok.map((t,i)=>`<i class="${i<SC.i?"d":i===SC.i&&!SC.bad.length?(SC.h?"h c":"c"):""}">${esc(t)}</i>`).join(" ")};
+ const invQ=a=>a.slice().reverse().map(t=>/'$/.test(t)?t[0]:t+"'");
+ const fixStr=a=>{const r=[];for(const t of invQ(a)){const f=t[0],n=/'$/.test(t)?3:1,l=r[r.length-1];if(l&&l[0]===f){l[1]=(l[1]+n)%4;if(!l[1])r.pop()}else r.push([f,n])}return r.map(([f,n])=>f+(n===2?"2":n===3?"'":"")).join(" ")};
  const scMove=(m,SCs)=>{const o=$("v45t");if(!o||!o.classList.contains("on")||S.view!=="drill")return false;const K=window.__sc;if(!K||!K.keyF)return false;const now=performance.now();
   if(S.mode==="met"){if(M.on)metHit(m,now);return true}
-  const pad=$("v130sp");if(!pad||!SW)return true;if(!SC.keys)scPrep();const k=K.keyF(SCs.S),isS=()=>{try{return SC.solved?SC.solved.has(K.keyF(K.SCs.S)):K.solvedF(K.SCs.S)}catch(e){return false}};
-  if(SC.run&&!SW.on)SC.run=0;clearTimeout(SC.tm);
-  if(SC.run){if(isS()){SC.run=0;SC.ready=0;SW.at(now-SC.t0);try{const s=$("v130sm");if(s)s.innerHTML+=' · <span class="mu">set up again for the next rep</span>'}catch(e){}}return true}
-  if(SC.ready){SC.run=1;SC.t0=now;SW.start(0);return true}
-  if(SC.keys.has(k)){SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Case set up ✓</b> Your first turn starts the time.')}
-  else{pad.classList.remove("rdy");if(!isS()){scMsg("Smart cube: set up the case. When you stop turning, the next turn starts the time.");
-    /* v145: any setup works (another setup, another colour on top): once the cube rests for a moment, the next turn starts the time */
-    SC.tm=setTimeout(()=>{if(SC.run||SC.ready||isS()||!pad.isConnected)return;SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Ready ✓</b> Your first turn starts the time.')},700)}}
-  return true};
+  const pad=$("v130sp");if(!pad||!SW)return true;if(SC.map===undefined||SC.tok===undefined)scPrep();const k=K.keyF(SCs.S),isS=()=>SC.solved?SC.solved.has(k):K.solvedF(SCs.S);
+  if(SC.run&&!SW.on)SC.run=0;
+  if(SC.run){if(isS()){SC.run=0;SC.ready=0;SC.i=0;SC.h=0;SC.bad=[];SW.at(now-SC.t0);suDraw();try{const s=$("v130sm");if(s)s.innerHTML+=' · <span class="mu">do the setup again for the next rep</span>'}catch(e){}}return true}
+  if(SC.ready){SC.run=1;SC.ready=0;SC.t0=now;SW.start(0);pad.classList.remove("rdy");scMsg("Solving…");return true}
+  if(!SC.map){if(isS())scMsg("Smart cube: this case has no setup to follow. Tap the box to time it.");return true}
+  const L=SC.map.get(k);let hit=null;if(L){hit=L.find(v=>v.o===SC.o&&v.i>=SC.i-1)||L.find(v=>v.o===SC.o)||L.find(v=>v.i>0)||L[0]}
+  if(hit){SC.bad=[];if(hit.i>0||hit.h)SC.o=hit.o;SC.i=hit.i;SC.h=hit.h;
+   if(SC.i>=SC.tok.length&&!SC.h){SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Setup done ✓</b> Your first turn starts the time.')}
+   else{pad.classList.remove("rdy");scMsg(SC.i||SC.h?`Setup: ${SC.i} of ${SC.tok.length} done`:"Do the setup moves above on your cube.")}}
+  else{const mm=String(m).trim();if(/2/.test(mm))SC.bad.push(mm[0],mm[0]);else SC.bad.push(mm);pad.classList.remove("rdy");
+   scMsg(SC.bad.length>8?'<span class="bad">Lost track.</span> Solve your cube, then start the setup again.':`<span class="bad">Wrong move.</span> Undo with <b>${esc(fixStr(SC.bad))}</b>`)}
+  suDraw();return true};
  window.__v141mv=(m,SCs)=>{try{return scMove(m,SCs)}catch(e){return false}};
  const metHit=(m,now)=>{const f=String(m).trim()[0],iv=60000/S.bpm;if(SC.last[0]===f&&now-SC.last[1]<iv*.45){SC.last=[f,now];return}SC.last=[f,now];
   let d=Infinity;for(const t of M.bt||[])if(Math.abs(now-t)<Math.abs(d))d=now-t;if(!isFinite(d))return;M.mv=(M.mv||0)+1;const hit=Math.abs(d)<=iv*.25;if(hit)M.hit=(M.hit||0)+1;M.dsum=(M.dsum||0)+d;
@@ -9869,7 +9884,7 @@ function sdrill(k,n){
   if(m)m.innerHTML=msg;if(!S.tm&&S.reps.length%5===0){autoT();const t=$("v130tg");if(t)t.textContent=S.tg?fm(S.tg):"–"}upd()};
  let SW=null;
  const nextCase=()=>{const L2=(LIB[S.k]||[]).filter(c=>c&&c.a);if(!L2.length)return;const i=L2.findIndex(c=>c.n===S.c.n);setCase(S.k,L2[(i+1)%L2.length].n);draw()};
- const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();SC.keys=null;SC.ready=0;SC.run=0;cubeOut();
+ const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();SC.map=undefined;SC.tok=undefined;SC.ready=0;SC.run=0;cubeOut();
   if(S.view==="pick"){b.innerHTML=pickHTML();T={key:()=>{},stop:()=>{}};return}
   b.innerHTML=head()+(S.mode==="met"?metHTML():repsHTML());
   cubeIn();if(S.mode==="met"){mUI();btOff();let lv=scOn();btIv=setInterval(()=>{if(!$("v130seq")){btOff();return}const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}if(scOn()!==lv&&!M.on){lv=scOn();draw()}},1000);T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>{mStop();btOff();cubeOut()}}}
@@ -14348,6 +14363,10 @@ body:has(#v45t.on .v130sh)>*:not(#v45t):not(#sheet):not(#sbg):not(#toast):not(#v
 #v45t:has(.v142cb) .v130pad .big{font-size:clamp(44px,7vw,76px)!important}
 #v45t .v142cb #sc3d .v25ct{position:absolute!important;left:50%!important;right:auto!important;bottom:6px!important;top:auto!important;transform:translateX(-50%)!important;display:flex;gap:6px}
 #v45t:has(.v130sh) .bd>*{flex-shrink:0!important}
+#v45t .v141su code i{font-style:normal;transition:color .15s,opacity .15s}
+#v45t .v141su code i.d{opacity:.32}
+#v45t .v141su code i.c{color:#fbbf24;text-shadow:0 0 12px #fbbf2466}
+#v45t .v141su code i.h{color:#4ade80}
 
 </style>
 <script id="v110js">
