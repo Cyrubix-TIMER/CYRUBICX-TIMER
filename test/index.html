@@ -5668,7 +5668,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v9o]");i
  if(k==="csv"){saveFile("cycube-"+evName(mode)+".csv",toCsv(),"text/csv");return}},true);
 window.addEventListener("click",e=>{if(e.target.closest("#cl-top .c5wb")){e.preventDefault();e.stopImmediatePropagation();arrangeSheet()}},true);
 window.addEventListener("click",e=>{if(e.target.closest("#c5fab")){e.preventDefault();e.stopImmediatePropagation();arrangeSheet()}},true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("v9ov")&&($("v9ov").className="");$("v9an")&&($("v9an").className="")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=$("v9ov"),a=$("v9an");if((o&&o.className)||(a&&a.className))e.stopPropagation();o&&(o.className="");a&&(a.className="")}});
 /* hook the old Times button to the new window, and add Analytics next to Stats */
 window.addEventListener("click",e=>{const h=e.target.closest("#hist");if(h&&DK.xf){e.preventDefault();e.stopImmediatePropagation();OV.tab="times";OV.open=null;ovOpen()}},true);
 /* Anything that disappears from a session (one or two solves at a time) goes to the Deleted bin, whichever screen removed it */
@@ -7278,7 +7278,7 @@ function best28(){
  const v8=document.getElementById("v-v8");if(!v8||!v8.offsetParent)return;
  const E=window.__v8&&window.__v8.E8;
  v8.querySelectorAll("[data-v8=time]").forEach(b=>{if(b.querySelector(".v28pb")||!E||!(b.classList.contains("big")||b.closest(".big")))return;const r=bt28(b.dataset.id||E.id);b.insertAdjacentHTML("beforeend",bch28(btTxt(r),r.best!=null?"on":""))});
- v8.querySelectorAll("[data-v8=m][data-m]").forEach(b=>{if(b.querySelector(".v28pb"))return;const r=bt28(b.dataset.m);b.style.setProperty("--hc",BT_COL[b.dataset.m]||"#22d3ee");b.insertAdjacentHTML("beforeend",bch28(btTxt(r),r.best!=null?"on":""))});
+ v8.querySelectorAll("[data-v8=m][data-m]").forEach(b=>{if(b.querySelector(".v28pb"))return;const r=bt28(b.dataset.m);b.style.setProperty("--hc",BT_COL[b.dataset.m]||"#22d3ee");const tn=window.__v131tn?window.__v131tn(b.dataset.m):0;b.insertAdjacentHTML("beforeend",bch28(tn?(r.best!=null?btTxt(r)+" · "+tn+" trained":tn+" trained · no times yet"):btTxt(r),r.best!=null||tn?"on":""))});
  v8.querySelectorAll("[data-v8=lib][data-set]").forEach(b=>{const m=b.dataset.set;if(b.querySelector(".v28pb")||!BT_COL[m])return;const r=bt28(m);b.insertAdjacentHTML("beforeend",bch28(r.best!=null?"Drill best "+fmt(r.best):"Drill: no solves yet",r.best!=null?"on":""))});
  const q=QS28();v8.querySelectorAll("[data-v8=q][data-q],[data-v9u='qz:open']").forEach(b=>{if(b.querySelector(".v28pb"))return;const k=b.dataset.q?"q:"+b.dataset.q:"u:qz:open",o=q[k];b.insertAdjacentHTML("beforeend",bch28(o?"Best "+o.a+"/"+o.n:"No score yet",o?"on":""))});
  // event header: best single
@@ -8786,7 +8786,289 @@ P("mv_warp","Gravity grid",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#0406
  c.globalCompositeOperation="source-over"});
 }catch(e){console.warn("v130 moving",e)}
 
-const V110MOV=["mv_globe","mv_string","mv_tunnel","mv_orbits","mv_lissa","mv_topo","mv_spiro","mv_warp","rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
+/* ---- v131: moving line backgrounds built around the timer (own designs) ---- */
+try{
+const c131=col=>{const p=String(col||"139,92,246").split(",").map(x=>+x||0);return p.length>=3?p:[139,92,246]};
+const mx131=(A,B,f)=>`${Math.round(A[0]+(B[0]-A[0])*f)},${Math.round(A[1]+(B[1]-A[1])*f)},${Math.round(A[2]+(B[2]-A[2])*f)}`;
+const CY1=[60,220,255],PK1=[255,90,190],VI1=[150,100,255],BL1=[80,140,255];
+const hue131=(A,f)=>{f=((f%1)+1)%1;return f<.5?mx131(A,CY1,f*2):mx131(CY1,PK1,(f-.5)*2)};
+/* where the big timer sits on the screen, so each design wraps around it (the small previews use their own middle) */
+const TC1={t:0,x:.5,y:.45,s:0,v:0,X:.5,Y:.45,S:0,V:0};
+const tc131=(c,w,h)=>{const cv=c&&c.canvas,M=Math.min(w,h);
+ if(!cv||!cv.isConnected||cv.clientWidth<innerWidth*.8||cv.clientHeight<innerHeight*.8)return [w*.5,h*.5,M*.28,w*.2,h*.1];
+ const now=performance.now();
+ if(now-TC1.t>500){TC1.t=now;try{const e=document.getElementById("tm"),cr=cv.getBoundingClientRect();let b=null;
+   if(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden"){const g=document.createRange();g.selectNodeContents(e);b=g.getBoundingClientRect()}
+   if(b&&b.width>4&&b.height>4&&cr.width&&cr.height){TC1.x=(b.left+b.width/2-cr.left)/cr.width;TC1.y=(b.top+b.height/2-cr.top)/cr.height;TC1.s=b.width/cr.width;TC1.v=b.height/cr.height}else{TC1.x=.5;TC1.y=.45;TC1.s=0;TC1.v=0}}catch(e){}}
+ TC1.X+=(TC1.x-TC1.X)*.15;TC1.Y+=(TC1.y-TC1.Y)*.15;TC1.S+=(TC1.s-TC1.S)*.15;TC1.V+=(TC1.v-TC1.V)*.15;
+ return [w*TC1.X,h*TC1.Y,Math.max(M*.2,Math.min(TC1.S*w*.56,M*.46)),Math.max(M*.16,TC1.S*w*.5),Math.max(M*.06,TC1.V*h*.5)]};
+
+/* stopwatch dial: turning bezels with ticks, a sweep that lights the ticks it passes */
+P("mv_dial","Stopwatch dial",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#05061a"],[1,"#0d0826"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),hd=t*.62,rot1=t*.035,r1=R*1.1,r2=R*1.32,rs=R*1.0;
+ glowC(c,cx,cy,R*2.1,mx131(A,VI1,.5),.16*a);
+ c.globalCompositeOperation="lighter";c.lineCap="round";
+ const ring=(r,al,rgb,lw)=>{c.strokeStyle=`rgba(${rgb},${al*a})`;c.lineWidth=lw;c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke()};
+ ring(R*.93,.2,mx131(A,CY1,.3),1);ring(r1,.28,mx131(A,CY1,.4),1.2);ring(R*1.5,.16,mx131(A,VI1,.4),1);
+ const tick=(i,n,r,l)=>{const u=rot1+i/n*TAU,cs=Math.cos(u),sn=Math.sin(u);c.moveTo(cx+cs*r,cy+sn*r);c.lineTo(cx+cs*(r+l),cy+sn*(r+l))};
+ c.lineWidth=1.4;c.strokeStyle=`rgba(${mx131(A,CY1,.35)},${.5*a})`;c.beginPath();for(let i=0;i<60;i++)if(i%5)tick(i,60,r1,R*.05);c.stroke();
+ c.lineWidth=2.6;c.strokeStyle=`rgba(${mx131(A,CY1,.5)},${.8*a})`;c.beginPath();for(let i=0;i<60;i+=5)tick(i,60,r1,R*.11);c.stroke();
+ for(let i=0;i<60;i++){let d=(hd-(rot1+i/60*TAU))%TAU;if(d<0)d+=TAU;if(d>2.2)continue;const L=Math.pow(1-d/2.2,2);if(L<.04)continue;
+  c.strokeStyle=`rgba(255,255,255,${L*.9*a})`;c.lineWidth=i%5?1.6:2.8;c.beginPath();tick(i,60,r1,i%5?R*.05:R*.11);c.stroke()}
+ c.lineWidth=1;c.strokeStyle=`rgba(${mx131(A,VI1,.5)},${.34*a})`;c.beginPath();
+ for(let i=0;i<120;i++){const u=-t*.02+i/120*TAU,cs=Math.cos(u),sn=Math.sin(u),l=i%10?R*.02:R*.05;c.moveTo(cx+cs*r2,cy+sn*r2);c.lineTo(cx+cs*(r2+l),cy+sn*(r2+l))}c.stroke();
+ c.setLineDash([R*.06,R*.1]);c.lineDashOffset=-t*R*.05;ring(R*1.85,.14,mx131(A,PK1,.4),1);c.setLineDash([]);
+ for(let k=0;k<26;k++){const f=k/26;c.strokeStyle=`rgba(${mx131(A,CY1,.6)},${(1-f)*(1-f)*.6*a})`;c.lineWidth=2.4*(1-f)+.6;c.beginPath();c.arc(cx,cy,rs,hd-(f+1/26)*1.6,hd-f*1.6);c.stroke()}
+ const hx=cx+Math.cos(hd)*rs,hy=cy+Math.sin(hd)*rs;glowC(c,hx,hy,R*.13,mx131(A,CY1,.6),.7*a);c.fillStyle=`rgba(255,255,255,${.9*a})`;c.beginPath();c.arc(hx,hy,2.4,0,TAU);c.fill();
+ c.fillStyle=`rgba(${mx131(A,PK1,.5)},${.5*a})`;for(let i=0;i<12;i++){const u=rot1+i/12*TAU;c.beginPath();c.arc(cx+Math.cos(u)*R*.93,cy+Math.sin(u)*R*.93,1.6,0,TAU);c.fill()}
+ c.globalCompositeOperation="source-over"});
+
+/* cube frame: a 3x3 wire cube turning around the timer, inside a large faint cube turning the other way */
+P("mv_cube","Cube frame",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04061a"],[1,"#0b0824"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h);
+ glowC(c,cx,cy,R*2,mx131(A,BL1,.45),.16*a);
+ c.globalCompositeOperation="lighter";c.lineCap="round";
+ const cube=(S,ry,rx,rz,grid,fr,bk,corners)=>{const a1=Math.cos(ry),b1=Math.sin(ry),a2=Math.cos(rx),b2=Math.sin(rx),a3=Math.cos(rz),b3=Math.sin(rz),f=4.2;
+  const rot=(x,y,z)=>{const X=x*a1+z*b1,Z=-x*b1+z*a1,Y=y*a2-Z*b2,Z2=y*b2+Z*a2;return [X*a3-Y*b3,X*b3+Y*a3,Z2]};
+  const pj=p=>{const k=f/(f-p[2]);return [cx+p[0]*S*k,cy+p[1]*S*k]};
+  const L=[[],[]];
+  for(let ax=0;ax<3;ax++)for(const sg of [1,-1]){const n=[0,0,0];n[ax]=sg;const isF=rot(n[0],n[1],n[2])[2]>0,u=(ax+1)%3,v=(ax+2)%3,q=L[isF?1:0];
+   for(let i=0;i<=grid;i++){const g=-1+2*i/grid;for(const [p,o] of [[u,v],[v,u]]){const e1=[0,0,0],e2=[0,0,0];e1[ax]=e2[ax]=sg;e1[p]=e2[p]=g;e1[o]=-1;e2[o]=1;const P1=pj(rot(e1[0],e1[1],e1[2])),P2=pj(rot(e2[0],e2[1],e2[2]));q.push(P1[0],P1[1],P2[0],P2[1])}}}
+  [[0,bk],[1,fr]].forEach(([i,[rgb,al,lw]])=>{const q=L[i];c.strokeStyle=`rgba(${rgb},${al*a})`;c.lineWidth=lw;c.beginPath();for(let j=0;j<q.length;j+=4){c.moveTo(q[j],q[j+1]);c.lineTo(q[j+2],q[j+3])}c.stroke()});
+  if(corners)for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const p=rot(x,y,z),s=pj(p),fz=p[2]>0;glowC(c,s[0],s[1],R*(fz?.07:.04),mx131(A,CY1,.6),(fz?.55:.18)*a)}};
+ cube(R*1.6,-t*.06,-.32+.08*Math.sin(t*.05),.1,1,[mx131(A,VI1,.5),.12,1],[mx131(A,VI1,.5),.05,1],0);
+ cube(R*.74,t*.16,.5+.18*Math.sin(t*.09),.12*Math.sin(t*.07),3,[mx131(A,CY1,.45),.46,1.3],[mx131(A,VI1,.5),.13,1],1);
+ c.globalCompositeOperation="source-over"});
+
+/* field lines: the timer as a magnet, lines loop from one side to the other with light flowing along them */
+P("mv_field","Field lines",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04061a"],[1,"#0c0825"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),ax=.22*Math.sin(t*.07),ca=Math.cos(ax),sa=Math.sin(ax),r0=R*.95,N=11;
+ glowC(c,cx,cy,R*1.8,mx131(A,VI1,.5),.16*a);
+ c.globalCompositeOperation="lighter";c.lineCap="round";c.lineJoin="round";
+ const curve=(L,sgn)=>{const p0=Math.asin(Math.min(1,Math.sqrt(r0/L))),n=90;c.beginPath();
+  for(let j=0;j<=n;j++){const ph=p0+(Math.PI-2*p0)*j/n,s=Math.sin(ph),r=L*s*s,x=r*Math.cos(ph),y=-sgn*r*s;const X=cx+x*ca-y*sa,Y=cy+x*sa+y*ca;j?c.lineTo(X,Y):c.moveTo(X,Y)}};
+ for(let i=0;i<N;i++){const L=R*1.25*Math.pow(1.24,i)*(1+.035*Math.sin(t*.5+i*1.7)),rgb=hue131(A,i/N);
+  for(const sgn of [1,-1]){curve(L,sgn);c.setLineDash([]);c.strokeStyle=`rgba(${rgb},${.1*a})`;c.lineWidth=1;c.stroke();
+   c.setLineDash([R*.06,R*.16]);c.lineDashOffset=-(t*R*.22+i*R*.07)*sgn;c.strokeStyle=`rgba(${rgb},${.5*a})`;c.lineWidth=1.6;c.stroke()}}
+ c.setLineDash([]);
+ for(const s of [-1,1]){const x=cx+s*r0*ca,y=cy+s*r0*sa;glowC(c,x,y,R*.22,s<0?mx131(A,CY1,.5):mx131(A,PK1,.5),.38*a)}
+ c.globalCompositeOperation="source-over"});
+
+/* portal ring: a wire torus around the timer, its lines flowing round the ring */
+P("mv_torus","Portal ring",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04051a"],[1,"#0c0724"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),Rm=R*1.3,rm=R*.28,f=R*6,tl=.62+.1*Math.sin(t*.13),yw=.22*Math.sin(t*.09),ct=Math.cos(tl),stl=Math.sin(tl),cw=Math.cos(yw),sw=Math.sin(yw);
+ glowC(c,cx,cy,R*2,mx131(A,PK1,.4),.15*a);
+ const pj=(u,v)=>{const q=Rm+rm*Math.cos(v),x0=q*Math.cos(u),y0=q*Math.sin(u),z0=rm*Math.sin(v),y1=y0*ct-z0*stl,z1=y0*stl+z0*ct,x2=x0*cw+z1*sw,z2=-x0*sw+z1*cw,k=f/(f-z2);return [cx+x2*k,cy+y1*k,z2]};
+ const B=[[],[]],seg=(p,q)=>B[p[2]+q[2]>0?1:0].push(p[0],p[1],q[0],q[1]);
+ const NU=40,NV=16,fl=t*.12,sp=t*.3;
+ for(let i=0;i<NU;i++){const u=(i/NU)*TAU+fl;let pv=pj(u,0);for(let j=1;j<=NV;j++){const p=pj(u,j/NV*TAU);seg(pv,p);pv=p}}
+ for(let j=0;j<8;j++){const v=j/8*TAU+sp;let pv=pj(0,v);for(let i=1;i<=96;i++){const p=pj(i/96*TAU,v);seg(pv,p);pv=p}}
+ c.globalCompositeOperation="lighter";
+ [[0,mx131(A,VI1,.5),.13,1],[1,mx131(A,CY1,.45),.42,1.2]].forEach(([b,rgb,al,lw])=>{const q=B[b];c.strokeStyle=`rgba(${rgb},${al*a})`;c.lineWidth=lw;c.beginPath();for(let k=0;k<q.length;k+=4){c.moveTo(q[k],q[k+1]);c.lineTo(q[k+2],q[k+3])}c.stroke()});
+ const u=t*.5,p=pj(u,Math.PI*.5);glowC(c,p[0],p[1],R*.16,mx131(A,PK1,.5),(p[2]>0?.6:.25)*a);
+ c.globalCompositeOperation="source-over"});
+
+/* sound ring: wave rings round the timer and a ring of moving bars like a music player */
+P("mv_wave","Sound ring",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#06051a"],[1,"#100826"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),NP=180,NB=96,rb=R*1.52;
+ glowC(c,cx,cy,R*1.9,mx131(A,PK1,.35),.15*a);
+ c.globalCompositeOperation="lighter";c.lineJoin="round";c.lineCap="round";
+ [[1.06,CY1,.5,1.6,0],[1.2,VI1,.36,1.2,1.7],[1.36,PK1,.26,1,3.1]].forEach(([b,K,al,lw,ph],ri)=>{const amp=R*.045*(.65+.35*Math.sin(t*.6+ph));
+  c.strokeStyle=`rgba(${mx131(A,K,.55)},${al*a})`;c.lineWidth=lw;c.beginPath();
+  for(let j=0;j<=NP;j++){const u=j/NP*TAU,r=R*b+amp*(Math.sin(3*u+t*.9+ph)*.6+Math.sin(5*u-t*1.3+ph*2)*.3+Math.sin(8*u+t*.7)*.2*Math.sin(t*.4+ri)),x=cx+Math.cos(u)*r,y=cy+Math.sin(u)*r;j?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.stroke()});
+ let sg=`rgba(${mx131(A,CY1,.5)},${.45*a})`;if(c.createConicGradient){const g=c.createConicGradient(t*.1,cx,cy);[[0,CY1],[.33,PK1],[.66,VI1],[1,CY1]].forEach(([p,K])=>g.addColorStop(p,`rgba(${mx131(A,K,.6)},${.48*a})`));sg=g}
+ c.strokeStyle=sg;c.lineWidth=Math.max(1.3,R*.014);c.beginPath();
+ for(let i=0;i<NB;i++){const u=i/NB*TAU-Math.PI/2,e=.5+.5*Math.sin(u*4+t*1.1)*Math.sin(u*7-t*.8+1)+.25*Math.sin(u*11+t*2.1),v=Math.max(.05,Math.min(1,e))*(.6+.4*Math.sin(t*.9+i*.3)),len=R*(.03+.3*v*v),cs=Math.cos(u),sn=Math.sin(u);c.moveTo(cx+cs*rb,cy+sn*rb);c.lineTo(cx+cs*(rb+len),cy+sn*(rb+len))}c.stroke();
+ c.strokeStyle=`rgba(${mx131(A,CY1,.3)},${.12*a})`;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R*.94,0,TAU);c.stroke();
+ c.globalCompositeOperation="source-over"});
+
+/* square vortex: squares round the timer that twist one way, then back, with spiral arms through their corners */
+P("mv_vortex","Square vortex",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#05041a"],[1,"#0e0724"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),Rm=Math.hypot(w,h)*1.1,tw=.13*Math.sin(t*.12)+.02,base=t*.04,S=[];
+ glowC(c,cx,cy,R*1.7,mx131(A,VI1,.5),.17*a);
+ c.globalCompositeOperation="lighter";c.lineJoin="round";
+ for(let i=0;i<28;i++){const s=R*1.45*Math.pow(1.13,i);if(s>Rm)break;const rot=base+i*tw,p=[];for(let k=0;k<4;k++){const u=rot+Math.PI/4+k*Math.PI/2;p.push([cx+Math.cos(u)*s,cy+Math.sin(u)*s])}S.push(p)}
+ S.forEach((p,i)=>{const f=i/Math.max(1,S.length-1);c.strokeStyle=`rgba(${hue131(A,f*.9)},${(.5-f*.24)*a})`;c.lineWidth=1.2;c.beginPath();p.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke()});
+ c.strokeStyle=`rgba(${mx131(A,CY1,.5)},${.22*a})`;c.lineWidth=1;c.beginPath();for(let k=0;k<4;k++)S.forEach((p,i)=>i?c.lineTo(p[k][0],p[k][1]):c.moveTo(p[k][0],p[k][1]));c.stroke();
+ c.globalCompositeOperation="source-over"});
+
+/* light speed: streaks rushing out of a ring round the timer */
+P("mv_hyper","Light speed",1,()=>({p:Array.from({length:240},()=>({u:rnd()*TAU,z:rnd(),v:.5+rnd()*.9,k:rnd()<.45?0:rnd()<.6?1:2}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#03040f"],[1,"#090620"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),Rm=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))*1.05,r0=R*1.02,K=[mx131(A,CY1,.55),mx131(A,PK1,.5),"235,240,255"],B=[0,1,2].map(()=>[[],[],[]]);
+ glowC(c,cx,cy,R*1.8,mx131(A,VI1,.5),.2*a);
+ c.globalCompositeOperation="lighter";c.lineCap="round";
+ for(const p of st.p){const z=(p.z+t*.1*p.v)%1,e=z*z,r=r0+(Rm-r0)*e,len=4+Rm*.16*e*p.v,r2=Math.max(r0,r-len),cs=Math.cos(p.u),sn=Math.sin(p.u),al=Math.min(1,z*5)*(z>.92?(1-z)/.08:1);
+  B[p.k][al>.66?2:al>.33?1:0].push(cx+cs*r2,cy+sn*r2,cx+cs*r,cy+sn*r)}
+ for(let k=0;k<3;k++)for(let b=0;b<3;b++){const q=B[k][b];if(!q.length)continue;c.strokeStyle=`rgba(${K[k]},${[.2,.42,.7][b]*(k===2?.7:1)*a})`;c.lineWidth=k===2?.9:1.4;c.beginPath();for(let i=0;i<q.length;i+=4){c.moveTo(q[i],q[i+1]);c.lineTo(q[i+2],q[i+3])}c.stroke()}
+ c.strokeStyle=`rgba(${mx131(A,CY1,.4)},${.3*a})`;c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,r0,0,TAU);c.stroke();
+ c.strokeStyle=`rgba(${mx131(A,PK1,.4)},${.14*a})`;c.lineWidth=5;c.beginPath();c.arc(cx,cy,r0,0,TAU);c.stroke();
+ c.globalCompositeOperation="source-over"});
+
+/* hex ripple: a field of hexagons, waves run out from the timer and lift them as they pass */
+P("mv_ripple","Hex ripple",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04061a"],[1,"#0b0823"]]);
+ const A=c131(col),[cx,cy,R]=tc131(c,w,h),M=Math.min(w,h),hr=Math.max(13,M/30),dx=hr*1.5,dy=hr*Math.sqrt(3),lam=R*1.25,NBK=5,Bk=Array.from({length:NBK},()=>[]);
+ glowC(c,cx,cy,R*1.6,mx131(A,VI1,.5),.15*a);
+ for(let ix=-1,cols=Math.ceil(w/dx)+1;ix<=cols;ix++)for(let iy=-1,rows=Math.ceil(h/dy)+1;iy<=rows;iy++){const x=ix*dx,y=iy*dy+(ix&1?dy/2:0),ex=x-cx,ey=y-cy,d=Math.hypot(ex,ey);
+  const clr=Math.min(1,Math.max(0,(d-R*.95)/(R*.4)));if(clr<=0)continue;const ph=d/lam-t*.3,cr=Math.pow(Math.max(0,Math.cos(ph*TAU)),2.2),fade=Math.max(.3,1-d/(Math.max(w,h)*1.2));
+  const b=(.16+.84*cr)*clr*fade,bk=Math.min(NBK-1,Math.floor(b*NBK));if(b<.03)continue;const lift=cr*hr*.35/(d||1),s=hr*(.9-.22*cr);Bk[bk].push(x+ex*lift,y+ey*lift,s)}
+ c.globalCompositeOperation="lighter";c.lineJoin="round";
+ Bk.forEach((q,bk)=>{if(!q.length)return;const f=(bk+.5)/NBK;c.strokeStyle=`rgba(${hue131(A,.15+f*.6)},${(.06+f*.55)*a})`;c.lineWidth=bk>2?1.3:1;c.beginPath();
+  for(let i=0;i<q.length;i+=3){const x=q[i],y=q[i+1],s=q[i+2];for(let k=0;k<6;k++){const u=k*Math.PI/3,X=x+Math.cos(u)*s,Y=y+Math.sin(u)*s;k?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath()}c.stroke()});
+ c.strokeStyle=`rgba(${mx131(A,CY1,.4)},${.16*a})`;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R*.98,0,TAU);c.stroke();
+ c.globalCompositeOperation="source-over"});
+/* ===== v131: 3D shapes round the timer, the timer stands in its own spotlight ===== */
+const WH1=[255,255,255],BK1=[0,0,0];
+/* the timer's own light: darker edges, a soft beam from above, a pool of light round the numbers, a little dust in the beam */
+const spot131=(c,w,h,cx,cy,R,hw,hh,A,a,dust,t)=>{const al=Math.min(1,a),lt=mx131(A,WH1,.72);
+ const vg=c.createRadialGradient(cx,cy,R*.9,cx,cy,Math.hypot(w,h)*.8);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,`rgba(0,0,0,${.5*al})`);c.fillStyle=vg;c.fillRect(0,0,w,h);
+ c.globalCompositeOperation="lighter";
+ const bw=Math.max(hw*.3,R*.22),ew=Math.max(hw*1.3,R*1.15),y1=cy+hh*1.8,g=c.createLinearGradient(0,0,0,y1);
+ g.addColorStop(0,`rgba(${lt},${.11*al})`);g.addColorStop(.75,`rgba(${lt},${.06*al})`);g.addColorStop(1,`rgba(${lt},0)`);
+ c.fillStyle=g;c.beginPath();c.moveTo(cx-bw,0);c.lineTo(cx+bw,0);c.lineTo(cx+ew,y1);c.lineTo(cx-ew,y1);c.closePath();c.fill();
+ const pr=Math.max(hw*1.5,R*1.15),sy=Math.max(.4,Math.min(1,hh*2.6/pr));c.save();c.translate(cx,cy);c.scale(1,sy);
+ const g2=c.createRadialGradient(0,0,0,0,0,pr);g2.addColorStop(0,`rgba(${lt},${.17*al})`);g2.addColorStop(.6,`rgba(${lt},${.07*al})`);g2.addColorStop(1,`rgba(${lt},0)`);c.fillStyle=g2;c.fillRect(-pr,-pr,pr*2,pr*2);c.restore();
+ if(dust){c.fillStyle=`rgba(${lt},${.55*al})`;for(let i=0;i<26;i++){const v=(i*.618+t*.012*(1+i%3))%1,yy=v*y1,hf=bw+(ew-bw)*(yy/y1),xx=cx+Math.sin(i*12.9898+t*.15)*hf*.85;c.globalAlpha=.5+.5*Math.sin(t*1.3+i*2.1);c.beginPath();c.arc(xx,yy,.9+(i*7%3)*.45,0,TAU);c.fill()}c.globalAlpha=1}
+ c.globalCompositeOperation="source-over"};
+/* how far a shape is from the light round the numbers: 1 = well clear, small = fade it so the time stays easy to read */
+const fz131=(x,y,s,cx,cy,hw,hh)=>{const ex=hw*1.12+s,ey=hh*1.6+s,q=((x-cx)/ex)**2+((y-cy)/ey)**2;return Math.max(.08,Math.min(1,(q-1)/.6+.08))};
+/* round shapes drawn once and reused: a glossy ball and a glass bubble */
+const SPR1=new Map();
+const spr131=(kind,rgb)=>{const key=kind+rgb;let cv=SPR1.get(key);if(cv)return cv;if(SPR1.size>48)SPR1.clear();
+ const N=128,r=N/2-2,C=rgb.split(",").map(Number),mix=(B,f)=>`${Math.round(C[0]+(B[0]-C[0])*f)},${Math.round(C[1]+(B[1]-C[1])*f)},${Math.round(C[2]+(B[2]-C[2])*f)}`;
+ cv=document.createElement("canvas");cv.width=cv.height=N;const g=cv.getContext("2d");g.translate(N/2,N/2);let q;
+ if(kind==="ball"){q=g.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);q.addColorStop(0,`rgb(${mix(WH1,.6)})`);q.addColorStop(.35,`rgb(${C.join(",")})`);q.addColorStop(.85,`rgb(${mix(BK1,.68)})`);q.addColorStop(1,`rgb(${mix(BK1,.8)})`);
+  g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();
+  q=g.createRadialGradient(r*.25,r*.3,r*.55,0,0,r);q.addColorStop(0,"rgba(255,255,255,0)");q.addColorStop(.86,"rgba(255,255,255,0)");q.addColorStop(1,`rgba(${mix(WH1,.45)},.5)`);g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();
+  q=g.createRadialGradient(-r*.38,-r*.45,0,-r*.38,-r*.45,r*.34);q.addColorStop(0,"rgba(255,255,255,.92)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.beginPath();g.arc(-r*.38,-r*.45,r*.34,0,TAU);g.fill()}
+ else{q=g.createRadialGradient(0,0,r*.5,0,0,r);q.addColorStop(0,`rgba(${C.join(",")},.04)`);q.addColorStop(.8,`rgba(${mix(WH1,.2)},.17)`);q.addColorStop(1,`rgba(${mix(WH1,.4)},.52)`);g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();
+  if(g.createConicGradient){q=g.createConicGradient(0,0,0);[[0,"120,220,255"],[.25,"255,120,220"],[.5,"255,230,140"],[.75,"140,255,200"],[1,"120,220,255"]].forEach(([p,k])=>q.addColorStop(p,`rgba(${k},.6)`));g.strokeStyle=q}else g.strokeStyle=`rgba(${mix(WH1,.5)},.5)`;
+  g.lineWidth=r*.05;g.beginPath();g.arc(0,0,r*.96,0,TAU);g.stroke();
+  g.lineCap="round";g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=r*.09;g.beginPath();g.arc(0,0,r*.84,Math.PI*1.08,Math.PI*1.45);g.stroke();
+  q=g.createRadialGradient(-r*.42,-r*.42,0,-r*.42,-r*.42,r*.2);q.addColorStop(0,"rgba(255,255,255,.95)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(-r,-r,2*r,2*r);
+  q=g.createRadialGradient(r*.45,r*.5,0,r*.45,r*.5,r*.13);q.addColorStop(0,"rgba(255,255,255,.5)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(-r,-r,2*r,2*r)}
+ SPR1.set(key,cv);return cv};
+/* light comes from the upper left, in front */
+const LV1=(()=>{const v=[-.38,-.62,.68],n=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/n)})();
+const rgbA=s=>s.split(",").map(Number);
+/* a solid cube: only the faces that look at you, each lit by the light, with a soft edge highlight (grid = 3x3 grooves) */
+const CV1=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],CF1=[[0,1,2,3],[5,4,7,6],[4,5,1,0],[3,2,6,7],[1,5,6,2],[4,0,3,7]];
+const cube131=(c,x,y,s,ra,rb,rg,C,al,grid)=>{const a1=Math.cos(ra),b1=Math.sin(ra),a2=Math.cos(rb),b2=Math.sin(rb),a3=Math.cos(rg),b3=Math.sin(rg);
+ const V=CV1.map(([X,Y,Z])=>{const x1=X*a2+Z*b2,z1=-X*b2+Z*a2,y1=Y*a1-z1*b1,z2=Y*b1+z1*a1;return [x1*a3-y1*b3,x1*b3+y1*a3,z2]}),Q=vi=>[x+V[vi][0]*s,y+V[vi][1]*s];
+ for(const f of CF1){const p0=V[f[0]],p1=V[f[1]],p3=V[f[3]],m=V[f[2]],e1=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],e2=[p3[0]-p0[0],p3[1]-p0[1],p3[2]-p0[2]];
+  let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];if(n[0]*(p0[0]+m[0])+n[1]*(p0[1]+m[1])+n[2]*(p0[2]+m[2])<0)n=[-n[0],-n[1],-n[2]];
+  const nl=Math.hypot(n[0],n[1],n[2])||1;n=[n[0]/nl,n[1]/nl,n[2]/nl];if(n[2]<=.02)continue;
+  const d=Math.max(0,n[0]*LV1[0]+n[1]*LV1[1]+n[2]*LV1[2]),k=.2+.8*d,sp=Math.max(0,d-.8)*2.2,col=C.map(v=>Math.round(Math.min(255,v*k+(255-v*k)*sp*.5)));
+  c.fillStyle=`rgba(${col.join(",")},${al})`;c.beginPath();f.forEach((vi,j)=>{const p=Q(vi);j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.fill();
+  c.strokeStyle=`rgba(255,255,255,${(.1+.32*d)*al})`;c.lineWidth=1;c.stroke();
+  if(grid){const A0=Q(f[0]),A1=Q(f[1]),A2=Q(f[2]),A3=Q(f[3]);c.strokeStyle=`rgba(0,0,0,${.32*al})`;c.lineWidth=Math.max(1,s*.06);c.beginPath();
+   for(const u of [1/3,2/3]){c.moveTo(A0[0]+(A1[0]-A0[0])*u,A0[1]+(A1[1]-A0[1])*u);c.lineTo(A3[0]+(A2[0]-A3[0])*u,A3[1]+(A2[1]-A3[1])*u);c.moveTo(A0[0]+(A3[0]-A0[0])*u,A0[1]+(A3[1]-A0[1])*u);c.lineTo(A1[0]+(A2[0]-A1[0])*u,A1[1]+(A2[1]-A1[1])*u)}c.stroke()}}};
+/* a crystal (two pyramids), faces lit the same way */
+const OV1=[[1,0,0],[-1,0,0],[0,1.45,0],[0,-1.45,0],[0,0,1],[0,0,-1]],OF1=[[0,2,4],[4,2,1],[1,2,5],[5,2,0],[0,4,3],[4,1,3],[1,5,3],[5,0,3]];
+const gem131=(c,x,y,s,ra,rb,C,al)=>{const a1=Math.cos(ra),b1=Math.sin(ra),a2=Math.cos(rb),b2=Math.sin(rb);
+ const V=OV1.map(([X,Y,Z])=>{const x1=X*a2+Z*b2,z1=-X*b2+Z*a2;return [x1,Y*a1-z1*b1,Y*b1+z1*a1]});
+ const F=[];for(const f of OF1){const p0=V[f[0]],p1=V[f[1]],p2=V[f[2]],e1=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],e2=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]];
+  let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const fc=[(p0[0]+p1[0]+p2[0])/3,(p0[1]+p1[1]+p2[1])/3,(p0[2]+p1[2]+p2[2])/3];
+  if(n[0]*fc[0]+n[1]*fc[1]+n[2]*fc[2]<0)n=[-n[0],-n[1],-n[2]];const l=Math.hypot(n[0],n[1],n[2])||1;if(n[2]/l>0)F.push({f,n:[n[0]/l,n[1]/l,n[2]/l],z:fc[2]})}
+ F.sort((p,q)=>p.z-q.z);
+ for(const o of F){const d=Math.max(0,o.n[0]*LV1[0]+o.n[1]*LV1[1]+o.n[2]*LV1[2]),k=.25+.75*d,sp=Math.max(0,d-.75)*2.5,col=C.map(v=>Math.round(Math.min(255,v*k+(255-v*k)*sp*.6)));
+  c.fillStyle=`rgba(${col.join(",")},${al*.9})`;c.beginPath();o.f.forEach((vi,j)=>{const v=V[vi];j?c.lineTo(x+v[0]*s,y+v[1]*s):c.moveTo(x+v[0]*s,y+v[1]*s)});c.closePath();c.fill();
+  c.strokeStyle=`rgba(255,255,255,${(.12+.36*d)*al})`;c.lineWidth=1;c.stroke()}};
+
+/* glass bubbles floating round the timer */
+P("mv3_bub","Glass bubbles",1,()=>({b:Array.from({length:26},(_,i)=>({u:rnd()*TAU,k:1.12+Math.pow(rnd(),.8)*1.9,z:rnd(),sp:(rnd()<.5?-1:1)*(.025+rnd()*.05),ph:rnd()*TAU,c:i%3}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#050619"],[1,"#0d0826"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),RX=Math.max(hw*1.05,R*.95),RY=Math.max(hh*1.7,R*.6),K=[CY1,PK1,VI1],L=[];
+ for(const b of st.b){const u=b.u+t*b.sp,k=b.k+.07*Math.sin(t*.4+b.ph),s=R*(.09+.25*b.z)*(1+.04*Math.sin(t*1.2+b.ph)),x=cx+Math.cos(u)*RX*k+Math.sin(t*.3+b.ph)*R*.07,y=cy+Math.sin(u)*RY*k*1.35+Math.cos(t*.37+b.ph*1.3)*R*.09;
+  L.push({x,y,s,z:b.z,c:b.c,al:fz131(x,y,s,cx,cy,hw,hh)*(.5+.5*b.z)})}
+ L.sort((p,q)=>p.z-q.z);
+ const dr=o=>{c.globalAlpha=Math.min(1,o.al*a*1.2);c.drawImage(spr131("bub",mx131(A,K[o.c],.55)),o.x-o.s,o.y-o.s,o.s*2,o.s*2)};
+ glowC(c,cx,cy,R*2.2,mx131(A,VI1,.5),.12*a);
+ L.filter(o=>o.z<.5).forEach(dr);c.globalAlpha=1;spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);L.filter(o=>o.z>=.5).forEach(dr);c.globalAlpha=1});
+
+/* cube halo: solid little cubes turning on a ring round the timer, the back ones behind its light */
+P("mv3_halo","Cube halo",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#05051a"],[1,"#0d0824"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),N=12,Rr=Math.min(Math.max(hw*1.25,R*1.2),w*.47),vr=Math.max(hh*2.4,R*.55),K=[mx131(A,VI1,.45),mx131(A,CY1,.5),mx131(A,PK1,.45)].map(rgbA),I=[],ia=Math.min(1,a*1.3);
+ for(let i=0;i<N;i++){const u=i/N*TAU+t*.13,dz=Math.sin(u),x=cx+Math.cos(u)*Rr,y=cy+dz*vr,s=R*.13*(1+.28*dz);I.push({x,y,s,dz,i,al:fz131(x,y,s,cx,cy,hw,hh)*(.62+.19*(dz+1))*ia})}
+ I.sort((p,q)=>p.dz-q.dz);
+ const dr=o=>cube131(c,o.x,o.y,o.s,t*.5+o.i,t*.7+o.i*1.3,.35*Math.sin(t*.3+o.i),K[o.i%3],o.al,1);
+ glowC(c,cx,cy,R*2.2,mx131(A,BL1,.45),.12*a);
+ c.strokeStyle=`rgba(${mx131(A,CY1,.4)},${.12*a})`;c.lineWidth=1;c.beginPath();c.ellipse(cx,cy,Rr,vr,0,0,TAU);c.stroke();
+ I.filter(o=>o.dz<0).forEach(dr);spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);I.filter(o=>o.dz>=0).forEach(dr)});
+
+/* floating blocks: solid cubes drifting in the dark, sliding round the timer's light */
+P("mv3_blocks","Floating blocks",1,()=>({b:Array.from({length:22},()=>({x:rnd()*2.6-1.3,y:rnd()*2-1,z:rnd(),s:.6+rnd()*.7,r:[rnd()*TAU,rnd()*TAU,rnd()*TAU],v:[(rnd()-.5)*.5,(rnd()-.5)*.6,(rnd()-.5)*.3],d:(rnd()<.5?-1:1)*(.008+rnd()*.012),c:(rnd()*3)|0}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04051a"],[1,"#0b0822"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),K=[mx131(A,VI1,.45),mx131(A,CY1,.5),mx131(A,PK1,.45)].map(rgbA),I=[],ia=Math.min(1,a*1.3);
+ for(const b of st.b){let xx=b.x+t*b.d*(.4+b.z);xx=((xx+1.3)%2.6+2.6)%2.6-1.3;let x=cx+xx*w*.55,y=cy+b.y*h*.5+Math.sin(t*.25+b.r[0])*R*.12;const s=R*(.06+.17*b.z)*b.s;
+  const ex=hw*1.15+s*1.6,ey=hh*1.7+s*1.6,dx=x-cx,dy=y-cy,q=(dx/ex)**2+(dy/ey)**2;if(q<1){const f=1/Math.sqrt(Math.max(q,.02));x=cx+dx*f;y=cy+dy*f}
+  I.push({x,y,s,z:b.z,b,al:(.35+.65*b.z)*ia,C:K[b.c].map(v=>v*(.55+.45*b.z))})}
+ I.sort((p,q)=>p.z-q.z);
+ const dr=o=>cube131(c,o.x,o.y,o.s,o.b.r[0]+t*o.b.v[0],o.b.r[1]+t*o.b.v[1],o.b.r[2]+t*o.b.v[2],o.C,o.al,0);
+ glowC(c,cx,cy,R*2.4,mx131(A,VI1,.45),.1*a);
+ I.filter(o=>o.z<.55).forEach(dr);spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);I.filter(o=>o.z>=.55).forEach(dr)});
+
+/* planet orbit: the timer is the sun, planets lit on the side that faces it */
+P("mv3_planet","Planet orbit",1,()=>({s:Array.from({length:90},()=>[rnd(),rnd(),rnd()])}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#03040f"],[1,"#0a0720"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),ia=Math.min(1,a*1.4);
+ c.fillStyle="#fff";for(const [x,y,z] of st.s){c.globalAlpha=(.15+.5*z)*(.6+.4*Math.sin(t*(.5+z)+x*40));const d=z>.8?1.6:1;c.fillRect(x*w,y*h,d,d)}c.globalAlpha=1;
+ const Rr=Math.max(hw*1.2,R*1.15),vr=Math.max(hh*2.2,R*.42),PL=[[1,.9,.14,CY1,0],[1.45,.62,.2,PK1,1],[1.95,.45,.11,VI1,0],[2.5,.33,.17,[255,190,110],1]],I=[];
+ const ks=Math.min(1,Math.max(.25,(w*.62/Rr-1)/1.5));c.lineWidth=1;c.strokeStyle=`rgba(${mx131(A,CY1,.3)},${.1*a})`;PL.forEach(([k0])=>{const k=1+(k0-1)*ks;c.beginPath();c.ellipse(cx,cy,Rr*k,vr*k,0,0,TAU);c.stroke()});
+ PL.forEach(([k0,sp,sz,Kc,rg],i)=>{const k=1+(k0-1)*ks,u=t*sp*.35+i*1.9,dz=Math.sin(u),x=cx+Math.cos(u)*Rr*k,y=cy+dz*vr*k,s=R*sz*(1+.25*dz);I.push({x,y,s,dz,rgb:mx131(A,Kc,.6),rg,al:fz131(x,y,s,cx,cy,hw,hh)*(.75+.125*(dz+1))*ia})});
+ I.sort((p,q)=>p.dz-q.dz);
+ const dr=o=>{const ang=Math.atan2(cy-o.y,cx-o.x)+2.27;c.save();c.globalAlpha=o.al;c.translate(o.x,o.y);c.strokeStyle=`rgba(${o.rgb},.55)`;c.lineWidth=Math.max(1,o.s*.12);
+  if(o.rg){c.beginPath();c.ellipse(0,0,o.s*1.9,o.s*.5,-.35,Math.PI,TAU);c.stroke()}
+  c.rotate(ang);c.drawImage(spr131("ball",o.rgb),-o.s,-o.s,o.s*2,o.s*2);c.rotate(-ang);
+  if(o.rg){c.beginPath();c.ellipse(0,0,o.s*1.9,o.s*.5,-.35,0,Math.PI);c.stroke()}c.restore()};
+ I.filter(o=>o.dz<0).forEach(dr);spot131(c,w,h,cx,cy,R,hw,hh,rgbA(mx131(A,[255,200,120],.4)),a,0,t);I.filter(o=>o.dz>=0).forEach(dr)});
+
+/* pearl ring: two rings of glossy pearls round the timer, turning opposite ways */
+P("mv3_pearl","Pearl ring",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#06051a"],[1,"#100826"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),I=[],ia=Math.min(1,a*1.4),Rr=Math.min(Math.max(hw*1.22,R*1.18),w*.47),vr=Math.max(hh*2.3,R*.5);
+ const ring=(N,rx,ry,sp,sz,Kc,ph,wv)=>{for(let i=0;i<N;i++){const u=i/N*TAU+t*sp+ph,rr=1+.05*Math.sin(3*u+t*.8+ph),dz=Math.sin(u),x=cx+Math.cos(u)*rx*rr,y=cy+dz*ry*rr+Math.sin(2*u-t*1.1+ph)*R*wv,s=R*sz*(1+.3*dz);
+  I.push({x,y,s,dz,rgb:mx131(A,Kc[i%Kc.length],.55),al:fz131(x,y,s,cx,cy,hw,hh)*(.7+.15*(dz+1))*ia})}};
+ ring(26,Rr,vr,.1,.075,[WH1,PK1,WH1,VI1],0,.05);ring(18,Rr*1.32,vr*1.45,-.07,.05,[CY1,WH1],1.3,.08);
+ I.sort((p,q)=>p.dz-q.dz);
+ const dr=o=>{c.globalAlpha=o.al;c.drawImage(spr131("ball",o.rgb),o.x-o.s,o.y-o.s,o.s*2,o.s*2)};
+ glowC(c,cx,cy,R*2.2,mx131(A,PK1,.4),.12*a);
+ I.filter(o=>o.dz<0).forEach(dr);c.globalAlpha=1;spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);I.filter(o=>o.dz>=0).forEach(dr);c.globalAlpha=1});
+
+/* tile wave: a wall of square tiles with a lit opening for the timer; waves run out from it and tip the tiles over */
+P("mv3_tiles","Tile wave",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04041a"],[1,"#0a0720"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),M=Math.min(w,h),ts=Math.max(30,M/12),hs=ts*.43,ex=hw*1.25+ts*.4,ey=hh*1.9+ts*.4,lam=R*1.3,NB=10,Bk=Array.from({length:NB},()=>[]),C=rgbA(mx131(A,VI1,.45)),ia=Math.min(1,a*1.3);
+ const i0=Math.floor(-cx/ts)-1,i1=Math.ceil((w-cx)/ts)+1,j0=Math.floor(-cy/ts)-1,j1=Math.ceil((h-cy)/ts)+1;
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const x=cx+i*ts,y=cy+j*ts,dx=x-cx,dy=y-cy,qn=Math.sqrt((dx/ex)**2+(dy/ey)**2);if(qn<1)continue;
+  const fd=Math.min(1,(qn-1)/.5),d=Math.hypot(dx,dy)||1,th=1.15*Math.pow(Math.max(0,Math.sin((d/lam-t*.22)*TAU)),3)*fd,rx=dx/d,ry=dy/d,ct=Math.cos(th),stt=Math.sin(th);
+  const px=rx*ct*hs,py=ry*ct*hs,qx=-ry*hs,qy=rx*hs;let nx=rx*stt,ny=ry*stt,nz=ct;
+  const dif=Math.max(0,nx*LV1[0]+ny*LV1[1]+nz*LV1[2]),k=Math.max(0,Math.min(NB-1,Math.floor((.08+.9*dif*dif*dif)*(.4+.6*fd)*NB)));
+  Bk[k].push(x-qx-px,y-qy-py,x+qx-px,y+qy-py,x+qx+px,y+qy+py,x-qx+px,y-qy+py)}
+ Bk.forEach((q,k)=>{if(!q.length)return;const f=(k+.5)/NB,c2=C.map(v=>Math.round(Math.min(255,v*(.12+.75*f)+(f>.75?(255-v)*(f-.75)*1.6:0))));
+  c.fillStyle=`rgba(${c2.join(",")},${(.35+.4*f)*ia})`;c.strokeStyle=`rgba(255,255,255,${(.02+.1*f)*ia})`;c.lineWidth=1;c.beginPath();
+  for(let i=0;i<q.length;i+=8){c.moveTo(q[i],q[i+1]);c.lineTo(q[i+2],q[i+3]);c.lineTo(q[i+4],q[i+5]);c.lineTo(q[i+6],q[i+7]);c.closePath()}c.fill();c.stroke()});
+ spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t)});
+
+/* crystals: turning gems round the timer, with a glint now and then */
+P("mv3_gems","Crystals",1,()=>({g:Array.from({length:12},(_,i)=>({u:i/12*TAU+rnd()*.4,k:1.2+rnd()*1.5,z:rnd(),r:rnd()*TAU,v:(rnd()<.5?-1:1)*(.3+rnd()*.5),c:i%3,ph:rnd()*TAU}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#040519"],[1,"#0c0824"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),RX=Math.max(hw*1.05,R*.95),RY=Math.max(hh*1.7,R*.6),K=[mx131(A,CY1,.55),mx131(A,PK1,.5),mx131(A,VI1,.5)].map(rgbA),I=[],ia=Math.min(1,a*1.3);
+ for(const g of st.g){const u=g.u+t*.03,x=cx+Math.cos(u)*RX*g.k,y=cy+Math.sin(u)*RY*g.k*1.3+Math.sin(t*.5+g.ph)*R*.08,s=R*(.08+.13*g.z);I.push({x,y,s,g,al:fz131(x,y,s*1.4,cx,cy,hw,hh)*(.55+.45*g.z)*ia})}
+ I.sort((p,q)=>p.g.z-q.g.z);
+ const dr=o=>{gem131(c,o.x,o.y,o.s,.4+.3*Math.sin(t*.3+o.g.ph),o.g.r+t*o.g.v,K[o.g.c],o.al);
+  const gl=Math.pow(Math.max(0,Math.sin(t*.9+o.g.ph*3)),24);if(gl>.05){const gx=o.x,gy=o.y-o.s*1.2;c.globalCompositeOperation="lighter";glowC(c,gx,gy,o.s*.9,"255,255,255",gl*.8*o.al);
+   c.strokeStyle=`rgba(255,255,255,${gl*.9*o.al})`;c.lineWidth=1;c.beginPath();c.moveTo(gx-o.s*.7,gy);c.lineTo(gx+o.s*.7,gy);c.moveTo(gx,gy-o.s*.7);c.lineTo(gx,gy+o.s*.7);c.stroke();c.globalCompositeOperation="source-over"}};
+ glowC(c,cx,cy,R*2.2,mx131(A,VI1,.45),.12*a);
+ I.filter(o=>o.g.z<.5).forEach(dr);spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);I.filter(o=>o.g.z>=.5).forEach(dr)});
+
+/* bubble stream: bubbles rise from below and flow round the timer's light */
+P("mv3_rise","Bubble stream",1,()=>({b:Array.from({length:42},(_,i)=>({x:rnd(),y:rnd(),z:rnd(),v:.5+rnd()*.8,ph:rnd()*TAU,c:i%3}))}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#04061a"],[1,"#0b0825"]]);
+ const A=c131(col),[cx,cy,R,hw,hh]=tc131(c,w,h),K=[CY1,PK1,VI1],ex=hw*1.2,ey=hh*1.8,L=[];
+ for(const b of st.b){const s=R*(.05+.13*b.z),span=h+s*4,y=h+s*2-((b.y*span+t*R*.18*b.v*(.6+.4*b.z))%span);let x=b.x*w+Math.sin(t*.8*b.v+b.ph)*R*.06;
+  const dx=x-cx,dy=(y-cy)/ey,ax=Math.abs(dx),push=Math.exp(-dy*dy*1.3)*Math.max(0,1-ax/(ex*1.6+s));x+=(dx<0?-1:1)*push*(ex*1.25+s-ax*.4);
+  L.push({x,y,s,z:b.z,c:b.c,al:fz131(x,y,s,cx,cy,hw,hh)*(.45+.55*b.z)})}
+ L.sort((p,q)=>p.z-q.z);
+ const dr=o=>{c.globalAlpha=Math.min(1,o.al*a*1.2);c.drawImage(spr131("bub",mx131(A,K[o.c],.55)),o.x-o.s,o.y-o.s,o.s*2,o.s*2)};
+ glowC(c,cx,cy,R*2,mx131(A,BL1,.45),.12*a);
+ L.filter(o=>o.z<.5).forEach(dr);c.globalAlpha=1;spot131(c,w,h,cx,cy,R,hw,hh,A,a,1,t);L.filter(o=>o.z>=.5).forEach(dr);c.globalAlpha=1});
+
+}catch(e){console.warn("v131 moving",e)}
+
+const V110MOV=["mv3_bub","mv3_halo","mv3_blocks","mv3_planet","mv3_pearl","mv3_tiles","mv3_gems","mv3_rise","mv_dial","mv_cube","mv_field","mv_torus","mv_wave","mv_vortex","mv_hyper","mv_ripple","mv_globe","mv_string","mv_tunnel","mv_orbits","mv_lissa","mv_topo","mv_spiro","mv_warp","rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
 try{BGCAT.length=0;BGCAT.push(["Still",V110STILL],["Moving",V110MOV]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}catch(e){}
 try{if(LK.pat&&V110REP[LK.pat]!==undefined){LK.pat=V110REP[LK.pat];saveLK()}if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(img|user|photo)/.test(LK.pat)){LK.pat="";saveLK()}applyLook()}catch(e){}
 
@@ -13918,6 +14200,28 @@ html body:not(#v130z){background-color:var(--v130root,var(--v105bg,#0d0716))!imp
 .v130an{display:block;margin-top:3px;font:500 11.5px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.75}
 .v110c .v130more{display:block;margin-top:2px;font:600 10.5px Inter,system-ui,sans-serif;color:var(--ac2,#c4b5fd);opacity:.85}
 
+/* v131: "trained" strip under the case when the timer is off */
+#v131ts{position:fixed;z-index:21;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);min-height:36px;padding:5px 13px 5px 6px;border-radius:999px;border:1px solid rgba(74,222,128,.34);background:rgba(8,18,13,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#d1fae5;font:600 12.5px/1.25 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+#v131ts:hover{border-color:rgba(74,222,128,.6)}
+#v131ts:focus{outline:none}
+#v131ts .ck{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#052e16;font-weight:800;font-size:13px}
+#v131ts b{display:inline-block;font-size:16px;color:#4ade80;font-variant-numeric:tabular-nums}
+#v131ts .lb{opacity:.92}
+#v131ts .ch{display:flex;gap:5px;min-width:0;overflow:hidden}
+#v131ts .ch i{display:inline-block;font-style:normal;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#e5e7eb;font-size:11.5px}
+#v131ts .ch i.nw{background:rgba(74,222,128,.22);color:#bbf7d0}
+#v131ts .go{flex:none;font-size:11.5px;opacity:.72}
+#v131ts.z{max-width:min(440px,calc(100vw - 24px));background:rgba(8,18,13,.5);color:#a7f3d0}
+#v131ts.z .ck{background:rgba(34,197,94,.22);color:#86efac}
+#v131ts.z .lb{white-space:normal;text-align:left;font-weight:500;font-size:12px;opacity:.85}
+#v131ts.pop{animation:v131glow .7s ease}
+#v131ts.pop b,#v131ts.pop .ch i.nw{animation:v131pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes v131pop{0%{transform:scale(.4);opacity:.1}100%{transform:none;opacity:1}}
+@keyframes v131glow{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55),0 6px 22px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px rgba(74,222,128,0),0 6px 22px rgba(0,0,0,.35)}}
+@media (max-width:700px){#v131ts{font-size:12px;gap:6px}#v131ts .ch i:nth-child(3){display:none}}
+@media (max-width:360px){#v131ts .ch i:nth-child(2){display:none}}
+html body.run #v131ts{opacity:0;pointer-events:none}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -14944,5 +15248,54 @@ const tint=()=>{try{if(document.hidden)return;const src=[$("v9bg"),$("v6-scene")
 setTimeout(tint,1500);setInterval(tint,2500);
 })();
 
+/* v131: timer off in a drill — a "trained" strip under the case (PC + phone), the whole empty phone screen goes to the next case, trainer cards count trained cases */
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const LSr=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const skey=()=>{try{return key()}catch(e){return null}};
+const toff=()=>{try{return !!(window.__v59toff&&window.__v59toff())}catch(e){return false}};
+const onTimer=()=>{const v=$("v-timer");return !!(v&&v.classList.contains("on"))};
+const phone=()=>innerWidth<=700;
+/* cases trained without the timer in one drill (all its sessions) */
+window.__v131tn=m=>{try{const A=LSr("v130_tr",{});let n=0;for(const k in A)if(k.split("#")[0]===m)n+=(A[k]||[]).length;return n}catch(e){return 0}};
+/* something is open on top of the drill */
+const busy=()=>{for(const id of ["sheet","v65set","v9ov","v33tl"]){const o=$(id);if(o&&o.classList.contains("on"))return true}return document.body.classList.contains("run")};
+/* ---- the strip under the case ---- */
+let last="";
+function draw(pop){let el=$("v131ts");const mid=$("v65mid");
+ if(!(mid&&onTimer()&&toff())){if(el)el.remove();last="";return}
+ if(!el){el=document.createElement("button");el.type="button";el.id="v131ts";el.dataset.v28="hist";document.body.appendChild(el);last=""}
+ const k=skey(),A=(k&&LSr("v130_tr",{})[k])||[],n=A.length,sig=k+"|"+n+"|"+(n?A[n-1][1]:0)+"|"+phone();
+ if(sig!==last){last=sig;
+  if(!n)el.innerHTML='<span class="ck">✓</span><span class="lb">'+(phone()?"Tap the screen":"Press Space")+" for the next case. Each case is listed here as trained.</span>";
+  else{const L=A.slice(-3).reverse();el.innerHTML='<span class="ck">✓</span><b>'+n+'</b><span class="lb">trained</span><span class="ch">'+L.map((x,i)=>"<i"+(i?"":' class="nw"')+">"+esc(x[0])+"</i>").join("")+'</span><span class="go">List ›</span>'}
+  el.title=n?"Cases trained with the timer off – open the list":"";el.setAttribute("aria-label",n?n+" cases trained – open the list":"Trained cases show here");
+  el.classList.toggle("z",!n);
+  if(pop&&n){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}}
+ place(el)}
+/* below the "Show solution" row if that spot is free, else above the case picture, never on top of a box or button */
+const OBS=".v9b,.w34,#v65sel,#v130sdp,#v110nt,#scrbox,#cl-top,#v65mid .v65mp,#v65mid .v127hr,#v65mid .v65hb";
+function place(el){const pic=document.querySelector("#v65mid .v65mp"),hr=document.querySelector("#v65mid .v127hr")||document.querySelector("#v65mid .v65hb"),ref=hr||pic;
+ const R=ref&&ref.getBoundingClientRect();if(!R||!R.width){if(el.style.visibility!=="hidden")el.style.visibility="hidden";return}
+ const w=el.offsetWidth||200,h=el.offsetHeight||36,c=R.left+R.width/2,left=Math.round(Math.max(12,Math.min(innerWidth-w-12,c-w/2)));
+ const ob=[];document.querySelectorAll(OBS).forEach(e=>{const b=e.getBoundingClientRect();if(b.width&&b.height&&getComputedStyle(e).visibility!=="hidden")ob.push(b)});
+ const free=t=>t>=6&&t+h<=innerHeight-6&&!ob.some(b=>b.left<left+w&&b.right>left&&b.top<t+h&&b.bottom>t);
+ const C=[Math.round(R.bottom+10)];if(pic){const P=pic.getBoundingClientRect();if(P.height)C.push(Math.round(P.top-10-h),Math.round(P.top-4-h))}
+ let top=C.find(free);if(top==null)top=C[0];
+ if(el.style.top!==top+"px")el.style.top=top+"px";if(el.style.left!==left+"px")el.style.left=left+"px";
+ const v=busy()?"hidden":"";if(el.style.visibility!==v)el.style.visibility=v}
+setInterval(()=>{try{draw(false)}catch(e){}},300);
+addEventListener("resize",()=>{try{last="";draw(false)}catch(e){}});
+/* each case you go on from pops the strip */
+const _tr=window.__v130tr;if(_tr)window.__v130tr=function(){const r=_tr.apply(this,arguments);setTimeout(()=>{try{draw(true)}catch(e){}},0);return r};
+/* the strip opens the list; never keep focus on it (Space is "next case" here) */
+addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#v131ts");if(b)setTimeout(()=>{try{b.blur()}catch(x){}},0)},true);
+/* ---- phone, timer off: a tap anywhere on the empty screen goes to the next case ---- */
+const NOGO="button,a,input,select,textarea,label,[role=button],[contenteditable],.v9b,.w34,.v9w1,[data-w],#sheet,#cl-top,#drawer,#v65set,#v65sm,#scrbox,#v9ov,#v33tl,#v131ts,#v110nt,#v59case";
+document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;const t=e.target;if(!t||!t.closest)return;
+ if(t.closest("#tpad,#v65mid"))return;/* the drill's own handler takes these */
+ if(!t.closest("#v-timer")||t.closest(NOGO)||busy())return;
+ e.preventDefault();e.stopImmediatePropagation();try{window.__v130tr&&window.__v130tr();nextScr()}catch(x){}},true);
+})();
+
 </script>
-<div id="v58test">TEST PAGE · v130</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v131</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
