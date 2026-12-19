@@ -9815,15 +9815,19 @@ function sdrill(k,n){
  /* v142: smart cube in the drill. Reps: set up the case on the cube, the first turn starts the time, solving it stops the time.
     Metronome: every turn is checked against the beat */
  const SC={keys:null,solved:null,ready:0,run:0,t0:0,last:["",0]};
- const scPrep=()=>{SC.keys=null;SC.solved=null;try{const K=window.__sc;if(!K||!K.keyF||sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
+ const scPrep=()=>{SC.keys=new Set();SC.solved=null;try{const K=window.__sc;if(!K||!K.keyF)return;try{SC.solved=new Set(["","U","U2","U'"].map(a=>K.keyF(K.run(a))))}catch(e){}if(sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
    const A=["","U","U2","U'"];SC.keys=new Set(A.map(a=>K.keyF(K.run((su+" "+a).trim()))));SC.solved=new Set(A.map(a=>K.keyF(K.run(a))))}catch(e){SC.keys=null}};
  const scMsg=h=>{const m=$("v130sm");if(m)m.innerHTML=h};
  const scMove=(m,SCs)=>{const o=$("v45t");if(!o||!o.classList.contains("on")||S.view!=="drill")return false;const K=window.__sc;if(!K||!K.keyF)return false;const now=performance.now();
   if(S.mode==="met"){if(M.on)metHit(m,now);return true}
-  const pad=$("v130sp");if(!pad||!SW)return true;if(!SC.keys)scPrep();if(!SC.keys)return true;const k=K.keyF(SCs.S);
-  if(SC.run){if(SC.solved.has(k)){SC.run=0;SC.ready=0;SW.at(now-SC.t0);try{const s=$("v130sm");if(s)s.innerHTML+=' · <span class="mu">set up again for the next rep</span>'}catch(e){}}return true}
+  const pad=$("v130sp");if(!pad||!SW)return true;if(!SC.keys)scPrep();const k=K.keyF(SCs.S),isS=()=>{try{return SC.solved?SC.solved.has(K.keyF(K.SCs.S)):K.solvedF(K.SCs.S)}catch(e){return false}};
+  if(SC.run&&!SW.on)SC.run=0;clearTimeout(SC.tm);
+  if(SC.run){if(isS()){SC.run=0;SC.ready=0;SW.at(now-SC.t0);try{const s=$("v130sm");if(s)s.innerHTML+=' · <span class="mu">set up again for the next rep</span>'}catch(e){}}return true}
   if(SC.ready){SC.run=1;SC.t0=now;SW.start(0);return true}
-  if(SC.keys.has(k)){SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Case set up ✓</b> Your first turn starts the time.')}else{pad.classList.remove("rdy");if(!SC.solved.has(k))scMsg("Smart cube: do the setup moves above. The time starts on your first turn after that.")}
+  if(SC.keys.has(k)){SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Case set up ✓</b> Your first turn starts the time.')}
+  else{pad.classList.remove("rdy");if(!isS()){scMsg("Smart cube: set up the case. When you stop turning, the next turn starts the time.");
+    /* v145: any setup works (another setup, another colour on top): once the cube rests for a moment, the next turn starts the time */
+    SC.tm=setTimeout(()=>{if(SC.run||SC.ready||isS()||!pad.isConnected)return;SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Ready ✓</b> Your first turn starts the time.')},700)}}
   return true};
  window.__v141mv=(m,SCs)=>{try{return scMove(m,SCs)}catch(e){return false}};
  const metHit=(m,now)=>{const f=String(m).trim()[0],iv=60000/S.bpm;if(SC.last[0]===f&&now-SC.last[1]<iv*.45){SC.last=[f,now];return}SC.last=[f,now];
