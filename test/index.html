@@ -9785,7 +9785,7 @@ function sdrill(k,n){
  const M={on:0};let AC=null;
  const acx=()=>{if(AC)return AC;try{const C=window.AudioContext||window.webkitAudioContext;AC=C?new C():null}catch(e){AC=null}return AC};
  const tick=(ac,t,acc)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=acc?1760:1320;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.35:.2,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06)}catch(e){}};
- const seq=()=>{const a=sdTok(S.c.a).map(t=>[t,0]);return S.undo&&sdOK(S.c.a)?a.concat(sdTok(sdInv(S.c.a)).map(t=>[t,1])):a};
+ const seq=()=>{const a=sdTok(S.c.a).map(t=>[t,0]);return a};/* v148: the metronome loops the solution only (no undo moves) */
  const mUI=()=>{const r=rec(),set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
   set("v130bpm",S.bpm);set("v130bi",`${(S.bpm/60).toFixed(1)} turns per second · ${(sdTok(S.c.a).length*60/S.bpm).toFixed(1)} s for the algorithm`);
   set("v130ml",M.loops||0);set("v130mt",M.top?M.top+" BPM":"–");set("v130mb",r.bb?r.bb+" BPM":"–");
@@ -9857,7 +9857,7 @@ function sdrill(k,n){
   ${scOn()?"":'<div class="mu v141tip">Connect a smart cube to see how many turns land on the beat.</div>'}
   <div class="v130seq" id="v130seq">${q.map(([t,u],i)=>`${u&&(!i||!q[i-1][1])?"<em>undo</em>":""}<span data-i="${i}" class="${u?"u":""}">${esc(t)}</span>`).join("")}</div>
   <div class="row"><button class="chip" data-sd="b:-10">−10</button><button class="chip" data-sd="b:-5">−5</button><button class="go v130go" data-sd="ms">▶ Start</button><button class="chip" data-sd="b:5">+5</button><button class="chip" data-sd="b:10">+10</button></div>
-  <div class="row v130op"><label><input type="checkbox" data-sd="o:ramp" ${S.ramp?"checked":""}> Speed up 5 every 4 loops</label>${sdOK(S.c.a)?`<label><input type="checkbox" data-sd="o:undo" ${S.undo?"checked":""}> Undo moves on the beat too</label>`:""}<label><input type="checkbox" data-sd="o:snd" ${S.snd?"checked":""}> Sound</label></div>
+  <div class="row v130op"><label><input type="checkbox" data-sd="o:ramp" ${S.ramp?"checked":""}> Speed up 5 every 4 loops</label><label><input type="checkbox" data-sd="o:snd" ${S.snd?"checked":""}> Sound</label></div>
   <div class="stats"><div><small>Loops</small><b id="v130ml">0</b></div><div><small>Top speed now</small><b id="v130mt">–</b></div><div><small>Your best</small><b id="v130mb">–</b></div></div>
   <p class="mu">One turn on every beat and never stop turning. Missed beats? Slow down 10. Feels easy? Speed up. Space starts and stops.</p>`};
  const grid=ps=>{const q=S.q.trim().toLowerCase(),L2=(LIB[ps]||[]).filter(c=>c&&c.a&&(!q||String(c.n).toLowerCase().includes(q)||String(c.a).toLowerCase().includes(q)));
@@ -15462,4 +15462,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
  put();setInterval(put,1500)})();
 
 </script>
-<div id="v58test">TEST PAGE · v147</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v148</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
