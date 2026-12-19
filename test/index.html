@@ -14201,6 +14201,10 @@ html body:not(#v130z){background-color:var(--v130root,var(--v105bg,#0d0716))!imp
 html body.run #v131ts{opacity:0;pointer-events:none}
 /* v139: the solving screen keeps YOUR background (own photo/video too), softly blurred */
 body.v83z #v48ubg,body.v83z #v9bg,body.v83z #cl-media,body.v83z #cl-scene,body.v83z #v6-scene{filter:blur(16px) brightness(.82) saturate(1.1);transform:scale(1.06);transition:filter .35s ease,transform .35s ease}
+#v140rf{display:grid!important;place-items:center;flex:none!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;padding:0!important;margin:0 4px 0 0!important;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx,#fff);cursor:pointer}
+#v140rf:hover{background:#ffffff1c}#v140rf.spin svg{animation:v140sp .7s linear infinite}@keyframes v140sp{to{transform:rotate(360deg)}}
+body.run #v140rf{visibility:hidden}
+html body #cl-top#cl-top>#v140rf#v140rf{display:grid!important}
 
 </style>
 <script id="v110js">
@@ -15276,6 +15280,16 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
  if(!t.closest("#v-timer")||t.closest(NOGO)||busy())return;
  e.preventDefault();e.stopImmediatePropagation();try{window.__v130tr&&window.__v130tr();nextScr()}catch(x){}},true);
 })();
+/* v140: a Refresh button in the top bar (gets the newest version and reloads the app) */
+(()=>{const SVG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+ const go=b=>{if(document.body.classList.contains("run"))return;b.classList.add("spin");const done=()=>location.reload();
+  try{const sw=navigator.serviceWorker;if(sw&&sw.getRegistration){const t=setTimeout(done,2500);sw.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>{clearTimeout(t);setTimeout(done,250)});return}}catch(e){}setTimeout(done,250)};
+ const put=()=>{if(document.getElementById("v140rf"))return;const ph=document.documentElement.classList.contains("v9-phone")||innerWidth<=700;
+  const anchor=document.getElementById("v111tg");if(!anchor||!anchor.parentNode)return;
+  const b=document.createElement("button");b.id="v140rf";b.type="button";b.title="Refresh the app";b.setAttribute("aria-label","Refresh the app");b.innerHTML=SVG;
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();go(b)});
+  anchor.parentNode.insertBefore(b,anchor.nextSibling)};
+ put();setInterval(put,1500)})();
 
 </script>
-<div id="v58test">TEST PAGE · v139</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v140</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
