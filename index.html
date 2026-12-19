@@ -2116,7 +2116,8 @@ function refresh(){try{const e=$("sm-net");if(e)e.innerHTML=net3(dispState());co
 const o3=window.sc3d;window.sc3d=function(sc){if(SCs.on&&U().live!==0&&SCs.S){const e=$("sc3d");if(e){e.innerHTML=net3(dispState());return}}return o3(sc)};
 window.__v79f2=()=>{try{return mode==="f2l"}catch(e){return false}};function onMove(m){try{const kq=S=>{if(window.__v79f2()){const ll=new Set();for(const s of S)if(s.c===1)ll.add(String(s.o));return key(S.filter(s=>!ll.has(String(s.o))))}return key(S)};try{window.__v65mv&&window.__v65mv(m,SCs)}catch(e){}const now=performance.now();if(typeof curSc==="string"&&(curSc!==SCs.esc||SCs.escm!==window.__v79f2())){SCs.esc=curSc;SCs.escm=window.__v79f2();try{SCs.E=new Map();for(const seq of R24){const k=kq(run(mapSc59(curSc,seq)));if(!SCs.E.has(k))SCs.E.set(k,seq)}}catch(e){SCs.E=null}}
 mv(SCs.S,m);SCs.hist.push(m);if(SCs.hist.length>400)SCs.hist.shift();
-if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
+if(window.__v141mv&&window.__v141mv(m,SCs)){}
+else if(SCs.ph==="ready"){SCs.ph="solving";SCs.t0=now;SCs.log=[[m,0]];if(window.__v59toff&&window.__v59toff())SCs.off59=1;else{SCs.off59=0;if(typeof startRun==="function")startRun(now)}}
 else if(SCs.ph==="solving"){SCs.log.push([m,now-SCs.t0]);if(allSolved(SCs.S)||(window.__v70cd&&window.__v70cd(SCs.S))){if(SCs.off59){SCs.off59=0;SCs.ph="idle";try{window.__v130tr&&window.__v130tr();nextScr()}catch(e){}toast("Solved \u2713 \u2013 next case")}else done(now)}}
 else{const k59=SCs.E&&kq(SCs.S);let g73=null;if(SCs.E&&!SCs.E.has(k59)&&window.__v73rd){try{g73=window.__v73rd(SCs.S,R24.map(q=>run(mapSc59(curSc,q))),R24,R24.map(q=>mapSc59(curSc,q)),SCs.hist)}catch(e){}}const mvd=SCs.E&&window.__v95mvDone?window.__v95mvDone(curSc):null;if(SCs.E&&(SCs.E.has(k59)||(g73&&!(window.__v95trk&&window.__v95trk(curSc)))||mvd)&&(mvd||!(window.__v95mid&&window.__v95mid(SCs.hist,curSc)))){SCs.G=g73||SCs.E.get(k59)||mvd;try{window.__v73arm&&window.__v73arm(SCs.S)}catch(e){}SCs.ph="ready";$("tm").className="rd";if(cfg.ins&&!inspT&&typeof inspGo==="function"&&!(window.__v59toff&&window.__v59toff())){inspGo();toast("Scramble correct \u2713 \u2013 inspection started. Your first turn starts the timer")}else toast("Scramble correct \u2713 \u2013 start solving")}else SCs.ph="scrambling"}
 refresh()}catch(e){}}
@@ -2132,7 +2133,7 @@ openSheet(`<h3>Smart cube</h3><div class="sm-st" id="sm-st"></div><div id="v56bt
 <div class="sm-net" id="sm-net"></div><div class="sec">Align the view</div><p class="mu" style="font-size:12px;margin:0 0 6px">Hold your cube any way you like, then tell Cyrubix what is on top and in front so the picture matches your hands.</p><div class="cl-s2"><b>Top colour</b><select data-v4b="vt">${opt(0,c.top)}</select></div><div class="cl-s2"><b>Front colour</b><select data-v4b="vf">${opt(0,c.front)}</select></div><div class="cl-pre"><button data-v4b="rot" data-r="x">x</button><button data-v4b="rot" data-r="x'">x'</button><button data-v4b="rot" data-r="y">y</button><button data-v4b="rot" data-r="y'">y'</button><button data-v4b="rot" data-r="z">z</button><button data-v4b="rot" data-r="z'">z'</button></div>
 <div class="sec">If it gets out of sync</div><div class="cl-pre"><button data-v4b="solved">Cube is solved \u2192 reset</button><button data-v4b="fromsc">Use the current scramble</button></div><div class="cl-pre"><button data-v4b="accept">Treat this as scrambled</button><button data-v4b="undo">Undo last move</button></div><p class="mu" style="font-size:12px;margin:0">Missed or extra move? Fix the picture by hand:</p><div class="sm-mv">${["U","U'","D","D'","L","L'","R","R'","F","F'","B","B'"].map(m=>`<button data-v4b="fix" data-m="${m}">${m}</button>`).join("")}</div>
 <div class="cl-s2"><div><b>Show live cube in the timer</b><small>Replaces the scramble picture while connected</small></div><label class="cl-sw"><input type="checkbox" data-v4b="live" ${u.live!==0?"checked":""}><i></i></label></div><button class="chip" data-v4b="last" style="margin-top:10px">Analyze last solve</button><div class="sec">Bluetooth log</div><p class="mu" style="font-size:12px;margin:0 0 6px">Shows what the app sees. If you turn the cube and no "Move received" line appears, the cube is not sending data.</p><pre id="btlog" style="max-height:170px;overflow:auto;white-space:pre-wrap;font-size:11px;line-height:1.45;background:#0006;border:1px solid #ffffff14;border-radius:10px;padding:8px;margin:0"></pre><div class="cl-pre"><button data-v57="copylog">Copy log</button><button data-v57="inspect">Inspect my cube</button></div>`);refresh();btl("Smart cube sheet opened")}
-window.clSmart=smart;window.__sc={SCs,onMove,refresh,disc,U,PAL,run,dispState,smart};
+window.clSmart=smart;window.__sc={SCs,onMove,refresh,disc,U,PAL,run,dispState,smart,keyF:S=>key(S),solvedF:S=>allSolved(S)};
 const SVC41={"GAN gen1 / QiYi":"0000fff0-0000-1000-8000-00805f9b34fb","GAN gen2 / GoCube (Nordic UART)":"6e400001-b5a3-f393-e0a9-e50e24dc4179","GAN gen3":"8653000a-43e6-47b7-9cb0-5fc21d4ae340","GAN gen4":"00000010-0000-fff7-fff6-fff5fff4fff0","Giiker / Mi":"0000aadb-0000-1000-8000-00805f9b34fb","MoYu":"00001000-0000-1000-8000-00805f9b34fb","Device info":"0000180a-0000-1000-8000-00805f9b34fb","Battery":"0000180f-0000-1000-8000-00805f9b34fb","Generic access":"00001800-0000-1000-8000-00805f9b34fb"};
 async function inspectCube(){try{if(!navigator.bluetooth){btl("Inspect: no Web Bluetooth in this browser");return}
  btl("Inspect: pick your cube in the list. This only reads which services it has.");
@@ -9789,24 +9790,46 @@ function sdrill(k,n){
   set("v130bpm",S.bpm);set("v130bi",`${(S.bpm/60).toFixed(1)} turns per second · ${(sdTok(S.c.a).length*60/S.bpm).toFixed(1)} s for the algorithm`);
   set("v130ml",M.loops||0);set("v130mt",M.top?M.top+" BPM":"–");set("v130mb",r.bb?r.bb+" BPM":"–");
   const x=b.querySelector('[data-sd="ms"]');if(x){x.textContent=M.on?"■ Stop":"▶ Start";x.classList.toggle("on",!!M.on)}};
- const mSch=()=>{if(!M.on)return;const ah=M.clk()+.12;while(M.next<ah){const i=M.b%M.q.length;if(M.ac)tick(M.ac,M.next,i===0);M.pend.push([M.next,i]);M.b++;M.next+=60/S.bpm;
+ const mSch=()=>{if(!M.on)return;const ah=M.clk()+.12;while(M.next<ah){const i=M.b%M.q.length;if(M.ac)tick(M.ac,M.next,i===0);M.pend.push([M.next,i]);(M.bt=M.bt||[]).push(performance.now()+(M.next-M.clk())*1000);if(M.bt.length>16)M.bt.shift();M.b++;M.next+=60/S.bpm;
    if(i===M.q.length-1){M.loops++;M.top=Math.max(M.top,S.bpm);if(S.ramp&&++M.since>=4){M.since=0;S.bpm=Math.min(400,S.bpm+5)}M.dirty=1}}};
  const mVis=()=>{if(!M.on)return;const t=M.clk();let i=-1;while(M.pend.length&&M.pend[0][0]<=t)i=M.pend.shift()[1];
-  if(i>=0){const q=$("v130seq");if(q){const o=q.querySelector("span.on");if(o)o.classList.remove("on");const e=q.querySelector(`span[data-i="${i}"]`);if(e)e.classList.add("on")}}
+  if(i>=0){const rg=$("v141rg");if(rg){rg.classList.remove("beat");void rg.offsetWidth;rg.classList.add("beat")}const q=$("v130seq");if(q){const o=q.querySelector("span.on");if(o)o.classList.remove("on");const e=q.querySelector(`span[data-i="${i}"]`);if(e)e.classList.add("on")}}
   if(M.dirty){M.dirty=0;mUI()}M.raf=requestAnimationFrame(mVis)};
  const mStart=()=>{if(M.on)return;const q=seq();if(!q.length)return;const ac=S.snd?acx():null;if(ac&&ac.state==="suspended")try{ac.resume()}catch(e){}
-  Object.assign(M,{on:1,ac,clk:ac?()=>ac.currentTime:()=>performance.now()/1000,q,b:0,loops:0,top:0,since:0,pend:[],dirty:0});M.next=M.clk()+.15;M.iv=setInterval(mSch,25);mSch();M.raf=requestAnimationFrame(mVis);mUI()};
+  Object.assign(M,{on:1,bt:[],mv:0,hit:0,dsum:0,ac,clk:ac?()=>ac.currentTime:()=>performance.now()/1000,q,b:0,loops:0,top:0,since:0,pend:[],dirty:0});M.next=M.clk()+.15;M.iv=setInterval(mSch,25);mSch();M.raf=requestAnimationFrame(mVis);mUI()};
  const mStop=()=>{if(!M.on)return;M.on=0;clearInterval(M.iv);cancelAnimationFrame(M.raf);const r=rec();r.bpm=S.bpm;if(M.top>(r.bb||0))r.bb=M.top;putRec(r);const q=$("v130seq");if(q){const o=q.querySelector("span.on");if(o)o.classList.remove("on")}mUI()};
  /* screens */
  const head=()=>{const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),pz=sdPz(S.k),setup=raw&&(pz==="3x3"||pz==="2x2")?(sdFace(raw)||raw):raw;return `<div class="v130sh"><div class="pic">${c.svg||""}</div><div class="v130si"><b>${esc(c.n)}</b><small>${esc(sdPz(S.k))} · ${esc(sdName(S.k))}</small><div class="v130al">${esc(c.a)}</div><small>${mv()} moves</small></div><div class="v130sb"><button class="chip" data-sd="pick">Change case</button><button class="chip" data-sd="nx" title="Next case (→)">Next case ›</button></div></div>
   ${setup?`<div class="v141su"><span>Setup</span><code>${esc(setup)}</code></div>`:""}
-  <div class="v141bar"><div class="v141seg"><button class="${S.mode==="reps"?"on":""}" data-sd="m:reps">Reps</button><button class="${S.mode==="met"?"on":""}" data-sd="m:met">Metronome</button></div><button class="v141bt" data-sd="bt" id="v141bt" title="Connect a Bluetooth timer">${btLbl()}</button></div>`};
+  <div class="v141bar"><div class="v141seg"><button class="${S.mode==="reps"?"on":""}" data-sd="m:reps">Reps</button><button class="${S.mode==="met"?"on":""}" data-sd="m:met">Metronome</button></div><div class="v141in"><button class="v141bt" data-sd="bt" id="v141bt" title="Bluetooth timer or smart cube">${btLbl()}</button></div></div>`};
  const btLbl=()=>{let x=null;try{x=window.__v99t&&window.__v99t.ext&&window.__v99t.ext()}catch(e){}const ic='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
-  return x&&x.name&&!/smart cube|stackmat/i.test(x.name)?`<i class="dot"></i>${ic}<b>${esc(x.name)}</b>`:`${ic}<b>Bluetooth timer</b>`};
+  const sc=scOn();if(sc)return `<i class="dot"></i>${ic}<b>${esc(sc)}</b><em>▾</em>`;
+  return x&&x.name&&!/smart cube|stackmat|keyboard/i.test(x.name)?`<i class="dot"></i>${ic}<b>${esc(x.name)}</b><em>▾</em>`:`${ic}<b>Timer or smart cube</b><em>▾</em>`};
+ const scOn=()=>{try{const K=window.__sc;return K&&K.SCs&&K.SCs.on?(K.SCs.name||"Smart cube"):""}catch(e){return""}};
+ /* v142: smart cube in the drill. Reps: set up the case on the cube, the first turn starts the time, solving it stops the time.
+    Metronome: every turn is checked against the beat */
+ const SC={keys:null,solved:null,ready:0,run:0,t0:0,last:["",0]};
+ const scPrep=()=>{SC.keys=null;SC.solved=null;try{const K=window.__sc;if(!K||!K.keyF||sdPz(S.k)!=="3x3")return;const c=S.c,raw=c.sc||(sdOK(c.a)?sdInv(c.a):""),su=raw&&(sdFace(raw)||"");if(!su)return;
+   const A=["","U","U2","U'"];SC.keys=new Set(A.map(a=>K.keyF(K.run((su+" "+a).trim()))));SC.solved=new Set(A.map(a=>K.keyF(K.run(a))))}catch(e){SC.keys=null}};
+ const scMsg=h=>{const m=$("v130sm");if(m)m.innerHTML=h};
+ const scMove=(m,SCs)=>{const o=$("v45t");if(!o||!o.classList.contains("on")||S.view!=="drill")return false;const K=window.__sc;if(!K||!K.keyF)return false;const now=performance.now();
+  if(S.mode==="met"){if(M.on)metHit(m,now);return true}
+  const pad=$("v130sp");if(!pad||!SW)return true;if(!SC.keys)scPrep();if(!SC.keys)return true;const k=K.keyF(SCs.S);
+  if(SC.run){if(SC.solved.has(k)){SC.run=0;SC.ready=0;SW.at(now-SC.t0);try{const s=$("v130sm");if(s)s.innerHTML+=' · <span class="mu">set up again for the next rep</span>'}catch(e){}}return true}
+  if(SC.ready){SC.run=1;SC.t0=now;SW.start(0);return true}
+  if(SC.keys.has(k)){SC.ready=1;pad.classList.add("rdy");scMsg('<b class="ok">Case set up ✓</b> Your first turn starts the time.')}else{pad.classList.remove("rdy");if(!SC.solved.has(k))scMsg("Smart cube: do the setup moves above. The time starts on your first turn after that.")}
+  return true};
+ window.__v141mv=(m,SCs)=>{try{return scMove(m,SCs)}catch(e){return false}};
+ const metHit=(m,now)=>{const f=String(m).trim()[0],iv=60000/S.bpm;if(SC.last[0]===f&&now-SC.last[1]<iv*.45){SC.last=[f,now];return}SC.last=[f,now];
+  let d=Infinity;for(const t of M.bt||[])if(Math.abs(now-t)<Math.abs(d))d=now-t;if(!isFinite(d))return;M.mv=(M.mv||0)+1;const hit=Math.abs(d)<=iv*.25;if(hit)M.hit=(M.hit||0)+1;M.dsum=(M.dsum||0)+d;
+  const e=$("v141ob");if(e)e.textContent=Math.round(100*M.hit/M.mv)+"%";const l=$("v141el");if(l){const a=M.dsum/M.mv;l.textContent=Math.abs(a)<15?"right on":Math.round(Math.abs(a))+" ms "+(a<0?"early":"late")}
+  const r=$("v141rg");if(r){r.classList.remove("hit","miss");void r.offsetWidth;r.classList.add(hit?"hit":"miss")}};
  const repsHTML=()=>`<div class="pad v130pad" id="v130sp"><div class="big">0.00</div><div class="mu" id="v130sm">Set up the case. Tap or press Space, do the algorithm, then tap again.</div></div><div id="v130ss" class="v130ss"></div>
   <div class="row v130ct"><span class="lbl">Goal</span>${[10,25,50,0].map(g=>`<button class="chip ${S.goal===g?"on":""}" data-sd="g:${g}">${g||"∞"}</button>`).join("")}<span class="lbl v130tl">Target</span><button class="chip" data-sd="t:-" aria-label="Lower target">−</button><b class="v130tg" id="v130tg">${S.tg?fm(S.tg):"–"}</b><button class="chip" data-sd="t:+" aria-label="Higher target">+</button><button class="chip ${S.tm?"":"on"}" data-sd="t:a" title="Target from your recent reps">Auto</button></div>
   <div class="row"><button class="chip" data-sd="del">Delete last rep</button><button class="chip" data-sd="new">Start over</button></div>`;
- const metHTML=()=>{const q=seq();return `<div class="v130bp"><b id="v130bpm">${S.bpm}</b><span>BPM</span></div><div class="mu" id="v130bi"></div>
+ const metHTML=()=>{const q=seq();return `<div class="v141met"><div class="v141rg" id="v141rg"><i></i><div class="v130bp"><b id="v130bpm">${S.bpm}</b><span>BPM</span></div></div>
+  <div class="v141sc"><div><small>On beat</small><b id="v141ob">${scOn()?"–":"·"}</b></div><div><small>Timing</small><b id="v141el">${scOn()?"–":"·"}</b></div></div></div><div class="mu" id="v130bi"></div>
+  ${scOn()?"":'<div class="mu v141tip">Connect a smart cube to see how many turns land on the beat.</div>'}
   <div class="v130seq" id="v130seq">${q.map(([t,u],i)=>`${u&&(!i||!q[i-1][1])?"<em>undo</em>":""}<span data-i="${i}" class="${u?"u":""}">${esc(t)}</span>`).join("")}</div>
   <div class="row"><button class="chip" data-sd="b:-10">−10</button><button class="chip" data-sd="b:-5">−5</button><button class="go v130go" data-sd="ms">▶ Start</button><button class="chip" data-sd="b:5">+5</button><button class="chip" data-sd="b:10">+10</button></div>
   <div class="row v130op"><label><input type="checkbox" data-sd="o:ramp" ${S.ramp?"checked":""}> Speed up 5 every 4 loops</label>${sdOK(S.c.a)?`<label><input type="checkbox" data-sd="o:undo" ${S.undo?"checked":""}> Undo moves on the beat too</label>`:""}<label><input type="checkbox" data-sd="o:snd" ${S.snd?"checked":""}> Sound</label></div>
@@ -9836,10 +9859,10 @@ function sdrill(k,n){
   if(m)m.innerHTML=msg;if(!S.tm&&S.reps.length%5===0){autoT();const t=$("v130tg");if(t)t.textContent=S.tg?fm(S.tg):"–"}upd()};
  let SW=null;
  const nextCase=()=>{const L2=(LIB[S.k]||[]).filter(c=>c&&c.a);if(!L2.length)return;const i=L2.findIndex(c=>c.n===S.c.n);setCase(S.k,L2[(i+1)%L2.length].n);draw()};
- const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();
+ const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();SC.keys=null;SC.ready=0;SC.run=0;
   if(S.view==="pick"){b.innerHTML=pickHTML();T={key:()=>{},stop:()=>{}};return}
   b.innerHTML=head()+(S.mode==="met"?metHTML():repsHTML());
-  if(S.mode==="met"){mUI();T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>mStop()}}
+  if(S.mode==="met"){mUI();btOff();let lv=scOn();btIv=setInterval(()=>{if(!$("v130seq")){btOff();return}const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}if(scOn()!==lv&&!M.on){lv=scOn();draw()}},1000);T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>{mStop();btOff()}}}
   else{SW=sdW($("v130sp"),onRep);upd();btOn();T={key:()=>SW.toggle(),next:nextCase,stop:()=>{if(SW)SW.stop();btOff()}}}};
  /* v141: a Bluetooth timer (or Stackmat) times the reps here while the drill is open, not the main timer */
  let BK=null,btIv=0;
@@ -9850,7 +9873,9 @@ function sdrill(k,n){
    start(el){if(live()&&!W.on)W.start(el)},running(){return !!W.on},stop(ms){if(live())W.at(ms)}};
   window.__v99sink=BK;btIv=setInterval(()=>{if(!live())return;const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}},1000)};
  b.onclick=e=>{const x=e.target.closest("[data-sd]");if(!x||x.tagName==="INPUT")return;const v=x.dataset.sd;
-  if(v==="bt"){try{window.__v99t.sheet()}catch(z){try{toast("Open Input to connect a Bluetooth timer")}catch(q){}}return}
+  if(v==="bt"){const w=x.parentNode;let mn=w.querySelector(".v141mn");if(mn){mn.remove();return}mn=document.createElement("div");mn.className="v141mn";
+    mn.innerHTML=`<button data-sd="in:bt"><b>Bluetooth timer</b><small>GAN, QiYi, MoYu… times every rep</small></button><button data-sd="in:sc"><b>Smart cube</b><small>Set up on the cube, first turn starts, solved stops. Metronome checks your beat</small></button>`;w.appendChild(mn);return}
+  if(v==="in:bt"||v==="in:sc"){const mn=b.querySelector(".v141mn");if(mn)mn.remove();try{v==="in:bt"?window.__v99t.sheet():window.__sc.smart()}catch(z){}return}
   if(v==="pick"){S.view="pick";S.pz=null;S.ps=null;S.q="";draw();return}
   if(v==="back"){S.view="drill";draw();return}
   if(v==="nx"){nextCase();return}
@@ -14268,6 +14293,38 @@ html body #cl-top#cl-top>#v140rf#v140rf{display:grid!important}
 #v45t .v130pad.run{border-color:color-mix(in srgb,var(--ac2,#22e6d0) 55%,transparent)!important}
 #v45t .v130pg i[style*="width:0"]{display:none}
 @media (max-width:640px){#v45t .v130ss .stats{flex-wrap:nowrap;width:100%;gap:6px}#v45t .v130ss .stats div{min-width:0;flex:1;padding:8px 4px}#v45t .v130ss .stats b{font-size:15px}}
+/* v142: speed drill sits on the app's own background (glass), bigger metronome with a beat ring */
+#v45t:has(.v130sh){background:color-mix(in srgb,var(--bg,#0b0d12) 52%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25)}
+#v45t:has(.v130sh)::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 50% at 50% 38%,color-mix(in srgb,var(--ac,#7c6cff) 22%,transparent),transparent 70%),radial-gradient(40% 40% at 85% 90%,color-mix(in srgb,var(--ac2,#22e6d0) 14%,transparent),transparent 70%)}
+#v45t:has(.v130sh) .h{background:transparent;border-bottom-color:#ffffff12}
+#v45t:has(.v130sh) .v130pad,#v45t:has(.v130sh) .stats div,#v45t:has(.v130sh) .v130pg,#v45t:has(.v130sh) .v141seg,#v45t:has(.v130sh) .v130seq span,#v45t:has(.v130sh) .v130rl span,#v45t:has(.v130sh) .chip:not(.on){background:color-mix(in srgb,var(--s1,#151824) 62%,transparent)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff14}
+#v45t:has(.v130sh) .chip:not(.on){border-color:#ffffff1a}
+#v45t:has(.v130sh) .v130sh .pic{filter:drop-shadow(0 8px 18px #0006)}
+#v45t .v141met{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,56px);flex-wrap:wrap;margin:6px 0 2px}
+#v45t .v141rg{position:relative;width:clamp(210px,34vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ac,#7c6cff) 26%,transparent),color-mix(in srgb,var(--s1,#151824) 70%,transparent) 68%);border:2px solid color-mix(in srgb,var(--ac,#7c6cff) 55%,transparent);box-shadow:0 0 0 10px color-mix(in srgb,var(--ac,#7c6cff) 8%,transparent),0 20px 60px #0007}
+#v45t .v141rg i{position:absolute;inset:-2px;border-radius:50%;border:3px solid var(--ac2,#22e6d0);opacity:0}
+#v45t .v141rg.beat i{animation:v141b .42s ease-out}
+@keyframes v141b{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.16)}}
+#v45t .v141rg.hit{box-shadow:0 0 0 10px #4ade8033,0 0 50px #4ade8055,0 20px 60px #0007;transition:box-shadow .1s}
+#v45t .v141rg.miss{box-shadow:0 0 0 10px #f8717133,0 0 40px #f8717144,0 20px 60px #0007;transition:box-shadow .1s}
+#v45t .v141rg .v130bp{flex-direction:column;align-items:center;gap:2px}
+#v45t .v141rg .v130bp b{font-size:clamp(64px,10vw,104px);text-shadow:0 4px 30px color-mix(in srgb,var(--ac,#7c6cff) 60%,transparent)}
+#v45t .v141rg .v130bp span{letter-spacing:.3em;font-size:14px}
+#v45t .v141sc{display:flex;flex-direction:column;gap:10px}
+#v45t .v141sc div{min-width:130px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--s1,#151824) 62%,transparent);border:1px solid #ffffff14;text-align:center}
+#v45t .v141sc small{display:block;font-size:11.5px;color:var(--mu,#99a);text-transform:uppercase;letter-spacing:.08em}
+#v45t .v141sc b{font:800 26px "JetBrains Mono",ui-monospace,monospace}
+#v45t .v141tip{font-size:12.5px;opacity:.8}
+#v45t .v130seq span{min-width:52px;padding:11px 13px;font-size:clamp(17px,3.4vw,24px)}
+#v45t .v130go{min-width:170px;height:46px;font-size:16px}
+#v45t .v141in{position:relative}
+#v45t .v141bt em{font-style:normal;opacity:.7;font-size:11px}
+#v45t .v141mn{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5;width:min(300px,86vw);padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1,#151824) 94%,#000);border:1px solid #ffffff1f;box-shadow:0 18px 50px #0009;display:flex;flex-direction:column;gap:4px}
+#v45t .v141mn button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:0;border-radius:11px;background:none;color:var(--tx,#eee);cursor:pointer;font:600 14px Inter,system-ui,sans-serif}
+#v45t .v141mn button:hover{background:#ffffff12}
+#v45t .v141mn small{font-size:12px;font-weight:500;color:var(--mu,#99a);line-height:1.35}
+@media (max-width:640px){#v45t .v141sc{flex-direction:row}#v45t .v141sc div{min-width:110px}}
+body:has(#v45t.on .v130sh)>*:not(#v45t):not(#sheet):not(#sbg):not(#toast):not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v48ubg):not([id*="pop"]):not([id*="menu"]):not([id*="Pop"]):not([role="dialog"]):not([role="menu"]){visibility:hidden!important}
 
 </style>
 <script id="v110js">
