@@ -10071,8 +10071,13 @@ addEventListener("online",note);addEventListener("offline",note);if(document.rea
 /* service worker: only on https or localhost (browsers refuse it elsewhere, and file:// has none) */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(reg=>{
-  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){try{window.toast&&window.toast("A new version is ready. Close and reopen the app to use it.")}catch(e){}}})});
-  setInterval(()=>{try{reg.update()}catch(e){}},30*60*1000)}).catch(()=>{})})}
+  let fresh=0;const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)fresh=1});
+  const busy=()=>document.body.classList.contains("run")||document.querySelector("#sheet.on,#v9ov.on,#v65set.on,input:focus,textarea:focus");
+  const apply=()=>{if(!fresh||document.visibilityState!=="visible")return;if(busy())return setTimeout(apply,3000);fresh=0;location.reload()};
+  const chk=()=>{try{reg.update().then(()=>setTimeout(apply,1500)).catch(()=>{})}catch(e){}};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()});addEventListener("focus",chk);
+  setInterval(chk,10*60*1000)}).catch(()=>{})})}
 })();</script>
 <style id="v55css">/* v55 inspection */
 #cl-top>#v55ins{display:none!important;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff0a;color:var(--tx);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
