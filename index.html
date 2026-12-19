@@ -9804,7 +9804,13 @@ function sdrill(k,n){
   <div class="v141bar"><div class="v141seg"><button class="${S.mode==="reps"?"on":""}" data-sd="m:reps">Reps</button><button class="${S.mode==="met"?"on":""}" data-sd="m:met">Metronome</button></div><div class="v141in"><button class="v141bt" data-sd="bt" id="v141bt" title="Bluetooth timer or smart cube">${btLbl()}</button></div></div>`};
  const btLbl=()=>{let x=null;try{x=window.__v99t&&window.__v99t.ext&&window.__v99t.ext()}catch(e){}const ic='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
   const sc=scOn();if(sc)return `<i class="dot"></i>${ic}<b>${esc(sc)}</b><em>▾</em>`;
-  return x&&x.name&&!/smart cube|stackmat|keyboard/i.test(x.name)?`<i class="dot"></i>${ic}<b>${esc(x.name)}</b><em>▾</em>`:`${ic}<b>Timer or smart cube</b><em>▾</em>`};
+  if(x&&x.name&&!/smart cube|keyboard/i.test(x.name))return `<i class="dot"></i>${ic}<b>${esc(x.name)}</b><em>▾</em>`;
+  let l="Input";try{const q=window.__cq&&window.__cq.input&&window.__cq.input();if(q&&q[1])l=q[1]}catch(e){}return `${ic}<b>${esc(l)}</b><em>▾</em>`};
+ /* v144: your live 3D cube (with gyroscope, re-center and Reset view) moves into the drill while a smart cube is connected */
+ const CB={home:null};
+ const cubeSlot=()=>scOn()?`<div class="v142cb" id="v142cb"><div class="v142tl"><button type="button" class="chip" data-v50="rv">Reset view</button><button type="button" class="chip" data-v95="cal" title="Calibrate the gyroscope direction">🧭 Calibrate</button></div></div>`:"";
+ const cubeIn=()=>{const slot=$("v142cb"),c=$("sc3d");if(!slot||!c)return;if(c.parentNode===slot)return;if(!CB.home){CB.home=document.createComment("sc3d-home");c.parentNode.insertBefore(CB.home,c)}slot.prepend(c);try{window.__sc.refresh()}catch(e){}};
+ const cubeOut=()=>{const c=$("sc3d");if(CB.home&&CB.home.parentNode){if(c&&c.parentNode!==CB.home.parentNode)CB.home.parentNode.insertBefore(c,CB.home);CB.home.remove()}CB.home=null};
  const scOn=()=>{try{const K=window.__sc;return K&&K.SCs&&K.SCs.on?(K.SCs.name||"Smart cube"):""}catch(e){return""}};
  /* v142: smart cube in the drill. Reps: set up the case on the cube, the first turn starts the time, solving it stops the time.
     Metronome: every turn is checked against the beat */
@@ -9824,10 +9830,10 @@ function sdrill(k,n){
   let d=Infinity;for(const t of M.bt||[])if(Math.abs(now-t)<Math.abs(d))d=now-t;if(!isFinite(d))return;M.mv=(M.mv||0)+1;const hit=Math.abs(d)<=iv*.25;if(hit)M.hit=(M.hit||0)+1;M.dsum=(M.dsum||0)+d;
   const e=$("v141ob");if(e)e.textContent=Math.round(100*M.hit/M.mv)+"%";const l=$("v141el");if(l){const a=M.dsum/M.mv;l.textContent=Math.abs(a)<15?"right on":Math.round(Math.abs(a))+" ms "+(a<0?"early":"late")}
   const r=$("v141rg");if(r){r.classList.remove("hit","miss");void r.offsetWidth;r.classList.add(hit?"hit":"miss")}};
- const repsHTML=()=>`<div class="pad v130pad" id="v130sp"><div class="big">0.00</div><div class="mu" id="v130sm">Set up the case. Tap or press Space, do the algorithm, then tap again.</div></div><div id="v130ss" class="v130ss"></div>
+ const repsHTML=()=>`${cubeSlot()}<div class="pad v130pad" id="v130sp"><div class="big">0.00</div><div class="mu" id="v130sm">Set up the case. Tap or press Space, do the algorithm, then tap again.</div></div><div id="v130ss" class="v130ss"></div>
   <div class="row v130ct"><span class="lbl">Goal</span>${[10,25,50,0].map(g=>`<button class="chip ${S.goal===g?"on":""}" data-sd="g:${g}">${g||"∞"}</button>`).join("")}<span class="lbl v130tl">Target</span><button class="chip" data-sd="t:-" aria-label="Lower target">−</button><b class="v130tg" id="v130tg">${S.tg?fm(S.tg):"–"}</b><button class="chip" data-sd="t:+" aria-label="Higher target">+</button><button class="chip ${S.tm?"":"on"}" data-sd="t:a" title="Target from your recent reps">Auto</button></div>
   <div class="row"><button class="chip" data-sd="del">Delete last rep</button><button class="chip" data-sd="new">Start over</button></div>`;
- const metHTML=()=>{const q=seq();return `<div class="v141met"><div class="v141rg" id="v141rg"><i></i><div class="v130bp"><b id="v130bpm">${S.bpm}</b><span>BPM</span></div></div>
+ const metHTML=()=>{const q=seq();return `${cubeSlot()}<div class="v141met"><div class="v141rg" id="v141rg"><i></i><div class="v130bp"><b id="v130bpm">${S.bpm}</b><span>BPM</span></div></div>
   <div class="v141sc"><div><small>On beat</small><b id="v141ob">${scOn()?"–":"·"}</b></div><div><small>Timing</small><b id="v141el">${scOn()?"–":"·"}</b></div></div></div><div class="mu" id="v130bi"></div>
   ${scOn()?"":'<div class="mu v141tip">Connect a smart cube to see how many turns land on the beat.</div>'}
   <div class="v130seq" id="v130seq">${q.map(([t,u],i)=>`${u&&(!i||!q[i-1][1])?"<em>undo</em>":""}<span data-i="${i}" class="${u?"u":""}">${esc(t)}</span>`).join("")}</div>
@@ -9859,11 +9865,11 @@ function sdrill(k,n){
   if(m)m.innerHTML=msg;if(!S.tm&&S.reps.length%5===0){autoT();const t=$("v130tg");if(t)t.textContent=S.tg?fm(S.tg):"–"}upd()};
  let SW=null;
  const nextCase=()=>{const L2=(LIB[S.k]||[]).filter(c=>c&&c.a);if(!L2.length)return;const i=L2.findIndex(c=>c.n===S.c.n);setCase(S.k,L2[(i+1)%L2.length].n);draw()};
- const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();SC.keys=null;SC.ready=0;SC.run=0;
+ const draw=()=>{if(SW)SW.stop();SW=null;if(M.on)mStop();SC.keys=null;SC.ready=0;SC.run=0;cubeOut();
   if(S.view==="pick"){b.innerHTML=pickHTML();T={key:()=>{},stop:()=>{}};return}
   b.innerHTML=head()+(S.mode==="met"?metHTML():repsHTML());
-  if(S.mode==="met"){mUI();btOff();let lv=scOn();btIv=setInterval(()=>{if(!$("v130seq")){btOff();return}const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}if(scOn()!==lv&&!M.on){lv=scOn();draw()}},1000);T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>{mStop();btOff()}}}
-  else{SW=sdW($("v130sp"),onRep);upd();btOn();T={key:()=>SW.toggle(),next:nextCase,stop:()=>{if(SW)SW.stop();btOff()}}}};
+  cubeIn();if(S.mode==="met"){mUI();btOff();let lv=scOn();btIv=setInterval(()=>{if(!$("v130seq")){btOff();return}const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}if(scOn()!==lv&&!M.on){lv=scOn();draw()}},1000);T={key:()=>{M.on?mStop():mStart()},next:nextCase,stop:()=>{mStop();btOff();cubeOut()}}}
+  else{SW=sdW($("v130sp"),onRep);upd();btOn();T={key:()=>SW.toggle(),next:nextCase,stop:()=>{if(SW)SW.stop();btOff();cubeOut()}}}};
  /* v141: a Bluetooth timer (or Stackmat) times the reps here while the drill is open, not the main timer */
  let BK=null,btIv=0;
  const btOff=()=>{if(window.__v99sink&&window.__v99sink===BK)window.__v99sink=null;BK=null;clearInterval(btIv);btIv=0};
@@ -9871,8 +9877,9 @@ function sdrill(k,n){
   BK={hands(){if(live()&&!W.on){pad.classList.add("rdy");msg("Hands on the timer…")}},ready(){if(live()&&!W.on){pad.classList.add("rdy");msg("Let go to start")}},
    idle(){if(live()&&!W.on)pad.classList.remove("rdy")},reset(){if(live()&&!W.on){const b=pad.querySelector(".big");if(b)b.textContent=fm(0)}},early(){},tap(){},
    start(el){if(live()&&!W.on)W.start(el)},running(){return !!W.on},stop(ms){if(live())W.at(ms)}};
-  window.__v99sink=BK;btIv=setInterval(()=>{if(!live())return;const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}},1000)};
+  window.__v99sink=BK;let lv0=scOn();btIv=setInterval(()=>{if(!live())return;if(scOn()!==lv0&&!W.on){lv0=scOn();draw();return}const e=$("v141bt");if(e){const h=btLbl();if(e.innerHTML!==h)e.innerHTML=h}},1000)};
  b.onclick=e=>{const x=e.target.closest("[data-sd]");if(!x||x.tagName==="INPUT")return;const v=x.dataset.sd;
+  if(v==="bt"&&window.__cq&&window.__cq.menu){try{window.__cq.menu(x);return}catch(z){}}
   if(v==="bt"){const w=x.parentNode;let mn=w.querySelector(".v141mn");if(mn){mn.remove();return}mn=document.createElement("div");mn.className="v141mn";
     mn.innerHTML=`<button data-sd="in:bt"><b>Bluetooth timer</b><small>GAN, QiYi, MoYu… times every rep</small></button><button data-sd="in:sc"><b>Smart cube</b><small>Set up on the cube, first turn starts, solved stops. Metronome checks your beat</small></button>`;w.appendChild(mn);return}
   if(v==="in:bt"||v==="in:sc"){const mn=b.querySelector(".v141mn");if(mn)mn.remove();try{v==="in:bt"?window.__v99t.sheet():window.__sc.smart()}catch(z){}return}
@@ -14325,6 +14332,18 @@ html body #cl-top#cl-top>#v140rf#v140rf{display:grid!important}
 #v45t .v141mn small{font-size:12px;font-weight:500;color:var(--mu,#99a);line-height:1.35}
 @media (max-width:640px){#v45t .v141sc{flex-direction:row}#v45t .v141sc div{min-width:110px}}
 body:has(#v45t.on .v130sh)>*:not(#v45t):not(#sheet):not(#sbg):not(#toast):not(#v9bg):not(#v6-scene):not(#c5fx):not(#cl-scene):not(#cl-media):not(#cl-dim):not(#cl-fx):not(#v48ubg):not([id*="pop"]):not([id*="menu"]):not([id*="Pop"]):not([role="dialog"]):not([role="menu"]){visibility:hidden!important}
+/* v144: live 3D cube in the speed drill */
+#v45t .v142cb{position:relative;width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:8px}
+#v45t .v142cb #sc3d{position:relative!important;inset:auto!important;width:100%!important;height:clamp(220px,34vh,330px)!important;margin:0!important;transform:none!important;display:block!important;visibility:visible!important;opacity:1!important}
+#v45t .v142cb #sc3d .v8p,#v45t .v142cb #sc3d .v25w{width:100%!important;height:100%!important}
+#v45t .v142cb #sc3d canvas{width:100%!important;height:100%!important;display:block}
+#v45t .v142cb .v142tl{display:flex;gap:8px;justify-content:center}
+#v45t:has(.v142cb) .v130pad{min-height:130px}
+#cqmenu{z-index:2147483000!important}
+#v45t:has(.v142cb) .v130pad{min-height:0!important;height:auto!important;padding:14px 16px!important;gap:6px}
+#v45t:has(.v142cb) .v130pad .big{font-size:clamp(44px,7vw,76px)!important}
+#v45t .v142cb #sc3d .v25ct{position:absolute!important;left:50%!important;right:auto!important;bottom:6px!important;top:auto!important;transform:translateX(-50%)!important;display:flex;gap:6px}
+#v45t:has(.v130sh) .bd>*{flex-shrink:0!important}
 
 </style>
 <script id="v110js">
