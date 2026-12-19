@@ -13068,8 +13068,11 @@ async function runQiyi(dev){const mac=await qyMac(dev);if(!mac){toast("QiYi time
    timer services, understands GAN-style and QiYi-style packets if it sees them, and keeps a log you can send us ---- */
 const SVT=[0xfff0,0xffe0,0xfd50,0xae00,0xfee7,0x1910,0xff00,0xffb0,0x180f,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","0783b03e-8535-b5a0-7140-a304d2495cb7",0x1000,0x180a,0xfee0,0xfee1,0xffd0,0xffc0,0xffe5,0xae30,0x18f0,0xff10,0xff12,0xfff8,0xa000,0xab00,0xd0ff,0xfeea,0xfe95,"0783b03e-7735-b5a0-1760-a305d2795cb0","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000fff0-0000-1000-8000-00805f9b34fc"],
  SVCUBE=["6e400001-b5a3-f393-e0a9-e50e24dc4179","8653000a-43e6-47b7-9cb0-5fc21d4ae340","00000010-0000-fff7-fff6-fff5fff4fff0"];
+function SVTX(){const o=new Set(SVT.map(x=>typeof x==="number"?x:String(x).toLowerCase())),bad=new Set([0xfffd,0xfffc,0x1812,0xfde2]);
+ for(const [a,b] of [[0xff00,0xffff],[0xfe00,0xfeff],[0xfd00,0xfdff],[0xae00,0xaeff],[0xab00,0xab0f],[0xa000,0xa00f],[0xd000,0xd0ff],[0xf000,0xf00f],[0x1000,0x100f],[0x2000,0x200f],[0x5000,0x500f],[0x6000,0x600f],[0x7000,0x700f],[0x8000,0x800f],[0x9000,0x900f],[0xb000,0xb00f],[0xc000,0xc00f],[0xe000,0xe00f],[0x1810,0x1810],[0x181c,0x181c],[0x1826,0x1826]])for(let i=a;i<=b;i++)if(!bad.has(i))o.add(i);
+ ["00010203-0405-0607-0809-0a0b0c0d1910","00010203-0405-0607-0809-0a0b0c0d1912","f000ffc0-0451-4000-b000-000000000000","d973f2e0-b19e-11e2-9e96-0800200c9a66","0000d0ff-3c17-d293-8e48-14fe2e4da212","00001523-1212-efde-1523-785feabcd123","0000fe40-cc7a-482a-984a-7f2ed5b3e58f","00000000-0001-11e1-9ab4-0002a5d5c51b","6e400001-b5a3-f393-e0a9-e50e24dc4179","8653000a-43e6-47b7-9cb0-5fc21d4ae340","00000010-0000-fff7-fff6-fff5fff4fff0","0000ffe0-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2","5833ff01-9b8b-5191-6142-22a4536ef123","0000fee7-0000-1000-8000-00805f9b34fb","00002760-08c2-11e1-9073-0e8ac72e1001","03b80e5a-ede8-4b33-a751-6ce34ec4c700","9e5d1e47-5c13-43a0-8635-82ad38a1386f","a6ed0201-d344-460a-8075-b9e8ec90d71b","0000fff0-0000-1000-8000-00805f9b34fb"].forEach(x=>o.add(x));return[...o]}
 async function connectMoyu(){if(needBT())return;try{
- const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SVT});
+ const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MY"},{namePrefix:"MoYu"},{namePrefix:"Moyu"},{namePrefix:"WCU"},{namePrefix:"MHC"},{namePrefix:"AI"}],optionalServices:SVTX()});
  toast("Connecting to "+(dev.name||"the MoYu timer")+"…");const gatt=await dev.gatt.connect();await runAny(dev,gatt,await gatt.getPrimaryServices(),"MoYu timer")}
  catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("MoYu error "+m);toast("MoYu timer: "+m)}}
 /* v126: unknown timers (MoYu): listen on every service the page may open, read what can be read,
@@ -13089,16 +13092,22 @@ function stackFeed(u,label){let ok=0;for(const b of u)SMK.buf+=String.fromCharCo
   SMK.ms=ms}
  if(last)SMK.buf=SMK.buf.slice(last);return ok}
 const asc=u=>{let s="";for(const b of u)s+=b>=32&&b<127?String.fromCharCode(b):b===10?"\\n":b===13?"\\r":"·";return s};
-async function runAny(dev,gatt,svs,label){let subs=0,seen=0,known=0;const nm=dev.name||label;TM.seen=0;TM.known=0;SMK.buf="";SMK.st="";SMK.run=0;
+async function runAny(dev,gatt,svs,label,again){let subs=0,seen=0,known=0,polls=[];const nm=dev.name||label;TM.seen=0;TM.known=0;SMK.buf="";SMK.st="";SMK.run=0;
  tlog("listening on every service ("+nm+") · "+svs.length+" service(s) open");
  for(const s of svs){let cs=[];try{cs=await s.getCharacteristics()}catch(e){tlog("service "+s.uuid+": characteristics hidden")}tlog("service "+s.uuid);
   for(const c of cs){const pr=Object.entries(c.properties||{}).filter(([k,v])=>v).map(([k])=>k).join(",");tlog(" char "+c.uuid+" "+pr);
    if(c.properties&&c.properties.read){try{const v=await c.readValue(),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);tlog("  read "+hex(u)+"  |"+asc(u)+"|")}catch(e){}}
-   if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+   const feed=u=>{
      TM.seen=++seen;tlog(nm+" "+c.uuid.slice(4,8)+" "+hex(u)+"  |"+asc(u)+"|");
      let ok=0;if(u[0]===0xFE&&u.length>=4){ganPacket(u,null,label);ok=1}else if(stackFeed(u,label))ok=1;if(ok)TM.known=++known;
-     if(!ok&&seen>=6&&!known&&!TM.warned){TM.warned=1;tlog("messages not understood yet");try{window.__v99pop(false,nm+": messages not understood yet","The timer is connected and sends data, but Cyrubix does not know its format yet. Do one solve on the timer, then open Input › Bluetooth timer › Timer data › Copy timer data and send it to us, so we can add your timer.")}catch(x){}}});
-    try{await c.startNotifications();subs++}catch(e){tlog("  could not listen: "+(e.message||e))}}}}
+     if(!ok&&seen>=6&&!known&&!TM.warned){TM.warned=1;tlog("messages not understood yet");try{window.__v99pop(false,nm+": messages not understood yet","The timer is connected and sends data, but Cyrubix does not know its format yet. Do one solve on the timer, then open Input › Bluetooth timer › Timer data › Copy timer data and send it to us, so we can add your timer.")}catch(x){}}};
+   let lis=0;if(c.properties&&(c.properties.notify||c.properties.indicate)){c.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value;feed(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))});
+    try{await c.startNotifications();subs++;lis=1}catch(e){tlog("  could not listen: "+(e.message||e))}}
+   /* v141: a timer that only lets us read its value is checked again and again */
+   if(!lis&&c.properties&&c.properties.read&&!/^0000(180a|180f|1800|1801)/.test(s.uuid))polls.push({c,feed,last:""})}}
+ if(!subs&&!polls.length&&!again){tlog("no channel yet, looking again…");await new Promise(r=>setTimeout(r,1500));let s2=[];try{s2=await gatt.getPrimaryServices()}catch(e){}if(s2.length)return runAny(dev,gatt,s2,label,1)}
+ if(!subs&&polls.length){tlog("reading "+polls.length+" channel(s) instead");let busy=0;const tk=setInterval(async()=>{if(!dev.gatt.connected){clearInterval(tk);return}if(busy)return;busy=1;
+   for(const q of polls){try{const v=await q.c.readValue(),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),h=hex(u);if(h!==q.last){q.last=h;q.feed(u)}}catch(e){}}busy=0},120);subs=polls.length}
  TM.warned=0;dev.addEventListener("gattserverdisconnected",()=>lost(nm));
  if(!subs){tlog("no timer channel open");try{window.__v99pop(false,nm+": no timer data","The timer connected, but it did not open any channel Cyrubix can listen to. Open Input › Bluetooth timer › Timer data › Copy timer data and send it to us, so we can add your timer.")}catch(x){toast(nm+": connected, but it did not share any timer data")}
   setExt({name:nm,stop:()=>{try{dev.gatt.disconnect()}catch(e){}}});return}
@@ -13111,7 +13120,7 @@ const looksCube=n=>/^(QY-QYSC|MG|GAN(?=\d|i|\s?cube)|GoCube|Rubik|WCU_MY|AiCube|
 const BTF=["GAN","Gan","gan","QY-Timer","QY-Adapter","MY","MoYu","Moyu","MOYU"].map(namePrefix=>({namePrefix})),
  BTX=["GAN0","GAN1","GAN2","GAN3","GAN4","GAN5","GAN6","GAN7","GAN8","GAN9","GANi","GANI","Gan3","Gani","gan3","gani","MY32","MY3","MoYu3","MoYuWeiLong","MoYu Wei"].map(namePrefix=>({namePrefix}));
 function connectAny(){if(needBT())return;let pr;
- try{pr=navigator.bluetooth.requestDevice({filters:BTF,exclusionFilters:BTX,optionalServices:[...SVT,...SVCUBE],optionalManufacturerData:[QY.CID]})}catch(e){pr=Promise.reject(e)}
+ try{pr=navigator.bluetooth.requestDevice({filters:BTF,exclusionFilters:BTX,optionalServices:[...new Set([...SVTX(),...SVCUBE])],optionalManufacturerData:[QY.CID]})}catch(e){pr=Promise.reject(e)}
  return pr.then(useDevice).catch(e=>{const m=String(e&&e.message||e);if(/cancel/i.test(m))return;tlog("Bluetooth error "+m);toast("Bluetooth timer: "+m)})}
 async function useDevice(dev){const nm=dev.name||"Bluetooth timer";tlog("picked "+nm);
  if(looksCube(nm)){toast(nm+" looks like a smart cube · choose Smart cube in Input to connect it");return}
@@ -14201,6 +14210,10 @@ html body:not(#v130z){background-color:var(--v130root,var(--v105bg,#0d0716))!imp
 html body.run #v131ts{opacity:0;pointer-events:none}
 /* v139: the solving screen keeps YOUR background (own photo/video too), softly blurred */
 body.v83z #v48ubg,body.v83z #v9bg,body.v83z #cl-media,body.v83z #cl-scene,body.v83z #v6-scene{filter:blur(16px) brightness(.82) saturate(1.1);transform:scale(1.06);transition:filter .35s ease,transform .35s ease}
+#v140rf{display:grid!important;place-items:center;flex:none!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;padding:0!important;margin:0 4px 0 0!important;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx,#fff);cursor:pointer}
+#v140rf:hover{background:#ffffff1c}#v140rf.spin svg{animation:v140sp .7s linear infinite}@keyframes v140sp{to{transform:rotate(360deg)}}
+body.run #v140rf{visibility:hidden}
+html body #cl-top#cl-top>#v140rf#v140rf{display:grid!important}
 
 </style>
 <script id="v110js">
@@ -15276,6 +15289,16 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
  if(!t.closest("#v-timer")||t.closest(NOGO)||busy())return;
  e.preventDefault();e.stopImmediatePropagation();try{window.__v130tr&&window.__v130tr();nextScr()}catch(x){}},true);
 })();
+/* v140: a Refresh button in the top bar (gets the newest version and reloads the app) */
+(()=>{const SVG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+ const go=b=>{if(document.body.classList.contains("run"))return;b.classList.add("spin");const done=()=>location.reload();
+  try{const sw=navigator.serviceWorker;if(sw&&sw.getRegistration){const t=setTimeout(done,2500);sw.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>{clearTimeout(t);setTimeout(done,250)});return}}catch(e){}setTimeout(done,250)};
+ const put=()=>{if(document.getElementById("v140rf"))return;const ph=document.documentElement.classList.contains("v9-phone")||innerWidth<=700;
+  const anchor=document.getElementById("v111tg");if(!anchor||!anchor.parentNode)return;
+  const b=document.createElement("button");b.id="v140rf";b.type="button";b.title="Refresh the app";b.setAttribute("aria-label","Refresh the app");b.innerHTML=SVG;
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();go(b)});
+  anchor.parentNode.insertBefore(b,anchor.nextSibling)};
+ put();setInterval(put,1500)})();
 
 </script>
 </body></html>
