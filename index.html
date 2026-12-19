@@ -7377,7 +7377,7 @@ try{SCENES.unshift("rubydots")}catch(e){}
  TH.find(t=>t.id==="ss_lava")&&(TH.find(t=>t.id==="ss_lava").n="Lava");
  FIL.length=0;FIL.push(["all","All"],["clean","Classic"],["scene","Scenes"]);
  BGCAT.length=0;BGCAT.push(["Pictures",PICS.filter(k=>PAT[k])],["Scenes",SCENES]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)));
- if(LK.theme&&!TH.find(t=>t.id===LK.theme)&&!["fjord","dusk","deepnavy","lofi","moss","pebble","lagoon","zen"].includes(LK.theme))LK.theme="";if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^ph_/.test(LK.pat))LK.pat="";LK.ln="";saveLK()}
+ if(LK.theme&&!TH.find(t=>t.id===LK.theme)&&!["fjord","dusk","deepnavy","lofi","moss","pebble","lagoon","zen"].includes(LK.theme))LK.theme="";if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat])LK.pat="";LK.ln="";saveLK()}
 setTimeout(()=>{try{applyLook()}catch(e){}},0);
 
 /* ---------- v34: new dark scenes and themes (all original art, drawn live) ---------- */
@@ -9038,44 +9038,6 @@ try{Object.keys(PALS).forEach(id=>{const p=PAT[id];if(!p||p.__pal)return;const d
  p.draw=(c,w,h,t,st,col,a)=>{PALX.cur=P;PALX.sets.forEach(f=>f(P.k||null));try{d0(c,w,h,t,st,P.acc||col,a)}finally{PALX.cur=null;PALX.sets.forEach(f=>f(null))}
   if(P.ov){c.save();const g=c.createLinearGradient(0,0,w,h);P.ov.forEach((k,i)=>g.addColorStop(P.ov.length>1?i/(P.ov.length-1):0,`rgba(${k},.62)`));c.globalCompositeOperation="color";c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation="screen";palBlobs(c,w,h,{bl:P.ov},.24);c.restore()}}})}catch(e){console.warn("v132 palettes",e)}
 
-/* ---- v134: the user's own picture collection as still backgrounds, sorted into groups ---- */
-/* the picture collection is for computers only: phones never list or show it */
-const PH134=()=>document.documentElement.classList.contains("v9-phone")||Math.min(innerWidth,screen.width||9999)<=760;
-const BGU134=(/\/test\//.test(location.pathname)?"../":"")+"bg/",IMG134=new Map();
-const img134=(src,id)=>{let o=IMG134.get(src);if(o)return o;o=new Image();o.decoding="async";
- o.onload=()=>{try{if(BGE.id===id&&BGE.cx)bgDraw(BGE.cx,BGE.w,BGE.h,id,BGE.st,BGE.t,BGE.col,BGE.a)}catch(e){}document.querySelectorAll(`canvas[data-pat="${id}"]`).forEach(c=>c.removeAttribute("data-dn"))};
- o.src=src;IMG134.set(src,o);return o};
-const PICS134=[["bg61","Sleepy cat","cute"],["bg62","Teddy room","cute"],["bg65","Island dream","cute"],
- ["bg07","Glowing cube","cubes"],["bg09","Cube in the clouds","cubes"],["bg12","Hex cube","cubes"],["bg15","Sunset cube","cubes"],["bg16","Zen cube","cubes"],["bg17","Red silk cube","cubes"],
- ["bg13","Cyrubix studio","cyrubix"],["bg19","Cyrubix shelf","cyrubix"],["bg28","Cyrubix wall","cyrubix"],["bg46","Cyrubix lounge","cyrubix"],
- ["bg18","Torii night","zen"],["bg20","Moon temple","zen"],["bg29","Moon pagoda","zen"],["bg26","Fuji lake","zen"],["bg35","Fuji torii","zen"],["bg24","Red maple","zen"],["bg22","Zen stones","zen"],["bg31","Bamboo lantern","zen"],["bg49","Zen garden","zen"],
- ["bg25","Neon gate","neon"],["bg34","Blue neon gate","neon"],["bg43","Neon city","neon"],["bg04","Dark towers","neon"],
- ["bg23","Sea of clouds","sky"],["bg33","Cloud sunset","sky"],["bg42","Sky castle","sky"],
- ["bg05","Golden dunes","gold"],["bg11","Gold waves","gold"],["bg27","Black marble","gold"],["bg14","Gold frames","gold"],["bg21","Gold blocks","gold"],["bg30","Gold cubes","gold"],["bg48","Gold drift","gold"],
- ["bg01","Planet edge","space"],["bg10","Blue vortex","abstract"],["bg03","Violet wave","abstract"],["bg06","Blue arc","abstract"],["bg32","Purple tide","abstract"],["bg08","Neon slashes","abstract"],["bg02","Carbon edges","abstract"]];
-/* on a phone (tall screen) the picture is cut at the sides: keep its main subject in view */
-const BLR134=im=>{if(im.__b)return im.__b;const k=document.createElement("canvas");k.width=40;k.height=Math.max(8,Math.round(40*im.naturalHeight/im.naturalWidth));k.getContext("2d").drawImage(im,0,0,k.width,k.height);return im.__b=k};
-const FX134={bg61:.3,bg62:.32,bg09:.6,bg12:.68,bg13:.63,bg19:.6,bg28:.52,bg17:.45,bg07:.45,bg20:.68,bg29:.68,bg24:.74,bg22:.3,bg31:.33,bg49:.38,bg18:.45},FY134={};
-PICS134.forEach(([f,n])=>{const id="ph_"+f;P(id,n,0,()=>({}),(c,w,h,t,st,col,a)=>{if(PH134()&&(w>420||h>300)){const q=PAT.pic_haze_violet||PAT.pic_space;if(q&&q!==PAT[id])return q.draw(c,w,h,t,st,col,a);c.fillStyle="#0b0d12";c.fillRect(0,0,w,h);return}const big=w>420||h>300,im=img134(BGU134+(big?"":"t/")+f+".webp",id);
- if(im.complete&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;const fx=FX134[f]==null?.5:FX134[f],fy=FY134[f]==null?.5:FY134[f],ox=dw>w?Math.min(0,Math.max(w-dw,w/2-dw*fx)):(w-dw)/2,oy=dh>h?Math.min(0,Math.max(h-dh,h/2-dh*fy)):(h-dh)/2;if(dw>w*2.2){/* very wide picture on a tall screen: soft blurred copy behind, the picture itself less zoomed so its subject fits */
-   const sm=BLR134(im);c.drawImage(sm,0,0,sm.width,sm.height,(w-dw)/2,(h-dh)/2,dw,dh);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,0,w,h);
-   const s2=w/(im.naturalWidth*.62),dw2=im.naturalWidth*s2,dh2=im.naturalHeight*s2,ox2=Math.min(0,Math.max(w-dw2,w/2-dw2*fx)),oy2=h*.44-dh2/2;c.drawImage(im,ox2,oy2,dw2,dh2);
-   [[oy2,oy2+dh2*.22,1],[oy2+dh2,oy2+dh2*.78,1]].forEach(([a,b])=>{const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,"rgba(8,8,12,.95)");g.addColorStop(1,"rgba(8,8,12,0)");c.fillStyle=g;c.fillRect(0,Math.min(a,b),w,Math.abs(b-a))})}
-  else c.drawImage(im,ox,oy,dw,dh);
-  if(big){c.fillStyle="rgba(0,0,0,.14)";c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,h*.45,Math.min(w,h)*.25,w/2,h*.45,Math.hypot(w,h)*.62);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=g;c.fillRect(0,0,w,h)}}
- else{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#1b1d2c");g.addColorStop(1,"#08090f");c.fillStyle=g;c.fillRect(0,0,w,h)}})});
-const CAT134=[["cute","Cute","🧸"],["cubes","Cubes","🧊"],["cyrubix","Cyrubix","✨"],["zen","Japan & Zen","⛩️"],["neon","Neon","💡"],["sky","Sky","☁️"],["gold","Gold & Dark","🌙"],["space","Space","🪐"],["abstract","Abstract","🌀"]];
-const OLD134={space:["pic_space","pic_nebula","pic_aurorasky","pic_stardust"],abstract:["pic_silk","pic_trails","pic_haze_violet","pic_haze_ember","pic_haze_teal","ripple","pic_contour_blue","pic_contour","pic_contour_violet","pic_contour_rose","pic_contour_amber","pic_contour_ice","pic_contour_grey","pic_contour_bw","pic_carbonw","pic_graphite"]};
-let CUR134=(()=>{try{return localStorage.getItem("v134_cat")||"all"}catch(e){return"all"}})();
-window.__v134still=cur=>{const ph=PH134();const G=CAT134.map(([k,l,ic])=>[k,l,ic,PICS134.filter(p=>!ph&&p[2]===k).map(p=>"ph_"+p[0]).concat(OLD134[k]||[]).filter(id=>PAT[id])]).filter(g=>g[3].length);
- const sel=G.some(g=>g[0]===CUR134)?CUR134:"all";
- return `<div class="v134ch" role="tablist"><button class="${sel==="all"?"on":""}" data-v134c="all">All</button>${G.map(g=>`<button class="${sel===g[0]?"on":""}" data-v134c="${g[0]}">${g[2]} ${g[1]}</button>`).join("")}</div>
- <div class="cz30pg">${c30tile("none","None","",cur==="none")}</div>
- ${(sel==="all"?G:G.filter(g=>g[0]===sel)).map(g=>`<div class="cz30s v134h">${g[2]} ${g[1]} <small>${g[3].length}</small></div><div class="cz30pg">${g[3].map(id=>c30tile(id,esc9(PAT[id].n),"",cur===id)).join("")}</div>`).join("")}`};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v134c]");if(!b)return;e.preventDefault();e.stopPropagation();CUR134=b.dataset.v134c;try{localStorage.setItem("v134_cat",CUR134)}catch(x){}try{c30draw()}catch(x){}},true);
-try{const st=document.createElement("style");st.textContent=`.v134ch{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.v134ch::-webkit-scrollbar{display:none}
-.v134ch button{flex:none;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;font:600 12.5px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.v134ch button.on{background:var(--ac,#8b5cf6);border-color:transparent;color:#fff}.v134h small{opacity:.55;font-weight:600;margin-left:4px}`;document.head.appendChild(st)}catch(e){}
 
 }catch(e){console.warn("v131 moving",e)}
 
