@@ -1442,7 +1442,7 @@ function daily(){const k=new Date().toISOString().slice(0,10),R=JSON.parse(local
 openSheet(`<h3>Daily Challenge \u00b7 ${k}</h3><p class="mu" style="margin:0 0 10px">Today\u2019s 5 scrambles \u2013 the same for everyone \u00b7 Average of 5 \u00b7 3\u00d73. Solve them on your cube and enter your times.</p>${sc.map((s,i)=>`<div class="cl-sc"><small>Solve ${i+1}</small><div>${s}</div><input class="cl-in" type="text" id="cld${i}" placeholder="e.g. 12.34, 1:02.5 or dnf" value="${me?fmt(me.t[i]):""}"></div>`).join("")}<button class="pri" data-cl="dsave" style="width:100%;margin:8px 0 4px">Save result</button>${me?`<p style="text-align:center;margin:6px 0">Today\u2019s Ao5 <b>${fmt(me.a)}</b></p>`:""}<div class="sec">My results</div>${Object.entries(R).sort().reverse().slice(0,7).map(([d,r])=>`<div class="row"><span>${d}</span><b>${fmt(r.a)}</b></div>`).join("")||'<p class="mu">No results yet.</p>'}<p class="mu" style="font-size:12px">Global rankings need a server; this build keeps your own results on this device.</p>`)}
 function dsave(){const t=[0,1,2,3,4].map(i=>pt($("cld"+i).value));if(t.includes(null))return toast("Enter all 5 times");const k=new Date().toISOString().slice(0,10),R=JSON.parse(localStorage.getItem("cl_daily")||"{}");R[k]={t,a:ao5(t)};localStorage.setItem("cl_daily",JSON.stringify(R));toast("Saved \u00b7 Ao5 "+fmt(R[k].a));daily()}
 /* ---- actions ---- */
-const A2={opts:()=>window.clCmd?window.clCmd():opts(),tools:()=>window.clTools&&window.clTools(),inp:()=>window.clInput&&window.clInput(),focus:()=>window.clFocus&&window.clFocus(),learn:()=>window.clLearn&&window.clLearn(),daily,ev:()=>evPicker(),ss:()=>ssPicker(),times:()=>{closeSheet();hist()},stats:()=>stat(),st:b=>stat(b.dataset.r,b.dataset.t),train:()=>{closeSheet();nv("trainers")},analyze:()=>{closeSheet();nv("track")},coach:()=>{closeSheet();nv("trainers");setTimeout(()=>{const c=document.getElementById("cl-coachc");c&&c.scrollIntoView();try{coach()}catch(e){}},300)},set:()=>window.clSettings?window.clSettings():setMenu(),set2:()=>settings(),bg:()=>window.clBg?window.clBg():bgS(),bgp:b=>{const x=BG[+b.dataset.i];cfg.bg=x[1];cfg.theme="dark";cfg.img="";save();applyCfg();toast(x[0])},data:dataS,exj:()=>saveFile("cubelab-backup.json",JSON.stringify(dump()),"application/json"),exc:()=>saveFile("cubelab.csv",toCsv(),"text/csv"),dsave,tm:()=>{closeSheet();nv("timer")},
+const A2={opts:()=>window.clCmd?window.clCmd():opts(),tools:()=>window.clTools&&window.clTools(),inp:()=>window.clInput&&window.clInput(),focus:()=>window.clFocus&&window.clFocus(),learn:()=>window.clLearn&&window.clLearn(),daily,ev:()=>evPicker(),ss:()=>ssPicker(),times:()=>{closeSheet();hist()},stats:()=>stat(),st:b=>stat(b.dataset.r,b.dataset.t),train:()=>{closeSheet();nv("trainers")},analyze:()=>{closeSheet();nv("track")},coach:()=>{closeSheet();if(window.__v110an){window.__v110an("home");return}nv("trainers");setTimeout(()=>{const c=document.getElementById("cl-coachc");c&&c.scrollIntoView();try{coach()}catch(e){}},300)},set:()=>window.clSettings?window.clSettings():setMenu(),set2:()=>settings(),bg:()=>window.clBg?window.clBg():bgS(),bgp:b=>{const x=BG[+b.dataset.i];cfg.bg=x[1];cfg.theme="dark";cfg.img="";save();applyCfg();toast(x[0])},data:dataS,exj:()=>saveFile("cubelab-backup.json",JSON.stringify(dump()),"application/json"),exc:()=>saveFile("cubelab.csv",toCsv(),"text/csv"),dsave,tm:()=>{closeSheet();nv("timer")},
 ok:()=>toast("Saved"),p2:()=>{const l=sess().slice(-1)[0];if(l){l.p=!l.p;fin()}},dnf:()=>{const l=sess().slice(-1)[0];if(l){l.d=!l.d;fin()}},del:()=>{if(sess().length){sess().pop();fin()}},goal:()=>{const g=prompt("Daily solve goal",localStorage.getItem("cl_goal")||50);if(+g>0){localStorage.setItem("cl_goal",+g);upd()}}};
 function fin(){save();try{stats();recent()}catch(e){}upd()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cl]");if(b&&A2[b.dataset.cl]){e.preventDefault();A2[b.dataset.cl](b)}});
@@ -1653,7 +1653,7 @@ function injProf(){const c=$("procontent"),h=c&&c.querySelector(".cl-hero");if(!
 const sm=h.querySelector(".cl-hm small");sm&&(sm.innerHTML=`<span data-v3="name" style="cursor:pointer;text-decoration:underline dotted" title="Tap to change your name">${esc(nm).toUpperCase()}</span> \u00b7 ${sm.textContent.split("\u00b7")[1]||""}`);
 h.insertAdjacentHTML("afterend",`<div class="cl-c cl-pf" style="margin-bottom:12px"><h4>Profile</h4><small>your cubing story</small><div class="cl-r"><span>Name</span><b data-v3="name" style="cursor:pointer">${esc(nm)} \u270E</b></div><div class="cl-r"><span>Cubing since</span><b>${first?new Date(first).toLocaleDateString():"\u2013"}</b></div><div class="cl-r"><span>Time practised</span><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div class="cl-r"><span>Favourite event</span><b>${fav?esc(fav[0])+" ("+fav[1].length+")":"\u2013"}</b></div>${Object.entries(ev).map(([e,x])=>{const v=okv(x.map(y=>y.v));return`<div class="cl-r"><span>${esc(e)} \u00b7 ${x.length} solves</span><b>${v.length?"PB "+fmt(Math.min(...v)):"\u2013"}</b></div>`}).join("")}</div>`)}
 /* ---------- auto coach + sound ---------- */
-let ln=null;function post(){try{const a=sess(),k=evName(mode)+sname(),n=a.length;if(ln&&ln.k===k&&n===ln.n+1){const l=a[n-1];if(gu("sound"))beep(660,.09);if(gu("vib")&&navigator.vibrate)navigator.vibrate(40);const m=gu("autocoach");if(m==="all"||m==="bt"&&typeof ext!=="undefined"&&ext){const v=okv(a.slice(-13,-1).map(val)),mean=v.length?v.reduce((x,y)=>x+y,0)/v.length:null,t=val(l);let msg="\uD83E\uDDE0 Coach: "+fmt(t);if(mean&&isFinite(t))msg+=t<mean?" \u2013 "+((mean-t)/1000).toFixed(2)+"s faster than your recent average":" \u2013 "+((t-mean)/1000).toFixed(2)+"s slower than your recent average";try{const p=phd(l);if(p.length){const w=p.slice().sort((x,y)=>y[1]-x[1])[0];msg+=" \u00b7 slowest phase: "+w[0]}}catch(e){}toast(msg+" \u00b7 Train \u203A AI Coach for a full plan")}}ln={k,n}}catch(e){}}
+let ln=null;function post(){try{const a=sess(),k=evName(mode)+sname(),n=a.length;if(ln&&ln.k===k&&n===ln.n+1){const l=a[n-1];if(gu("sound"))beep(660,.09);if(gu("vib")&&navigator.vibrate)navigator.vibrate(40);const m=gu("autocoach");if(m==="all"||m==="bt"&&typeof ext!=="undefined"&&ext){const v=okv(a.slice(-13,-1).map(val)),mean=v.length?v.reduce((x,y)=>x+y,0)/v.length:null,t=val(l);let msg="\uD83E\uDDE0 Coach: "+fmt(t);if(mean&&isFinite(t))msg+=t<mean?" \u2013 "+((mean-t)/1000).toFixed(2)+"s faster than your recent average":" \u2013 "+((t-mean)/1000).toFixed(2)+"s slower than your recent average";try{const p=phd(l);if(p.length){const w=p.slice().sort((x,y)=>y[1]-x[1])[0];msg+=" \u00b7 slowest phase: "+w[0]}}catch(e){}(window.__cbToast?window.__cbToast(l,msg+" \u00b7 Analyze \u203A Coach for a full plan"):toast(msg+" \u00b7 Train \u203A AI Coach for a full plan"))}}ln={k,n}}catch(e){}}
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v3]");if(!b)return;const k=b.dataset.v3;
 const m={lay:()=>window.clLay&&clLay(),themes:()=>window.clThemes&&clThemes(),cloud:()=>window.clCloud&&clCloud(),comp:()=>window.clCompUI&&clCompUI(),cat:()=>{cat=b.dataset.ucat;settingsUI()},pre:()=>{Object.assign(U,PRE[b.dataset.p]);saveU();applyU();settingsUI()},rc:()=>{delete U[b.dataset.k2];saveU();applyU();settingsUI()},name:()=>{const v=prompt("Your name",localStorage.getItem("cl_name")||"Cuber");if(v&&v.trim()){localStorage.setItem("cl_name",v.trim().slice(0,20));const p=$("procontent");p&&p.querySelectorAll(".cl-hero,.cl-pf").forEach(x=>x.remove());nav3();const hh=document.querySelector("#nav .cl-prof");hh&&(hh.dataset.k="pro");navk("pro")}},
@@ -1739,7 +1739,7 @@ const CC=[["Practice",[["comp","Competition practice","5 solves, inspection, sco
 ["Analyze",[["last","Analyze last solve","Cross, F2L, OLL, PLL breakdown","M3 20h18M6 16l4-5 3 3 5-8"],["stats","Stats","Bests, averages, charts","M5 21V10M12 21V4M19 21v-7"],["times","Times","Every solve in this session","M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"],["tools","Tools","Generator, trend, metronome\u2026","M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"]]],
 ["Make it yours",[["themes","Themes","Recolour everything","M12 3a9 9 0 100 18 4 4 0 000-8z"],["bg","Backgrounds","Animated, photo, video","M3 4h18v16H3zM9 10l-2 2M21 16l-5-5-9 9"],["lay","Timer layout","Simple, Normal, Classic, Pro","M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"],["set","Settings","Every option","M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"]]],
 ["Devices & data",[["smart","Smart cube","Bluetooth, align, live view","M12 3l9 5v8l-9 5-9-5V8z"],["inp","Input","Timer, GAN, Stackmat, typing","M7 7l10 10-5 5V2l5 5L7 17"],["data","Import & export","Backup, csTimer, Drive","M12 3v12M7 10l5 5 5-5M4 21h16"],["ss","Sessions","Switch or create","M3 10a2 2 0 0 1 2-2h3.5l2 2H17a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 5h3.5l2 2H19a2 2 0 0 1 2 2v7"]]]];
-const ACT={comp:()=>compUI(),daily:()=>cl("daily"),coach:()=>cl("coach"),train:()=>cl("train"),last:()=>window.clLast&&clLast(),stats:()=>cl("stats"),times:()=>cl("times"),tools:()=>cl("tools"),themes,bg:bgs,lay:layUI,set:()=>cl("set"),smart:()=>window.clSmart&&clSmart(),inp:()=>cl("inp"),data:()=>dataUI(),ss:()=>cl("ss")};
+const ACT={comp:()=>compUI(),daily:()=>cl("daily"),coach:()=>window.__v110an?window.__v110an("home"):cl("coach"),train:()=>cl("train"),last:()=>window.clLast&&clLast(),stats:()=>cl("stats"),times:()=>cl("times"),tools:()=>cl("tools"),themes,bg:bgs,lay:layUI,set:()=>cl("set"),smart:()=>window.clSmart&&clSmart(),inp:()=>cl("inp"),data:()=>dataUI(),ss:()=>cl("ss")};
 function cmd(){const u=U(),l=u.lay||"normal";openSheet(`<h3>Command centre</h3><input type="search" id="cc-q" placeholder="Search everything\u2026" autocomplete="off"><div class="cc-q"><span class="mu" style="align-self:center;font-size:12px">Layout</span>${LAY.map(x=>`<button data-v4="lay2" data-l="${x[0]}" class="${l===x[0]?"on":""}">${x[1]}</button>`).join("")}<button data-cl="focus">Focus</button></div><div class="cc-dots"><span class="mu" style="font-size:12px;margin-right:4px">Theme</span>${TH.map(x=>`<button data-v4="th2" data-id="${x[0]}" title="${x[1]}" style="background:linear-gradient(135deg,${x[2]},${x[4]})"></button>`).join("")}</div><div id="cc-l">${CC.map(([h,it])=>`<div class="cc-h">${h}</div><div class="cc-g">${it.map(([k,t,s,i])=>`<button class="cl-row" data-v4="cc" data-k="${k}"><span>${IC(`<path d="${i}"/>`)}</span><div><b>${t}</b><small>${s}</small></div></button>`).join("")}</div>`).join("")}</div>`)}
 window.clCmd=cmd;
 /* ===== competition practice ===== */
@@ -2060,7 +2060,7 @@ function analyze(sc,mvs){const toks=mvs.map(x=>Array.isArray(x)?x[0]:x),tm=mvs.m
 const S0=run(sc),S=clone(S0),st=[clone(S)];for(const t of toks){mv(S,t);st.push(clone(S))}
 if(!allSolved(S))return{fail:"These moves don't solve that scramble."};
 const X=[0,1,2,3,4,5].map(f=>{const info=pcs(f);return st.map(s=>{const g=cub(s);return{c:info.cross.every(k=>slv(g[k])),p:info.pairs.map(pr=>slv(g[pr.c])&&slv(g[pr.e]))}})});
-let f=-1,ec=1e9;for(const c of[1,0,2,3,4,5]){for(let i=0;i<=N;i++){const A=X[c];if(A[i].c&&(i+2>N||(A[i+1].c&&A[i+2].c))){if(i<ec){ec=i;f=c}break}}}
+let f=-1,ec=1e9;for(const c of[1,0,2,3,4,5]){for(let i=0;i<=N;i++){const A=X[c];if(A[i].c&&(i+2>N||(A[i+1].c&&A[i+2].c)||A.slice(i+1,i+13).filter(x=>x.c).length>=2)){if(i<ec){ec=i;f=c}break}}}
 if(f<0)return{fail:"Couldn't find a cross in this solve."};
 const A=X[f];let e2=-1;for(let i=ec;i<=N;i++)if(A[i].c&&A[i].p.every(Boolean)){e2=i;break}if(e2<0)return{fail:"Couldn't find the end of F2L."};
 const topF=f^1,topU=i=>st[i].filter(s=>FI(s.n)===topF).every(s=>s.c===topF);let e3=-1;for(let i=e2;i<=N;i++)if(A[i].c&&A[i].p.every(Boolean)&&topU(i)){e3=i;break}if(e3<0)return{fail:"Couldn't find the end of OLL."};
@@ -2291,7 +2291,7 @@ let W=L("cl5_w",{}),sel=null,dr=null;const st=document.createElement("style");do
 function css(){let s="";for(const[id,,sl]of WD){const c=W[id];if(!c)continue;if(c.x||c.y||(c.s&&c.s!==1))s+=`${sl}{position:relative;z-index:4;transform:translate(${c.x||0}px,${c.y||0}px) scale(${c.s||1});transform-origin:50% 0}`;if(c.h)s+=`#v-timer ${sl},body ${sl}{display:none!important}`}st.textContent=s}
 const el=id=>Q(WD.find(w=>w[0]===id)[2]);const sv=()=>Sv("cl5_w",W);
 function mark(){document.querySelectorAll("[data-c5w],[data-c5sel]").forEach(x=>{x.removeAttribute("data-c5w");x.removeAttribute("data-c5sel")});if(!document.body.classList.contains("c5e"))return;WD.forEach(([id,,s])=>{const x=Q(s);if(x)x.setAttribute("data-c5w",id)});sel&&el(sel)&&el(sel).setAttribute("data-c5sel","1");const n=$("c5n");if(n)n.textContent=sel?WD.find(w=>w[0]===sel)[1]:"Tap a widget"}
-function ensure(){const t=$("tpad");if(t&&!$("c5coach")){t.insertAdjacentHTML("beforeend",`<div id="c5coach"><b>🧠 AI Coach</b><div>Solve once and I'll give you ideas.</div></div>`)}if(!$("c5tb"))document.body.insertAdjacentHTML("beforeend",`<div id="c5tb"><span id="c5n">Tap a widget</span><button data-c5="sm">−</button><button data-c5="sp">+</button><button data-c5="hide">Hide</button><button data-c5="rst">Reset</button><button data-c5="add">Widgets</button><button class="ok" data-c5="done">Done</button></div>`);
+function ensure(){const t=$("tpad");if(t&&!$("c5coach")){t.insertAdjacentHTML("beforeend",`<div id="c5coach"><b>🧠 AI Coach</b>${(window.__cbIdle&&window.__cbIdle())||"<div>Solve once and I'll give you ideas.</div>"}</div>`)}if(!$("c5tb"))document.body.insertAdjacentHTML("beforeend",`<div id="c5tb"><span id="c5n">Tap a widget</span><button data-c5="sm">−</button><button data-c5="sp">+</button><button data-c5="hide">Hide</button><button data-c5="rst">Reset</button><button data-c5="add">Widgets</button><button class="ok" data-c5="done">Done</button></div>`);
 if(t&&!$("c5graph"))t.insertAdjacentHTML("beforeend",`<div id="c5graph" class="cl-c" style="width:min(520px,92%);margin-top:10px"></div>`);
 if(!$("c5fab"))document.body.insertAdjacentHTML("beforeend",`<button id="c5fab" data-c5="add">＋ Widgets</button>`);
 const o=Q("#cl-top .cl-o");if(o&&!o.dataset.c5){o.dataset.c5="1";o.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/></svg>`}
@@ -2315,12 +2315,12 @@ const setAv=o=>{const a=Object.assign(av(),o);a.v=(a.v||0)+1;Sv("cl5_av",a);appl
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="c5f"&&t.files[0]){const im=new Image(),u=URL.createObjectURL(t.files[0]);im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(u);setAv({img:c.toDataURL("image/jpeg",.82),e:null})};im.src=u}if(t.dataset&&t.dataset.c5==="wt"){const c=W[t.dataset.w]||(W[t.dataset.w]={});c.h=t.checked?0:1;sv();css()}if(t.dataset&&t.dataset.c5==="t3"){on3=t.checked?1:0;Sv("cl5_3d",on3);try{curSc&&window.sc3d(curSc)}catch(x){}}});
 document.addEventListener("click",e=>{const h=e.target.closest(".cl-hero>div:first-child");if(h&&!EDIT()){e.stopImmediatePropagation();e.preventDefault();avSheet()}},true);
 /* ===== 7. AI coach widget ===== */
-let ln=null;function coach(){try{const a=sess();if(ln===null){ln=a.length;return}if(a.length<=ln){ln=a.length;return}ln=a.length;const l=a[a.length-1],t=val(l),v=a.slice(-13,-1).map(val).filter(isFinite),m=v.length?v.reduce((x,y)=>x+y,0)/v.length:null,T=[];
+let ln=null;function coach(){try{const a=sess();if(ln===null){const z=a[a.length-1];ln=a.length-(z&&z.ts&&Date.now()-z.ts<4000?1:0);if(ln===a.length)return}if(a.length<=ln){ln=a.length;return}ln=a.length;const l=a[a.length-1];if(!l||(l.ts&&Date.now()-l.ts>15000))return;const t=val(l),v=a.slice(-13,-1).map(val).filter(isFinite),m=v.length?v.reduce((x,y)=>x+y,0)/v.length:null,T=[];
 if(m&&isFinite(t))T.push(t<m?`⚡ ${((m-t)/1000).toFixed(2)}s faster than your recent mean – keep that rhythm.`:`${((t-m)/1000).toFixed(2)}s slower than your recent mean – use full inspection to plan the cross.`);
 let an=null;if(l.mv&&l.sc){try{an=analyze(l.scx||l.sc,l.mv)}catch(e){}}
 if(an&&!an.fail){const tps=an.tot/(t/1000);T.push(`${an.tot} moves · ${tps.toFixed(1)} TPS${tps<3?" – try smoother, non-stop turning.":" – good turning; work on look-ahead."}`);try{const P=an.ph,tot=P.reduce((s,x)=>s+x.t,0)||1;if(P[1]&&P[1].t/tot>.5)T.push("F2L took over half the solve – practise solving the next pair while inserting the current one.");if(an.oll&&an.oll[0])T.push("OLL case: "+an.oll[0].n+(an.pll?" · PLL: "+an.pll.n:"")+" – drill the one that felt slow.")}catch(e){}}
 else T.push(["Look ahead: find your next pair before the current one is done.","Smooth beats fast – speed comes after accuracy.","Pauses cost more than slow turns. Keep the cube moving."][a.length%3]);
-const c=$("c5coach");c&&(c.innerHTML="<b>🧠 AI Coach</b>"+T.map(x=>`<div>${esc(x)}</div>`).join(""))}catch(e){}}
+const c=$("c5coach");if(c&&window.__cbW)window.__cbW(l,c,T);else c&&(c.innerHTML="<b>🧠 AI Coach</b>"+T.map(x=>`<div>${esc(x)}</div>`).join(""))}catch(e){}}
 function graph(){const g=$("c5graph");if(!g)return;try{const w=sess().map(val).filter(isFinite).slice(-30);if(w.length<2){g.innerHTML="<small>SOLVE GRAPH</small><div class='mu' style='padding:14px 0'>Solve a few times to see it</div>";return}const mn=Math.min(...w),r=Math.max(...w)-mn||1,p=w.map((x,i)=>(i/(w.length-1)*300).toFixed(1)+","+(66-(x-mn)/r*58).toFixed(1)).join(" ");g.innerHTML=`<small>LAST ${w.length} SOLVES</small><svg viewBox="0 0 300 72" preserveAspectRatio="none" style="width:100%;height:80px;margin-top:6px"><polyline fill="none" stroke="var(--ac)" stroke-width="2.4" vector-effect="non-scaling-stroke" points="${p}"/></svg>`}catch(e){}}
 /* ===== 8. stats inside Train ===== */
 function trainStats(){const c=$("trl");if(!c||c.querySelector(".c5ts")||!c.children.length)return;seg();try{const a=sess(),v=a.map(val).filter(isFinite),f=x=>x==null||!isFinite(x)?"–":fmt(x),ao=n=>{if(a.length<n)return null;const w=a.slice(-n).map(val).sort((x,y)=>x-y),k=Math.ceil(n*.05),s=w.slice(k,n-k);return s.some(x=>x===Infinity)?null:s.reduce((x,y)=>x+y,0)/s.length};
@@ -6562,6 +6562,7 @@ function coachSheet(){const a=sess();openSheet(`<h3>🧠 AI Coach</h3><p class="
  setTimeout(()=>{const b=document.querySelector("#sheet [data-v3=coachrun]");if(b&&a.length)b.click()},80)}
 
 window.addEventListener("click",e=>{const b=e.target.closest("[data-v16]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.v16;
+ if(k==="coach"&&window.__v110an){try{closeSheet()}catch(x){}window.__v110an("home");return}
  if(k==="addw"||k==="qa")addSheet();
  else if(k==="side"){ADDS=b.dataset.k;LW("v16_adds",ADDS);addSheet()}
  else if(k==="add")addToggle(b);
@@ -8630,6 +8631,94 @@ const V110P=(P)=>{
  B("pic_stardust","Star dust",(c,w,h,m)=>{sky(c,w,h,[[0,"#06030f"],[1,"#100a1f"]]);const r=rng(91);c.save();c.globalCompositeOperation="lighter";
   for(let i=0;i<40;i++)glow(c,r()*w,r()*h,m*(.1+r()*.3),r()>.5?"120,80,255":"255,90,160",.04+r()*.04);
   for(let i=0;i<2600;i++){const a=r()*TAU,d=Math.pow(r(),.5),x=w*.5+Math.cos(a+d*5)*d*w*.55,y=h*.5+Math.sin(a+d*5)*d*h*.5;c.fillStyle=`rgba(${r()>.5?"255,220,255":"190,210,255"},${.2+r()*.7})`;const z=r()>.97?1.8:1;c.fillRect(x,y,z,z)}c.restore();vig(c,w,h,.5)});
+
+ /* v129: new space and abstract stills. The bright part sits to the right on a computer and low on a phone, away from the timer and the scramble */
+ const focal=(w,h)=>w>=h?{x:w*.77,y:h*.5,s:Math.min(w,h)}:{x:w*.5,y:h*.8,s:w*.82};
+ const n2=seed=>{const r=rng(seed),N=128,G=new Float32Array(N*N);for(let i=0;i<N*N;i++)G[i]=r();return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,u=u0*u0*(3-2*u0),v=v0*v0*(3-2*v0),i0=((xi%N)+N)%N,j0=((yi%N)+N)%N,i1=(i0+1)%N,j1=(j0+1)%N,a=G[j0*N+i0],b=G[j0*N+i1],cc=G[j1*N+i0],d=G[j1*N+i1];return a+(b-a)*u+(cc-a)*v+(a-b-cc+d)*u*v}};
+ const fb2=(n,x,y,o=4)=>{let s=0,a=.5,t=0;for(let k=0;k<o;k++){s+=n(x,y)*a;t+=a;x=x*2.03+17.1;y=y*2.03+9.7;a*=.5}return s/t};
+
+ B("pic_blackhole","Black hole",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#020207"],[1,"#07060e"]]);stars(c,w,h,650,h,141,.85);
+  const f=focal(w,h),R=f.s*.1,r=rng(143);
+  const disk=(from,to)=>{for(let i=0;i<240;i++){const t=i/239,rr=R*(1.4+t*2.7),hot=1-t,col=hot>.78?"255,246,228":hot>.5?"255,196,120":hot>.25?"255,130,55":"190,60,30";
+    c.strokeStyle=`rgba(${col},${(.035+.11*hot*hot)*(.55+r()*.7)})`;c.lineWidth=.8+r()*1.6;c.beginPath();c.ellipse(0,0,rr,rr*(.15+r()*.015),0,from,to);c.stroke()}};
+  c.save();c.translate(f.x,f.y);c.rotate(-.13);c.globalCompositeOperation="lighter";
+  glow(c,0,0,R*7,"255,110,40",.07);disk(0,TAU);
+  for(let i=0;i<110;i++){const t=i/109,rr=R*(1.08+t*.95),hot=1-t,col=hot>.55?"255,236,205":"255,150,70";
+   c.strokeStyle=`rgba(${col},${.03+.12*hot*hot})`;c.lineWidth=1.1;c.beginPath();c.ellipse(0,-R*.04,rr,rr*.9,0,Math.PI*1.03,Math.PI*1.97);c.stroke();
+   c.strokeStyle=`rgba(${col},${.015+.05*hot*hot})`;c.beginPath();c.ellipse(0,R*.05,rr*.96,rr*.78,0,Math.PI*.06,Math.PI*.94);c.stroke()}
+  c.globalCompositeOperation="source-over";const g=c.createRadialGradient(0,0,R*.86,0,0,R*1.1);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,R*1.1,0,TAU);c.fill();
+  c.globalCompositeOperation="lighter";c.strokeStyle="rgba(255,232,195,.6)";c.lineWidth=Math.max(1,R*.028);c.beginPath();c.arc(0,0,R*1.01,0,TAU);c.stroke();
+  disk(0,Math.PI);c.restore();vig(c,w,h,.5);grain(c,w,h,.015)});
+
+ B("pic_ringworld","Ringed planet",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#03040b"],[1,"#0a0f21"]]);stars(c,w,h,560,h,151,.85);
+  const P=w>=h?{x:w*.8,y:h*.74,R:m*.4}:{x:w*.78,y:h*.93,R:w*.5},tilt=-.32,r=rng(153);
+  const ring=front=>{c.save();c.translate(P.x,P.y);c.rotate(tilt);for(let i=0;i<190;i++){const t=i/189;if(t>.44&&t<.49)continue;const rr=P.R*(1.28+t*1.0),a=(.05+.13*Math.sin(t*Math.PI))*(.45+r()*.8),col=t<.44?"236,214,182":"196,190,214";
+    c.strokeStyle=`rgba(${col},${a})`;c.lineWidth=Math.max(.7,P.R*.006);c.beginPath();c.ellipse(0,0,rr,rr*.21,0,front?0:Math.PI,front?Math.PI:TAU);c.stroke()}c.restore()};
+  c.save();c.globalCompositeOperation="lighter";glow(c,P.x,P.y,P.R*1.7,"90,140,255",.09);c.restore();ring(false);
+  c.save();c.beginPath();c.arc(P.x,P.y,P.R,0,TAU);c.clip();c.translate(P.x,P.y);c.rotate(tilt);const n=nz(157);
+  for(let y=-P.R*1.3;y<P.R*1.3;y+=2){const b=fbm(n,y/P.R*7+3,4);c.fillStyle=rgb(mix(hx("#22335f"),hx("#a9bbe9"),b*b*1.2));c.fillRect(-P.R*1.4,y,P.R*2.8,2.4)}
+  c.strokeStyle="rgba(0,0,0,.4)";c.lineWidth=P.R*.07;c.beginPath();c.ellipse(0,-P.R*.1,P.R*1.55,P.R*.32,0,0,Math.PI);c.stroke();c.setTransform(1,0,0,1,0,0);
+  const sh=c.createRadialGradient(P.x-P.R*.5,P.y-P.R*.55,P.R*.1,P.x-P.R*.1,P.y-P.R*.1,P.R*1.25);sh.addColorStop(0,"rgba(255,255,255,.14)");sh.addColorStop(.5,"rgba(0,0,0,.2)");sh.addColorStop(1,"rgba(0,0,0,.94)");c.fillStyle=sh;c.fillRect(P.x-P.R,P.y-P.R,P.R*2,P.R*2);c.restore();
+  c.save();c.globalCompositeOperation="lighter";c.strokeStyle="rgba(150,190,255,.38)";c.lineWidth=Math.max(1,P.R*.012);c.beginPath();c.arc(P.x,P.y,P.R,Math.PI*1.02,Math.PI*1.72);c.stroke();c.restore();
+  ring(true);vig(c,w,h,.5);grain(c,w,h,.015)});
+
+ B("pic_eclipse","Eclipse",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#010105"],[1,"#060813"]]);stars(c,w,h,420,h,161,.7);
+  const f=focal(w,h),R=f.s*.11,r=rng(163);c.save();c.globalCompositeOperation="lighter";glow(c,f.x,f.y,R*6,"110,140,255",.07);glow(c,f.x,f.y,R*2.3,"255,240,220",.2);
+  c.translate(f.x,f.y);for(let i=0;i<170;i++){const a=r()*TAU,len=R*(1.3+Math.pow(r(),2)*3.4),b=a+(r()-.5)*.22,g=c.createLinearGradient(0,0,Math.cos(a)*len,Math.sin(a)*len);
+   g.addColorStop(0,"rgba(255,245,230,0)");g.addColorStop(.28,`rgba(255,240,222,${.04+r()*.08})`);g.addColorStop(1,"rgba(255,240,222,0)");c.strokeStyle=g;c.lineWidth=R*(.02+r()*.06);
+   c.beginPath();c.moveTo(Math.cos(a)*R*.95,Math.sin(a)*R*.95);c.quadraticCurveTo(Math.cos(a)*len*.6,Math.sin(a)*len*.6,Math.cos(b)*len,Math.sin(b)*len);c.stroke()}c.restore();
+  c.fillStyle="#020205";c.beginPath();c.arc(f.x,f.y,R,0,TAU);c.fill();
+  c.save();c.globalCompositeOperation="lighter";c.strokeStyle="rgba(255,250,240,.85)";c.lineWidth=Math.max(1.2,R*.024);c.beginPath();c.arc(f.x,f.y,R*1.004,0,TAU);c.stroke();
+  glow(c,f.x+Math.cos(-.75)*R,f.y+Math.sin(-.75)*R,R*.55,"255,250,240",.6);for(let i=0;i<5;i++){const a=r()*TAU;glow(c,f.x+Math.cos(a)*R*1.02,f.y+Math.sin(a)*R*1.02,R*.08,"255,90,125",.38)}
+  c.restore();vig(c,w,h,.55);grain(c,w,h,.015)});
+
+ B("pic_supernova","Supernova",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#030209"],[1,"#0a0716"]]);stars(c,w,h,520,h,171,.8);
+  const f=focal(w,h),R=f.s*.24,r=rng(173),n=nz(175);c.save();c.globalCompositeOperation="lighter";glow(c,f.x,f.y,R*1.7,"90,60,200",.1);
+  for(let i=0;i<1500;i++){const a=r()*TAU,k=fbm(n,a*2.2+10,4),rr=R*(.7+.42*k+(r()-.5)*.14),px=f.x+Math.cos(a)*rr,py=f.y+Math.sin(a)*rr*.9,q=r(),col=q<.5?"255,88,112":q<.8?"80,200,255":"255,205,125",len=R*(.03+r()*.09),dir=a+(r()-.5)*1.3;
+   c.strokeStyle=`rgba(${col},${.05+r()*.12})`;c.lineWidth=.7+r()*1.4;c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.cos(dir)*len,py+Math.sin(dir)*len);c.stroke()}
+  glow(c,f.x,f.y,R*.62,"120,170,255",.1);glow(c,f.x,f.y,R*.12,"225,238,255",.65);c.strokeStyle="rgba(200,225,255,.3)";c.lineWidth=1.2;c.beginPath();c.moveTo(f.x-R*.5,f.y-R*.09);c.lineTo(f.x+R*.5,f.y+R*.09);c.stroke();
+  c.restore();vig(c,w,h,.5);grain(c,w,h,.015)});
+
+ B("pic_comet","Comet",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#02040c"],[.7,"#081028"],[1,"#101a3a"]]);stars(c,w,h,680,h,181,.85);
+  const H=w>=h?[w*.8,h*.8]:[w*.34,h*.84],E=w>=h?[w*1.04,h*.08]:[w*-.06,h*.42],C=w>=h?[w*.99,h*.58]:[w*.04,h*.74],bz=(t,a,b,q)=>(1-t)*(1-t)*a+2*(1-t)*t*q+t*t*b,r=rng(183);
+  c.save();c.globalCompositeOperation="lighter";
+  for(let k=0;k<=160;k++){const t=k/160,x=bz(t,H[0],E[0],C[0]),y=bz(t,H[1],E[1],C[1]);glow(c,x,y,m*(.012+.1*t),"255,222,180",.09*Math.pow(1-t,1.3))}
+  for(let k=0;k<=120;k++){const t=k/120,x=H[0]+(E[0]-H[0])*t*.95-(w>=h?m*.06:-m*.06)*t,y=H[1]+(E[1]-H[1])*t*.95;glow(c,x,y,m*(.006+.035*t),"110,170,255",.1*Math.pow(1-t,1.1))}
+  for(let i=0;i<70;i++){const o=(r()-.5)*m*.12;c.strokeStyle=`rgba(255,235,210,${.02+r()*.05})`;c.lineWidth=.6+r();c.beginPath();c.moveTo(H[0],H[1]);c.quadraticCurveTo(C[0]+o,C[1]+o*.4,E[0]+o*1.6,E[1]+o);c.stroke()}
+  glow(c,H[0],H[1],m*.08,"120,230,210",.22);glow(c,H[0],H[1],m*.025,"255,255,255",.95);c.restore();vig(c,w,h,.45);grain(c,w,h,.015)});
+
+ B("pic_prism","Prism light",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#040408"],[1,"#0b0b14"]]);const f=w>=h?{x:w*.7,y:h*.64,s:m}:{x:w*.42,y:h*.81,s:w},S=f.s*.15;
+  const A=[f.x-S*.44,f.y-S*.12],Bp=[f.x+S*.44,f.y-S*.12];c.save();c.globalCompositeOperation="lighter";
+  const g0=c.createLinearGradient(0,0,A[0],0);g0.addColorStop(0,"rgba(255,255,255,0)");g0.addColorStop(1,"rgba(255,255,255,.55)");c.strokeStyle=g0;c.lineWidth=Math.max(1.5,S*.035);c.beginPath();c.moveTo(-10,A[1]+S*.5);c.lineTo(A[0],A[1]);c.stroke();
+  glow(c,A[0],A[1],S*.25,"255,255,255",.25);c.strokeStyle="rgba(255,255,255,.18)";c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(Bp[0],Bp[1]);c.stroke();
+  const N=90,X=w+20;for(let i=0;i<N;i++){const t=i/(N-1),a0=-.02+t*.42,a1=a0+.42/N*1.6,len=X-Bp[0];const y0=Bp[1]+Math.tan(a0)*len,y1=Bp[1]+Math.tan(a1)*len,hue=Math.round(t*275);
+   const g=c.createLinearGradient(Bp[0],0,X,0);g.addColorStop(0,`hsla(${hue},100%,62%,.16)`);g.addColorStop(.6,`hsla(${hue},100%,58%,.08)`);g.addColorStop(1,`hsla(${hue},100%,55%,0)`);c.fillStyle=g;
+   c.beginPath();c.moveTo(Bp[0],Bp[1]);c.lineTo(X,y0);c.lineTo(X,y1);c.closePath();c.fill()}
+  c.restore();const T=[[f.x,f.y-S],[f.x-S*.87,f.y+S*.5],[f.x+S*.87,f.y+S*.5]],gg=c.createLinearGradient(f.x-S,f.y-S,f.x+S,f.y+S);gg.addColorStop(0,"rgba(255,255,255,.09)");gg.addColorStop(1,"rgba(255,255,255,.02)");
+  c.fillStyle=gg;c.strokeStyle="rgba(255,255,255,.42)";c.lineWidth=Math.max(1,S*.012);c.beginPath();T.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();vig(c,w,h,.5);grain(c,w,h,.015)});
+
+ B("pic_holo","Holographic flow",(c,w,h,m)=>{
+  const W0=w>=h?240:Math.round(240*w/h),H0=Math.round(W0*h/w),cv=document.createElement("canvas");cv.width=W0;cv.height=H0;const x0=cv.getContext("2d"),im=x0.createImageData(W0,H0),D=im.data,n=n2(191);
+  for(let j=0;j<H0;j++)for(let i=0;i<W0;i++){const u=i/W0*3.2,v=j/W0*3.2,q=fb2(n,u,v),p=fb2(n,u+2.2*q+1.7,v+2.2*q+9.2),rid=Math.pow(1-Math.abs(2*((p*3.2)%1)-1),2.6),t=p*1.6+u*.12;
+   const br=.05+.5*rid,o=(j*W0+i)*4;D[o]=(128+127*Math.cos(TAU*t))*br*.62+5;D[o+1]=(128+127*Math.cos(TAU*(t-.33)))*br*.58+5;D[o+2]=(128+127*Math.cos(TAU*(t-.67)))*br*.72+12;D[o+3]=255}
+  x0.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(cv,0,0,w,h);c.fillStyle="rgba(4,4,12,.34)";c.fillRect(0,0,w,h);vig(c,w,h,.6);grain(c,w,h,.02)});
+
+ B("pic_cubestars","Cube constellation",(c,w,h,m)=>{
+  sky(c,w,h,[[0,"#02030a"],[1,"#0a0e22"]]);stars(c,w,h,700,h,201,.85);const r=rng(203);c.save();c.globalCompositeOperation="lighter";
+  for(let i=0;i<26;i++)glow(c,r()*w,r()*h,m*(.08+r()*.2),r()>.5?"80,110,255":"150,80,255",.025+r()*.03);
+  const f=focal(w,h),S=f.s*.2,x=f.x,y=f.y,k=.866,V={t0:[x,y-S],t1:[x+S*k,y-S/2],t2:[x,y],t3:[x-S*k,y-S/2],b1:[x+S*k,y+S/2],b2:[x,y+S],b3:[x-S*k,y+S/2]},L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const line=(a,b,al,dash)=>{c.setLineDash(dash||[]);c.strokeStyle=`rgba(170,200,255,${al})`;c.lineWidth=Math.max(.8,S*.006);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
+  [["t0","t1"],["t1","t2"],["t2","t3"],["t3","t0"],["t1","b1"],["b1","b2"],["b2","b3"],["b3","t3"],["t2","b2"]].forEach(([a,b])=>line(V[a],V[b],.32));
+  const faces=[["t0","t1","t2","t3"],["t3","t2","b2","b3"],["t2","t1","b1","b2"]],pts=[];faces.forEach(([a,b,cc,d])=>{for(const t of[1/3,2/3]){line(L(V[a],V[b],t),L(V[d],V[cc],t),.13,[3,5]);line(L(V[a],V[d],t),L(V[b],V[cc],t),.13,[3,5]);for(const s of[1/3,2/3])pts.push(L(L(V[a],V[b],t),L(V[d],V[cc],t),s))}});c.setLineDash([]);
+  const star=(p,s,al)=>{glow(c,p[0],p[1],s*5,"190,215,255",al*.5);c.strokeStyle=`rgba(230,240,255,${al})`;c.lineWidth=1;c.beginPath();c.moveTo(p[0]-s*3,p[1]);c.lineTo(p[0]+s*3,p[1]);c.moveTo(p[0],p[1]-s*3);c.lineTo(p[0],p[1]+s*3);c.stroke();c.fillStyle=`rgba(255,255,255,${al})`;c.beginPath();c.arc(p[0],p[1],s*.7,0,TAU);c.fill()};
+  Object.values(V).forEach(p=>star(p,Math.max(1.6,S*.018),.9));pts.forEach(p=>star(p,Math.max(1,S*.009),.5));c.restore();vig(c,w,h,.5);grain(c,w,h,.015)});
+
 };
 
 /* ===== v110 (inside the main workspace scope) ===== */
@@ -8678,7 +8767,7 @@ P("mv_plasma","Liquid glow",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#060
 }catch(e){console.warn("v110 moving",e)}
 for(let n=0;n<4;n++)Object.keys(V110REP).forEach(k=>{if(V110REP[V110REP[k]]!==undefined)V110REP[k]=V110REP[V110REP[k]]});
 TH.forEach(t=>{if(t.pat&&V110REP[t.pat]!==undefined)t.pat=V110REP[t.pat]});
-const V110STILL=["pic_space","pic_nebula","pic_aurorasky","pic_stardust","pic_silk","pic_trails","pic_contour_blue","pic_contour","pic_contour_violet","pic_contour_rose","pic_contour_amber","pic_contour_ice","pic_contour_grey","pic_contour_bw","pic_haze_violet","pic_haze_ember","pic_haze_teal","ripple","pic_carbonw","pic_graphite"].filter(k=>PAT[k]);
+const V110STILL=["pic_blackhole","pic_ringworld","pic_cubestars","pic_eclipse","pic_comet","pic_supernova","pic_prism","pic_holo","pic_space","pic_nebula","pic_aurorasky","pic_stardust","pic_silk","pic_trails","pic_contour_blue","pic_contour","pic_contour_violet","pic_contour_rose","pic_contour_amber","pic_contour_ice","pic_contour_grey","pic_contour_bw","pic_haze_violet","pic_haze_ember","pic_haze_teal","ripple","pic_carbonw","pic_graphite"].filter(k=>PAT[k]);
 const V110MOV=["rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
 try{BGCAT.length=0;BGCAT.push(["Still",V110STILL],["Moving",V110MOV]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}catch(e){}
 try{if(LK.pat&&V110REP[LK.pat]!==undefined){LK.pat=V110REP[LK.pat];saveLK()}if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(img|user|photo)/.test(LK.pat)){LK.pat="";saveLK()}applyLook()}catch(e){}
@@ -13433,6 +13522,141 @@ html body .v8tabs button.chip[data-v8="tab"][data-v="learn"]{--c1:#fbbf24;--c2:#
 html body .v8tabs button.chip[data-v8="tab"][data-v="algs"]{--c1:#a78bfa;--c2:#ec4899}
 html body .v8tabs button.chip[data-v8="tab"][data-v="std"]{--c1:#38bdf8;--c2:#6366f1}
 
+/* v129: Analyze > Coach */
+#v110an .cb{display:flex;flex-direction:column;gap:14px;max-width:1180px;margin:0 auto;width:100%}
+#v110an .cb-hero{position:relative;display:flex;align-items:center;gap:18px;padding:clamp(16px,2.4vw,26px);border-radius:22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#7c5cff38,transparent 55%),radial-gradient(90% 120% at 100% 100%,#22d3ee26,transparent 60%),#ffffff08;border:1px solid #ffffff17}
+#v110an .cb-hl{flex:1;min-width:0}
+#v110an .cb-pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#a78bfa22;border:1px solid #a78bfa55;color:#d9ccff;font:800 10.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.12em}
+#v110an .cb-hero h1{margin:10px 0 6px;font:800 clamp(24px,3.4vw,38px)/1.1 Sora,Inter,system-ui,sans-serif;letter-spacing:-.02em}
+#v110an .cb-hero h1 em{font-style:normal;background:linear-gradient(90deg,#8ef0ff,#b69cff);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#v110an .cb-hero p{margin:0;color:#c9cde6;font-size:13.5px;max-width:62ch}
+#v110an .cb-hero p b{color:#fff}
+#v110an .cb-goal{display:flex;align-items:center;gap:10px;margin-top:12px;font:700 12px Inter,system-ui,sans-serif;color:#aab0d0}
+#v110an .cb-goal div{flex:1;height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}
+#v110an .cb-goal i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#a78bfa);box-shadow:0 0 12px #8b7bff88}
+#v110an .cb-ring{--p:0;flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#121629 78%,transparent 79% 100%),conic-gradient(#8ef0ff,#a78bfa calc(var(--p)*1%),#ffffff14 0)}
+#v110an .cb-ring b{font:800 24px Sora,Inter,sans-serif}
+#v110an .cb-ring small{font-size:11px;color:#aab0d0}
+#v110an .cb-c{padding:14px 16px;border-radius:18px;background:#ffffff09;border:1px solid #ffffff12;min-width:0}
+#v110an .cb-c h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:800 14.5px Sora,Inter,system-ui,sans-serif}
+#v110an .cb-c h4 small{font:600 11.5px Inter,sans-serif;color:#9aa0c0}
+#v110an .cb-mu{margin:8px 0 0;color:#9aa0c0;font-size:12px}
+#v110an .cb-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){#v110an .cb-grid{grid-template-columns:1fr 1fr}}
+#v110an .cb-sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#v110an .cb-sum li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:#ffffff07;line-height:1.45}
+#v110an .cb-sum li i{font-style:normal;flex:none;width:24px;text-align:center}
+#v110an .cb-sum li.up{background:#22c55e14}#v110an .cb-sum li.dn{background:#f43f5e14}
+#v110an .cb-sum b,#v110an .cb-wk b,#v110an .cb-ai b{color:#fff}
+#v110an .cb-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#v110an .cb-k{padding:11px 13px;border-radius:14px;background:#ffffff09;border:1px solid #ffffff10;display:flex;flex-direction:column;gap:2px}
+#v110an .cb-k small{font:700 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9aa0c0}
+#v110an .cb-k b{font:800 19px Sora,Inter,sans-serif;font-variant-numeric:tabular-nums}
+#v110an .cb-k em{font-style:normal;font-size:11.5px;color:#aab0d0}
+#v110an .cb-k.up em,#v110an .cb-k.up b{color:#4ade80}#v110an .cb-k.dn em,#v110an .cb-k.dn b{color:#fb7185}
+#v110an .cb-chart{display:block;width:100%;height:auto}
+#v110an .cb-cd circle{fill:#8b9cff;opacity:.45}
+#v110an .cb-cl{fill:none;stroke:#8ef0ff;stroke-width:2.4;stroke-linejoin:round;filter:drop-shadow(0 0 4px #22d3ee88)}
+#v110an .cb-ctr{stroke:#f9a8d4;stroke-width:1.6;stroke-dasharray:6 5;fill:none}
+#v110an .cb-cgo{stroke:#4ade80;stroke-width:1.2;stroke-dasharray:3 4}
+#v110an .cb-chart text{fill:#4ade80;font:700 11px Inter,sans-serif}
+#v110an .cb-clg{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:11.5px;color:#aab0d0}
+#v110an .cb-clg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:#8b9cff}
+#v110an .cb-clg i.l{background:#8ef0ff}#v110an .cb-clg i.t{background:#f9a8d4}#v110an .cb-clg i.g{background:#4ade80}#v110an .cb-clg i.d{width:7px;height:7px;border-radius:50%;opacity:.7}
+#v110an .cb-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#v110an .cb-odds div{position:relative;padding:10px 10px 14px;border-radius:13px;background:#ffffff08;overflow:hidden}
+#v110an .cb-odds b{display:block;font:800 22px Sora,Inter,sans-serif;color:#fde68a}
+#v110an .cb-odds small{font-size:11.5px;color:#aab0d0}
+#v110an .cb-odds i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:linear-gradient(90deg,#f59e0b,#fde68a)}
+#v110an .cb-need{margin:10px 0 0;padding:8px 11px;border-radius:11px;background:#f59e0b18;border:1px solid #f59e0b40}
+#v110an .cb-need b{color:#fde68a}
+#v110an .cb-sr{display:grid;grid-template-columns:96px 1fr 56px 76px;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+#v110an .cb-sr span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#v110an .cb-sr span i{width:9px;height:9px;border-radius:3px}
+#v110an .cb-sr>b{text-align:right;font-variant-numeric:tabular-nums}
+#v110an .cb-sr small{color:#9aa0c0;font-size:11.5px;text-align:right}
+#v110an .cb-sr.w{padding:5px 7px;margin:4px -7px;border-radius:10px;background:#f43f5e14;outline:1px solid #f43f5e40}
+#v110an .cb-sb{position:relative;height:10px;border-radius:6px;background:#ffffff12}
+#v110an .cb-sb b{display:block;height:100%;border-radius:6px}
+#v110an .cb-sb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;opacity:.85}
+#v110an .cb-sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+#v110an .cb-sm div{padding:8px 10px;border-radius:11px;background:#ffffff08}
+#v110an .cb-sm small{display:block;font-size:10.5px;color:#9aa0c0}
+#v110an .cb-sm b{font:800 15px Sora,Inter,sans-serif}
+#v110an .cb-nos p{margin:0 0 10px;color:#c9cde6}
+#v110an .cb-bts{display:flex;flex-wrap:wrap;gap:8px}
+#v110an .cb-bts button,#v110an .cb-ln button,#v110an .cb-bl button,#v110an .cb-mini,#v110an .cb-chips button,#v110an .cb-in button,#v110an .v129full{cursor:pointer;border:1px solid #ffffff22;background:#ffffff10;color:#eef0ff;border-radius:11px;padding:8px 12px;font:700 12.5px Inter,system-ui,sans-serif}
+#v110an .cb-bts button:hover,#v110an .cb-ln button:hover,#v110an .cb-bl button:hover,#v110an .cb-chips button:hover,#v110an .v129full:hover{background:#ffffff1c}
+#v110an .cb-hb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#v110an .cb-hb div{display:grid;grid-template-columns:26px 1fr;column-gap:6px;padding:9px 10px;border-radius:12px;background:#ffffff08}
+#v110an .cb-hb i{grid-row:span 3;font-style:normal;font-size:17px}
+#v110an .cb-hb small{font-size:11px;color:#9aa0c0}
+#v110an .cb-hb b{font-size:13.5px}
+#v110an .cb-hb em{font-style:normal;font-size:11.5px;color:#aab0d0}
+#v110an .cb-hb .up b{color:#86efac}#v110an .cb-hb .dn b{color:#fda4af}
+#v110an .cb-ln{padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#a78bfa1f,#22d3ee12);border:1px solid #a78bfa33;margin-bottom:10px}
+#v110an .cb-ln p{margin:4px 0 9px;color:#c9cde6;font-size:13px}
+#v110an .cb-pg{height:6px;border-radius:6px;background:#ffffff14;margin:0 0 9px;overflow:hidden}
+#v110an .cb-pg i{display:block;height:100%;background:#a78bfa}
+#v110an .cb-sc{margin-top:8px}
+#v110an .cb-sc small{display:block;color:#9aa0c0;font-size:11px;margin-bottom:3px}
+#v110an .cb-sc p{display:flex;gap:8px;margin:3px 0;font-size:13px}
+#v110an .cb-sc p span{flex:1}
+#v110an .cb-sc p em{font-style:normal;color:#9aa0c0;font-size:11.5px;width:30px;text-align:right}
+#v110an .cb-wk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:w}
+#v110an .cb-wk li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:10px 11px;border-radius:12px;background:#ffffff07}
+#v110an .cb-wk li:first-child{background:linear-gradient(120deg,#f43f5e1c,#ffffff07);outline:1px solid #f43f5e33}
+#v110an .cb-wk i{font-style:normal;font-size:17px;text-align:center}
+#v110an .cb-wk span{display:block;color:#c9cde6;font-size:12.5px;margin-top:2px}
+#v110an .cb-wk em{font-style:normal;font:800 12.5px Sora,Inter,sans-serif;color:#fde68a;white-space:nowrap}
+#v110an .cb-plan h4{justify-content:space-between}
+#v110an .cb-mini{padding:5px 10px!important;font-size:11.5px!important}
+#v110an .cb-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+#v110an .cb-days button{cursor:pointer;padding:7px 2px;border-radius:11px;border:1px solid #ffffff14;background:#ffffff07;color:#dfe2f5;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+#v110an .cb-days small{font-size:10px;color:#9aa0c0}
+#v110an .cb-days b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#v110an .cb-days .past{opacity:.55}
+#v110an .cb-days .on{background:linear-gradient(160deg,#7c5cff,#22d3ee);border-color:transparent;color:#fff;box-shadow:0 6px 18px #7c5cff55}
+#v110an .cb-days .on small{color:#fff}
+#v110an .cb-days .sel:not(.on){outline:2px solid #a78bfa}
+#v110an .cb-today{display:flex;flex-direction:column;gap:8px}
+#v110an .cb-bl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff08}
+#v110an .cb-bl>div{flex:1;min-width:0}
+#v110an .cb-bl em{font-style:normal;margin-left:8px;font-size:11px;color:#9aa0c0}
+#v110an .cb-bl p{margin:2px 0 0;font-size:12.5px;color:#c9cde6}
+#v110an .cb-bl button{flex:none;background:linear-gradient(160deg,#7c5cff,#5b8cff)!important;border-color:transparent!important}
+#v110an .cb-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#v110an .cb-chips button{border-radius:99px;padding:6px 11px;font-size:12px}
+#v110an .cb-chat{display:flex;flex-direction:column;gap:8px;max-height:min(55vh,520px);overflow:auto}
+#v110an .cb-chat:empty{display:none}
+#v110an .cb-me{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:linear-gradient(160deg,#7c5cff,#5b8cff);color:#fff;font-size:13px}
+#v110an .cb-ai{align-self:flex-start;max-width:92%;padding:9px 13px;border-radius:14px 14px 14px 4px;background:#ffffff0d;border:1px solid #ffffff14;font-size:13px}
+#v110an .cb-ai p{margin:0 0 6px}#v110an .cb-ai p:last-child{margin:0}
+#v110an .cb-ai ol{margin:4px 0 6px;padding-left:20px}#v110an .cb-ai li{margin:3px 0}
+#v110an .cb-in{display:flex;gap:8px;margin-top:10px}
+#v110an .cb-in input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #ffffff22;background:#0c0f1c;color:#fff;font:14px Inter,system-ui,sans-serif;outline:none}
+#v110an .cb-in input:focus{border-color:#a78bfa}
+#v110an .cb-in button{background:linear-gradient(160deg,#7c5cff,#5b8cff)!important;border-color:transparent!important}
+#v110an .cb-more{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v110an .cb-more button{cursor:pointer;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid #ffffff14;background:#ffffff07;color:#eef0ff;display:flex;flex-direction:column;gap:3px;font:13px Inter,system-ui,sans-serif}
+#v110an .cb-more span{color:#aab0d0;font-size:12px}
+#v110an .v129full{margin-top:10px}
+@media(max-width:700px){
+ #v110an .cb-hero{flex-direction:column;align-items:flex-start}
+ #v110an .cb-ring{position:absolute;top:14px;right:14px;width:74px;height:74px}
+ #v110an .cb-ring b{font-size:17px}#v110an .cb-ring small{font-size:9.5px}
+ #v110an .cb-hero h1{padding-right:80px}
+ #v110an .cb-ks{grid-template-columns:repeat(2,1fr)}
+ #v110an .cb-odds b{font-size:18px}
+ #v110an .cb-sr{grid-template-columns:76px 1fr 48px 64px;font-size:12px}
+ #v110an .cb-days{gap:4px}#v110an .cb-days b{font-size:9.5px}
+ #v110an .cb-more{grid-template-columns:1fr}
+}
+/* the AI Coach widget */
+#c5coach .cbw-i{font-style:normal;display:inline-block;width:1.25em;text-align:center}
+
+#v110an .v129need{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(124,108,255,.14);border:1px solid rgba(124,108,255,.35);font-size:13px;color:#dcd8ff}
+
 </style>
 <script id="v110js">
 /* v110: trainers, smart cube, top bars, profile, first-time notes, compete delete, Analyze */
@@ -13513,7 +13737,7 @@ const ICO={tr:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" strok
  more:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'};
 function topbar(){const top=$("cl-top");if(!top)return;const bat=$("v58bat");
  const mk=(id,ic,l,tt,fn)=>{let b=$(id);if(!b){b=document.createElement("button");b.id=id;b.type="button";b.title=tt;b.setAttribute("aria-label",tt);b.innerHTML=ic+`<span>${l}</span>`;b.onclick=fn}return b};
- const tr=mk("v110trb",ICO.tr,"Trainer","Algorithm trainer",()=>{try{go("trainers")}catch(e){}}),an=mk("v110anb",ICO.an,"Analyze · AI Coach","AI Coach: analyze your smart cube solves and videos",()=>anOpen());
+ const tr=mk("v110trb",ICO.tr,"Trainer","Algorithm trainer",()=>{try{go("trainers")}catch(e){}}),an=mk("v110anb",ICO.an,"Analyze · AI Coach","AI Coach: your progress, 7-day plan and solve analysis",()=>anOpen());
  if(bat&&bat.className!==tr.dataset.cls){tr.className=an.className=bat.className;tr.dataset.cls=bat.className}
  if(PH()){const ev=top.querySelector(".v33p");if(ev&&!tr.isConnected)ev.after(tr);if(!an.isConnected)top.appendChild(an);
   let mo=$("v110mo");if(!mo){mo=document.createElement("button");mo.id="v110mo";mo.type="button";mo.title="More: session, input, times, backup, compete, battles";mo.setAttribute("aria-label","More options");mo.innerHTML=ICO.more;mo.onclick=mpOpen}if(!mo.isConnected)top.appendChild(mo);
@@ -13537,7 +13761,7 @@ let AN={tab:"home"};
 function anOpen(tab){if(tab)AN.tab=tab;let o=$("v110an");if(!o){o=document.createElement("div");o.id="v110an";document.body.appendChild(o);o.addEventListener("click",anClick)}o.classList.add("on");document.body.classList.add("v110anon");anDraw()}
 window.__v110an=anOpen;
 function anClose(){const o=$("v110an");if(o){o.classList.remove("on");try{VA.vid&&VA.vid.pause()}catch(e){}}document.body.classList.remove("v110anon")}
-function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><div class="v111tt"><b>Analyze</b><span>AI COACH</span></div><div class="v110at"><button type="button" data-a="tab" data-k="home" class="${AN.tab==="home"?"on":""}">Overview</button><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab${AN.tab==="home"?" v111hb":""}">${AN.tab==="home"?homeHTML():AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount();if(AN.tab==="home")homeAnim()}
+function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><div class="v111tt"><b>Analyze</b><span>AI COACH</span></div><div class="v110at"><button type="button" data-a="tab" data-k="home" class="${AN.tab==="home"?"on":""}">Coach</button><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab${AN.tab==="home"?" v111hb":""}">${AN.tab==="home"?homeHTML():AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount();if(AN.tab==="home")homeAnim()}
 /* v111: the live demo on the Analyze home: the time counts up and each step fills in turn */
 let HA=0;function homeAnim(){const id=++HA,d=document.querySelector("#v110an .v111demo");if(!d)return;const c=d.querySelector(".v111cnt"),ch=d.querySelector(".v111chip"),sg=[...d.querySelectorAll(".v111sp>div")],rw=[...d.querySelectorAll(".v111rows>div")],tp=d.querySelector(".v111tip");
  const T=[1.42,5.31,1.96,2.46],N=["Cross","F2L","OLL","PLL"],C=["#5ab0ff","#22c55e","#f59e0b","#ff5fa8"],E=[];let a=0;T.forEach(t=>E.push(a+=t));const tot=a,run=3.8,hold=3.4;let t0=performance.now();
@@ -13546,13 +13770,13 @@ let HA=0;function homeAnim(){const id=++HA,d=document.querySelector("#v110an .v1
   ch.textContent=k<0?"DONE":N[k];ch.style.setProperty("--c",k<0?"#22e3a0":C[k]);requestAnimationFrame(f)};requestAnimationFrame(f)}
 function anClick(e){const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;if(a==="x")anClose();else if(a==="tab"||a==="go"){AN.tab=b.dataset.k;anDraw();const ab=document.querySelector("#v110an .v110ab");if(ab)ab.scrollTop=0}else vaAct(a,b,e)}
 /* v111: the Analyze home page */
-function homeHTML(){let D=[];try{D=smartData()}catch(e){}const n=D.length,R=D.slice(-100);
+function homeHTML(){try{const h=window.__cbHome&&window.__cbHome();if(h)return h}catch(e){}let D=[];try{D=smartData()}catch(e){}const n=D.length,R=D.slice(-100);
  const ic=(d,c)=>`<i class="v111ic" style="--c:${c}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></i>`;
  let stats="";if(n){const tot=avg(R.map(x=>x.l.t+(x.l.p?2000:0))),tps=avg(R.map(x=>x.an.tps).filter(v=>v&&isFinite(v))),pa=PN.map((_,i)=>avg(R.map(x=>x.an.ph[i]&&x.an.ph[i].t).filter(v=>v!=null&&isFinite(v)))),sum=pa.reduce((a,b)=>a+(b||0),0)||1,ov=pa.map((v,i)=>(v||0)/sum-IDEAL[i]),w=ov.indexOf(Math.max(...ov));
   stats=`<div class="v111st"><div><small>Solves analyzed</small><b>${n}</b></div><div><small>Average</small><b>${tot!=null?fmt(tot):"–"}</b></div><div><small>Turns / sec</small><b>${tps?tps.toFixed(2):"–"}</b></div><div><small>Train next</small><b style="color:${PC[w]}">${PN[w]}</b></div></div>`}
  return `<section class="v111hero"><div class="v111bgx"><i></i><i></i><i></i><s></s></div>
   <div class="v111hl"><span class="v111pill">✦ AI COACH · NEW</span><h1>See where every<br><em>second goes.</em></h1>
-   <p>Analyze splits each solve into Cross, F2L, OLL and PLL, finds the cases that slow you down and tells you exactly what to train next.</p>
+   <p>Analyze splits each solve into Cross, F2L, OLL and PLL, finds the cases that slow you down and tells you exactly what to train next.</p>${(()=>{try{const k=window.__cbNeed&&window.__cbNeed();return k?`<p class="v129need">Do <b>${k}</b> more solve${k===1?"":"s"} on the timer and your coach report with a 7-day plan appears here.</p>`:""}catch(e){return""}})()}
    <div class="v111cta"><button type="button" class="v111b1" data-a="go" data-k="video">Analyze a video</button><button type="button" class="v111b2" data-a="go" data-k="smart">Smart cube solves</button></div></div>
   <div class="v111demo" aria-hidden="true"><div class="v111hud"><small>SOLVE TIME</small><b class="v111cnt"></b><span class="v111chip">PLL</span></div>
    <div class="v111sp">${["Cross:#5ab0ff:13","F2L:#22c55e:47","OLL:#f59e0b:18","PLL:#ff5fa8:22"].map((x,i)=>{const[a,c,w]=x.split(":");return`<div style="--c:${c};--w:${w}%;--d:${i*.55}s"><i></i><span>${a}</span></div>`}).join("")}</div>
@@ -13581,9 +13805,9 @@ function smartHTML(){const D=smartData();
  const oll=grp(an=>an.oll&&an.oll[0]&&an.oll[0].n,2),pll=grp(an=>an.pll&&an.pll.n,3);
  const pairs=[];R.forEach(x=>(x.an.pairs||[]).forEach(p=>{if(p.t!=null&&p.name)pairs.push(p)}));const pg={};pairs.forEach(p=>{(pg[p.name]=pg[p.name]||[]).push(p.t)});const slowPairs=Object.entries(pg).map(([n,a])=>({n,c:a.length,a:avg(a)})).sort((a,b)=>b.a-a.a).slice(0,4);
  const tips=[];
- tips.push(`<b>${PN[worst]}</b> takes ${Math.round(share[worst]*100)}% of your solve (about ${Math.round(IDEAL[worst]*100)}% is normal at your speed). Train it first.`);
- const po=pz(2),pp=pz(3);if(po!=null&&po>700)tips.push(`You pause ${(po/1000).toFixed(2)} s before OLL. Practise OLL recognition in the OLL trainer until you know each case at a glance.`);
- if(pp!=null&&pp>700)tips.push(`You pause ${(pp/1000).toFixed(2)} s before PLL. Recognise PLL from two sides (headlights and blocks).`);
+ const GB=(()=>{try{return window.__cb.brain()}catch(e){return{}}})(),GM=GB.next,GS=GM?window.__cb.sub(GM):"";tips.push(`<b>${PN[worst]}</b> takes ${Math.round(share[worst]*100)}% of your solve (usually about ${Math.round(IDEAL[worst]*100)}% at every level).${GM?` For ${GS} it should take about ${fmt(IDEAL[worst]*GM)}; yours takes ${fmt(pa[worst])}.`:""} Train it first.`);
+ const po=pz(2),pp=pz(3),PT=Math.max(250,(GM||avg(tot)||20000)*.03*1.3);if(po!=null&&po>PT)tips.push(`You pause ${(po/1000).toFixed(2)} s before OLL. Practise OLL recognition in the OLL trainer until you know each case at a glance.`);
+ if(pp!=null&&pp>PT)tips.push(`You pause ${(pp/1000).toFixed(2)} s before PLL. Recognise PLL from two sides (headlights and blocks).`);
  if(oll[0]&&oll[0].c>=2)tips.push(`Slowest OLL: <b>${esc(oll[0].n)}</b> (${fmt(oll[0].a)} on average). Drill it in the OLL trainer.`);
  if(pll[0]&&pll[0].c>=2)tips.push(`Slowest PLL: <b>${esc(pll[0].n)}</b> (${fmt(pll[0].a)}). Drill it in the PLL trainer.`);
  const cm=avg(R.map(x=>x.an.ph[0]&&x.an.ph[0].moves).filter(Boolean));if(cm&&cm>8)tips.push(`Your cross uses ${cm.toFixed(1)} moves on average. Use the Cross to F2L trainer to plan 6 to 8 move crosses.`);
@@ -13592,8 +13816,8 @@ function smartHTML(){const D=smartData();
  const bars=last.map(x=>{let y=0;return `<g>${PN.map((_,i)=>{const t=(x.an.ph[i]&&x.an.ph[i].t)||0,h=t/bw*100;const r=`<rect y="${100-y-h}" height="${h}" width="1" fill="${PC[i]}"/>`;y+=h;return r}).join("")}</g>`}).map((g,i)=>g.replace("<g>",`<g transform="translate(${i*1.25},0)">`)).join("");
  return `<div class="v110ag">
  <div class="v110ac"><h4>Your smart-cube solves</h4><div class="v110k"><div><small>Solves</small><b>${D.length}</b></div><div><small>Average (last ${R.length})</small><b>${fmt(avg(tot))}</b></div><div><small>Turns per second</small><b>${tps.length?avg(tps).toFixed(2):"–"}</b></div><div><small>Trend</small><b>${tA&&tB?(tB<tA?"▼ ":"▲ ")+fmt(Math.abs(tA-tB)):"–"}</b></div></div></div>
- <div class="v110ac"><h4>Steps</h4>${PN.map((n,i)=>`<div class="v110sr"><span><i style="background:${PC[i]}"></i>${n}</span><div class="v110sbar"><b style="width:${Math.round(share[i]*100)}%;background:${PC[i]}"></b><em style="left:${Math.round(IDEAL[i]*100)}%"></em></div><b>${fmt(pa[i])}</b><small>${Math.round(share[i]*100)}%</small></div>`).join("")}<p class="v110mu">The thin line is a normal share for your speed. Pause before OLL: ${po!=null?(po/1000).toFixed(2)+" s":"–"} · before PLL: ${pp!=null?(pp/1000).toFixed(2)+" s":"–"}</p></div>
- <div class="v110ac v110tips"><h4>What to train</h4><ol>${tips.slice(0,5).map(t=>`<li>${t}</li>`).join("")}</ol></div>
+ <div class="v110ac"><h4>Steps</h4>${PN.map((n,i)=>`<div class="v110sr"><span><i style="background:${PC[i]}"></i>${n}</span><div class="v110sbar"><b style="width:${Math.round(share[i]*100)}%;background:${PC[i]}"></b><em style="left:${Math.round(IDEAL[i]*100)}%"></em></div><b>${fmt(pa[i])}</b><small>${Math.round(share[i]*100)}%</small></div>`).join("")}<p class="v110mu">The thin line is the usual share at every level.${GM?` Goal for ${GS}: `+PN.map((n,i)=>n+" "+fmt(IDEAL[i]*GM)).join(" · ")+".":""} Pause before OLL: ${po!=null?(po/1000).toFixed(2)+" s":"–"} · before PLL: ${pp!=null?(pp/1000).toFixed(2)+" s":"–"}</p></div>
+ <div class="v110ac v110tips"><h4>What to train</h4><ol>${tips.slice(0,5).map(t=>`<li>${t}</li>`).join("")}</ol><button type="button" class="v129full" data-a="tab" data-k="home">Full coach report and 7-day plan →</button></div>
  <div class="v110ac"><h4>Progress (last ${last.length} solves)</h4><svg class="v110ch" viewBox="0 0 ${Math.max(10,last.length*1.25)} 100" preserveAspectRatio="none">${bars}</svg><div class="v110lg">${PN.map((n,i)=>`<span><i style="background:${PC[i]}"></i>${n}</span>`).join("")}</div></div>
  <div class="v110ac"><h4>Slowest cases</h4><div class="v110two"><div><small>OLL</small>${oll.slice(0,5).map(x=>`<p><span>${esc(x.n)}</span><b>${fmt(x.a)}</b><em>×${x.c}</em></p>`).join("")||'<p class="v110mu">Not enough yet</p>'}</div><div><small>PLL</small>${pll.slice(0,5).map(x=>`<p><span>${esc(x.n)}</span><b>${fmt(x.a)}</b><em>×${x.c}</em></p>`).join("")||'<p class="v110mu">Not enough yet</p>'}</div><div><small>F2L pairs</small>${slowPairs.map(x=>`<p><span>${esc(x.n)}</span><b>${fmt(x.a)}</b><em>×${x.c}</em></p>`).join("")||'<p class="v110mu">Not enough yet</p>'}</div></div></div></div>`}
 /* --- part 2: video of a normal cube --- */
@@ -14050,5 +14274,332 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   T("The trainer now shows this algorithm");detail(k,+i)}catch(x){}},true);
 })();
 
+/* v129: the AI coach brain. It reads every solve saved on this device and coaches you from them.
+   Nothing leaves the device. Used by: Analyze > Coach, the AI Coach widget, the note after a solve, Smart cube tab. */
+(()=>{
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const LSr=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const sdv=a=>{if(a.length<2)return 0;const m=mean(a);let s=0;for(const x of a)s+=(x-m)*(x-m);return Math.sqrt(s/(a.length-1))};
+const tmean=(a,q)=>{const b=a.slice().sort((x,y)=>x-y),k=Math.floor(b.length*q),c=b.slice(k,b.length-k);return mean(c.length?c:b)};
+const V=t=>t.d?Infinity:t.t+(t.p?2000:0);
+const F=ms=>{if(ms==null)return"–";try{return fmt(ms)}catch(e){return isFinite(ms)?(ms/1000).toFixed(2):"DNF"}};
+const S2=ms=>(Math.abs(ms)/1000).toFixed(2)+" s";
+const PC=x=>Math.round(x*100)+"%";
+const wca=a=>{const n=a.length;if(n<3)return null;const k=Math.ceil(n*.05),s=a.slice().sort((x,y)=>x-y).slice(k,n-k);for(const x of s)if(!isFinite(x))return Infinity;return mean(s)};
+const D=864e5,dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const rng=seed=>{let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const evOf=k=>k.split("#")[0],isReal=k=>!window.__v127real||window.__v127real(k);
+const CFOP=ev=>ev==="3x3"||ev==="3x3 OH";
+const MS=[600,480,360,300,240,180,150,120,100,90,80,70,60,50,45,40,35,30,27,25,22,20,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2.5,2,1.5,1].map(x=>x*1000);
+/* typical CFOP split of a solve (share of the time), from many smart-cube solves of cubers at every level */
+const SH4=[.135,.50,.155,.21],PHN4=["Cross","F2L","OLL","PLL"],PHC4=["#5ab0ff","#22c55e","#f59e0b","#ff5fa8"];
+const curEv=()=>{let e="3x3";try{e=mode}catch(x){}if(window.__v127re&&!window.__v127re(e)){let best=null,bt=-1;for(const k in S){if(!isReal(k))continue;const a=S[k];if(!Array.isArray(a)||!a.length)continue;const t=(a[a.length-1]||{}).ts||0;if(t>bt){bt=t;best=evOf(k)}}e=best||"3x3"}return e};
+const evLabel=ev=>{try{return evName(ev)}catch(e){return ev}};
+const sessionsOf=ev=>{const out=[];for(const k in S){if(evOf(k)!==ev||!isReal(k))continue;const a=S[k];if(Array.isArray(a)&&a.length)out.push({k,a})}return out};
+const AC=new Map();
+const anOf=t=>{if(!t||!t.smart||!Array.isArray(t.mv)||!t.mv.length||t.d)return null;const key=t.ts+"|"+t.t;if(AC.has(key))return AC.get(key);let an=null;try{an=window.clAnalyze(t.scx||t.sc,t.mv);if(an&&an.fail)an=null}catch(e){an=null}AC.set(key,an);return an};
+const phOf=t=>{const an=anOf(t);if(an&&an.ph&&an.ph.length===4&&an.ph.every(p=>p.t!=null&&isFinite(p.t)))return{ph:an.ph.map(p=>p.t),an};if(Array.isArray(t.sp)&&t.sp.length){try{const d=phd(t);if(d.length>=2&&d.every(x=>x[1]>=0))return{ph:d.map(x=>x[1]),names:d.map(x=>x[0])}}catch(e){}}return null};
+
+/* ---------- the brain ---------- */
+let CK="",CB=null;
+function brain(force){const ev=curEv(),ss=sessionsOf(ev);let n=0,lt=0;ss.forEach(s=>{n+=s.a.length;const l=s.a[s.a.length-1];if(l&&l.ts>lt)lt=l.ts});
+ const key=ev+"|"+n+"|"+lt+"|"+dayKey(Date.now())+"|"+((localStorage.getItem("cyx_v65_cs")||"").length)+"|"+((localStorage.getItem("v110_ct")||"").length);if(!force&&key===CK&&CB)return CB;
+ let b;try{b=compute(ev,ss)}catch(e){console.warn("coach",e);b={ev,name:evLabel(ev),n,err:1}}CK=key;CB=b;return b}
+function compute(ev,ss){
+ const all=[];ss.forEach(s=>s.a.forEach(t=>{if(t&&typeof t.t==="number"&&isFinite(t.t))all.push(t)}));all.sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const B={ev,name:evLabel(ev),cfop:CFOP(ev),n:all.length,sessions:ss.length};const vals=all.map(V),FS=all.filter(t=>!t.d),fv=FS.map(V);B.nf=fv.length;
+ if(fv.length<3)return B;
+ const r50=fv.slice(-50);B.pace=r50.length>=12?tmean(r50,.05):mean(r50);B.med50=med(r50);B.best=Math.min(...fv);
+ const l100=vals.slice(-100);B.dnf=l100.filter(x=>!isFinite(x)).length/l100.length;B.p2=all.slice(-100).filter(t=>t.p&&!t.d).length/Math.min(100,all.length);
+ const bestAvg=n=>{let best=null;ss.forEach(s=>{const v=s.a.map(V);if(v.length<n)return;for(let i=Math.max(n,v.length-3000);i<=v.length;i++){const x=wca(v.slice(i-n,i));if(x!=null&&isFinite(x)&&(best==null||x<best))best=x}});return best};
+ B.pb5=bestAvg(5);B.pb12=bestAvg(12);B.pb100=fv.length>=100?bestAvg(100):null;
+ /* current session */
+ let cur=null;try{if(mode===ev)cur=sess()}catch(e){}if(!cur){let bt=-1;ss.forEach(s=>{const t=(s.a[s.a.length-1]||{}).ts||0;if(t>bt){bt=t;cur=s.a}})}cur=cur||[];
+ const cv=cur.map(V);B.curArr=cur;B.curN=cur.length;B.ao5=cv.length>=5?wca(cv.slice(-5)):null;B.ao12=cv.length>=12?wca(cv.slice(-12)):null;B.curVals=cv;
+ /* level and next goal */
+ B.next=MS.find(m=>m<B.pace*.995)||null;B.prev=MS.slice().reverse().find(m=>m>=B.pace)||null;B.prog=B.prev&&B.next&&B.prev>B.next?Math.max(0,Math.min(1,(B.prev-B.pace)/(B.prev-B.next))):null;
+ B.bld=/BLD/.test(ev);if(B.cfop){const p=B.pace/1000*(ev==="3x3 OH"?.55:1);B.level=p>=60?["Getting started",0]:p>=40?["Beginner",1]:p>=25?["Intermediate",2]:p>=15?["Advanced",3]:p>=10?["Expert",4]:["Elite",5]}
+ /* trend: a straight line through the last 300 finished solves (very slow ones clipped so one bad solve cannot fake a trend) */
+ const tw=FS.slice(-300),tv=tw.map(V);
+ if(tv.length>=30){const m0=med(tv),y=tv.map(x=>Math.max(m0*.5,Math.min(m0*1.6,x))),n=y.length,xm=(n-1)/2,ym=mean(y);let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(i-xm)*(y[i]-ym);sxx+=(i-xm)*(i-xm)}
+  const b1=sxy/sxx;let se=0;for(let i=0;i<n;i++){const e=y[i]-(ym+b1*(i-xm));se+=e*e}se=Math.sqrt(se/(n-2)/sxx);
+  B.slope=b1*100;B.slopeT=se>0?b1/se:0;B.trN=n;B.trSpan=((tw[n-1].ts||0)-(tw[0].ts||0))/D;B.trFit=[ym-b1*xm,b1];
+  B.improving=B.slope<0&&B.slopeT<=-2;B.slower=B.slope>0&&B.slopeT>=2;B.plateau=n>=150&&Math.abs(B.slopeT)<2&&B.trSpan>=10}
+ /* consistency */
+ if(r50.length>=12){const m=mean(r50),md=med(r50),l50=vals.slice(-50);B.cv=sdv(r50)/m;B.pops=r50.filter(x=>x>1.25*md).length/r50.length;B.popCost=mean(r50)-mean(r50.map(x=>x>1.25*md?md:x))}
+ /* how fast each solve was compared with the ~40 solves around it: this removes long-term progress, so habits can be compared fairly */
+ const W=FS.slice(-3000),wv=W.map(V),rel=wv.map((x,i)=>x/med(wv.slice(Math.max(0,i-20),Math.min(wv.length,i+21))));
+ /* sittings: solves with less than 30 minutes between them */
+ const sit=[];let cs=[];W.forEach((t,i)=>{if(cs.length&&(t.ts||0)-(W[cs[cs.length-1]].ts||0)>30*60e3){sit.push(cs);cs=[]}cs.push(i)});if(cs.length)sit.push(cs);
+ const warm=[],fat=[],lens=[];sit.slice(-40).forEach(ix=>{lens.push(ix.length);const r=ix.map(i=>rel[i]);if(r.length>=8){warm.push(mean(r.slice(0,3))/med(r.slice(3))-1)}if(r.length>=30){const q=Math.floor(r.length/4);fat.push(med(r.slice(-q))/med(r.slice(q,r.length-q))-1)}});
+ if(warm.length>=3){B.warm=med(warm);B.warmN=warm.length}if(fat.length>=2){B.fat=med(fat);B.fatN=fat.length}B.sitLen=lens.length?Math.round(med(lens)):null;
+ /* time of day */
+ const TOD=[["Morning",5,12],["Afternoon",12,17],["Evening",17,22],["Night",22,29]],tb=TOD.map(()=>[]);W.forEach((t,i)=>{if(!t.ts)return;let h=new Date(t.ts).getHours();if(h<5)h+=24;const k=TOD.findIndex(x=>h>=x[1]&&h<x[2]);if(k>=0)tb[k].push(rel[i])});
+ const tod=TOD.map((x,i)=>({n:x[0],c:tb[i].length,m:tb[i].length>=25?med(tb[i]):null})).filter(x=>x.m!=null);if(tod.length>=2){tod.sort((a,b)=>a.m-b.m);B.tod={best:tod[0],worst:tod[tod.length-1],diff:tod[tod.length-1].m/tod[0].m-1,all:tod}}
+ /* history: pace about 30 days ago and when you started */
+ {const old=FS.filter(t=>t.ts&&t.ts<Date.now()-27*D).slice(-50).map(V);if(old.length>=20)B.m30=tmean(old,.05);const fst=fv.slice(0,50);if(fv.length>=150&&fst.length>=20)B.first=tmean(fst,.05)}
+ /* practice */
+ const now=Date.now(),days=new Map();all.forEach(t=>{if(t.ts){const k=dayKey(t.ts);days.set(k,(days.get(k)||0)+1)}});
+ let a14=0,s14=0;for(let i=0;i<14;i++){const c=days.get(dayKey(now-i*D))||0;if(c){a14++;s14+=c}}B.active14=a14;B.solves14=s14;B.solves7=all.filter(t=>t.ts&&now-t.ts<7*D).length;
+ let st=0,i0=days.has(dayKey(now))?0:1;while(days.has(dayKey(now-(i0+st)*D)))st++;B.streak=st;B.today=days.get(dayKey(now))||0;const lt=(all[all.length-1]||{}).ts;B.idle=lt?(now-lt)/D:null;
+ /* chance of a new best: replay the last 100 solves in random order thousands of times */
+ const pool=vals.slice(-100);if(pool.length>=20){const R=rng(all.length*7919+13),g=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)},dr=()=>{const x=pool[(R()*pool.length)|0];return isFinite(x)?x*(1+g()*.025):Infinity};
+  let k5=0,k12=0;const K=2500;for(let i=0;i<K;i++){const a=[];for(let j=0;j<12;j++)a.push(dr());if(B.pb5&&wca(a.slice(0,5))<B.pb5)k5++;if(B.pb12&&wca(a)<B.pb12)k12++}
+  let k1=0;const K1=12000;for(let i=0;i<K1;i++)if(dr()<B.best)k1++;B.oddsAo5=B.pb5?k5/K:null;B.oddsAo12=B.pb12?k12/K:null;B.p1=k1/K1;B.odds50=1-Math.pow(1-k1/K1,50)}
+ /* what the next solve needs */
+ const need=(prev,n,tg)=>{if(!tg||prev.length!==n-1)return null;const f=x=>wca(prev.concat([x]));if(!(f(0)<tg))return{no:1};if(f(1e9)<tg)return{any:1};let lo=0,hi=1e9;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m)<tg)lo=m;else hi=m}return{x:lo}};
+ B.need5=need(cv.slice(-4),5,B.pb5);B.need12=need(cv.slice(-11),12,B.pb12);B.needGoal=B.next?need(cv.slice(-4),5,B.next):null;
+ /* when the next goal comes at this speed of progress */
+ if(B.improving&&B.next){const per=-B.slope/100,sn=Math.max(0,(B.pace-B.next)/per),pd=Math.max(1,B.solves14/14);B.eta={solves:Math.round(sn),days:Math.round(sn/pd),far:sn>6000}}
+ else if(B.next&&B.m30!=null&&B.m30-B.pace>B.pace*.025){const perDay=(B.m30-B.pace)/30;B.eta2={days:Math.max(1,Math.round((B.pace-B.next)/perDay))}}
+ /* steps of the solve: smart cube moves or stage splits */
+ const PH=[];for(let i=all.length-1;i>=0&&PH.length<60;i--){const t=all[i];if(t.d)continue;const p=phOf(t);if(p)PH.push(Object.assign({t},p))}PH.reverse();
+ if(PH.length>=3){const nc={};PH.forEach(x=>{nc[x.ph.length]=(nc[x.ph.length]||0)+1});const np=+Object.keys(nc).sort((a,b)=>nc[b]-nc[a])[0],P=PH.filter(x=>x.ph.length===np);
+  const names=np===4?PHN4:np===3?["Cross","F2L","Last layer"]:np===2?["Cross + F2L","Last layer"]:P[0].names||P[0].ph.map((_,i)=>"Step "+(i+1));
+  const sh=np===4?SH4:np===3?[SH4[0],SH4[1],SH4[2]+SH4[3]]:np===2?[SH4[0]+SH4[1],SH4[2]+SH4[3]]:null;
+  const av=names.map((_,i)=>tmean(P.map(x=>x.ph[i]),.1)),tot=av.reduce((x,y)=>x+y,0);
+  const st2={n:P.length,np,names,av,tot,share:av.map(x=>x/tot),cols:np===4?PHC4:np===3?[PHC4[0],PHC4[1],PHC4[2]]:[PHC4[1],PHC4[3]]};
+  if(sh&&B.cfop){st2.typ=sh;st2.exp=sh.map(s=>s*tot);st2.excess=av.map((x,i)=>x-st2.exp[i]);st2.goal=B.next?sh.map(s=>s*B.next):null;const w=st2.excess.indexOf(Math.max(...st2.excess));st2.worst=w;st2.balanced=st2.excess[w]<tot*.03}
+  /* smart cube: recognition, turning speed, move counts, cases */
+  const SM=P.filter(x=>x.an);if(SM.length>=3){const an=SM.map(x=>x.an),pz=i=>tmean(an.map(a=>a.ph[i]&&a.ph[i].pause).filter(v=>v!=null&&isFinite(v)&&v<8000),.1);
+   st2.smart={n:SM.length,recO:pz(2),recP:pz(3),tps:mean(an.map(a=>a.tps).filter(v=>v&&isFinite(v))),moves:mean(an.map(a=>a.tot).filter(Boolean)),cross:mean(an.map(a=>a.ph[0]&&a.ph[0].moves).filter(Boolean)),
+    tpsPh:[0,1,2,3].map(i=>{const r=an.map(a=>a.ph[i]&&a.ph[i].t>0?a.ph[i].moves/(a.ph[i].t/1000):null).filter(v=>v&&isFinite(v));return r.length?mean(r):null})};
+   const grp=(f,i)=>{const m={};an.forEach(a=>{const n=f(a),t=a.ph[i]&&a.ph[i].t;if(!n||t==null)return;(m[n]=m[n]||[]).push(t)});return Object.entries(m).map(([n,a])=>({n,c:a.length,a:mean(a)})).filter(x=>x.c>=2).sort((x,y)=>y.a-x.a)};
+   st2.smart.oll=grp(a=>a.oll&&a.oll[0]&&a.oll[0].n,2);st2.smart.pll=grp(a=>a.pll&&a.pll.n,3)}
+  B.ph=st2}
+ /* algorithms: what is learned (case states) and how fast each drilled case is */
+ if(typeof LIB==="object"&&LIB){const CQ=LSr("cyx_v65_cs",{}),cnt=set=>{let l=0,f=0;for(const k in CQ)if(k.indexOf(set+":")===0){if(CQ[k]===2)f++;else if(CQ[k]===1)l++}return{l,f,t:(LIB[set]||[]).length}};
+  B.algs={pll:cnt("pll"),oll:cnt("oll"),coll:cnt("coll"),zbll:cnt("zbll"),f2l:cnt("f2l")};B.algsUsed=Object.keys(CQ).some(k=>CQ[k]===1||CQ[k]===2);
+  const H=LSr("v110_ct",{}),dr=[];for(const k in H){const set=k.split(":")[0];if(!["oll","pll","f2l","coll","zbll"].includes(set))continue;const a=(H[k]||[]).map(x=>Array.isArray(x)?x[0]:x).filter(x=>isFinite(x));if(a.length>=3)dr.push({set,n:k.slice(set.length+1),c:a.length,a:mean(a.slice(-5)),f:mean(a.slice(0,Math.min(5,a.length)))})}
+  B.drills=dr;B.slowCases={};["oll","pll","f2l"].forEach(s=>{B.slowCases[s]=dr.filter(x=>x.set===s).sort((a,b)=>b.a-a.a).slice(0,5)})}
+ B.learn=learnNext(B);B.weak=weaknesses(B);B.all=all;B.fv=fv;
+ return B}
+
+/* ---------- what to learn next (CFOP) ---------- */
+function learnNext(B){if(!B.pace)return null;if(!B.cfop)return learnOther(B);const p=B.pace/1000*(B.ev==="3x3 OH"?.55:1),A=B.algs||{pll:{f:0,t:21},oll:{f:0,t:57},coll:{f:0,t:40},zbll:{f:0,t:472}};
+ if(p>=45)return{k:"2lk",t:"2-look last layer",d:"Learn 2-look OLL (about 10 algorithms) and 2-look PLL (6). With them every last layer takes 4 algorithms at most.",act:"algs-pll"};
+ const U=!!B.algsUsed;if(U?A.pll.f<A.pll.t:p>=20)return{k:"pll",t:"Full PLL",d:`Learn all 21 PLLs. One look instead of two saves about ${p>=25?"2":"1"} s per solve.${B.algsUsed?` You have ${A.pll.f} of ${A.pll.t} marked as learned.`:""}`,act:"algs-pll",prog:B.algsUsed?[A.pll.f,A.pll.t]:null};
+ if(U?A.oll.f<A.oll.t:p>=12)return{k:"oll",t:"Full OLL",d:`Learn all 57 OLLs, starting with the ones you see most (dots and lines are rarest, leave them last).${B.algsUsed?` You have ${A.oll.f} of ${A.oll.t} marked as learned.`:""}`,act:"algs-oll",prog:B.algsUsed?[A.oll.f,A.oll.t]:null};
+ if(p>=9)return{k:"f2l",t:"Advanced F2L and COLL",d:"Learn the advanced F2L cases (pairs in the wrong slot, back slots) and COLL for the last layer skips.",act:"algs-f2l"};
+ return{k:"zbll",t:"ZBLL",d:"Start ZBLL subsets (T and U sets first). Only worth it once your F2L is near-perfect.",act:"algs-zbll"}}
+
+/* other events: the next method step */
+function learnOther(B){const p=B.pace/1000,e=B.ev;
+ if(e==="2x2")return p>=9?{k:"ortega",t:"Ortega",d:"Learn Ortega: 7 OLL cases and 5 PBL cases. The 2x2 then takes 3 steps instead of 5.",act:"algs-2x2|ortoll"}:p>=4.5?{k:"cll",t:"CLL",d:"Learn CLL (42 cases): build the first layer, then one algorithm solves the rest.",act:"algs-2x2|cll2"}:{k:"eg",t:"EG-1",d:"Learn EG-1: solve one face with any bottom and finish in one algorithm.",act:"algs-2x2|eg1"};
+ if(e==="4x4")return p>=110?{k:"par",t:"Parity algorithms",d:"Learn the OLL and PLL parity algorithms so every solve ends cleanly.",act:"algs-4x4|oll4p"}:p>=50?{k:"yau",t:"Yau method",d:"Solve two opposite centres, then 3 cross edges before the last centres. It removes the long pause in the middle of the solve."}:{k:"pair",t:"Faster edge pairing",d:"Pair 8 edges with free slice without stopping to look, then finish the last edges with the slice."};
+ if(e==="5x5")return{k:"l2e",t:"Last two edges and centres",d:"Learn the last-two-edges and last-two-centres cases so the end of each step never needs thinking.",act:"algs-5x5|l2e5"};
+ if(e==="Skewb")return{k:"l5c",t:p>=8?"Intermediate Skewb":"Full L5C",d:"Learn the last-five-centres cases so the end of each solve is one algorithm.",act:"algs-Skewb|l5c"};
+ if(e==="Pyraminx")return{k:"l4e",t:p>=8?"Intuitive L4E":"Top-first and one-flip",d:p>=8?"Learn the last-four-edges cases (about 5 short algorithms) and plan the first block in inspection.":"Learn top-first and one-flip starts so most solves finish with one short algorithm."};
+ if(B.bld)return{k:"bld",t:p>=180?"Faster memo":"3-style",d:p>=180?"Memorise with letter pairs and pictures instead of single letters: memo time halves.":"Learn 3-style for edges, then corners: fewer moves and fewer DNFs."};
+ return null}
+
+/* ---------- weaknesses, biggest first (gain = seconds you could win per solve) ---------- */
+function weaknesses(B){const W=[],p=B.pace||0,ph=B.ph;
+ if(ph&&ph.excess&&!ph.balanced){const w=ph.worst,nm=ph.names[w].toLowerCase(),key=["cross","f2l","oll","pll"][w]||"f2l";const k=ph.np===4?key:ph.np===3?["cross","f2l","ll"][w]:["f2l","ll"][w];
+  W.push({k:"ph_"+k,ic:"⏱",t:`${ph.names[w]} is your slowest step`,d:`${ph.names[w]} takes ${F(ph.av[w])} (${PC(ph.share[w])} of your solve). At your speed it is usually about ${F(ph.exp[w])} (${PC(ph.typ[w])}).`+(ph.goal?` For ${sub(B.next)} you want about ${F(ph.goal[w])}.`:""),g:ph.excess[w],dr:k})}
+ if(ph&&ph.smart){const s=ph.smart,tr=Math.max(250,(B.next||p)*.03);if(s.recP!=null&&s.recP>tr*1.3)W.push({k:"recP",ic:"👁",t:"PLL recognition",d:`You pause ${S2(s.recP)} before PLL. Aim for under ${S2(tr)}: learn to see the case from two sides.`,g:s.recP-tr,dr:"recog"});
+  if(s.recO!=null&&s.recO>tr*1.3)W.push({k:"recO",ic:"👁",t:"OLL recognition",d:`You pause ${S2(s.recO)} before OLL. Aim for under ${S2(tr)}: know each case by its shape at a glance.`,g:s.recO-tr,dr:"recog"});
+  if(s.cross&&s.cross>8.2)W.push({k:"crossm",ic:"✚",t:"Cross moves",d:`Your cross takes ${s.cross.toFixed(1)} moves on average. Good crosses take 6 to 8: plan all of it in inspection.`,g:(s.cross-7)/Math.max(2,s.tpsPh[0]||3)*1000,dr:"cross"})}
+ if(B.bld){if(B.dnf>=.4)W.push({k:"dnf",ic:"⚠",t:"Accuracy first",d:`${PC(1-B.dnf)} of your recent attempts were successes. Slow down a little in memo and execution: a success beats a fast DNF.`,g:p*(B.dnf-.3),dr:"bld"})}
+ else if(B.dnf>=.05){W.push({k:"dnf",ic:"⚠",t:"Too many DNFs",d:`${PC(B.dnf)} of your last 100 solves are DNF. One DNF in an average of 5 counts as your worst time, two ruin it.`,g:p*B.dnf*.6,dr:"dnf"})}
+ if(B.popCost!=null&&B.popCost>p*.02&&B.pops>=.06){W.push({k:"cons",ic:"〰",t:"Bad solves",d:`${PC(B.pops)} of your solves are 25% slower than usual. They cost you ${S2(B.popCost)} per solve on average.`,g:B.popCost,dr:"cons"})}
+ if(B.warm!=null&&B.warm>=.04){W.push({k:"warm",ic:"🔥",t:"Slow start",d:`Your first 3 solves of a sitting are ${PC(B.warm)} slower than the rest. A short warm-up fixes that.`,g:p*B.warm*.3,dr:"warm"})}
+ if(B.fat!=null&&B.fat>=.03){W.push({k:"fat",ic:"🔋",t:"You get tired",d:`In long sittings your last quarter is ${PC(B.fat)} slower. Take a 3-minute break every 25 solves.`,g:p*B.fat*.25,dr:"breaks"})}
+ if(B.n>=30&&B.active14<4){W.push({k:"vol",ic:"📅",t:"Practise more often",d:`You practised on ${B.active14} of the last 14 days. Short sessions on 5 days a week beat one long one.`,g:p*.03,dr:"habit"})}
+ if(!ph&&B.cfop&&B.nf>=10){W.push({k:"gen",ic:"🧩",t:"F2L look-ahead",d:"For most cubers F2L is half the solve. Without step times (smart cube, Stage splits or a video) this is the safest place to gain time.",g:p*.04,dr:"f2l",gen:1})}
+ if(ph&&ph.smart&&B.next){const need=ph.smart.moves/(B.next/1000);if(ph.smart.tps&&ph.smart.tps<need*.85)W.push({k:"tps",ic:"⚡",t:"Turning speed",d:`You turn ${ph.smart.tps.toFixed(1)} moves per second. With your ${Math.round(ph.smart.moves)} moves, ${sub(B.next)} needs about ${need.toFixed(1)}.`,g:(ph.smart.moves/ph.smart.tps-ph.smart.moves/(need*.95))*1000*.4,dr:"tps"})}
+ return W.filter(w=>w.g>0).sort((a,b)=>b.g-a.g)}
+
+/* ---------- drills and the 7-day plan ---------- */
+const DR={warm:{t:"Warm-up",m:4,d:"Finger tricks on your 3 most-used algorithms, then 3 untimed solves."},
+ crossd:{t:"Cross drill",m:8,d:"Plan the whole cross in inspection, then do it without stopping. 15 crosses.",a:"cross"},
+ c2f:{t:"Cross to F2L trainer",m:10,d:"Solve the cross while you already track the first pair.",a:"c2f"},
+ f2ld:{t:"F2L drill",m:10,d:"Drill the F2L cases you pause on until each one flows.",a:"f2l"},
+ slow:{t:"Slow solves",m:10,d:"12 solves at 70% speed. Never stop turning and always look for the next pair.",a:"met"},
+ olld:{t:"OLL drill",m:10,d:"Recognise each case in under half a second, then execute.",a:"oll"},
+ plld:{t:"PLL drill",m:10,d:"Recognise from two sides (headlights, blocks), then execute.",a:"pll"},
+ recog:{t:"Recognition trainer",m:8,d:"Name each case as fast as you can. Speed of seeing, not of turning.",a:"rec"},
+ ao12:{t:"Calm Ao12",m:8,d:"One Ao12 at a pace you never mess up. Every solve within 10% of your usual time.",a:"timer"},
+ comp:{t:"Competition round",m:6,d:"5 solves with 15 s inspection, like at a competition.",a:"comp"},
+ lockup:{t:"Clean solves",m:6,d:"10 calm solves with zero mistakes or lock-ups. Check the puzzle before you stop the timer.",a:"timer"},
+ tps:{t:"Finger tricks",m:8,d:"Your 5 most-used algorithms, 10 times each, fast and clean.",a:"algs-pll"},
+ split:{t:"Stage splits",m:8,d:"Time each step for 12 solves, so the coach can see where the time goes.",a:"split"},
+ timed:{t:"Timed solves",m:10,d:"25 normal solves. Use today's focus in every one.",a:"timer"},
+ base:{t:"Baseline Ao12",m:8,d:"One Ao12 at full speed, to compare with day 7.",a:"timer"},
+ test:{t:"Test day",m:14,d:"2 × Ao12 at full speed. Compare with day 1.",a:"timer"},
+ breaks:{t:"Breaks",m:0,d:"Stand up for 3 minutes every 25 solves."},
+ habit:{t:"Little and often",m:0,d:"At least 25 solves on 5 days this week."},
+ learn:{t:"Learn",m:12,d:"Pick 2 new algorithms, mark them Learning and drill them.",a:"algs"},
+ bwarm:{t:"Warm-up",m:4,d:"One easy sighted solve while you say your letter pairs out loud."},
+ memo:{t:"Memo drill",m:10,d:"Memorise 3 scrambles, then check each one with the cube in hand. Aim for zero memo mistakes.",a:"timer"},
+ exec:{t:"Execution drill",m:10,d:"3 sighted solves that follow your memo: smooth, no pauses, every algorithm clean.",a:"timer"},
+ bo3:{t:"Best of 3",m:12,d:"Three blind attempts like a competition round. Count your successes.",a:"timer"},
+ btest:{t:"Test day",m:20,d:"5 blind attempts. Count successes and your best time; compare with day 1.",a:"timer"}};
+const BLDM={warm:"bwarm",base:"bo3",ao12:"bo3",timed:"exec",test:"btest",lockup:"exec",comp:"bo3"};
+const DRS={cross:["crossd","c2f"],f2l:["f2ld","slow","c2f"],oll:["olld","recog"],pll:["plld","recog"],ll:["olld","plld"],recog:["recog","plld"],dnf:["lockup","ao12"],cons:["ao12","comp"],warm:["warm"],breaks:["breaks"],habit:["habit"],tps:["tps","slow"],bld:["memo","exec"]};
+function plan(B,fresh){const ev=B.ev,all=LSr("v129_plan",{}),today=dayKey(Date.now());let P=all[ev];
+ const daysSince=P?Math.round((new Date(today.replace(/-/g,"/"))-new Date(P.start.replace(/-/g,"/")))/D):99;
+ if(fresh||!P||daysSince>6||daysSince<0){const fx=[];(B.weak||[]).forEach(w=>{if(fx.length<3&&DRS[w.dr]&&!["warm","breaks","habit"].includes(w.dr)&&!fx.includes(w.dr))fx.push(w.dr)});
+  if(!fx.length)fx.push(B.cfop?"f2l":B.bld?"bld":"cons");if(B.learn&&fx.length<3)fx.push("learn");
+  P={start:today,fx,warm:(B.weak||[]).some(w=>w.dr==="warm"),brk:(B.weak||[]).some(w=>w.dr==="breaks"),hab:(B.weak||[]).some(w=>w.dr==="habit"),split:!B.ph&&B.cfop};all[ev]=P;LSs("v129_plan",all)}
+ const day=Math.max(0,Math.min(6,Math.round((new Date(today.replace(/-/g,"/"))-new Date(P.start.replace(/-/g,"/")))/D)));
+ const blk=(k,why)=>{if(k==="learn"&&B.learn)return{t:"Learn: "+B.learn.t,m:12,d:B.learn.d,a:B.learn.act};if(B.bld&&BLDM[k])k=BLDM[k];const d=DR[k];return d?Object.assign({k},d,why?{why}:{}):null};
+ const days=[];for(let d=0;d<7;d++){const f=P.fx[d%P.fx.length],list=DRS[f]||[f],b=[blk("warm")];
+  if(d===6)b.push(blk("test"));else{b.push(blk(f==="learn"?"learn":list[Math.floor(d/P.fx.length)%list.length]));if(d===0)b.push(blk(P.split?"split":"base"));else if(d===3)b.push(blk("ao12"));else b.push(blk("timed"))}
+  days.push({d,f,b:b.filter(Boolean)})}
+ return{P,day,days}}
+const FXS={cons:"Steady",learn:"New algs",recog:"Recog.",dnf:"Clean",tps:"TPS",ll:"LL"};
+const FXN={cross:"Cross",f2l:"F2L",oll:"OLL",pll:"PLL",ll:"Last layer",recog:"Recognition",dnf:"Clean solves",cons:"Consistency",tps:"Turning speed",learn:"New algorithms",bld:"Accuracy"};
+
+/* ---------- open a trainer from a plan button ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const clickSel=async(sel,tries=12)=>{for(let i=0;i<tries;i++){const e=document.querySelector(sel);if(e&&e.offsetParent!==null){e.click();return true}await wait(120)}return false};
+const fire=attrs=>{const b=document.createElement("button");for(const k in attrs)b.setAttribute(k,attrs[k]);b.style.cssText="position:fixed;left:-99px;top:-99px;opacity:0";document.body.appendChild(b);try{b.click()}catch(e){}setTimeout(()=>b.remove(),300)};
+const closeAn=()=>{const x=document.querySelector("#v110an.on [data-a=x]");if(x)x.click();else{const o=$("v110an");if(o)o.classList.remove("on");document.body.classList.remove("v110anon")}};
+async function act(k){closeAn();try{closeSheet()}catch(e){}await wait(60);
+ const tr=async()=>{try{go("trainers")}catch(e){}await wait(250);await clickSel('[data-v8e="3x3"]');await wait(250)};
+ try{if(k==="timer"){go("timer");return}
+  if(["f2l","oll","pll","cross","c2f"].includes(k)){await tr();await clickSel('[data-v9t="sub:alg"]');await wait(250);if(await clickSel(`[data-v8="m"][data-m="${k}"]`))return}
+  if(k==="rec"){await tr();if(await clickSel('[data-v8="q"][data-q="rec"]'))return}
+  if(k==="split"){await tr();if(await clickSel('[data-v9u="sp:open"]'))return}
+  if(k==="met"){await tr();if(await clickSel('[data-v9u="met:open"]'))return}
+  if(k==="comp"){go("timer");await wait(200);if(typeof window.clCompUI==="function")window.clCompUI();else fire({"data-v3":"comp"});return}
+  if(k.indexOf("algs")===0){const x=k.slice(5)||"pll",two=x.indexOf("|")>0,puz=two?x.split("|")[0]:"3x3",set=two?x.split("|")[1]:x;window.A={lvl:2,puz,set,tab:"B",cat:"All",q:""};try{A=window.A}catch(e){}go("algs");try{A={lvl:2,puz,set,tab:"B",cat:"All",q:""};algs()}catch(e){}return}
+  go("trainers")}catch(e){try{go("timer")}catch(x){}}}
+
+/* ---------- words ---------- */
+const sub=ms=>"sub-"+(ms/1000>=60?Math.floor(ms/60000)+":"+String(Math.round(ms/1000%60)).padStart(2,"0"):String(+(ms/1000).toFixed(1)));
+function trendLine(B){if(B.slope==null)return{t:`Do ${Math.max(1,30-B.nf)} more solves and I can tell you if you are getting faster.`,c:""};
+ if(B.improving)return{t:`You are getting faster: <b>${S2(-B.slope)}</b> quicker every 100 solves.`,c:"up"};
+ if(B.slower)return{t:`Your times went up by <b>${S2(B.slope)}</b> per 100 solves lately. Usually that means tiredness or a new method you are still learning.`,c:"dn"};
+ const mm=B.m30!=null&&B.pace?(B.m30-B.pace)/B.m30:0;
+ if(mm>=.025)return{t:`About a month ago your pace was <b>${F(B.m30)}</b>, now <b>${F(B.pace)}</b>: <b>${S2(B.m30-B.pace)}</b> faster.`,c:"up"};
+ if(B.plateau)return{t:`No clear change over your last ${B.trN} solves (${Math.round(B.trSpan)} days): you are on a plateau. The plan below changes what you practise.`,c:"fl"};
+ return{t:`No clear change yet over your last ${B.trN} solves. Small changes hide in normal ups and downs.`,c:"fl"}}
+function summary(B){const L=[];const tl=trendLine(B);L.push(["📈",tl.t,tl.c]);
+ if(B.ao12!=null&&isFinite(B.ao12)&&B.pace&&B.today>=12){const r=B.ao12/B.pace-1;if(r<=-.03)L.push(["🔥",`Strong day: your current Ao12 (<b>${F(B.ao12)}</b>) is ${PC(-r)} faster than your pace.`,"up"]);else if(r>=.05&&B.today>=30)L.push(["☕",`Your current Ao12 (${F(B.ao12)}) is ${PC(r)} slower than your pace after ${B.today} solves today. A 5-minute break usually helps.`,"dn"])}
+ const w=(B.weak||[])[0];if(w)L.push([w.ic,`Biggest gain: <b>${E(w.t)}</b>. ${w.d}`,""]);
+ if(B.oddsAo5!=null&&B.pb5){const o=B.oddsAo5;L.push(["🏆",o>=.01?`Chance your next 5 solves give a new best Ao5 (${F(B.pb5)}): <b>${PC(o)}</b>.`:`Your best Ao5 (${F(B.pb5)}) is far ahead of your usual times: under 1% for the next 5 solves.`,""])}
+ if(B.tod&&B.tod.diff>=.03)L.push(["🕒",`You are <b>${PC(B.tod.diff)}</b> faster in the ${B.tod.best.n.toLowerCase()} than in the ${B.tod.worst.n.toLowerCase()}.`,""]);
+ else if(B.warm!=null&&Math.abs(B.warm)<.02&&B.warmN>=3)L.push(["🔥","Your first solves are as fast as the rest: no warm-up problem.",""]);
+ if(B.cv!=null)L.push(["〰",B.cv<.08?`Very consistent: your times vary by only <b>${PC(B.cv)}</b>.`:B.cv<.12?`Normal consistency: your times vary by <b>${PC(B.cv)}</b>.`:`Your times vary by <b>${PC(B.cv)}</b>: steadier solves would lower your averages fast.`,""]);
+ return L.slice(0,5)}
+
+/* ---------- the chart: last 200 solves, rolling Ao12, trend, next goal ---------- */
+function chart(B){const v=B.fv.slice(-200);if(v.length<5)return"";const n=v.length,m=med(v),hi=Math.min(Math.max(...v),m*1.7),lo=Math.min(...v)*.97,W=600,H=180,X=i=>8+i/(n-1||1)*(W-16),Y=x=>H-10-(Math.min(x,hi)-lo)/(hi-lo||1)*(H-24);
+ const dots=v.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="2.1"/>`).join("");let ln="";for(let i=11;i<n;i++){const a=wca(v.slice(i-11,i+1));if(a!=null&&isFinite(a))ln+=(ln?"L":"M")+X(i).toFixed(1)+" "+Y(a).toFixed(1)}
+ let tr="";if(B.trFit&&B.trN){const off=B.trN-n;const y0=B.trFit[0]+B.trFit[1]*Math.max(0,off),y1=B.trFit[0]+B.trFit[1]*(B.trN-1);tr=`<path class="cb-ctr" d="M${X(0)} ${Y(y0).toFixed(1)}L${X(n-1)} ${Y(y1).toFixed(1)}"/>`}
+ const g=B.next&&B.next>lo&&B.next<hi?`<path class="cb-cgo" d="M8 ${Y(B.next).toFixed(1)}H${W-8}"/><text x="${W-10}" y="${(Y(B.next)-5).toFixed(1)}" text-anchor="end">${sub(B.next)}</text>`:"";
+ return `<svg class="cb-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your last ${n} solves">${g}<g class="cb-cd">${dots}</g>${tr}<path class="cb-cl" d="${ln}"/></svg><div class="cb-clg"><span><i class="d"></i>Solves</span><span><i class="l"></i>Ao12</span>${tr?'<span><i class="t"></i>Trend</span>':""}${g?'<span><i class="g"></i>Next goal</span>':""}</div>`}
+
+/* ---------- Analyze > Coach page ---------- */
+const QS=B=>[B.next?`How do I get ${sub(B.next)}?`:"What should I train?","What should I train?","Why am I inconsistent?","Which algorithms next?","Am I improving?","Best time to practise?"].filter((x,i,a)=>a.indexOf(x)===i).slice(0,5);
+let ASK=[];
+function home(){const B=brain();if(!B.nf||B.nf<5)return null;const pl=plan(B),T=pl.days[pl.day];
+ const kp=(l,v,s,c)=>`<div class="cb-k${c?" "+c:""}"><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:""}</div>`;
+ const head=`<section class="cb-hero"><div class="cb-hl"><span class="cb-pill">✦ AI COACH · ${E(B.name)}</span><h1>${B.level?E(B.level[0]):"Your pace"} <em>${F(B.pace)}</em></h1>
+  <p>Your pace is the average of your last ${Math.min(50,B.nf)} finished solves without the outliers. ${B.next?`Next goal: <b>${sub(B.next)}</b>`+(B.eta?B.eta.far?" — a long way at today's speed of progress, the plan helps.":` — about <b>${B.eta.solves}</b> solves away (${B.eta.days<=1?"a day or two":"about "+B.eta.days+" days"} at your usual practice).`:B.eta2?` — about ${B.eta2.days<=1?"a day or two":B.eta2.days+" days"} away if you keep last month's progress.`:"."):""}</p>
+  ${B.prog!=null?`<div class="cb-goal"><span>${sub(B.prev)}</span><div><i style="width:${Math.round(B.prog*100)}%"></i></div><span>${sub(B.next)}</span></div>`:""}</div>
+  <div class="cb-ring" style="--p:${B.prog!=null?Math.round(B.prog*100):0}"><b>${B.prog!=null?Math.round(B.prog*100)+"%":"–"}</b><small>to ${B.next?sub(B.next):"goal"}</small></div></section>`;
+ const sm=summary(B).map(([i,t,c])=>`<li class="${c}"><i>${i}</i><span>${t}</span></li>`).join("");
+ const keys=`<div class="cb-ks">${kp("Best single",F(B.best))}${kp("Best Ao5",F(B.pb5))}${kp("Best Ao12",F(B.pb12))}${kp("Best Ao100",F(B.pb100))}${kp("Consistency",B.cv!=null?PC(B.cv):"–",B.cv!=null?(B.cv<.08?"very steady":B.cv<.12?"normal":"jumpy"):"")}${kp("Per 100 solves",B.slope!=null?(B.slope<0?"−":"+")+S2(B.slope):"–",B.improving?"faster":B.slower?"slower":"",B.improving?"up":B.slower?"dn":"")}${kp("Last 7 days",B.solves7+" solves",B.streak?B.streak+" day streak":"")}${kp("DNF rate",PC(B.dnf||0),B.p2?PC(B.p2)+" +2":"")}</div>`;
+ const n5=B.need5,need=n5&&B.curN>=4?(n5.no?`Your last 4 solves are too slow for a new best Ao5 on the next solve. ${B.needGoal&&B.needGoal.x?`Under <b>${F(B.needGoal.x)}</b> on the next solve gives a ${sub(B.next)} Ao5.`:""}`:n5.any?"Any finished solve now gives you a new best Ao5!":`Next solve under <b>${F(n5.x)}</b> = new best Ao5.`):"";
+ const odds=`<div class="cb-c"><h4>Chance of a new best</h4><div class="cb-odds">${[["Ao5 in your next 5",B.oddsAo5],["Ao12 in your next 12",B.oddsAo12],["Single in your next 50",B.odds50]].map(([l,o])=>`<div><b>${o==null?"–":o<.01?"<1%":PC(o)}</b><small>${l}</small><i style="--w:${o==null?0:Math.max(2,Math.round(o*100))}%"></i></div>`).join("")}</div>${need?`<p class="cb-need">${need}</p>`:""}<p class="cb-mu">Worked out by replaying your last 100 solves in random order thousands of times.</p></div>`;
+ let steps;if(B.ph){const p=B.ph;steps=`<div class="cb-c"><h4>Where your time goes <small>${p.n} solves with step times</small></h4>${p.names.map((n,i)=>{const w=p.worst===i&&!p.balanced;return`<div class="cb-sr${w?" w":""}"><span><i style="background:${p.cols[i]||"#8b9cff"}"></i>${E(n)}</span><div class="cb-sb"><b style="width:${Math.round(p.share[i]*100)}%;background:${p.cols[i]||"#8b9cff"}"></b>${p.typ?`<em style="left:${Math.round(p.typ[i]*100)}%"></em>`:""}</div><b>${F(p.av[i])}</b><small>${p.goal?"goal "+F(p.goal[i]):PC(p.share[i])}</small></div>`}).join("")}
+  <p class="cb-mu">${p.typ?"The thin line is the usual share at every level. ":""}${p.goal?`Goals are for ${sub(B.next)}.`:""}${p.balanced?" Your steps are well balanced: all-round speed is next.":""}</p>
+  ${p.smart?`<div class="cb-sm">${[["Turns per second",p.smart.tps?p.smart.tps.toFixed(2):"–"],["Moves per solve",p.smart.moves?Math.round(p.smart.moves):"–"],["Cross moves",p.smart.cross?p.smart.cross.toFixed(1):"–"],["Pause before OLL",p.smart.recO!=null?S2(p.smart.recO):"–"],["Pause before PLL",p.smart.recP!=null?S2(p.smart.recP):"–"]].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>`:""}</div>`}
+ else steps=`<div class="cb-c cb-nos"><h4>Where your time goes</h4><p>The coach can split each solve into Cross, F2L, OLL and PLL. Give it step times in one of three ways:</p><div class="cb-bts"><button type="button" data-cb="act" data-k="split">⏱ Stage splits</button><button type="button" data-a="go" data-k="smart">🧊 Smart cube</button><button type="button" data-a="go" data-k="video">🎥 Analyze a video</button></div></div>`;
+ const hab=[];if(B.warm!=null)hab.push(["🔥","Warm-up",B.warm>=.04?`first 3 solves ${PC(B.warm)} slower`:"no slow start","",B.warm>=.04?"dn":"up"]);if(B.fat!=null)hab.push(["🔋","Long sittings",B.fat>=.03?`last quarter ${PC(B.fat)} slower`:"no tiredness","",B.fat>=.03?"dn":"up"]);
+ if(B.tod)hab.push(["🕒","Best time",B.tod.best.n,B.tod.diff>=.03?PC(B.tod.diff)+" faster than "+B.tod.worst.n.toLowerCase():"no real difference","up"]);hab.push(["📅","Practice",`${B.active14} of 14 days`,B.sitLen?`about ${B.sitLen} solves a sitting`:"",B.active14>=5?"up":"dn"]);
+ const habits=`<div class="cb-c"><h4>Habits</h4><div class="cb-hb">${hab.map(([i,l,v,s,c])=>`<div class="${c}"><i>${i}</i><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:""}</div>`).join("")}</div></div>`;
+ const L=B.learn,algs=B.cfop?`<div class="cb-c"><h4>Algorithms</h4>${L?`<div class="cb-ln"><b>Next to learn: ${E(L.t)}</b><p>${E(L.d)}</p>${L.prog?`<div class="cb-pg"><i style="width:${Math.round(L.prog[0]/L.prog[1]*100)}%"></i></div>`:""}<button type="button" data-cb="act" data-k="${L.act}">Open the algorithms</button></div>`:""}
+  ${["oll","pll"].map(s=>{const c=(B.slowCases||{})[s]||[];return c.length?`<div class="cb-sc"><small>Slowest ${s.toUpperCase()} in the trainer</small>${c.slice(0,4).map(x=>`<p><span>${E(x.n)}</span><b>${F(x.a)}</b><em>×${x.c}</em></p>`).join("")}</div>`:""}).join("")}
+  ${B.ph&&B.ph.smart&&(B.ph.smart.oll.length||B.ph.smart.pll.length)?`<div class="cb-sc"><small>Slowest cases in your solves</small>${B.ph.smart.oll.slice(0,2).concat(B.ph.smart.pll.slice(0,2)).map(x=>`<p><span>${E(x.n)}</span><b>${F(x.a)}</b><em>×${x.c}</em></p>`).join("")}</div>`:""}</div>`:"";
+ const wk=(B.weak||[]).slice(0,4),weak=wk.length?`<div class="cb-c"><h4>What holds you back</h4><ol class="cb-wk">${wk.map(w=>`<li><i>${w.ic}</i><div><b>${E(w.t)}</b><span>${w.d}</span></div><em>${w.gen?"":"≈ "+S2(w.g)}</em></li>`).join("")}</ol><p class="cb-mu">≈ the time you could win per solve.</p></div>`:"";
+ const pd=pl.days.map(d=>`<button type="button" data-cb="day" data-d="${d.d}" class="${d.d===pl.day?"on":""}${d.d<pl.day?" past":""}"><small>Day ${d.d+1}</small><b>${d.d===6?"Test":E((innerWidth<700&&FXS[d.f])||FXN[d.f]||d.f)}</b></button>`).join("");
+ const blocks=d=>d.b.map(x=>`<div class="cb-bl"><div><b>${E(x.t)}</b>${x.m?`<em>${x.m} min</em>`:""}<p>${E(x.d)}</p></div>${x.a?`<button type="button" data-cb="act" data-k="${x.a}">Start</button>`:""}</div>`).join("");
+ const planH=`<div class="cb-c cb-plan"><h4>Your 7-day plan <button type="button" data-cb="new" class="cb-mini">New plan</button></h4><div class="cb-days">${pd}</div><div class="cb-today" id="cbday">${blocks(T)}</div>${pl.P.brk?`<p class="cb-mu">🔋 Take a 3-minute break every 25 solves.</p>`:""}${pl.P.hab?`<p class="cb-mu">📅 Little and often: at least 25 solves on 5 days this week.</p>`:""}</div>`;
+ const ask=`<div class="cb-c cb-ask"><h4>Ask your coach</h4><div class="cb-chips">${QS(B).map(q=>`<button type="button" data-cb="q">${E(q)}</button>`).join("")}</div><div class="cb-chat" id="cbchat">${ASK.map(x=>`<div class="cb-me">${E(x.q)}</div><div class="cb-ai">${x.a}</div>`).join("")}</div><form class="cb-in" data-cb="form"><input id="cbq" type="text" maxlength="200" placeholder="e.g. how do I get ${B.next?sub(B.next):"faster"}?" autocomplete="off"><button type="submit">Ask</button></form><p class="cb-mu">Answers come from your own solves, worked out on this device.</p></div>`;
+ const more=`<div class="cb-more"><button type="button" data-a="go" data-k="video"><b>🎥 Video coach</b><span>Upload a solve video: step times, cases and a video with your splits.</span></button><button type="button" data-a="go" data-k="smart"><b>🧊 Smart cube coach</b><span>Every smart-cube solve read move by move.</span></button></div>`;
+ return `<div class="cb">${head}<div class="cb-c"><h4>Coach's summary</h4><ul class="cb-sum">${sm}</ul></div>${keys}<div class="cb-grid">${planH}${weak}</div><div class="cb-c"><h4>Your last ${Math.min(200,B.nf)} solves</h4>${chart(B)}</div><div class="cb-grid">${odds}${steps}</div><div class="cb-grid">${habits}${algs}</div>${ask}${more}</div>`}
+
+/* ---------- answers to questions (from the brain, on the device) ---------- */
+function answer(q){const B=brain(),s=String(q||"").toLowerCase(),P=[],add=x=>P.push(x);if(!B.nf||B.nf<5)return"Do at least 5 solves first, then I can read your times.";
+ const tgt=(()=>{const m=s.match(/sub[\s-]*(\d+(?:[.,]\d+)?)/)||s.match(/(\d+(?:[.,]\d+)?)\s*(?:s\b|sec|second)/);if(!m)return null;const x=parseFloat(m[1].replace(",","."));return x>0&&x<1000?x*1000:null})();
+ const wk=B.weak||[],top=wk.slice(0,3).map(w=>`<li><b>${E(w.t)}</b>: ${w.d}</li>`).join("");
+ const has=r=>r.test(s);
+ if(tgt){const gap=B.pace-tgt;if(gap<=0){add(`You already average ${F(B.pace)}, under ${sub(tgt)}. ${B.next?`Your next goal is ${sub(B.next)}.`:""}`)}else{add(`Your pace is <b>${F(B.pace)}</b>, so ${sub(tgt)} means <b>${S2(gap)}</b> (${PC(gap/B.pace)}) faster.`);
+   if(B.ph&&B.ph.typ){const p=B.ph,f=tgt/B.pace;add(`A typical ${sub(tgt)} split: ${p.names.map((n,i)=>`${n} ${F(p.typ[i]*tgt)}`).join(" · ")}. Yours now: ${p.names.map((n,i)=>`${n} ${F(p.av[i])}`).join(" · ")}.`)}
+   else if(B.cfop)add(`A typical ${sub(tgt)} solve: Cross ${F(SH4[0]*tgt)} · F2L ${F(SH4[1]*tgt)} · OLL ${F(SH4[2]*tgt)} · PLL ${F(SH4[3]*tgt)}.`);
+   if(B.improving){const per=-B.slope/100,sn=gap/per;add(sn>6000?"At your current speed of progress that is a long way off, so change what you practise (see below).":`At your current speed of progress: about <b>${Math.round(sn)}</b> solves (${Math.round(sn/Math.max(1,B.solves14/14))} days at your usual practice).`)}else if(B.m30!=null&&B.m30-B.pace>B.pace*.025){const perDay=(B.m30-B.pace)/30;add(`If you keep last month's progress (${S2(B.m30-B.pace)} in 30 days): about <b>${Math.max(1,Math.round(gap/perDay))}</b> days. The fastest way there is to fix the biggest gaps:`)}else add("Right now your times are flat, so the fastest way there is to fix the biggest gaps:");
+   if(top)add(`<ol>${top}</ol>`);if(B.learn&&B.cfop)add(`Next to learn: <b>${E(B.learn.t)}</b>.`)}}
+ else if(has(/inconsist|consist|bad solve|pop|random|spread|jump/)){add(B.cv!=null?`Your times vary by <b>${PC(B.cv)}</b> (under 8% is very steady, over 12% is jumpy). <b>${PC(B.pops||0)}</b> of your last 50 solves were 25% slower than usual${B.popCost?`, costing about ${S2(B.popCost)} per solve`:""}.`:"I need at least 12 finished solves for this.");
+   add("Most bad solves come from a hard F2L case, a lock-up or a missed recognition. Fix: one calm Ao12 at 90% speed every day, and drill the cases you hesitate on.");if(B.dnf>=.03)add(`Also ${PC(B.dnf)} of your recent solves are DNFs.`)}
+ else if(has(/learn|alg|coll|zbll/)){if(B.learn)add(`<b>${E(B.learn.t)}</b>: ${E(B.learn.d)}`);const c=(B.slowCases||{});["oll","pll"].forEach(k=>{if(c[k]&&c[k].length)add(`Your slowest ${k.toUpperCase()} in the trainer: ${c[k].slice(0,3).map(x=>`${E(x.n)} (${F(x.a)})`).join(", ")}.`)});if(B.ph&&B.ph.smart&&B.ph.smart.pll.length)add(`Slowest PLL in real solves: ${E(B.ph.smart.pll[0].n)} (${F(B.ph.smart.pll[0].a)}).`)}
+ else if(has(/cross|inspect/)){add(B.ph?`Your cross takes <b>${F(B.ph.av[0])}</b>${B.ph.typ?` (usual at your speed ${F(B.ph.exp[0])})`:""}${B.ph.smart&&B.ph.smart.cross?` and ${B.ph.smart.cross.toFixed(1)} moves`:""}.`:"I don't have your step times yet.");add("Use all 15 s of inspection: plan the whole cross (6 to 8 moves), then find where the first pair is. Train it with the Cross drill and the Cross to F2L trainer.")}
+ else if(has(/f2l|look ?ahead|pair/)){add(B.ph?`Your F2L takes <b>${F(B.ph.av[1])}</b> (${PC(B.ph.share[1])} of your solve${B.ph.typ?`, usual is ${PC(B.ph.typ[1])}`:""}).`:"F2L is usually half the solve.");add("Look-ahead is the key: turn slower so you never stop, and look for the next pair while you insert the current one. 12 slow solves a day with the metronome works.")}
+ else if(has(/oll|pll|recogn|last layer/)){if(B.ph&&B.ph.smart)add(`You pause ${B.ph.smart.recO!=null?S2(B.ph.smart.recO):"–"} before OLL and ${B.ph.smart.recP!=null?S2(B.ph.smart.recP):"–"} before PLL.`);else if(B.ph&&B.ph.np===4)add(`OLL takes ${F(B.ph.av[2])} and PLL ${F(B.ph.av[3])}.`);if(/pll/.test(s)||!/oll/.test(s))add("PLL: look at two sides at once. Headlights (two matching corners), a bar of 3 and the colour opposite each other tell you the case before you turn.");if(/oll/.test(s)||!/pll/.test(s))add("OLL: learn the shapes in families (T, P, W, L, C, fish, knight…) so you know the group at a glance, then the exact case.");add("Drill recognition separately from execution: the Recognition trainer for seeing, the OLL and PLL drills for turning.");if(B.learn)add(`Next to learn: ${E(B.learn.t)}.`)}
+ else if(has(/tps|turn|finger|hand|speed/)){add(B.ph&&B.ph.smart&&B.ph.smart.tps?`You turn <b>${B.ph.smart.tps.toFixed(2)}</b> moves per second with ${Math.round(B.ph.smart.moves)} moves a solve.`:"With a smart cube I can measure your turning speed.");add("Turning speed comes from finger tricks on algorithms you know well: drill your 5 most-used ones 10 times a day. But at most levels pauses cost more than slow turning.")}
+ else if(has(/warm/)){add(B.warm!=null?(B.warm>=.04?`Your first 3 solves are <b>${PC(B.warm)}</b> slower than the rest of the sitting.`:"Your first solves are as fast as the rest: no warm-up problem."):"I need a few more sittings to see this.");add("Warm-up: 2 minutes of finger tricks on your favourite algorithms and 3 untimed solves.")}
+ else if(has(/time of day|morning|evening|night|afternoon|when should|best time|what time/)){add(B.tod?`You are fastest in the <b>${B.tod.best.n.toLowerCase()}</b> and slowest in the ${B.tod.worst.n.toLowerCase()} (${PC(B.tod.diff)} difference).`:"I need at least 25 solves in two different parts of the day.")}
+ else if(has(/tired|fatigue|long session|break/)){add(B.fat!=null?(B.fat>=.03?`In long sittings your last quarter is <b>${PC(B.fat)}</b> slower. Take a 3-minute break every 25 solves.`:"You don't slow down in long sittings. Still take a short break every 25–30 solves to keep your focus."):"I need a few sittings with 30+ solves to see this. A short break every 25–30 solves keeps your focus.")}
+ else if(has(/pb|personal best|record|best/)){add(`Best single <b>${F(B.best)}</b>, best Ao5 <b>${F(B.pb5)}</b>, best Ao12 <b>${F(B.pb12)}</b>.`);if(B.oddsAo5!=null)add(`Chance of a new best Ao5 in your next 5 solves: <b>${B.oddsAo5<.01?"under 1%":PC(B.oddsAo5)}</b>; a new best single in the next 50: <b>${B.odds50<.01?"under 1%":PC(B.odds50)}</b>.`);if(B.need5&&B.need5.x)add(`Right now: next solve under <b>${F(B.need5.x)}</b> gives a new best Ao5.`)}
+ else if(has(/plateau|stuck|not improv|same|stagn/)){const mm=B.m30!=null?(B.m30-B.pace)/B.m30:0;add(B.improving?`You are not stuck: ${S2(-B.slope)} faster every 100 solves.`:mm>=.025?`Not really: about a month ago your pace was ${F(B.m30)}, now ${F(B.pace)}. Progress comes in steps, and level stretches between them are normal.`:B.plateau?`Yes: no clear change in ${B.trN} solves over ${Math.round(B.trSpan)} days.`:"Your times are about level lately.");add("To break a plateau change the practice, not the amount: slow solves for look-ahead, drill your slowest cases, learn the next algorithm set.");if(top)add(`<ol>${top}</ol>`)}
+ else if(has(/comp|competition|nervous|wca|contest/)){add(`At a competition expect roughly your usual pace (${F(B.pace)}), often a little slower from nerves.`);add("Practise with Competition rounds: 5 solves with inspection. Use all of inspection, breathe before each solve and turn at 90% speed. Avoiding DNFs matters more than one fast solve.");if(B.dnf>=.03)add(`Your DNF rate (${PC(B.dnf)}) is the first thing to fix.`)}
+ else if(has(/progress|trend|am i (improv|getting)|getting (faster|better|slower)|improving/)){const t=trendLine(B);add(t.t);if(B.slope!=null&&!B.improving&&t.t.indexOf("month")>=0)add(`Your last ${B.trN} solves are about level (${B.slope<0?"−":"+"}${S2(B.slope)} per 100), so keep the plan going to keep the progress coming.`);else if(B.m30!=null&&t.t.indexOf("month")<0)add(`About a month ago your pace was ${F(B.m30)}; now ${F(B.pace)}.`);if(B.first&&(B.m30==null||Math.abs(B.first-B.m30)/B.first>.02))add(`Your first 50 solves here averaged ${F(B.first)}.`);if(B.eta&&!B.eta.far&&B.next)add(`At this rate: ${sub(B.next)} in about ${B.eta.solves} solves.`)}
+  else if(has(/average|\bao ?\d+|\bmean\b|how fast|my times?\b|stats|statistic|\bpace\b|my level|how good/)){add(`Your pace is <b>${F(B.pace)}</b>${B.level?` (${E(B.level[0])})`:""}: the average of your last 50 finished solves without the outliers.`);if(B.ao5!=null||B.ao12!=null)add(`This session: Ao5 <b>${F(B.ao5)}</b>${B.ao12!=null?`, Ao12 <b>${F(B.ao12)}</b>`:""}.`);add(`Best single ${F(B.best)}, best Ao5 ${F(B.pb5)}${B.pb12?`, best Ao12 ${F(B.pb12)}`:""}${B.pb100?`, best Ao100 ${F(B.pb100)}`:""}.`);if(B.next)add(`Next goal: ${sub(B.next)}.`)}
+ else if(has(/how many|how much|how long|hours|often|practi[cs]e/)){add(`Last 7 days: <b>${B.solves7}</b> solves; you practised on ${B.active14} of the last 14 days${B.sitLen?`, about ${B.sitLen} solves a sitting`:""}.`);add("Good rhythm: 20–40 minutes on 5 days a week, with drills, not only full solves.")}
+ else if(has(/dnf|\+2|plus|lock/)){add(`DNFs: <b>${PC(B.dnf||0)}</b> of your last 100 solves, +2: ${PC(B.p2||0)}.`);add("Most DNFs are a misaligned last layer or a lock-up: finish each solve with a clean AUF, and keep the cube tension right.")}
+ else if(has(/train|weak|worst|slow|focus|work on|what should|next|help|improve|tip|faster|better/)){add(top?`Where you can win most:<ol>${top}</ol>`:`No single weak spot stands out in your times.${B.learn?` Next step: <b>${E(B.learn.t)}</b>. ${E(B.learn.d)}`:" Keep doing the plan."}`);try{const pl=plan(B),d=pl.days[pl.day];if(d)add(`Today (day ${pl.day+1}): ${d.b.map(x=>E(x.t)+(x.m?` ${x.m} min`:"")).join(" · ")}.`)}catch(e){}}
+ else{if(/^\s*(hi|hello|hey|yo|salam|salaam|hola)\b/.test(s))add("Hi! Here is where you stand.");add(`Your pace is <b>${F(B.pace)}</b>${B.level?` (${E(B.level[0])})`:""}. ${trendLine(B).t}`);if(top)add(`Where you can win most:<ol>${top}</ol>`);add("Ask me about a goal (sub-15), consistency, algorithms, look-ahead, recognition, warm-up, your best time of day or your chances of a PB.")}
+ return P.map(x=>x.indexOf("<ol>")===0?x:`<p>${x}</p>`).join("")}
+
+/* ---------- after each solve: a short, specific note ---------- */
+function solveNote(l){const B=brain();if(!l)return[];const v=V(l),N=[];if(!B.nf)return N;
+ if(l.d){N.push(["⚠","DNF. Shake it off: do the next solve at 90% speed."]);return N}
+ const prevBest=Math.min(...B.fv.slice(0,-1).concat([Infinity]));
+ if(B.nf>=5&&v<prevBest)N.push(["🏆",`New best single! ${prevBest<Infinity?"Old best "+F(prevBest)+".":""}`]);
+ const cv=B.curVals||[];if(cv.length>=5&&B.pb5&&wca(cv.slice(-5))<=B.pb5+1e-6&&B.pb5<Infinity){const before=bestBefore(B,5);if(before==null||B.pb5<before)N.push(["🏆",`New best Ao5: ${F(B.pb5)}!`])}
+ if(cv.length>=12&&B.pb12&&wca(cv.slice(-12))<=B.pb12+1e-6){const before=bestBefore(B,12);if(before==null||B.pb12<before)N.push(["🏆",`New best Ao12: ${F(B.pb12)}!`])}
+ if(!N.length){const pr=B.fv.slice(-101,-1);if(pr.length>=20){const sl=pr.filter(x=>x>v).length/pr.length;if(sl>=.9)N.push(["⚡",`Top ${Math.max(1,Math.round((1-sl)*100))}% — faster than ${Math.round(sl*100)} of your last ${pr.length} solves.`]);else if(sl<=.12)N.push(["🐢","A slow one. Next solve: 90% speed, eyes on the next pair."]);else N.push([v<B.pace?"▼":"▲",`${v<B.pace?"−":"+"}${S2(v-B.pace)} vs your pace (${F(B.pace)}).`])}}
+ const n5=B.need5;if(N.length<3&&n5&&n5.x&&n5.x>B.best*.9)N.push(["🎯",`Next solve under ${F(n5.x)} = new best Ao5.`]);else if(N.length<3&&n5&&n5.any)N.push(["🎯","Any finished solve now = new best Ao5!"]);else if(N.length<3&&B.needGoal&&B.needGoal.x&&B.needGoal.x>B.best*.9)N.push(["🎯",`Under ${F(B.needGoal.x)} next = ${sub(B.next)} Ao5.`]);
+ if(N.length<3){let up=0,dn=0;for(let i=cv.length-1;i>=0&&isFinite(cv[i])&&cv[i]<B.pace;i--)up++;for(let i=cv.length-1;i>=0&&(!isFinite(cv[i])||cv[i]>B.pace*1.15);i--)dn++;if(up>=3)N.push(["🔥",`${up} in a row under your pace.`]);else if(dn>=3)N.push(["☕",`${dn} slow ones in a row: take 30 seconds, then one calm solve.`])}
+ const an=anOf(l);if(an&&N.length<3&&B.ph&&B.ph.np===4){const d=an.ph.map((p,i)=>(p.t||0)-B.ph.av[i]),w=d.indexOf(Math.max(...d));if(d[w]>B.ph.av[w]*.2)N.push(["⏱",`${PHN4[w]} was ${S2(d[w])} slower than usual${w===1?" — keep looking ahead":w===3||w===2?" — recognition?":""}.`]);else if(an.pll&&an.pll.n)N.push(["🧩",`${an.oll&&an.oll[0]?"OLL "+E(an.oll[0].n)+" · ":""}PLL ${E(an.pll.n)} · ${an.tps?an.tps.toFixed(1)+" TPS":""}`])}
+ return N.slice(0,3)}
+function bestBefore(B,n){/* best average of n before the last solve */let best=null;sessionsOf(B.ev).forEach(s=>{const v=s.a.map(V),end=s.a===B.curArr?v.length-1:v.length;for(let i=Math.max(n,end-3000);i<=end;i++){const x=wca(v.slice(i-n,i));if(x!=null&&isFinite(x)&&(best==null||x<best))best=x}});return best}
+
+/* ---------- hooks used by the rest of the app ---------- */
+window.__cbNeed=()=>{try{const B=brain();return Math.max(0,5-(B.nf||0))}catch(e){return 0}};
+window.__cbHome=()=>{try{return home()}catch(e){console.warn("coach home",e);return null}};
+const wHTML=l=>{const N=solveNote(l);return N.length?"<b>🧠 AI Coach</b>"+N.map(([i,t])=>`<div><i class="cbw-i">${i}</i> ${t}</div>`).join(""):null};
+window.__cbW=(l,el,T)=>{setTimeout(()=>{let h=null;try{h=wHTML(l)}catch(e){}if(!h&&T)h="<b>🧠 AI Coach</b>"+T.map(x=>`<div>${E(x)}</div>`).join("");const tg=document.getElementById("c5coach")||el;if(tg&&h)tg.innerHTML=h},30)};
+/* the widget before the first solve of a visit: where you stand and today's plan */
+setTimeout(()=>{try{const c=document.getElementById("c5coach");if(c&&/Solve once/.test(c.textContent)){const h=window.__cbIdle();if(h)c.innerHTML="<b>🧠 AI Coach</b>"+h}}catch(e){}},1500);
+window.__cbIdle=()=>{try{const B=brain();if(!B.nf||B.nf<5)return null;let h=`<div><i class="cbw-i">🎯</i> Pace ${F(B.pace)}${B.next?` · next goal ${sub(B.next)}`:""}</div>`;const pl=plan(B),d=pl.days[pl.day];if(d)h+=`<div><i class="cbw-i">📋</i> Today: ${d.b.map(x=>E(x.t)).join(" · ")}</div>`;return h}catch(e){return null}};
+window.__cbToast=(l,fb)=>{setTimeout(()=>{let m=null;try{const N=solveNote(l);if(N.length)m="🧠 "+N.slice(0,2).map(x=>x[1].replace(/<[^>]+>/g,"")).join(" · ")}catch(e){}try{toast(m||fb)}catch(e){}},40)};
+window.__cb={brain,answer,act,plan,solveNote,sub,targets:(tot)=>SH4.map(s=>s*tot)};
+
+/* clicks inside the coach */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cb]");if(!b)return;const k=b.dataset.cb;if(k==="form")return;e.preventDefault();e.stopPropagation();
+ if(k==="act")act(b.dataset.k);
+ else if(k==="new"){const B=brain(true);plan(B,true);redraw()}
+ else if(k==="day"){const B=brain(),pl=plan(B),d=pl.days[+b.dataset.d];const t=$("cbday");if(t&&d){t.innerHTML=d.b.map(x=>`<div class="cb-bl"><div><b>${E(x.t)}</b>${x.m?`<em>${x.m} min</em>`:""}<p>${E(x.d)}</p></div>${x.a?`<button type="button" data-cb="act" data-k="${x.a}">Start</button>`:""}</div>`).join("");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b))}}
+ else if(k==="q")ask(b.textContent)},true);
+document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("[data-cb=form]");if(!f)return;e.preventDefault();const i=$("cbq");if(i&&i.value.trim()){ask(i.value.trim());i.value=""}},true);
+/* typing in the question box must not start the timer */
+["keydown","keyup","keypress"].forEach(t=>window.addEventListener(t,e=>{const x=e.target;if(x&&x.id==="cbq"){e.stopImmediatePropagation();if(t==="keydown"&&e.key==="Enter"){e.preventDefault();if(x.value.trim()){ask(x.value.trim());x.value=""}}}},true));
+let AB=0;
+async function ask(q){const c=$("cbchat");const a=answer(q);ASK.push({q,a});if(ASK.length>8)ASK.shift();if(c){c.insertAdjacentHTML("beforeend",`<div class="cb-me">${E(q)}</div><div class="cb-ai" id="cba${++AB}">${a}</div>`);const n=$("cba"+AB);if(n)n.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ /* opened from the Claude link: also ask Claude, with the coach's numbers */
+ try{if(!window.claude)return;const sm=await window.claude.use("sample");if(!sm)return;const B=brain(),ctx={event:B.name,pace:B.pace&&+(B.pace/1e3).toFixed(2),best:B.best&&+(B.best/1e3).toFixed(2),bestAo5:B.pb5&&+(B.pb5/1e3).toFixed(2),bestAo12:B.pb12&&+(B.pb12/1e3).toFixed(2),per100Solves:B.slope&&+(B.slope/1e3).toFixed(2),trendClear:!!(B.improving||B.slower),consistencyPct:B.cv&&Math.round(B.cv*100),dnfPct:Math.round((B.dnf||0)*100),warmupSlowerPct:B.warm!=null?Math.round(B.warm*100):null,steps:B.ph?B.ph.names.map((n,i)=>[n,+(B.ph.av[i]/1e3).toFixed(2)]):null,weaknesses:(B.weak||[]).slice(0,4).map(w=>w.t),nextGoal:B.next&&+(B.next/1e3).toFixed(1)};
+  const n=$("cba"+AB);if(!n)return;let txt="";const r=await sm("You are a speedcubing coach. Use only these numbers about the cuber (seconds): "+JSON.stringify(ctx)+"\nQuestion: "+q+"\nAnswer in under 120 words, concrete, plain text.",{onText:({text})=>{txt=text}});txt=(r&&r.text)||txt;if(txt)n.insertAdjacentHTML("beforeend",`<p class="cb-mu">Claude:</p><p>${E(txt)}</p>`)}catch(e){}}
+function redraw(){const o=document.querySelector("#v110an.on .v110ab");if(!o)return;const h=home();if(h){const y=o.scrollTop;o.innerHTML=h;o.scrollTop=y}}
+/* old coach entry points (Train > AI Coach and others) now open the new coach */
+window.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest('#v16co,[data-v16="coach"],[data-v3="coach"],[data-v3="coachgo"],[data-v3="coachrun"]');if(!g)return;e.preventDefault();e.stopImmediatePropagation();try{closeSheet()}catch(x){}if(window.__v110an)window.__v110an("home")},true);
+})();
+
 </script>
-<div id="v58test">TEST PAGE · v128</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v129</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
