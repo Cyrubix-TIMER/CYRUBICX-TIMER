@@ -6695,7 +6695,7 @@ window.addEventListener("click",e=>{const b=e.target.closest("[data-q19]");
   else if(a==="lab"){qpClose();labOpen("themes")}
   else if(a==="qs"){const o=document.querySelector(`#c5ql [data-k2="${k}"]`);if(o)o.click();setTimeout(()=>{render(1);qpDraw()},60)}
   else if(a==="lay"){applyLay(k);qpDraw()}
-  else if(a==="th"){LK.theme=k;LK.ln="";saveLK();applyLook();$("q19p").querySelectorAll(".q19th").forEach(x=>x.classList.toggle("on",x.dataset.k===k))}
+  else if(a==="th"){LK.theme=k;LK.ln="";LK.pat="";saveLK();applyLook();$("q19p").querySelectorAll(".q19th").forEach(x=>x.classList.toggle("on",x.dataset.k===k))}
   else if(a==="pat"){LK.pat=k;saveLK();applyLook();$("q19p").querySelectorAll('[data-q19=pat]').forEach(x=>x.classList.toggle("on",x.dataset.k===k))}
   else if(a==="ed"){const w=b.closest(".v9w1"),key=w&&wKey(w);if(key)qpOpen("widget",key)}
   else if(a==="wbg"){wsSet(QP.key,s=>{s.b=k;s.o=null});qpDraw()}
@@ -7722,7 +7722,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  if(a==="tab"){C30.tab=k;LW("v30_tab",k);c30draw()}
  else if(a==="x")c30close();
  else if(a==="tf"){C30.f=k;c30draw()}
- else if(a==="th"){LK.theme=k;LK.ln="";saveLK();applyLook();c30draw()}
+ else if(a==="th"){LK.theme=k;LK.ln="";LK.pat="";saveLK();applyLook();try{if(document.body.classList.contains("v48own")){const b=document.createElement("button");b.dataset.v48="off";b.hidden=true;document.body.appendChild(b);b.click();b.remove()}}catch(e){}c30draw()}
  else if(a==="pat"){LK.pat=k;saveLK();applyLook();c30draw()}
  else if(a==="lay"){if(k==="custom"){LW("v34_pl",0);if(innerWidth<=700&&LS("v34_pp",0)){C30.mp={};LW("v34_pp",0);c30save();document.querySelectorAll(".v34c,.v9w1[data-v30]").forEach(el=>{delete el.dataset.v34k;delete el.dataset.v33k})}c30custom(true);c30edit(true,(cz29rows()[0]||[])[1]);0}else if(innerWidth<=700&&k!=="stream"){applyLay(k);try{render(1)}catch(x){}c30phoneLay(k);c30draw()}else{c30custom(false);applyLay(k);c30draw()}}
  else if(a==="qs"){const o=document.querySelector(`#c5ql [data-k2="${k}"]`);if(o)o.click();setTimeout(()=>{try{render(1)}catch(x){}c30draw()},60)}
@@ -9204,7 +9204,7 @@ try{if(!c30on()&&["basic","bento","training","compete","coach"].includes(DK.layo
 /* ---- Themes: one simple grid of colour themes; the background is not changed ---- */
 c30themes=function(){const cur=LK.theme||"";const def={id:"",n:"Default",b1:"#0b0d12",b2:"#1a1f35",tx:"#fff",ac:"#8b5cf6"};
  const list=[def].concat(TH.filter(t=>!t.l&&(t.g==="clean"||t.g==="calm"||t.id===cur)));
- return `<p class="v110lead">Colours for the buttons, panels and text. Your background stays as it is.</p>
+ return `<p class="v110lead">Picking a theme sets its colours and its own plain background. To use a wallpaper instead, choose one in Background.</p>
  <div class="cz30grid v110thg">${list.map(t=>`<button class="cz30th ${cur===t.id?"on":""}" data-cz30="th" data-k="${t.id}" style="background:linear-gradient(160deg,${t.b1},${t.b2});color:${t.tx}"><b>${esc9(t.n)}</b><i style="background:${t.ac}"></i></button>`).join("")}</div>
  <div class="cz30row" style="margin-top:12px"><button class="cz30c" data-v20="match">✨ Match the colours to my background</button></div>`};
 
@@ -15635,4 +15635,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v154</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v155</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
