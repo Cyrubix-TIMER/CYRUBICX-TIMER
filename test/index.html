@@ -7378,7 +7378,7 @@ try{SCENES.unshift("rubydots")}catch(e){}
  TH.find(t=>t.id==="ss_lava")&&(TH.find(t=>t.id==="ss_lava").n="Lava");
  FIL.length=0;FIL.push(["all","All"],["clean","Classic"],["scene","Scenes"]);
  BGCAT.length=0;BGCAT.push(["Pictures",PICS.filter(k=>PAT[k])],["Scenes",SCENES]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)));
- if(LK.theme&&!TH.find(t=>t.id===LK.theme)&&!["fjord","dusk","deepnavy","lofi","moss","pebble","lagoon","zen"].includes(LK.theme))LK.theme="";if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat])LK.pat="";LK.ln="";saveLK()}
+ if(LK.theme&&!TH.find(t=>t.id===LK.theme)&&!["fjord","dusk","deepnavy","lofi","moss","pebble","lagoon","zen"].includes(LK.theme))LK.theme="";if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(w[ps]_|mv|abyss|galaxy|matrix)/.test(LK.pat))LK.pat="";LK.ln="";saveLK()}
 setTimeout(()=>{try{applyLook()}catch(e){}},0);
 
 /* ---------- v34: new dark scenes and themes (all original art, drawn live) ---------- */
@@ -8686,7 +8686,7 @@ P("mv_plasma","Liquid glow",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#060
 }catch(e){console.warn("v110 moving",e)}
 for(let n=0;n<4;n++)Object.keys(V110REP).forEach(k=>{if(V110REP[V110REP[k]]!==undefined)V110REP[k]=V110REP[V110REP[k]]});
 TH.forEach(t=>{if(t.pat&&V110REP[t.pat]!==undefined)t.pat=V110REP[t.pat]});
-const V110STILL=["pic_space","pic_nebula","pic_aurorasky","pic_stardust","pic_silk","pic_trails","pic_contour_blue","pic_contour","pic_contour_violet","pic_contour_rose","pic_contour_amber","pic_contour_ice","pic_contour_grey","pic_contour_bw","pic_haze_violet","pic_haze_ember","pic_haze_teal","ripple","pic_carbonw","pic_graphite"].filter(k=>PAT[k]);
+const V110STILL=["ws_cyrubix","ws_silk","ws_mesh","ws_ocean","ws_wave","ws_ink","ws_dune","ws_aur","ws_marb","ws_pris","ws_flow","pic_contour_blue","pic_space"].filter(k=>PAT[k]);
 /* ---- v130: moving abstract line backgrounds (own designs) ---- */
 /* ---- v132: every moving design gets its own colour vibe (its own sky, glow clouds and accents) ---- */
 const PALX={sets:[],cur:null},skyG0=skyG;
@@ -9040,9 +9040,146 @@ try{Object.keys(PALS).forEach(id=>{const p=PAT[id];if(!p||p.__pal)return;const d
   if(P.ov){c.save();const g=c.createLinearGradient(0,0,w,h);P.ov.forEach((k,i)=>g.addColorStop(P.ov.length>1?i/(P.ov.length-1):0,`rgba(${k},.62)`));c.globalCompositeOperation="color";c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation="screen";palBlobs(c,w,h,{bl:P.ov},.24);c.restore()}}})}catch(e){console.warn("v132 palettes",e)}
 
 
+/* ===== v149: new wallpapers drawn on the graphics card (own shader designs), still and moving.
+   Every design stays calm behind the scramble and the timer. ===== */
+try{
+const W9={cv:null,gl:null,pr:{},buf:null,bad:0};
+const W9H=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T,S,K;uniform vec3 C0,C1,C2,C3;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*nz(p);p=m*p;a*=.5;}return v;}
+vec3 sat(vec3 c){return clamp(c,0.,1.);}
+`;
+/* the finish every design gets: calmer behind the scramble (top) and the timer (middle), a soft vignette, fine grain */
+const W9F=`
+vec3 fin(vec3 col,vec2 uv){
+ float asp=R.x/R.y;vec2 q=uv-vec2(.5,.48);q.x*=min(asp,1.6);
+ float calm=smoothstep(.05,.5,length(q*vec2(.9,1.5)));
+ float top=smoothstep(.62,.95,uv.y)*(1.-smoothstep(.95,1.,uv.y))*.5;
+ col*=mix(.62,1.,calm)*(1.-top*.5);
+ vec2 v=uv-.5;col*=1.-dot(v,v)*.9;
+ col+=(h21(uv*R+fract(T))-.5)*.018;
+ return sat(col);}
+`;
+const W9K={
+/* liquid silk: folded colour, like satin in slow motion */
+silk:`vec3 sc(vec2 uv,vec2 p){float t=T*.06;vec2 q=p*2.3;float w=fbm(q*.6+vec2(t*.5,S));float f=sin(q.x*2.6+q.y*1.5+w*7.5+t*1.5);float g=sin(-q.x*1.7+q.y*2.8+w*6.+S-t);
+ float m=.5+.5*f;vec3 c=mix(C0,C1,smoothstep(.05,1.,m));c=mix(c,C2,smoothstep(.4,1.,.5+.5*g)*.5);c+=C3*pow(m,10.)*.35+C3*pow(.5+.5*g,18.)*.2;c*=.8+.3*w;return c;}`,
+/* flow lines: thin glowing lines riding a slow current */
+flow:`vec3 sc(vec2 uv,vec2 p){float t=T*.05;float s=p.y*1.1+.42*fbm(p*1.1+vec2(t,S))+.16*sin(p.x*2.1+t*2.+S);float N=26.;float d=abs(fract(s*N)-.5)/N;
+ float wv=fbm(p*2.+vec2(-t,t*.5)+S);float g=exp(-d*R.y*.55)*(.35+.9*smoothstep(.35,.8,wv));float g2=exp(-d*R.y*.12)*.18;
+ vec3 c=mix(C0,C1*.35,uv.y*.6+.2);c+=C1*g+C2*g2*wv;c+=C3*g*pow(wv,4.)*1.2;return c;}`,
+/* mesh gradient: four soft colour lights drifting into each other */
+mesh:`vec3 sc(vec2 uv,vec2 p){float t=T*.07;vec2 a=vec2(.5+.36*sin(t*1.1+S),.5+.32*cos(t*.9+S*2.));vec2 b=vec2(.5+.38*cos(t*.7+1.+S),.5+.3*sin(t*1.3+2.));
+ vec2 c2=vec2(.5+.33*sin(t*.8+4.),.5+.36*cos(t*.6+3.+S));vec2 d=vec2(.5+.3*cos(t*1.2+5.),.5+.34*sin(t*.75+S));vec2 u=uv+.06*vec2(fbm(p*2.+t),fbm(p*2.-t))-.03;
+ float wa=1./(.02+pow(distance(u,a),2.2)),wb=1./(.02+pow(distance(u,b),2.2)),wc=1./(.02+pow(distance(u,c2),2.2)),wd=1./(.02+pow(distance(u,d),2.2));
+ vec3 c=(C0*wa+C1*wb+C2*wc+C3*wd)/(wa+wb+wc+wd);return c*.82;}`,
+/* ink bloom: coloured ink spreading in dark water */
+ink:`vec3 sc(vec2 uv,vec2 p){float t=T*.04;vec2 q=p*1.3;vec2 w=vec2(fbm(q+vec2(t,S)),fbm(q+vec2(S,-t)+3.));float d=fbm(q+w*2.8+vec2(0.,t));float e=fbm(q*2.2+w*3.-t);
+ vec3 c=mix(C0,C1*.6,smoothstep(.25,.6,d));c=mix(c,C2,smoothstep(.5,.8,d)*.8);c+=C3*smoothstep(.6,.9,e)*smoothstep(.5,.75,d)*.4;c+=C2*pow(d,5.)*.5;return c;}`,
+/* holo foil: thin-film rainbow, kept soft and dark */
+holo:`vec3 sc(vec2 uv,vec2 p){float t=T*.05;float v=p.x*1.3+p.y*.8+fbm(p*1.2+vec2(t,S))*2.4;float b=.5+.5*sin(v*2.6+t*1.5);
+ vec3 tint=.75+.25*cos(6.2831*(vec3(.0,.12,.28)+v*.18));vec3 film=mix(C1,C2,b)*tint;vec3 base=mix(C0,C1*.12,uv.y*.7);
+ vec3 c=mix(base,film,.18+.42*pow(b,1.5));c+=C3*pow(b,18.)*.16;return c;}`,
+/* lava glass: slow glowing blobs behind frosted glass */
+lava:`vec3 sc(vec2 uv,vec2 p){float t=T*.1;float f=0.;float ax=R.x/R.y*.5;for(int i=0;i<8;i++){float fi=float(i);vec2 c=vec2(sin(t*(.27+fi*.05)+fi*2.3+S)*ax*.85,cos(t*(.21+fi*.04)+fi*1.9)*.42);float r=.08+.03*sin(fi*2.7+t*.7);f+=r*r/dot(p-c,p-c);}
+ float inside=smoothstep(.8,1.5,f);vec3 g=mix(C1*.85,C2,smoothstep(1.2,5.,f)*.55);vec3 c=C0+C1*min(f,1.5)*.05;c=mix(c,g,inside*.85);c+=C3*smoothstep(.85,1.,f)*(1.-smoothstep(1.,1.25,f))*.12;c*=.85+.15*fbm(p*5.+t);return c;}`,
+/* caustics: rippling light on the floor of a pool */
+caus:`vec3 sc(vec2 uv,vec2 p){float t=T*.1;vec2 q=p*2.;float v=fbm(q+vec2(t,S));float w=fbm(q*1.3+v*1.8-vec2(t*.8,0.)+S);float a=pow(.5+.5*sin((v-w)*20.),10.);float b=pow(.5+.5*sin((v+w)*14.+t),14.);
+ vec3 c=mix(C0,C1,uv.y*.6+fbm(q*.5)*.4);c+=C2*a*.32+C3*b*.12;return c;}`,
+/* velvet dunes: smooth ridges with a warm rim light */
+dune:`vec3 sc(vec2 uv,vec2 p){float t=T*.03;vec3 c=mix(C1*.7,C0,uv.y*.2);for(int i=0;i<5;i++){float fi=float(i);float y=.78-fi*.15+.05*sin(p.x*(1.6+fi*.3)+fi*1.7+t+S)+.03*(fbm(vec2(p.x*1.5+fi*7.+S,t))-.5);
+ vec3 lc=mix(C1,C0,fi/4.);lc*=.75+.35*smoothstep(-.6,.6,p.x+fi*.2-.3);float below=smoothstep(y+.002,y-.002,uv.y);c=mix(c,lc,below);c+=C2*exp(-abs(uv.y-y)*R.y*.08)*below*.0+C2*exp(-max(0.,y-uv.y)*R.y*.05)*below*.25;}
+ c+=C3*exp(-pow((uv.y-.86)*6.,2.))*.08;return c;}`,
+/* aurora veil: soft hanging curtains of light */
+aur:`vec3 sc(vec2 uv,vec2 p){float t=T*.04;vec3 c=mix(C0,C0*2.,uv.y);for(int i=0;i<3;i++){float fi=float(i);float x=p.x*(1.1+fi*.4)+S+fi*3.;float y0=.5+fi*.1+.16*sin(x*1.3+t*2.+fi)+.08*(fbm(vec2(x*1.5,t+fi*4.))-.5);
+ float ray=.35+.65*fbm(vec2(x*7.,uv.y*.6-t*.6+fi));float up=smoothstep(y0-.015,y0+.01,uv.y)*exp(-max(0.,uv.y-y0)*(3.5+fi*2.));vec3 col=mix(C1,C2,fi*.5);c+=col*up*ray*(.6-fi*.12);}
+ return c;}`,
+/* marble: dark stone with gold veins */
+marb:`vec3 sc(vec2 uv,vec2 p){vec2 q=p*1.4+S;float v=fbm(q+2.*fbm(q*1.3+T*.01));float cl=fbm(q*.8);float vein=pow(1.-abs(sin(v*22.)),14.)*smoothstep(.25,.65,cl);float vein2=pow(1.-abs(sin(v*41.+1.)),30.);
+ vec3 c=mix(C0,C1*1.8,fbm(q*2.)*.6+cl*.4);c+=C2*vein*.9+C3*vein2*.06;return c;}`,
+/* prism: a band of split light through glass */
+pris:`vec3 sc(vec2 uv,vec2 p){float t=T*.04;vec2 dir=normalize(vec2(1.,.55));float d=dot(p,dir)+.25*(fbm(p*1.4+vec2(t,S))-.5);vec3 sp=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+d*1.2+t*.3));sp=mix(vec3(.6),sp,.7);
+ float m=exp(-pow((d-.15)*2.6,2.));float lines=pow(.5+.5*sin(dot(p,vec2(-dir.y,dir.x))*36.+fbm(p*3.)*6.),24.);vec3 c=mix(C0,C1,uv.y*.5+.25);c+=sp*m*.42+C3*lines*m*.08;return c;}`
+};
+const W9V=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const w9gl=()=>{if(W9.gl&&!W9.gl.isContextLost())return W9.gl;if(W9.bad>3)return null;try{W9.cv=W9.cv||document.createElement("canvas");
+  const gl=W9.cv.getContext("webgl",{preserveDrawingBuffer:true,antialias:false,alpha:false,premultipliedAlpha:false})||W9.cv.getContext("experimental-webgl");if(!gl){W9.bad=9;return null}
+  W9.gl=gl;W9.pr={};W9.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,W9.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  W9.cv.addEventListener("webglcontextlost",e=>{e.preventDefault();W9.gl=null;W9.bad++},{once:true});return gl}catch(e){W9.bad++;return null}};
+const w9prog=k=>{const gl=w9gl();if(!gl)return null;if(W9.pr[k])return W9.pr[k];
+ const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn("wp149",k,gl.getShaderInfoLog(s));return null}return s};
+ const fs=mk(gl.FRAGMENT_SHADER,W9H+W9F+W9K[k]+`void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;gl_FragColor=vec4(fin(sc(uv,p),uv),1.);}`),vs=mk(gl.VERTEX_SHADER,W9V);if(!fs||!vs){W9.pr[k]=0;return null}
+ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){W9.pr[k]=0;return null}
+ const u={};["R","T","S","K","C0","C1","C2","C3"].forEach(n=>u[n]=gl.getUniformLocation(pr,n));W9.pr[k]={pr,u,a:gl.getAttribLocation(pr,"a")};return W9.pr[k]};
+const hx3=s=>{const n=parseInt(s.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+/* draw one design into the 2D background canvas: the graphics card renders it a little smaller, the canvas scales it up smoothly */
+const w9draw=(c,w,h,t,k,pal,seed,still)=>{const P=w9prog(k),gl=W9.gl;const sky=()=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);c.fillStyle=g;c.fillRect(0,0,w,h)};
+ if(!P){sky();return}const cap=still?2400:(w*h>900000?820:960),sc=Math.min(1,cap/Math.max(w,h)),W=Math.max(2,Math.round(w*sc)),H=Math.max(2,Math.round(h*sc));
+ if(W9.cv.width!==W||W9.cv.height!==H){W9.cv.width=W;W9.cv.height=H}gl.viewport(0,0,W,H);gl.useProgram(P.pr);gl.bindBuffer(gl.ARRAY_BUFFER,W9.buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
+ gl.uniform2f(P.u.R,W,H);gl.uniform1f(P.u.T,still?37.:t+40.);gl.uniform1f(P.u.S,seed);gl.uniform1f(P.u.K,0);["C0","C1","C2","C3"].forEach((n,i)=>{const v=hx3(pal[i]);gl.uniform3f(P.u[n],v[0],v[1],v[2])});
+ gl.drawArrays(gl.TRIANGLES,0,3);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(W9.cv,0,0,w,h)};
+/* the Cyrubix wallpaper: the wordmark and a cube drawn faintly over the brand colours */
+const w9brand=(c,w,h,t,mov)=>{const m=Math.min(w,h),cx=w/2,cy=h*.47;c.save();
+ const sz=m*.62,ang=mov?t*.06:.55;c.translate(cx,cy);c.globalAlpha=.1;c.strokeStyle="#fff";c.lineWidth=Math.max(1,m*.0025);
+ /* a cube outline that turns slowly: 3 visible faces, each a 3x3 grid */
+ const R3=(x,y,z)=>{const ca=Math.cos(ang),sa=Math.sin(ang),cb=Math.cos(.62),sb=Math.sin(.62);let X=x*ca-z*sa,Z=x*sa+z*ca;let Y=y*cb-Z*sb;return[X*sz*.5,Y*sz*.5]};
+ const face=(o,u,v)=>{for(let i=0;i<=3;i++){const a=i/3*2-1;c.beginPath();let p=R3(o[0]+u[0]*a-v[0],o[1]+u[1]*a-v[1],o[2]+u[2]*a-v[2]);c.moveTo(p[0],p[1]);p=R3(o[0]+u[0]*a+v[0],o[1]+u[1]*a+v[1],o[2]+u[2]*a+v[2]);c.lineTo(p[0],p[1]);c.stroke();
+   c.beginPath();p=R3(o[0]+v[0]*a-u[0],o[1]+v[1]*a-u[1],o[2]+v[2]*a-u[2]);c.moveTo(p[0],p[1]);p=R3(o[0]+v[0]*a+u[0],o[1]+v[1]*a+u[1],o[2]+v[2]*a+u[2]);c.lineTo(p[0],p[1]);c.stroke()}};
+ face([0,-1,0],[1,0,0],[0,0,1]);face([0,0,-1],[1,0,0],[0,1,0]);face([-1,0,0],[0,0,1],[0,1,0]);face([1,0,0],[0,0,1],[0,1,0]);face([0,0,1],[1,0,0],[0,1,0]);face([0,1,0],[1,0,0],[0,0,1]);
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+ const fs=Math.min(w*.16,h*.11);c.font=`900 ${fs}px Inter,"SF Pro Display",system-ui,sans-serif`;c.textAlign="center";c.textBaseline="middle";
+ try{c.letterSpacing=(fs*.08)+"px"}catch(e){}
+ const gy=h*.86,gr=c.createLinearGradient(cx-fs*3,0,cx+fs*3,0);gr.addColorStop(0,"rgba(255,255,255,.05)");gr.addColorStop(.5,"rgba(255,255,255,.16)");gr.addColorStop(1,"rgba(255,255,255,.05)");
+ c.fillStyle=gr;c.fillText("CYRUBIX",cx,gy);c.globalCompositeOperation="lighter";c.globalAlpha=.35;c.filter=`blur(${Math.round(fs*.25)}px)`;c.fillStyle="rgba(239,68,68,.5)";c.fillText("CYRUBIX",cx,gy);c.filter="none";c.restore()};
+/* the designs */
+const DM=[ /* moving */
+ ["wp_silk","Liquid silk","silk",["#0a0618","#5b21b6","#db2777","#f0abfc"],1.3],
+ ["wp_flow","Flow lines","flow",["#020814","#3b82f6","#22d3ee","#e0f2fe"],2.1],
+ ["wp_mesh","Sunset mesh","mesh",["#7c2d12","#be185d","#4c1d95","#f59e0b"],3.7],
+ ["wp_ink","Ink bloom","ink",["#03100d","#14b8a6","#34d399","#fde68a"],4.4],
+ ["wp_wave","Wave layers","dune",["#05061a","#4338ca","#a5b4fc","#e0e7ff"],5.2],
+ ["wp_aur","Northern veil","aur",["#030912","#22c55e","#a855f7","#ffffff"],6.6],
+ ["wp_caus","Pool light","caus",["#021a24","#0e4d64","#67e8f9","#ffffff"],7.9]
+],DS=[ /* still */
+ ["ws_silk","Violet silk","silk",["#08051a","#4c1d95","#8b5cf6","#f5d0fe"],11.2],
+ ["ws_mesh","Sunset glow","mesh",["#9a3412","#9d174d","#312e81","#d97706"],12.5],
+ ["ws_ocean","Ocean mesh","mesh",["#0369a1","#1e3a8a","#0d9488","#312e81"],13.1],
+ ["ws_wave","Midnight waves","dune",["#030614","#1d4ed8","#93c5fd","#dbeafe"],14.8],
+ ["ws_ink","Emerald ink","ink",["#02110d","#10b981","#6ee7b7","#fef3c7"],15.3],
+ ["ws_dune","Rose dunes","dune",["#14050c","#be123c","#fda4af","#ffe4e6"],16.9],
+ ["ws_aur","Aurora veil","aur",["#040b14","#10b981","#8b5cf6","#ffffff"],17.4],
+ ["ws_marb","Black marble","marb",["#060606","#1c1917","#d4a017","#ffffff"],18.2],
+ ["ws_pris","Prism","pris",["#07070d","#15122b","#ffffff","#ffffff"],19.7],
+ ["ws_flow","Flow lines · teal","flow",["#02100f","#14b8a6","#a3e635","#f0fdfa"],20.3]
+];
+DM.forEach(([id,n,k,pal,sd])=>P(id,n,1,()=>({}),(c,w,h,t)=>w9draw(c,w,h,t,k,pal,sd,0)));
+DS.forEach(([id,n,k,pal,sd])=>P(id,n,0,()=>({}),(c,w,h,t)=>w9draw(c,w,h,t,k,pal,sd,1)));
+P("wp_cyrubix","Cyrubix",1,()=>({}),(c,w,h,t)=>{w9draw(c,w,h,t,"silk",["#07040f","#4c1d95","#b91c1c","#fca5a5"],8.8,0);w9brand(c,w,h,t,1)});
+P("ws_cyrubix","Cyrubix",0,()=>({}),(c,w,h,t)=>{w9draw(c,w,h,t,"mesh",["#1e1b4b","#7f1d1d","#0f172a","#4c1d95"],9.9,1);w9brand(c,w,h,t,0)});
+/* the lists: the good old ones stay, the rest are replaced */
+const KEEPM=["abyss34","mv_silk","galaxy","mv3_bub","matrix"],NEWM=["wp_cyrubix",...DM.map(d=>d[0])];
+const KEEPS=["pic_contour_blue","pic_space"],NEWS=["ws_cyrubix",...DS.map(d=>d[0])];
+const goneM={mv3_halo:"wp_wave",mv3_rise:"mv3_bub",mv3_blocks:"wp_mesh",mv3_planet:"galaxy",mv_dial:"wp_flow",mv_cube:"wp_cyrubix",mv_torus:"abyss34",mv_wave:"wp_silk",mv_vortex:"abyss34",mv_ripple:"wp_caus",mv_globe:"galaxy",mv_string:"wp_flow",mv_orbits:"galaxy",mv_lissa:"wp_flow",mv_topo:"wp_flow",mv_spiro:"wp_wave",mv_warp:"abyss34",rubydots:"wp_mesh",flow:"wp_flow",mv_mesh:"wp_mesh",mv_waves:"wp_silk",aurora34:"wp_aur",mv_swirl:"galaxy",nebula:"galaxy",mv_plasma:"wp_silk",mv_rainglass:"wp_caus",mv_rain:"matrix",mv_ripples:"wp_caus",embers:"wp_mesh",warp:"abyss34",softdrift:"wp_mesh",bokeh:"wp_mesh"};
+const goneS={pic_nebula:"pic_space",pic_aurorasky:"ws_aur",pic_stardust:"pic_space",pic_silk:"ws_silk",pic_trails:"ws_flow",pic_contour:"pic_contour_blue",pic_contour_violet:"ws_silk",pic_contour_rose:"ws_dune",pic_contour_amber:"ws_mesh",pic_contour_ice:"ws_ocean",pic_contour_grey:"ws_marb",pic_contour_bw:"ws_marb",pic_haze_violet:"ws_silk",pic_haze_ember:"ws_mesh",pic_haze_teal:"ws_ink",ripple:"ws_pris",pic_carbonw:"ws_marb",pic_graphite:"ws_marb"};
+/* a saved choice that was removed opens its closest new design */
+const gone=Object.assign({},goneM,goneS);
+try{if(typeof LK!=="undefined"&&LK.pat&&gone[LK.pat]&&PAT[gone[LK.pat]]){LK.pat=gone[LK.pat];saveLK();applyLook()}}catch(e){}
+window.__v149gone=gone;window.__v149pat=id=>PAT[id];
+setTimeout(()=>{try{if(typeof V110MOV!=="undefined"){V110MOV.length=0;[...NEWM,...KEEPM].filter(k=>PAT[k]).forEach(k=>V110MOV.push(k))}
+ if(typeof V110STILL!=="undefined"){V110STILL.length=0;[...NEWS,...KEEPS].filter(k=>PAT[k]).forEach(k=>V110STILL.push(k))}
+ if(typeof BGCAT!=="undefined"){BGCAT.length=0;BGCAT.push(["Still",V110STILL],["Moving",V110MOV]);if(typeof FEATBG!=="undefined"){FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}}}catch(e){console.warn("v149 lists",e)}},0);
+}catch(e){console.warn("v149 wallpapers",e)}
+
 }catch(e){console.warn("v131 moving",e)}
 
-const V110MOV=["mv3_bub","mv3_halo","mv3_blocks","mv3_planet","mv3_rise","mv_dial","mv_cube","mv_torus","mv_wave","mv_vortex","mv_ripple","mv_globe","mv_string","mv_orbits","mv_lissa","mv_topo","mv_spiro","mv_warp","rubydots","flow","mv_mesh","mv_silk","mv_waves","aurora34","galaxy","mv_swirl","nebula","mv_plasma","mv_rainglass","mv_rain","mv_ripples","embers","warp","abyss34","matrix","softdrift","bokeh"].filter(k=>PAT[k]&&PAT[k].anim);
+try{Object.assign(V110REP,window.__v149gone||{})}catch(e){}
+const V110MOV=["wp_cyrubix","wp_silk","wp_flow","wp_mesh","wp_ink","wp_wave","wp_aur","wp_caus","abyss34","mv_silk","galaxy","mv3_bub","matrix"].filter(k=>PAT[k]&&PAT[k].anim);
 try{BGCAT.length=0;BGCAT.push(["Still",V110STILL],["Moving",V110MOV]);FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}catch(e){}
 try{if(LK.pat&&V110REP[LK.pat]!==undefined){LK.pat=V110REP[LK.pat];saveLK()}if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(img|user|photo)/.test(LK.pat)){LK.pat="";saveLK()}applyLook()}catch(e){}
 
@@ -14375,6 +14512,15 @@ body:has(#v45t.on .v130sh)>*:not(#v45t):not(#sheet):not(#sbg):not(#toast):not(#v
 #v45t .v141su code i{display:inline!important;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font:inherit!important;line-height:inherit!important;vertical-align:baseline!important;transform:none!important;animation:none!important}
 #v45t .v141su code i.c{color:#fbbf24!important}
 #v45t .v141su code i.h{color:#4ade80!important}
+/* v149: iPhone home-screen app fills the whole screen */
+html.v149full{background:var(--bg,#0b0d12)}
+html.v149full body #v9bg,html.v149full body #cl-dim,html.v149full body #v6-scene,html.v149full body #cl-scene,html.v149full body #cl-media,html.v149full body #cl-fx,html.v149full body #c5fx,html.v149full body #v48ubg,html.v149full body #mbcar{top:0!important;bottom:auto!important;height:var(--v149h)!important;max-height:none!important}
+html.v149full body>main,html.v149full body #v-timer.view.on{height:var(--v149h)!important;max-height:none!important;min-height:var(--v149h)!important}
+html.v149full body #mbcar#mbcar{top:0!important;bottom:auto!important;height:var(--v149h)!important}
+html.v149full body #v-timer #v28line:not([data-v30]){bottom:calc(18px + env(safe-area-inset-bottom,0px) - var(--v149g))!important}
+html.v149full body.v30c .v9w1[data-v30]:not(#mbcar .v9w1){top:calc(var(--cy)*var(--v149h)/100)!important;height:calc(var(--ch)*var(--v149h)/100)!important}
+html.v149full body.v30c #v-timer #scrbox.v34c[data-v30],html.v149full body.v30c #v-timer #tpad.v34c[data-v30],html.v149full body.v30c #v-timer #v28line.v34c[data-v30],html.v149full body.v30c #v9rem~#scrbox.v34c[data-v30]{top:calc(var(--cy)*var(--v149h)/100)!important;height:calc(var(--ch)*var(--v149h)/100)!important}
+html.v149full.v92sa body.v30c #v-timer #scrbox.v34c[data-v30],html.v149full.v92sa body.v30c #v-timer #tpad.v34c[data-v30],html.v149full.v92sa body.v30c #v-timer #v28line.v34c[data-v30],html.v149full.v92sa body.v30c #v9rem~#scrbox.v34c[data-v30]{top:calc(env(safe-area-inset-top,0px) + var(--cy)*(var(--v149h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100)!important;height:calc(var(--ch)*(var(--v149h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/100)!important}
 
 </style>
 <script id="v110js">
@@ -15460,6 +15606,16 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
   b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();go(b)});
   anchor.parentNode.insertBefore(b,anchor.nextSibling)};
  put();setInterval(put,1500)})();
+/* v149: iPhone home-screen app: iOS can make the page shorter than the real screen (a band at the bottom).
+   Measure the real screen and stretch the background and the timer page to the very bottom. */
+(function(){try{
+ const ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const sa=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
+ const fit=()=>{const R=document.documentElement;if(!(ios&&sa)&&!window.__v149force){R.classList.remove("v149full");return}
+  const port=innerHeight>=innerWidth,sh=window.__v149sh||(port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width)),g=Math.round(sh-innerHeight);
+  if(g>0&&g<200){R.style.setProperty("--v149g",g+"px");R.style.setProperty("--v149h",(innerHeight+g)+"px");R.classList.add("v149full")}else R.classList.remove("v149full")};
+ fit();addEventListener("resize",()=>setTimeout(fit,60));addEventListener("orientationchange",()=>setTimeout(fit,300));setTimeout(fit,800);window.__v149fit=fit;
+}catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v148</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v149</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
