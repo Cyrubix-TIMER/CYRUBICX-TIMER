@@ -6921,6 +6921,11 @@ window.ssPicker=function(){const ss=sl();openSheet(`<h3>${esc9(evName(mode))} se
 function setKind(ev,id,k){const s=(SS[ev]||[]).find(x=>x.id==id);if(!s)return;s.kind=k;if(!s.kind)delete s.kind;save()}
 function moveSess(ev,id,d){const a=SS[ev]||[],i=a.findIndex(x=>x.id==id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save()}
 function reSheet(){const sh=$("sheet");if(sh&&sh.classList.contains("on")&&/sessions<\/h3>/.test(sh.innerHTML)){const y=sh.scrollTop;ssPicker();sh.scrollTop=y}}
+/* v158: merge two sessions */
+(()=>{const _sp=window.ssPicker;window.ssPicker=function(){_sp();try{const ss=sl();if(ss.length<2)return;const sh=document.getElementById("sheet"),L=sh&&sh.querySelector(".v20list");if(!L)return;const o=ss.map(s=>`<option value="${s.id}">${esc9(s.name)} (${(S[mode+"#"+s.id]||[]).length})</option>`).join("");const d=document.createElement("div");d.className="v158m";d.innerHTML=`<b>Merge two sessions</b><small>All solves move into the second session, sorted by date. The first session is then removed.</small><div class="v158r"><select id="v158a" aria-label="Merge from">${o}</select><span>→</span><select id="v158b" aria-label="Merge into">${o}</select></div><button class="pri" data-v158="go">Merge</button>`;L.parentNode.insertBefore(d,L.nextSibling);const b=d.querySelector("#v158b");b.value=String(ss[1].id)}catch(e){}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v158="go"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=+document.getElementById("v158a").value,t=+document.getElementById("v158b").value;if(a===t){toast("Pick two different sessions");return}
+ const sa=sl().find(x=>x.id===a),sb=sl().find(x=>x.id===t);if(!sa||!sb)return;const A=S[mode+"#"+a]||[],B=S[mode+"#"+t]||(S[mode+"#"+t]=[]);if(!confirm(`Move ${A.length} solves from "${sa.name}" into "${sb.name}" and remove "${sa.name}"?`))return;
+ const m=B.concat(A);m.sort((x,y)=>(x.ts||0)-(y.ts||0));S[mode+"#"+t]=m;SS[mode]=sl().filter(x=>x.id!==a);delete S[mode+"#"+a];if(CS[mode]===a)CS[mode]=t;save();try{ssPicker()}catch(x){}try{nextScr()}catch(x){}try{evbar()}catch(x){}toast(`Merged into "${sb.name}"`)},true)})();
 /* ===== Analyst ===== */
 let AN=LS("v20_an",{ev:"",inc:{real:1,train:1,slow:0,none:1}});if(!AN.inc)AN.inc={real:1,train:1,slow:0,none:1};
 const saveAN=()=>LW("v20_an",AN);
@@ -15635,4 +15640,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v157</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v158</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style></body></html>
