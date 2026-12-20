@@ -9283,11 +9283,11 @@ window.__v110look={get:v110look,put:v110lookIn};
 /* v159: each device keeps its own widgets when syncing; your name and photo always follow you */
 (()=>{const F=["L","R","U","M"];const DKx=()=>(window.__v159dk&&window.__v159dk())||JSON.parse(localStorage.getItem("v9_tl")||"{}");const own=s=>{if(typeof s!=="string")return s;try{const t=JSON.parse(s);F.forEach(f=>{const D=DKx();t[f]=Array.isArray(D[f])?D[f].slice():[]});return JSON.stringify(t)}catch(e){return s}};
  const sig=()=>{const n=localStorage.getItem("cl_name")||"",p=localStorage.getItem("cl_photo")||"";return n+"|"+p.length+"|"+p.slice(-48)};
- const pat=()=>{const s=sig(),o=localStorage.getItem("v158_psig");if(o===s)return +(localStorage.getItem("v158_pat")||0);const t=(o==null&&s==="|0|")?0:Date.now();try{localStorage.setItem("v158_psig",s);localStorage.setItem("v158_pat",String(t))}catch(e){}return t};
+ const pat=()=>{const s=sig(),o=localStorage.getItem("v160_psig");if(o===s)return +(localStorage.getItem("v160_pat")||0);const t=o==null?0:Date.now();try{localStorage.setItem("v160_psig",s);localStorage.setItem("v160_pat",String(t))}catch(e){}return t};
  const fix=r=>{try{if(!r||typeof r!=="object")return;if(r.ls&&r.ls.v9_tl)r.ls.v9_tl=own(r.ls.v9_tl);if(r.look&&r.look.v&&r.look.v.v9_tl)r.look.v.v9_tl=own(r.look.v.v9_tl);
-  if(r.ls){delete r.ls.cl_photo;delete r.ls.cl_name;delete r.ls.v158_psig;delete r.ls.v158_pat}}catch(e){}};
- const prof=(r,dry)=>{try{const q=r&&r.prof;if(dry||!q||!(+q.at>pat()))return;if(q.n)localStorage.setItem("cl_name",q.n);else localStorage.removeItem("cl_name");if(q.p)localStorage.setItem("cl_photo",q.p);else localStorage.removeItem("cl_photo");
-  localStorage.setItem("v158_psig",sig());localStorage.setItem("v158_pat",String(+q.at));document.querySelectorAll(".cl-prof").forEach(x=>x.dataset.sig="");try{toast("Your name and photo were synced")}catch(e){}}catch(e){}};
+  if(r.ls){delete r.ls.cl_photo;delete r.ls.cl_name;delete r.ls.v160_psig;delete r.ls.v160_pat}}catch(e){}};
+ const prof=(r,dry)=>{try{const q=r&&r.prof;if(dry||!q)return;const la=pat(),hp=!!localStorage.getItem("cl_photo");if(!(+q.at>la||(!hp&&q.p&&!(la>+q.at))))return;if(q.n)localStorage.setItem("cl_name",q.n);else if(+q.at>la)localStorage.removeItem("cl_name");if(q.p)localStorage.setItem("cl_photo",q.p);else localStorage.removeItem("cl_photo");
+  localStorage.setItem("v160_psig",sig());localStorage.setItem("v160_pat",String(+q.at));document.querySelectorAll(".cl-prof").forEach(x=>x.dataset.sig="");try{toast("Your name and photo were synced")}catch(e){}}catch(e){}};
  const _d=dump2;dump2=function(){const d=_d.apply(this,arguments);try{d.prof={n:localStorage.getItem("cl_name")||"",p:localStorage.getItem("cl_photo")||"",at:pat()}}catch(e){}return d};
  const _m=mergeInto;mergeInto=function(r,dry){fix(r);const x=_m.apply(this,arguments);prof(r,dry);return x};
  const _r=replaceAll;replaceAll=function(o){fix(o);const x=_r.apply(this,arguments);prof(o,false);return x};
@@ -15145,7 +15145,7 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("v110an")&&$("v110a
 const T=x=>{try{toast(x)}catch(e){}};
 /* trainer drills, algorithm sets and partial states (last slot, last layer …) are not real solves */
 window.__v127re=e=>{e=String(e||"");if(!e||e.indexOf("~")>0)return false;try{if(TRN[e])return false}catch(x){}try{if(LIB[e])return false}catch(x){}return true};
-window.__v127real=k=>window.__v127re(String(k||"").split("#")[0]);
+window.__v127real=k=>window.__v127re(String(k||"").split("#")[0]);window.__v160rs=ev=>{const out=[];for(const x of (SS[ev]||[])){if(x.kind!=="real")continue;const a=S[ev+"#"+x.id]||[];if(a.length)out.push(a.slice().sort((p,q)=>(p.ts||0)-(q.ts||0)))}return out};
 const F=ms=>{if(ms==null||!isFinite(ms))return"–";const s=ms/1000;return s>=60?Math.floor(s/60)+":"+(s%60).toFixed(2).padStart(5,"0"):s.toFixed(2)};
 const V=t=>t.d?Infinity:t.t+(t.p?2000:0);
 const aoAt=(v,i,n)=>{const w=v.slice(i-n+1,i+1).sort((a,b)=>a-b),c=n>=12?Math.ceil(n*.05):1,m=w.slice(c,n-c);if(m.some(x=>!isFinite(x)))return Infinity;return m.reduce((a,b)=>a+b,0)/m.length};
@@ -15165,7 +15165,8 @@ function overview(){const D=data(),evs=Object.keys(D).sort((a,b)=>D[b].flat().le
  let pbs="",an="",chart="";
  if(EV){const SS=D[EV],flat=SS.flat().sort((a,b)=>(a.ts||0)-(b.ts||0)),v=flat.map(V),ok=v.filter(isFinite);
   const single=ok.length?Math.min(...ok):null,bo=n=>{let b=Infinity;for(const s of SS){const x=s.map(V);if(x.length>=n){const r=bestAo(x,n);if(r<b)b=r}}return b};
-  pbs=`<div class="v127pb">${[["Single",single],["Ao5",bo(5)],["Ao12",bo(12)],["Ao100",bo(100)]].map(([l,x])=>`<div><small>${l}</small><b>${F(x)}</b></div>`).join("")}</div>`;
+  const RS=window.__v160rs?window.__v160rs(EV):SS,rv=RS.flat().map(V).filter(isFinite),rsg=rv.length?Math.min(...rv):null,rbo=n=>{let b=Infinity;for(const s of RS){const x=s.map(V);if(x.length>=n){const r=bestAo(x,n);if(r<b)b=r}}return b};
+  pbs=(RS.length?"":`<p class="mu" style="margin:4px 0 8px;font-size:12.5px">No ${esc(evName(EV))} session is marked Real yet. Open Sessions and set a session type to 🏆 Real to see your personal bests here.</p>`)+`<div class="v127pb">${[["Single",rsg],["Ao5",rbo(5)],["Ao12",rbo(12)],["Ao100",rbo(100)]].map(([l,x])=>`<div><small>${l}</small><b>${F(x)}</b></div>`).join("")}</div>`;
   const r=ok.slice(-50),p=ok.slice(-100,-50),mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,mr=mean(r),mp=mean(p);
   const sd=r.length>2?Math.sqrt(r.reduce((s,x)=>s+(x-mr)*(x-mr),0)/r.length):null,dnf=flat.length?flat.slice(-100).filter(t=>t.d).length/Math.min(100,flat.length):0;
   const imp=mr&&mp?(mp-mr)/mp*100:null,td=flat.filter(t=>day(t.ts||0)===day(Date.now())).length;
@@ -15655,4 +15656,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v159</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style></body></html>
+<div id="v58test">TEST PAGE · v160</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style></body></html>
