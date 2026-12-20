@@ -9213,13 +9213,13 @@ const V110BG={m:LS("v110_bgm","")};
 c30bg=function(){const cur=curPat(),mv=V110BG.m?V110BG.m==="moving":!!(PAT[cur]&&PAT[cur].anim);
  const list=mv?V110MOV:V110STILL;
  return `<div class="v110seg" role="tablist"><button class="${mv?"":"on"}" data-v110bg="still"><b>Still</b><small>Pictures</small></button><button class="${mv?"on":""}" data-v110bg="moving"><b>Moving</b><small>Animated</small></button></div>
- <div class="cz30s">Your own picture</div>${window.__ubgHTML?window.__ubgHTML():""}
+ <div class="cz30s">Your own picture</div>${window.__ubgHTML?window.__ubgHTML():""}<div class="cz30row v59mr"><button class="cz30c" data-v20="match">✨ Match the colours to this background</button></div>
  ${(()=>{const CT=window.__wqCat||{},ORD=["Space","Cute","Nature","Art & graphic","Calm","Luxury","Lines"],LT=window.__wqLt||[],ks=list.filter(k=>PAT[k]),G={};ks.forEach(k=>{const c=CT[k]||"More";(G[c]=G[c]||[]).push(k)});Object.keys(G).forEach(c=>{const d=G[c].filter(k=>!LT.includes(k)),l=G[c].filter(k=>LT.includes(k)),o=[];while(d.length||l.length){if(d.length)o.push(d.shift());if(l.length)o.push(l.shift())}G[c]=o});
  const cs=[...ORD,"More"].filter(c=>G[c]);let f=LS("v150_bgf","All");if(f!=="All"&&!G[f])f="All";
  const chips=`<div class="wqchips" role="tablist">${["All",...cs].map(c=>`<button class="${c===f?"on":""}" data-wqc="${c}">${c}${c==="All"?"":` <small>${G[c].length}</small>`}</button>`).join("")}</div>`;
  return chips+(f==="All"?`<div class="cz30pg">${c30tile("none","None","",cur==="none")}</div>`+cs.map(c=>`<div class="cz30s">${c}</div><div class="cz30pg">${G[c].map(k=>c30tile(k,esc9(PAT[k].n),"",cur===k)).join("")}</div>`).join(""):`<div class="cz30s">${f}</div><div class="cz30pg">${G[f].map(k=>c30tile(k,esc9(PAT[k].n),"",cur===k)).join("")}</div>`)})()}
  ${mv?`<p class="v110lead" style="margin-top:8px">Moving backgrounds pause while a solve is running.</p>`:""}
- <div class="cz30row v59mr"><button class="cz30c" data-v20="match">✨ Match the colours to this background</button></div>${bgSec()}`};
+ ${bgSec()}`};
 c30scenes=function(){V110BG.m="moving";return c30bg()};
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-wqc]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();LW("v150_bgf",b.dataset.wqc);const sc=b.closest(".wqchips");const x=sc?sc.scrollLeft:0;c30draw();requestAnimationFrame(()=>{const n=document.querySelector(".wqchips");if(n)n.scrollLeft=x})},true);
 const _c30body=c30body;c30body=function(){if(C30.tab==="scenes"){C30.tab="bg";V110BG.m="moving"}return _c30body()};
@@ -15635,4 +15635,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v155</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
+<div id="v58test">TEST PAGE · v156</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style></body></html>
