@@ -9135,7 +9135,7 @@ if(Z.set.has(p)&&Z.cx!=null)return TG(motion(p),Z.ax,137,Z.s,Z.cx,Z.y1);
 return motion(p)}
 function bigText(P,o=[]){for(const p of P){if(p.kids)bigText(p.kids,o);else if(p.hasText&&p.b.height>10&&!/opacity="\.0\d"/.test(p.h))o.push(p)}return o}
 function phoneView(sv){const {P,defs}=parts(sv,90,160);const O=objs(P);const L=O.length>12?[]:O.filter(p=>p.b.y+p.b.height>115&&p.b.y>40);let Z=null;const BT=bigText(P).filter(p=>p.b.y+p.b.height>137);
-if(L.length){const U=uni(L);if(U.y1>137||U.y0<115){const s=Math.min(1,22/Math.max(1,U.h),86/Math.max(1,U.w));Z={...U,s,set:new Set(L),ax:Math.min(88-U.w*s/2,Math.max(2+U.w*s/2,U.cx))}}}
+if(L.length){const U=uni(L);if(U.y1>137||U.y0<115){const s=Math.min(1,24/Math.max(1,U.h),34/Math.max(1,U.w));Z={...U,s,set:new Set(L),ax:79-U.w*s/2}}}
 if(BT.length){Z=Z||{set:new Set()};Z.txt=new Set(BT)}
 return `<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice">${defs}${P.map(p=>lifted(p,Z)).join("")}</svg>`}
 const MX=x=>-88+x*266/90;
