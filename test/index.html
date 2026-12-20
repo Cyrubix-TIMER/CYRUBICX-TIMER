@@ -5478,7 +5478,7 @@ const TOOLS={
 const DKD={layout:"zen",L:innerWidth>700?["times"]:[],R:[],U:innerWidth>700?["avgs"]:[],la:"top",nx:{ao5:1,ao12:1,best:1,mean:1,pen:1},simple:0,hideRun:1,
  goals:{n:50,sub:10,subN:10,ao5:9},avgs:["mo3","ao5","ao12","ao25","ao50","ao100"],trim:5,delta:"prev",rows:14,range:100,xf:1,bpa:0,sum:1,inv:0};
 let DK=Object.assign({},DKD,LS("v9_tl",{}));DK.nx=Object.assign({},DKD.nx,DK.nx||{});DK.goals=Object.assign({},DKD.goals,DK.goals||{});
-const saveDK=()=>LW("v9_tl",DK);
+const saveDK=()=>LW("v9_tl",DK);window.__v159dk=()=>DK;window.__v159sv=()=>saveDK();
 const TRASH=()=>LS("v9_trash",[]);
 const NOTES=()=>LS("v9_notes",{});
 
@@ -9280,6 +9280,21 @@ const _mergeInto=mergeInto;mergeInto=function(r,dry){const st=_mergeInto(r,dry);
 const _replaceAll=replaceAll;replaceAll=function(o){_replaceAll(o);if(o&&o.look){try{v110lookIn(o.look,true)}catch(e){}}};
 try{Object.assign(window.__v9,{dump2,mergeInto,replaceAll})}catch(e){}
 window.__v110look={get:v110look,put:v110lookIn};
+/* v159: each device keeps its own widgets when syncing; your name and photo always follow you */
+(()=>{const F=["L","R","U","M"];const DKx=()=>(window.__v159dk&&window.__v159dk())||JSON.parse(localStorage.getItem("v9_tl")||"{}");const own=s=>{if(typeof s!=="string")return s;try{const t=JSON.parse(s);F.forEach(f=>{const D=DKx();t[f]=Array.isArray(D[f])?D[f].slice():[]});return JSON.stringify(t)}catch(e){return s}};
+ const sig=()=>{const n=localStorage.getItem("cl_name")||"",p=localStorage.getItem("cl_photo")||"";return n+"|"+p.length+"|"+p.slice(-48)};
+ const pat=()=>{const s=sig(),o=localStorage.getItem("v158_psig");if(o===s)return +(localStorage.getItem("v158_pat")||0);const t=(o==null&&s==="|0|")?0:Date.now();try{localStorage.setItem("v158_psig",s);localStorage.setItem("v158_pat",String(t))}catch(e){}return t};
+ const fix=r=>{try{if(!r||typeof r!=="object")return;if(r.ls&&r.ls.v9_tl)r.ls.v9_tl=own(r.ls.v9_tl);if(r.look&&r.look.v&&r.look.v.v9_tl)r.look.v.v9_tl=own(r.look.v.v9_tl);
+  if(r.ls){delete r.ls.cl_photo;delete r.ls.cl_name;delete r.ls.v158_psig;delete r.ls.v158_pat}}catch(e){}};
+ const prof=(r,dry)=>{try{const q=r&&r.prof;if(dry||!q||!(+q.at>pat()))return;if(q.n)localStorage.setItem("cl_name",q.n);else localStorage.removeItem("cl_name");if(q.p)localStorage.setItem("cl_photo",q.p);else localStorage.removeItem("cl_photo");
+  localStorage.setItem("v158_psig",sig());localStorage.setItem("v158_pat",String(+q.at));document.querySelectorAll(".cl-prof").forEach(x=>x.dataset.sig="");try{toast("Your name and photo were synced")}catch(e){}}catch(e){}};
+ const _d=dump2;dump2=function(){const d=_d.apply(this,arguments);try{d.prof={n:localStorage.getItem("cl_name")||"",p:localStorage.getItem("cl_photo")||"",at:pat()}}catch(e){}return d};
+ const _m=mergeInto;mergeInto=function(r,dry){fix(r);const x=_m.apply(this,arguments);prof(r,dry);return x};
+ const _r=replaceAll;replaceAll=function(o){fix(o);const x=_r.apply(this,arguments);prof(o,false);return x};
+ try{Object.assign(window.__v9,{dump2,mergeInto,replaceAll})}catch(e){}
+ /* phones: clear widgets that a PC sync put here before this fix, once */
+ try{if(Math.min(screen.width||9999,screen.height||9999)<600&&!localStorage.getItem("v159_ph")){localStorage.setItem("v159_ph","1");const DK=DKx();if((DK.L||[]).length||(DK.R||[]).length||(DK.U||[]).length||JSON.stringify(DK.M||[])!=='["pic"]'){DK.L=[];DK.R=[];DK.U=[];DK.M=["pic"];window.__v159sv&&window.__v159sv();setTimeout(()=>{try{render(1)}catch(e){}},0)}}}catch(e){}
+})();
 
 /* debug */
 try{window.__v110i={TH,PAT,BGCAT,LAYS,C30,get DK(){return DK},get LK(){return LK},FIL,c30open,c30draw,c30apply,v110look,v110lookIn}}catch(e){}
@@ -15162,7 +15177,7 @@ function overview(){const D=data(),evs=Object.keys(D).sort((a,b)=>D[b].flat().le
    chart=`<svg class="v127ch" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="${w.map(pt).join(" ")}" class="a"/>${rl?`<polyline points="${rl}" class="b"/>`:""}</svg><div class="v127lg"><span><i class="a"></i>Each solve</span><span><i class="b"></i>Mean of 5</span><span>Fastest ${F(mn)} · slowest ${F(mx)}</span></div>`}}
  return `<h3>Your profile</h3>
  <i class="v53pf" hidden></i><div class="v127hd"><button type="button" class="v53pic" data-v53p="photo" title="Change photo" aria-label="Change photo">${av}</button><div class="v127nm"><input id="v53name" maxlength="28" placeholder="Your name" value="${esc(nm)}" autocomplete="nickname" aria-label="Your name"><small>${esc(lv)}</small></div>
-  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button></div>
+  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button>${signed?'<button type="button" class="v127si v159sy" data-v53p="gsync">⟳ Sync now</button>':""}</div>
  <div class="sec">Overview</div><div class="v127kp"><div><small>Solves</small><b>${n.toLocaleString()}</b></div><div><small>Time solving</small><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div><small>Sessions</small><b>${ses}</b></div><div><small>Day streak</small><b>${st}</b></div></div>
  ${EV?`<div class="sec">Personal bests · real solves</div>${evs.length>1?`<div class="v127ev">${evs.map(e=>`<button type="button" class="${e===EV?"on":""}" data-v127e="${esc(e)}">${esc(evName(e))}</button>`).join("")}</div>`:""}${pbs}
  <div class="sec">Analysis · ${esc(evName(EV))}</div>${chart}<div class="v127an">${an}</div>`:`<p class="mu" style="margin:14px 0">No solves yet. Time a few solves and your bests and analysis show here. Trainer solves are not counted.</p>`}
@@ -15640,4 +15655,4 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v158</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style></body></html>
+<div id="v58test">TEST PAGE · v159</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style></body></html>
