@@ -5134,7 +5134,7 @@ function v29GL(el,cfg){
   el.addEventListener("pointerdown",end);window.addEventListener("keydown",key,true);
   if(rm){el.querySelector(".v27nm").classList.add("go");setTimeout(end,900);return}
   if(!/freeze/.test(location.hash)){try{const k0=.86,sp=k0/K,TT=560*k0,TF=(960+138*6)*k0,TE=TF+900*k0;const st=el.querySelector(".v28stage");if(st)st.remove();
-   const v=document.createElement("video");v.className="v175v";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.src="intro/intro.mp4";el.insertBefore(v,el.firstChild.nextSibling);
+   const v=document.createElement("video");v.className="v175v";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.src="intro/intro.mp4?v=176";el.insertBefore(v,el.firstChild.nextSibling);
    let go=0,fin=0,fb=0,t0=0;el.style.setProperty("--v43d",Math.round(TE/sp)+"ms");
    const tick=()=>{if(done)return;const ms=v.currentTime*1000;if(!go&&ms>=TT){go=1;el.classList.add("go")}if(!fin&&ms>=TF){fin=1;el.classList.add("fin");setTimeout(unpre,60)}if(!v.ended)raf=requestAnimationFrame(tick)};
    const fallback=()=>{if(fb||done||t0)return;fb=1;try{v.remove()}catch(e){}const im=new Image();im.className="v175v v175i";im.src="intro/intro_end.jpg";el.insertBefore(im,el.firstChild.nextSibling);el.classList.add("go");setTimeout(()=>{el.classList.add("fin");setTimeout(unpre,60)},250);setTimeout(end,1500)};
