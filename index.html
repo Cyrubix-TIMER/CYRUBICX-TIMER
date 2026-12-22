@@ -5305,9 +5305,9 @@ function remind(){const c=LS("v9c",{}),n=c.rem==null?100:c.rem;let b=$("v9rem");
 /* ---------- Google Drive ---------- */
 const GD={get:()=>LS("v9_gd",null),set:v=>LW("v9_gd",v)};let gTok=null,gExp=0;
 const gcid=()=>(LS("v9_gcid","")||localStorage.getItem("cl_gcid")||CFG9.googleClientId||"").trim();
-async function gToken(){if(gTok&&Date.now()<gExp)return gTok;const cid=gcid();if(!cid)throw new Error("Add a Google client ID first (see steps below)");
+async function gToken(){if(!gTok){try{const k=JSON.parse(localStorage.getItem("v162_gt")||"null");if(k&&k.e>Date.now()){gTok=k.t;gExp=k.e}}catch(e){}}if(gTok&&Date.now()<gExp)return gTok;const cid=gcid();if(!cid)throw new Error("Add a Google client ID first (see steps below)");
  await new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=res;s.onerror=()=>rej(new Error("Google sign-in is blocked on this page. Use the hosted site or the downloaded file."));document.head.appendChild(s)});
- return new Promise((res,rej)=>google.accounts.oauth2.initTokenClient({client_id:cid,scope:"https://www.googleapis.com/auth/drive.appdata",callback:r=>{if(r.access_token){gTok=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000-60000;res(gTok)}else rej(new Error(r.error_description||r.error||"No token"))},error_callback:e=>rej(new Error(e.type||"Sign-in cancelled"))}).requestAccessToken())}
+ return new Promise((res,rej)=>google.accounts.oauth2.initTokenClient({client_id:cid,scope:"https://www.googleapis.com/auth/drive.appdata",callback:r=>{if(r.access_token){gTok=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000-60000;try{localStorage.setItem("v162_gt",JSON.stringify({t:gTok,e:gExp}))}catch(e){}res(gTok)}else rej(new Error(r.error_description||r.error||"No token"))},error_callback:e=>rej(new Error(e.type||"Sign-in cancelled"))}).requestAccessToken((GD.get()||{}).on?{prompt:""}:{}))}
 async function gFind(H,name){const q=await(await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='"+name+"'")+"&fields=files(id,name)",{headers:H})).json();return q.files&&q.files[0]&&q.files[0].id}
 async function driveSync(){setSt("sync","Syncing with Google Drive");try{const H={Authorization:"Bearer "+await gToken()};let id=await gFind(H,"cycube-sync.json"),old=id?null:await gFind(H,"cycube-backup.json");
   const rid=id||old;if(rid){const r=await fetch("https://www.googleapis.com/drive/v3/files/"+rid+"?alt=media",{headers:H});if(r.ok){const txt=await r.text();try{const o=JSON.parse(txt);if(o&&o.S){await snapshot("pre-drive-"+Date.now(),{p:"pre-drive-",n:3});mergeInto(o)}}catch(e){}}}
@@ -5379,12 +5379,12 @@ async function sheetOpen(){const a=AC.get(),g=GD.get(),c=LS("v9c",{}),n=nAll(S),
  try{const ks=(await idb.keys()).filter(k=>String(k).startsWith("snap:"));for(const k of ks.sort().reverse().slice(0,8)){const s=await idb.get(k);snaps.push({k,at:s.at,n:s.n})}mir=await idb.get("mirror")}catch(e){}
  const lb=LS("v9_lastbk",0),url=apiBase(),signed=a&&a.token;
  const sec=(t,s)=>`<div class="sec">${t}</div>${s?`<p class="mu" style="margin:0 0 8px;font-size:13px">${s}</p>`:""}`;
- openSheet(`<h3>Your data</h3>
+ openSheet(`<h3>Your data</h3>${window.__v162card?window.__v162card():""}
  <div class="v9card"><div class="v9big">${n.toLocaleString()} solves</div><div class="mu" style="font-size:13px">${ns} session${ns===1?"":"s"} · saved automatically on this device after every solve. <b>No account needed.</b></div>
   <div class="v9row"><span>${per?"✓ Storage is protected from automatic clean-up":"Browser may clear storage if the device is low on space"}</span></div>
   <div class="v9row"><span>Last file backup: ${when(lb)}${mir?" · Safety copy: "+when(mir.at):""}</span></div>
   <div class="v9row" id="v9stl">${esc(statusLine())}</div></div>
- ${sec("This device: export and import a file","A file you can keep, email to yourself or import on another device.")}
+ ${sec("Import / Export","A file you can keep, email to yourself or import on another device.")}
  <div class="cl-pre"><button data-v9="export">Export file</button><label class="v9file">Import file<input type="file" id="v9imp" accept=".json,.txt,.csv,text/plain,application/json" hidden></label></div>
  <div class="cl-pre" style="margin-top:6px"><button data-v9="csv">Export CSV</button><button data-v9="cst">Export for csTimer</button></div>
  <label class="v9tog"><span>Remind me to back up</span><select id="v9rem" data-v9c="rem"><option value="0" ${c.rem===0?"selected":""}>Never</option><option value="50" ${c.rem===50?"selected":""}>Every 50 solves</option><option value="100" ${c.rem==null||c.rem===100?"selected":""}>Every 100 solves</option><option value="500" ${c.rem===500?"selected":""}>Every 500 solves</option></select></label>
@@ -5453,6 +5453,29 @@ document.addEventListener("change",e=>{if(e.target.id==="cl-imp2"&&e.target.file
  remind();
 }catch(e){}})();
 window.__v9={dump2,mergeInto,snapshot,tick,idb,sheetOpen,TOMB:()=>TOMB,acctSync,driveSync,nAll,AC,apiBase,replaceAll};
+/* v162: one-tap Google sync (top bar + Your data), solves always come along, token kept for the hour */
+{const _mi=mergeInto;mergeInto=function(r,dry){const x=_mi.apply(this,arguments);if(!dry)window.__v162m=x;return x};
+ let busy=0,lastAuto=0;
+ const mark=s=>document.querySelectorAll(".v162sy").forEach(b=>{b.classList.toggle("spin",s==="sync");b.classList.toggle("ok",s==="ok");b.classList.toggle("err",s==="err")});
+ const newest=()=>{const o={};for(const k in S){const ev=k.split("#")[0];for(const t of S[k]||[]){const ts=t.ts||0;if(!o[ev]||ts>o[ev].ts)o[ev]={ts,id:k.slice(ev.length+1)}}}return o};
+ const sync=async(quiet)=>{const g=GD.get()||{};if(!gcid()){if(!quiet)sheetOpen();return}if(busy)return;busy=1;mark("sync");window.__v162m=null;const before=newest();
+  try{await driveSync()}catch(e){}busy=0;const ok=VS.st==="ok";mark(ok?"ok":"err");setTimeout(()=>mark(""),2200);
+  if(!ok){if(!quiet)toast("Sync did not finish. Tap the sync button to try again.");return}
+  const g2=GD.get()||{};if(g2.on&&!g2.auto){g2.auto=true;GD.set(g2)}
+  const r=window.__v162m,n=r?r.added:0;
+  if(n){/* show the session where the new solves landed */const now=newest();let mv=false;for(const ev in now){const b=before[ev],x=now[ev];if(b&&x.ts<=b.ts)continue;const ids=(SS[ev]||[]).map(s=>String(s.id));if(!ids.includes(String(x.id)))continue;const curId=String(CS[ev]||(SS[ev]&&SS[ev][0]&&SS[ev][0].id));if(curId!==String(x.id)){const s=SS[ev].find(s=>String(s.id)===String(x.id));CS[ev]=s.id;mv=true}}
+   if(mv){try{save()}catch(e){}afterData("")}}
+  if(n||!quiet)toast(n?`Synced · ${n} new solve${n===1?"":"s"}`:"Synced · everything is up to date")};
+ window.__v162sync=sync;
+ const auto=()=>{const g=GD.get();if(!g||!g.on||busy)return;if(!(gTok&&Date.now()<gExp))return;if(document.body.classList.contains("run"))return;if(Date.now()-lastAuto<45000)return;lastAuto=Date.now();sync(true)};
+ setTimeout(auto,3500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(auto,800)});
+ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v162sync]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();sync(false).then(()=>{try{if(document.querySelector("#sheet.on .v162card"))sheetOpen()}catch(x){}})},true);
+ const SVG='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>';
+ const put=()=>{const top=document.getElementById("cl-top"),rf=document.getElementById("v140rf");if(!top||!rf||document.getElementById("v162tb"))return;const b=document.createElement("button");b.type="button";b.id="v162tb";b.className="v162sy";b.dataset.v162sync="1";b.title="Sync with Google";b.setAttribute("aria-label","Sync with Google");b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 10.04 4.5 4.5 0 0 0 7 19z"/><path d="M9.5 14.5l2.5-2.5 2.5 2.5"/></svg>';rf.after(b)};
+ setInterval(put,1500);setTimeout(put,300);
+ window.__v162card=()=>{const g=GD.get()||{},on=!!g.on;return `<div class="v162card"><div class="v162h"><b>Google Sync</b><small>${on?"On · last sync "+esc(when(g.at)):"Off · your solves stay on this device"}</small></div><button class="v162big v162sy" data-v162sync="1">${SVG}<span>${on?"Sync now":"Sign in with Google and sync"}</span></button><small class="mu">Brings over all your solves, sessions and profile both ways. It also syncs by itself after solves while you are signed in.</small></div>`};
+}
+
 
 /* =====================================================================
    v9 TIMER WORKSPACE: layouts, arrangeable boxes, all-times window,
@@ -5784,7 +5807,7 @@ PAT.none={n:"None",anim:0,init:()=>({}),draw:()=>{}};
 /* ---------- canvas engine ---------- */
 const BGE={cv:null,cx:null,w:0,h:0,id:"",st:null,t:0,last:0,raf:0,col:"139,123,255",a:.7};
 function bgSize(cv,cx){const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);return[w,h]}
-function bgDraw(cx,w,h,id,st,t,col,a){cx.clearRect(0,0,w,h);cx.save();try{PAT[id].draw(cx,w,h,t,st,col,a)}catch(e){}cx.restore()}
+function bgDraw(cx,w,h,id,st,t,col,a){cx.clearRect(0,0,w,h);try{if(id!=="pic_spacecat"&&cx.canvas&&cx.canvas.style.backgroundImage)cx.canvas.style.backgroundImage=""}catch(e){}cx.save();try{PAT[id].draw(cx,w,h,t,st,col,a)}catch(e){}cx.restore()}
 function bgLoop(ts){BGE.raf=requestAnimationFrame(bgLoop);if(document.hidden||!BGE.cv)return;const dt=Math.min(.1,(ts-BGE.last)/1000);if(ts-BGE.last<32)return;BGE.last=ts;
  const sp=LK.motion==="off"?0:LK.motion==="reduced"?.4:1,run=document.body.classList.contains("run")&&LK.pause;if(run||!PAT[BGE.id].anim||sp===0)return;BGE.t+=dt*sp*(LK.spd/60);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}
 function bgSet(id,col,a){try{window.__wqSync&&window.__wqSync(id)}catch(e){}if(BGE.cv&&BGE.id&&(id!==BGE.id||col!==BGE.col)&&window.__v48fade)window.__v48fade(BGE.cv);if(!id||id==="none"||!PAT[id]){if(BGE.cv)BGE.cv.style.display="none";cancelAnimationFrame(BGE.raf);BGE.id="";document.body.classList.remove("v9-pat");return}
@@ -8561,7 +8584,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   else if(k==="gin"||k==="gsync"){const g=GD.get()||{};const gi=$("v9gc");if(gi&&gi.value.trim()){LW("v9_gcid",gi.value.trim());try{localStorage.setItem("cl_gcid",gi.value.trim())}catch(_){}}
    if(!gcid()){toast("Paste your Google client ID under Set up Google sign-in first");const d=document.querySelector(".v53set");if(d){d.open=true;try{d.scrollIntoView({block:"center"})}catch(_){}}return}
    b.disabled=true;b.textContent=k==="gin"?"Signing in…":"Syncing…";try{await driveSync();const g2=GD.get()||{};if(g2.on){g2.auto=true;GD.set(g2);toast("Signed in · everything is saved to your Google Drive")}}catch(x){}redraw()}
-  else if(k==="gout"){const g=GD.get()||{};g.on=false;g.auto=false;GD.set(g);gTok=null;try{setSt("local")}catch(_){}toast("Signed out. Your times stay on this device.");redraw()}
+  else if(k==="gout"){const g=GD.get()||{};g.on=false;g.auto=false;GD.set(g);gTok=null;try{localStorage.removeItem("v162_gt")}catch(_){}try{setSt("local")}catch(_){}toast("Signed out. Your times stay on this device.");redraw()}
   else if(k==="data"){sheetOpen()}
   else if(k==="stats"){try{$("sheet").classList.remove("on");$("sbg")&&$("sbg").classList.remove("on")}catch(_){}const n=document.querySelector('#nav [data-k="pro"]:not(.cl-prof),#nav [data-v="pro"]');if(n)n.click();else{try{setView("pro")}catch(_){}}}
   else if(k==="keys"){window.__v53keys&&window.__v53keys()}},true)}
@@ -8638,6 +8661,11 @@ const V110P=(P)=>{
   for(let i=0;i<120;i++){const y0=r()*h,amp=h*(.05+r()*.25),ph=r()*TAU,fr=1+r()*2.2,hue=r(),col=hue<.33?"80,200,255":hue<.66?"190,110,255":"255,110,190";c.lineWidth=.6+r()*2.2;
    const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.3+r()*.4,`rgba(${col},${.15+r()*.4})`);g.addColorStop(1,`rgba(${col},0)`);c.strokeStyle=g;c.beginPath();
    for(let x=0;x<=w;x+=10){const y=y0+Math.sin(x/w*TAU*fr*.5+ph)*amp;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}c.restore();vig(c,w,h,.5);grain(c,w,h,.015)});
+ /* v162: Space cat (own photo scene): phone and PC versions keep the cat to the right, away from the scramble picture */
+ {const SC={p:null,l:null};const ld=k=>{if(SC[k])return SC[k];const im=new Image();im.decoding="async";im.src="/bg/space-cat-"+(k==="p"?"phone":"pc")+".jpg";im.onload=()=>{try{window.dispatchEvent(new Event("resize"))}catch(e){}document.querySelectorAll('canvas[data-pat="pic_spacecat"]').forEach(cv=>{try{const c=cv.getContext("2d");PAT.pic_spacecat.draw(c,cv.width,cv.height,0)}catch(e){}})};SC[k]=im;return im};
+  setTimeout(()=>{ld("p");ld("l")},2500);
+  B("pic_spacecat","Space cat",(c,w,h)=>{const L=w>h*1.05;if(c.canvas&&c.canvas.id==="v9bg"){/* full sharpness: the photo is the canvas backdrop, not a scaled drawing */c.clearRect(0,0,w,h);const st=c.canvas.style;st.backgroundImage=`url(/bg/space-cat-${L?"pc":"phone"}.jpg)`;st.backgroundSize="cover";st.backgroundPosition=L?"72% 50%":"62% 50%";st.backgroundColor="#04050a";return}const im=ld(L?"l":"p");c.fillStyle="#04050a";c.fillRect(0,0,w,h);if(!im.complete||!im.naturalWidth)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+   /* keep the cat side in view when the screen is narrower than the picture */const ax=w>h*1.05?.72:.62;c.drawImage(im,(w-dw)*ax,(h-dh)*.5,dw,dh)})}
  B("pic_aurorasky","Aurora sky",(c,w,h,m)=>{sky(c,w,h,[[0,"#010409"],[.6,"#041220"],[1,"#020610"]]);stars(c,w,h,300,h,41,.9);c.save();c.globalCompositeOperation="lighter";const n=nz(9);
   [["52,211,153",0,.55],["94,234,212",1.9,.4],["167,139,250",3.3,.35],["244,114,182",4.6,.18]].forEach(([rgb,ph,al])=>{for(let x=0;x<w;x+=2){const u=x/w,cy=h*(.3+.16*Math.sin(u*3.1+ph)+.06*Math.sin(u*8.3+ph*2)),len=h*(.25+.25*fbm(n,u*5+ph)),a=al*Math.pow(fbm(n,u*9+ph*3),1.6);
    const g=c.createLinearGradient(0,cy-len,0,cy+len*.5);g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(.6,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(x,cy-len,2,len*1.5)}});c.restore();vig(c,w,h,.45);grain(c,w,h,.015)});
@@ -8692,7 +8720,7 @@ P("mv_plasma","Liquid glow",1,()=>({}),(c,w,h,t,st,col,a)=>{skyG(c,w,h,[[0,"#060
 }catch(e){console.warn("v110 moving",e)}
 for(let n=0;n<4;n++)Object.keys(V110REP).forEach(k=>{if(V110REP[V110REP[k]]!==undefined)V110REP[k]=V110REP[V110REP[k]]});
 TH.forEach(t=>{if(t.pat&&V110REP[t.pat]!==undefined)t.pat=V110REP[t.pat]});
-const V110STILL=["wq_4","wq_8","wq_35","wq_215","wq_255","pic_space","pic_aurorasky","pic_contour_blue"].filter(k=>PAT[k]);
+const V110STILL=["pic_spacecat","wq_4","wq_8","wq_35","wq_215","wq_255","pic_space","pic_aurorasky","pic_contour_blue"].filter(k=>PAT[k]);
 /* ---- v130: moving abstract line backgrounds (own designs) ---- */
 /* ---- v132: every moving design gets its own colour vibe (its own sky, glow clouds and accents) ---- */
 const PALX={sets:[],cur:null},skyG0=skyG;
@@ -9187,9 +9215,9 @@ WQ.forEach(x=>{
  if(x.sv)P(x.id,x.n,x.m,()=>({}),(c,w,h,t,st)=>{if(c.canvas&&c.canvas.id==="v9bg"){c.clearRect(0,0,w,h);return}const pc=w>h*1.05,im=imgOf(x,pc);if(im.complete&&im.naturalWidth){const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*sc)/2,(h-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc)}else{im.onload=()=>{try{const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*sc)/2,(h-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc)}catch(e){}}}});
  else P(x.id,x.n,x.m,()=>({}),(c,w,h,t)=>{const main=c.canvas&&c.canvas.id==="v9bg";if(!main)return lineDraw(x,c,w,h,t);const K=x.K||(x.K={cv:document.createElement("canvas"),at:-1});const now=performance.now(),d=(c.getTransform?c.getTransform().a:1)||1,W=Math.round(w*d),H=Math.round(h*d);if(K.cv.width!==W||K.cv.height!==H||K.id!==x.id||now-K.at>70){K.cv.width=W;K.cv.height=H;lineDraw(x,K.cv.getContext("2d"),W,H,t);K.at=now;K.id=x.id}c.drawImage(K.cv,0,0,w,h)})});
 window.__wq150=WQ.map(x=>x.id);
-setTimeout(()=>{try{const S=["wq_4","wq_8","wq_35","wq_215","wq_255","pic_space","pic_aurorasky","pic_contour_blue"];if(typeof V110STILL!=="undefined"){V110STILL.length=0;S.filter(k=>PAT[k]).forEach(k=>V110STILL.push(k))}
+setTimeout(()=>{try{const S=["pic_spacecat","wq_4","wq_8","wq_35","wq_215","wq_255","pic_space","pic_aurorasky","pic_contour_blue"];if(typeof V110STILL!=="undefined"){V110STILL.length=0;S.filter(k=>PAT[k]).forEach(k=>V110STILL.push(k))}
  if(typeof FEATBG!=="undefined"&&typeof BGCAT!=="undefined"){FEATBG.length=0;BGCAT.forEach(c=>c[1].forEach(k=>FEATBG.push(k)))}}catch(e){console.warn("v150 lists",e)}},0);
-window.__wqCat={"wq_7": "Cute", "wq_8": "Cute", "wq_10": "Cute", "wq_11": "Cute", "wq_13": "Cute", "wq_14": "Cute", "wq_19": "Cute", "wq_24": "Cute", "wq_6": "Nature", "wq_35": "Nature", "wq_46": "Nature", "wq_54": "Nature", "wq_61": "Nature", "wq_163": "Nature", "wq_204": "Nature", "wq_212": "Nature", "wq_73": "Space", "wq_215": "Space", "wq_3": "Art & graphic", "wq_4": "Art & graphic", "wq_5": "Art & graphic", "wq_111": "Art & graphic", "wq_145": "Luxury", "wq_146": "Luxury", "wq_248": "Lines", "wq_250": "Lines", "wq_253": "Lines", "wq_255": "Lines", "pic_space": "Space", "pic_aurorasky": "Space", "galaxy": "Space", "aurora34": "Space", "pic_contour_blue": "Lines", "flow": "Lines", "abyss34": "Calm", "mv_ripples": "Calm", "mv3_rise": "Calm", "mv_dial": "Art & graphic"};
+window.__wqCat={"pic_spacecat": "Cute", "wq_7": "Cute", "wq_8": "Cute", "wq_10": "Cute", "wq_11": "Cute", "wq_13": "Cute", "wq_14": "Cute", "wq_19": "Cute", "wq_24": "Cute", "wq_6": "Nature", "wq_35": "Nature", "wq_46": "Nature", "wq_54": "Nature", "wq_61": "Nature", "wq_163": "Nature", "wq_204": "Nature", "wq_212": "Nature", "wq_73": "Space", "wq_215": "Space", "wq_3": "Art & graphic", "wq_4": "Art & graphic", "wq_5": "Art & graphic", "wq_111": "Art & graphic", "wq_145": "Luxury", "wq_146": "Luxury", "wq_248": "Lines", "wq_250": "Lines", "wq_253": "Lines", "wq_255": "Lines", "pic_space": "Space", "pic_aurorasky": "Space", "galaxy": "Space", "aurora34": "Space", "pic_contour_blue": "Lines", "flow": "Lines", "abyss34": "Calm", "mv_ripples": "Calm", "mv3_rise": "Calm", "mv_dial": "Art & graphic"};
 window.__wqLt=WQ.filter(x=>x.lt).map(x=>x.id);
 window.__v149gone={"pic_nebula": "pic_space", "pic_stardust": "pic_space", "pic_silk": "pic_space", "pic_trails": "pic_space", "pic_contour": "pic_space", "pic_contour_violet": "pic_space", "pic_contour_rose": "pic_space", "pic_contour_amber": "pic_space", "pic_contour_ice": "pic_space", "pic_contour_grey": "pic_space", "pic_contour_bw": "pic_space", "pic_haze_violet": "pic_space", "pic_haze_ember": "pic_space", "pic_haze_teal": "pic_space", "ripple": "pic_space", "pic_carbonw": "pic_space", "pic_graphite": "pic_space", "ws_cyrubix": "pic_space", "ws_silk": "pic_space", "ws_mesh": "pic_space", "ws_ocean": "pic_space", "ws_wave": "pic_space", "ws_ink": "pic_space", "ws_dune": "pic_space", "ws_aur": "pic_space", "ws_marb": "pic_space", "ws_pris": "pic_space", "ws_flow": "pic_space", "mv3_bub": "abyss34", "mv3_halo": "abyss34", "mv3_blocks": "abyss34", "mv3_planet": "abyss34", "mv_cube": "abyss34", "mv_torus": "abyss34", "mv_wave": "abyss34", "mv_vortex": "abyss34", "mv_ripple": "abyss34", "mv_globe": "abyss34", "mv_string": "abyss34", "mv_orbits": "abyss34", "mv_lissa": "abyss34", "mv_topo": "abyss34", "mv_spiro": "abyss34", "mv_warp": "abyss34", "rubydots": "abyss34", "mv_mesh": "abyss34", "mv_silk": "abyss34", "mv_waves": "abyss34", "mv_swirl": "abyss34", "nebula": "abyss34", "mv_plasma": "abyss34", "mv_rainglass": "abyss34", "mv_rain": "abyss34", "embers": "abyss34", "warp": "abyss34", "matrix": "abyss34", "softdrift": "abyss34", "bokeh": "abyss34", "wp_cyrubix": "abyss34", "wp_silk": "abyss34", "wp_flow": "abyss34", "wp_mesh": "abyss34", "wp_ink": "abyss34", "wp_wave": "abyss34", "wp_aur": "abyss34", "wp_caus": "abyss34", "wq_142": "wq_146"};
 })();
@@ -15311,7 +15339,7 @@ function overview(){const D=data(),evs=Object.keys(D).sort((a,b)=>D[b].flat().le
    chart=`<svg class="v127ch" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="${w.map(pt).join(" ")}" class="a"/>${rl?`<polyline points="${rl}" class="b"/>`:""}</svg><div class="v127lg"><span><i class="a"></i>Each solve</span><span><i class="b"></i>Mean of 5</span><span>Fastest ${F(mn)} · slowest ${F(mx)}</span></div>`}}
  return `<h3>Your profile</h3>
  <i class="v53pf" hidden></i><div class="v127hd"><button type="button" class="v53pic" data-v53p="photo" title="Change photo" aria-label="Change photo">${av}</button><div class="v127nm"><input id="v53name" maxlength="28" placeholder="Your name" value="${esc(nm)}" autocomplete="nickname" aria-label="Your name"><small>${esc(lv)}</small></div>
-  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button>${signed?'<button type="button" class="v127si v159sy" data-v53p="gsync">⟳ Sync now</button>':""}</div>
+  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button>${signed?'<button type="button" class="v127si v159sy" data-v162sync="1">⟳ Sync now</button>':""}</div>
  <div class="sec">Overview</div><div class="v127kp"><div><small>Solves</small><b>${n.toLocaleString()}</b></div><div><small>Time solving</small><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div><small>Sessions</small><b>${ses}</b></div><div><small>Day streak</small><b>${st}</b></div></div>
  ${EV?`<div class="sec">Personal bests · real solves</div>${evs.length>1?`<div class="v127ev">${evs.map(e=>`<button type="button" class="${e===EV?"on":""}" data-v127e="${esc(e)}">${esc(evName(e))}</button>`).join("")}</div>`:""}${pbs}
  <div class="sec">Analysis · ${esc(evName(EV))}</div>${chart}<div class="v127an">${an}</div>`:`<p class="mu" style="margin:14px 0">No solves yet. Time a few solves and your bests and analysis show here. Trainer solves are not counted.</p>`}
@@ -15827,4 +15855,9 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 #v45t .v161st small{display:block;font-size:11px;color:var(--mu,#999)}
 #v45t .v161st b{font:700 18px "JetBrains Mono",ui-monospace,monospace}
 #v45t .v161tip{text-align:center;font-size:12.5px;margin:0}
-</style><style id="v161b">#algs.scroll{align-content:start}#agrid>p.mu{grid-column:1/-1;text-align:center;padding:28px 10px;font-size:14px}.cz30pg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:6px!important}.cz30pt{border-radius:11px!important}.cz30pt b{padding:12px 6px 5px!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cz30pt small{top:4px!important;right:auto!important;left:4px;padding:2px 6px!important;font-size:9.5px!important}.cz30b .wqchips{margin-bottom:8px}</style></body></html>
+</style><style id="v161b">#algs.scroll{align-content:start}#agrid>p.mu{grid-column:1/-1;text-align:center;padding:28px 10px;font-size:14px}.cz30pg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:6px!important}.cz30pt{border-radius:11px!important}.cz30pt b{padding:12px 6px 5px!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cz30pt small{top:4px!important;right:auto!important;left:4px;padding:2px 6px!important;font-size:9.5px!important}.cz30b .wqchips{margin-bottom:8px}</style><style id="v162css">html body #cl-top#cl-top>#v162tb#v162tb{display:inline-grid!important}#v162tb{width:34px;height:34px;place-items:center;border-radius:10px;border:0;background:transparent;color:inherit;opacity:.85;cursor:pointer;flex:none}#v162tb:hover{opacity:1;background:rgba(127,127,127,.15)}
+.v162big.spin svg{animation:v162r .8s linear infinite}#v162tb.spin svg{animation:v162p .9s ease-in-out infinite}@keyframes v162p{50%{opacity:.3;transform:translateY(-2px)}}html body #cl-top#cl-top>#v162tb#v162tb{width:34px;min-width:34px;padding:0;flex:none}.v162sy.ok{color:#4ade80}.v162sy.err{color:#f87171}@keyframes v162r{to{transform:rotate(360deg)}}
+.v162card{margin:4px 0 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(66,133,244,.16),rgba(124,108,255,.12));border:1px solid rgba(96,165,250,.3);display:flex;flex-direction:column;gap:10px}
+.v162h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.v162h b{font-size:17px}.v162h small{opacity:.75;font-size:12.5px}
+.v162big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px;border-radius:12px;border:0;background:#4285f4;color:#fff;font:600 15px inherit;cursor:pointer}.v162big:active{transform:scale(.98)}.v162card>small{font-size:12px;line-height:1.45}
+@media(max-width:600px){#cl-top .v33p{max-width:92px;min-width:0}#v162tb{width:30px}}</style></body></html>
