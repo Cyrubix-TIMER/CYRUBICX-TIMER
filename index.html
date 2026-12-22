@@ -5108,7 +5108,7 @@ function v29GL(el,cfg){
   if(!wentFin&&t>=TF){wentFin=1;el.classList.add("fin")}
   if(!wentGo&&t>=TT){wentGo=1;el.classList.add("go")}}
  let raf=0,t0=0,dead=0;
- /* v167: wait until the page has loaded and frames are smooth, and never jump ahead when a frame is late */let pv=0,fs=0,ok=0,tc=0,lt=0;const frame=now=>{if(dead)return;if(!t0){if(!fs)fs=now;const rdy=document.readyState!=="loading";if(rdy&&pv&&now-pv<34)ok++;else ok=0;if(ok>=3||now-fs>1600){t0=now;lt=now}else{pv=now;draw(0);raf=requestAnimationFrame(frame);return}}tc+=Math.min(50,Math.max(0,now-lt));lt=now;const t=tc;draw(t);if(t>=TE){cfg.end();return}raf=requestAnimationFrame(frame)};
+ /* v167: wait until the page has loaded and frames are smooth, and never jump ahead when a frame is late */let pv=0,fs=0,ok=0,tc=0,lt=0;const frame=now=>{if(dead)return;if(!t0){if(!fs)fs=now;const rdy=document.readyState!=="loading";if(rdy&&pv&&now-pv<34)ok++;else ok=0;if(ok>=3||now-fs>900){t0=now;lt=now}else{pv=now;draw(0);raf=requestAnimationFrame(frame);return}}tc+=Math.min(50,Math.max(0,now-lt));lt=now;const t=tc;draw(t);if(t>=TE){cfg.end();return}raf=requestAnimationFrame(frame)};
  window.__v29draw=ms=>{draw(ms)};
  return{start(){if(cfg.hold){draw(0);return}raf=requestAnimationFrame(frame)},stop(){dead=1;cancelAnimationFrame(raf)},TE}
  }catch(err){try{cv.remove()}catch(e){}window.__v29err=String(err&&err.message||err);return null}
@@ -5120,7 +5120,7 @@ function v29GL(el,cfg){
  const force=/#intro/.test(location.hash);if(navigator.webdriver&&!force){unpre();return}if(/access_token=|[#&]error=/.test(location.hash)){unpre();return}
  let seen=0,off=0;try{seen=localStorage.getItem("v27_seen")==="1";off=localStorage.getItem("v27_intro_off")==="1"}catch(e){}
  if(off&&!force){unpre();return}
- const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,K=seen?.78:1;
+ const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,K=seen?.66:.86;
  try{const lk=document.createElement("link");lk.rel="stylesheet";lk.href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=optional";document.head.appendChild(lk)}catch(e){}
  const el=document.createElement("div");el.id="v27intro";
  const name="CYRUBIX".split("").map((c,i)=>`<span${i===0?' class="v69c"':i===1?' class="v69y"':""} style="animation-delay:${(i*.04+.05).toFixed(2)}s">${c}</span>`).join("");
@@ -7901,7 +7901,7 @@ function inj33(){const m=$("c5main");if(!m||!m.offsetParent)return;const h=m.que
  if(pg==="Tools"){if($("v33tools"))return;m.querySelectorAll("section.c5s,.c5note,p.mu").forEach(x=>x.remove());h.insertAdjacentHTML("afterend",tools33());return}
  if(pg==="Timer"&&!$("v33tm"))m.insertAdjacentHTML("beforeend",timer33());
  if(pg==="Scramble"&&!$("v33sc"))m.insertAdjacentHTML("beforeend",scr33())}
-new MutationObserver(()=>{try{inj33()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+let q33=0;new MutationObserver(()=>{if(!q33)q33=requestAnimationFrame(()=>{q33=0;try{inj33()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-v33o]");if(!t)return;e.stopImmediatePropagation();const k=t.dataset.v33o;s33(k,t.type==="checkbox"?(t.checked?1:0):t.value)},true);
 document.addEventListener("click",e=>{const n=e.target.closest&&e.target.closest("[data-v33n]");if(n){e.preventDefault();e.stopImmediatePropagation();const[k,d,mn,mx]=n.dataset.v33n.split(":");const v=Math.max(+mn,Math.min(+mx,(+o33(k)||0)+ +d*(k==="img"?1:1)));s33(k,v);const b=n.parentElement.querySelector("b");if(b)b.textContent=v;if(k==="ntools"){const o=$("v33tools");if(o){o.outerHTML=tools33()}}return}
  const w=e.target.closest&&e.target.closest("[data-v33=widgets]");if(w){e.preventDefault();e.stopImmediatePropagation();try{closeSheet()}catch(x){}try{c30open("widgets")}catch(x){}}},true);
@@ -13953,13 +13953,13 @@ addEventListener("resize",()=>{closeMenu();bar()});
 if(typeof window.evPicker==="function"){const ep=window.evPicker;window.evPicker=function(){const r=ep.apply(this,arguments);try{const f=fam(mode);if(f!==mode)document.querySelectorAll(`#sheet .tile[data-ev="${CSS.escape(f)}"]`).forEach(x=>x.classList.add("on"))}catch(e){}return r}}
 /* build the solver tables in small steps when the page is idle, so the first state scramble is quick */
 const W={};const warm=f=>{const X=solver(f);if(!X||X.ready()||W[f==="2x2"?2:3])return;const k=f==="2x2"?2:3;W[k]=1;const go=()=>{try{if(!X.step())setTimeout(go,30);else W[k]=0}catch(e){W[k]=0}};go()};
-const later=fn=>(window.requestIdleCallback?requestIdleCallback(fn,{timeout:4000}):setTimeout(fn,1500));
+const later=fn=>{const go=()=>{if(document.getElementById("v27intro")||performance.now()<4000)return setTimeout(go,700);window.requestIdleCallback?requestIdleCallback(fn,{timeout:4000}):setTimeout(fn,1500)};go()};
 const warmSoon=f=>{if(sts(f).some(s=>s[0]&&s[0][0]!=="@"))setTimeout(()=>later(()=>warm(f)),350)};
 if(String(mode).indexOf("~")>0)later(()=>warm(fam(mode)));
 /* v161: the main timer uses random-state scrambles (WCA style) for 3x3 and 2x2, never trainer cases */
 {const g1=window.gen;const r25=()=>{const F="UDRLFB",o=[];let a=-9,b=-9;while(o.length<25){const i=Math.random()*6|0;if(i===a||((i>>1)===(a>>1)&&(i>>1)===(b>>1)))continue;b=a;a=i;o.push(F[i]+["","'","2"][Math.random()*3|0])}return o.join(" ")};
  window.gen=function(p){const q=(p==="3x3"||p==="3x3 OH"||p==="3x3 BLD")?"3x3":p==="2x2"?"2x2":"";
-  if(q){const X=solver(q);if(X&&X.ready()){try{const s=X.scramble("rs");if(s)return s}catch(e){}}else try{warm(q)}catch(e){}
+  if(q){const X=solver(q);if(X&&X.ready()){try{const s=X.scramble("rs");if(s)return s}catch(e){}}else try{later(()=>warm(q))}catch(e){}
    if(q==="3x3")return r25()}
   return g1.apply(this,arguments)};
  window.__v161rs=q=>{const X=solver(q);return X&&X.ready()?X.scramble("rs"):null};
