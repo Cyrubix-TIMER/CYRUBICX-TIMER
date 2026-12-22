@@ -1,0 +1,4 @@
+Scramble generation uses cubing.js (https://github.com/cubing/cubing.js),
+licensed MPL-2.0 OR GPL-3.0-or-later. Used here under MPL-2.0:
+https://www.mozilla.org/MPL/2.0/
+These files are an unmodified esbuild bundle of the cubing/scramble module.
