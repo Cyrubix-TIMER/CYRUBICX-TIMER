@@ -13402,15 +13402,16 @@ const MAIN={
  idle(){if(st!=="run"&&!inspT){const t=$("tm");if(t)t.className=""}},
  /* v101: the reset button on the timer after a solve: the app shows 0 too (the solve stays saved) */
  reset(){if(st!=="run"&&!inspT){const t=$("tm");if(t){t.className="";t.innerHTML=fh(0)}tlog("timer reset · app shows 0")}},
- early(){if(st==="run")return;const t=$("tm");if(t)t.className="";if(cfg.ins&&!inspT&&view==="timer"&&!blocked())inspGo()},
+ early(){if(st==="run")return;const t=$("tm");if(t)t.className="";if(cfg.ins&&!insBtn()&&!inspT&&view==="timer"&&!blocked())inspGo()},
  tap(){if(st!=="run"&&!inspT&&cfg.ins&&view==="timer"&&!blocked())inspGo()},
  start(el){if(st!=="run")startRun(performance.now()-(el||0))},
  running(){return st==="run"},
  stop(ms){if(st!=="run")startRun(performance.now()-ms);finishRun(Math.round(ms))}};
 const sink=()=>window.__v99sink||MAIN;
+const insBtn=()=>{try{return(window.clU&&window.clU().insbt)==="btn"}catch(e){return false}};
 function stopOnce(ms,why){ms=Math.round(+ms||0);if(!(ms>0))return;const now=Date.now();if(now-TM.stopAt<4000&&Math.abs(ms-TM.stopMs)<15){tlog("same stop again ("+why+"), ignored");return}
  TM.stopAt=now;TM.stopMs=ms;tlog("stop "+(ms/1000).toFixed(3)+" s ("+why+")");sink().stop(ms)}
-function connected(name,stopFn){TM.name=name;setExt({name,stop:stopFn});try{closeSheet()}catch(e){}window.__v99pop?window.__v99pop(true,name+" connected",cfg.ins?"Tap the timer pads quickly to start inspection, then hands on until green and let go.":"Hands on until green, then let go to start."):toast(name+" connected")}
+function connected(name,stopFn){TM.name=name;try{localStorage.setItem("v168bt",name)}catch(e){}const sf0=stopFn;stopFn=function(){try{localStorage.removeItem("v168bt")}catch(e){}return sf0&&sf0.apply(this,arguments)};setExt({name,stop:stopFn});try{closeSheet()}catch(e){}window.__v99pop?window.__v99pop(true,name+" connected",cfg.ins?"Tap the timer pads quickly to start inspection, then hands on until green and let go.":"Hands on until green, then let go to start."):toast(name+" connected")}
 function lost(name){if(ext&&ext.name===name){setExt(null);toast(name+" disconnected")}}
 const needBT=()=>{if(!navigator.bluetooth){toast("This browser cannot use Bluetooth. Use Chrome or Edge on a computer or an Android phone.");return true}return false};
 const writeTo=(c,u)=>c.properties&&c.properties.writeWithoutResponse&&!c.properties.write?c.writeValueWithoutResponse(u):c.writeValue(u);
@@ -13426,7 +13427,7 @@ function ganPacket(u,readTime,tag){if(u.length<4||u[0]!==0xFE)return false;
  else if(s===3){K.start(0)}
  else if(s===4){const ms=u.length>=8?u[4]*60000+u[5]*1000+(u[6]|u[7]<<8):0;if(ms>0)stopOnce(ms,tag+" stopped");else if(readTime)readTime().then(m=>stopOnce(m,tag+" read time"))}
  else if(s===7||s===5){if(K.running()&&readTime){readTime().then(m=>stopOnce(m,tag+" read time after "+(s===7?"finish":"idle")))}
-  else if(s===5){const tap=TM.hon&&!TM.gs&&performance.now()-TM.hon<2500;TM.hon=0;K.idle();if((ps===4||ps===7)&&K.reset)K.reset();if(tap)K.tap()}}
+  else if(s===5){const btn=insBtn();let tap=TM.hon&&!TM.gs&&performance.now()-TM.hon<2500;const fromStop=(ps===4||ps===7);if(btn)tap=!TM.hon&&!fromStop;TM.hon=0;K.idle();if(fromStop&&K.reset)K.reset();tlog(tag+" idle · "+(btn?"button mode":"pad mode")+(fromStop?" · reset to 0":tap?" · start inspection":""));if(tap)K.tap()}}
  return true}
 const GSV="0000fff0-0000-1000-8000-00805f9b34fb",GF5="0000fff5-0000-1000-8000-00805f9b34fb";
 async function connectGan2(){if(needBT())return;try{
@@ -13561,6 +13562,12 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
  else if(k==="copy"){const s=TM.log.join("\n")||"(empty)";try{navigator.clipboard.writeText(s).then(()=>toast("Timer data copied"))}catch(x){}}},true);
 try{$("bt").onclick=timerSheet}catch(e){}
 try{window.connectGan=connectGan2}catch(e){}
+/* v168: after a page reload, reconnect the last Bluetooth timer by itself (no device list) where the browser allows it */
+(async()=>{try{const nm=localStorage.getItem("v168bt");if(!nm||!navigator.bluetooth||!navigator.bluetooth.getDevices)return;
+ const devs=await navigator.bluetooth.getDevices();const dev=devs.find(d=>d.name===nm)||devs.find(d=>/^(GAN|QY-|MY|MoYu)/i.test(d.name||"")&&!looksCube(d.name));if(!dev){tlog("no remembered timer to reconnect");return}
+ let done=0;const go=async()=>{if(done||ext)return;done=1;try{await useDevice(dev)}catch(e){done=0;tlog("reconnect failed "+(e.message||e))}};
+ if(dev.watchAdvertisements){const ac=new AbortController();dev.addEventListener("advertisementreceived",()=>{try{ac.abort()}catch(e){}go()},{once:true});try{await dev.watchAdvertisements({signal:ac.signal})}catch(e){go()}setTimeout(()=>{try{ac.abort()}catch(e){}},30000)}
+ else go()}catch(e){try{tlog("reconnect: "+(e.message||e))}catch(x){}}})();
 window.__v99t={ext:()=>ext,sheet:timerSheet,any:connectAny,use:useDevice,gan:connectGan2,qiyi:connectQiyi,moyu:connectMoyu,ganPacket,qyFrame,crcModbus,log:TM.log,MAIN};
 })();
 </script>
