@@ -532,7 +532,7 @@ E|Free Slot|38B|R U' R2 U' R (F' U' F)
 E|Free Slot|38F|F' L' U2 L F (R U R')
 E|Free Slot|39B|D R' U (R U' R') U R D'
 E|Free Slot|39F|D' L' U (L U' L') U L D
-E|Expert · Tangled with the back slot|1|U R U' R2 U R
+E|Expert · Tangled with the back slot|1|R2 U' R2' U R2
 E|Expert · Tangled with the back slot|2|f' R' U R f
 E|Expert · Tangled with the back slot|8|y L F' L2 U L2 F L'
 E|Expert · Tangled with the back slot|11|y R' F2 R F' U F'
@@ -11522,7 +11522,7 @@ function caseTgt(c){if(!c||typeof run!=="function")return null;const key=(c.sc||
   const sv=(S,arr)=>{const cen={};for(const s of S)if(s.p.filter(x=>x).length===1)cen[s.n.join()]=s.c;return arr.every(s=>cen[s.n.join()]===s.c)};
   const P1=pc(S1),P2=pc(S2);let ks=Object.keys(P1).filter(k=>{const o=k.split(",").map(Number);return o[1]<=0&&o.filter(x=>x).length>1&&!sv(S1,P1[k])});
   const k2=ks.filter(k=>P2[k]&&sv(S2,P2[k]));if(k2.length)ks=k2;
-  const ks0=ks.slice();if(ks.length>2){const sl=k=>{const o=k.split(",").map(Number);return o[0]+","+o[2]},prs={};for(const k of ks)(prs[sl(k)]||(prs[sl(k)]=[])).push(k);const pk=Object.keys(prs);
+  const ks0=ks.slice();let fx=0;/* v178: the case's own pair is the Right slot (FR), Left slot when mirrored; Expert 5/6 the back pair; other slots never count */{const nm=String(c.n||"");if(/^(Advanced|Expert) \d+[BF]?$/.test(nm)){const mr=(c.m65&&c.m65.mir)?-1:1,bk=/^Expert [56]$/.test(nm),x=(bk?1:1)*mr,z=bk?-1:1,w=[x+",-1,"+z,x+",0,"+z].filter(k=>P1[k]);if(w.length===2&&w.some(k=>ks0.includes(k))){ks=w;fx=1}}}if(!fx&&ks.length>2){const sl=k=>{const o=k.split(",").map(Number);return o[0]+","+o[2]},prs={};for(const k of ks)(prs[sl(k)]||(prs[sl(k)]=[])).push(k);const pk=Object.keys(prs);
    if(pk.length>1){const nm=String(c.n||""),g=String(c.grp||"")+" "+nm,at=k=>{const q=P1[k];return q&&q[0].p},oth=k=>{const q=at(k),o=k.split(",").map(Number);return !!(q&&q[1]<=0&&(q[0]!==o[0]||q[2]!==o[2]))},fr=k=>{const q=at(k);return !!(q&&q[1]<=0&&q[0]===1&&q[2]===1)};
     const scr=s0=>{const[x,z]=s0.split(",").map(Number),ck=x+",-1,"+z,ek=x+",0,"+z;let v=(x>0?.2:0)+(z>0?.4:0);
      if(/Slot in Back/i.test(g))v+=z<0?8:0;else if(/Slot in Front/i.test(g))v+=z>0?8:0;
@@ -11534,7 +11534,7 @@ function caseTgt(c){if(!c||typeof run!=="function")return null;const key=(c.sc||
   if(ks.length===1){const ex=new Set(ks);for(const k of ks){const o=k.split(",").map(Number);if(Math.abs(o[0])===1&&Math.abs(o[2])===1){ex.add(o[0]+",-1,"+o[2]);ex.add(o[0]+",0,"+o[2])}}ks=[...ex].filter(k=>P1[k])}
   if(ks.length)v={keys:new Set(ks),sets:ks.map(k=>P1[k].map(s=>T2S[s.c]).sort().join(",")),all:(ks0.length>2?ks0:ks).filter(k=>P1[k]).map(k=>P1[k].map(s=>T2S[s.c]).sort().join(","))}}catch(e){}
  TG.k=key;TG.v=v;return v}
-window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
+window.__v178ct=caseTgt;window.__v73tgt=()=>{try{return caseTgt(cur)}catch(e){return null}};
 /* v163: Expert 1 keeps its case picture (orange-blue pair) with the U R U' R2 U R solution */
 (()=>{try{const c=LIB.f2l.find(x=>x.n==="Expert 1"&&x.a==="U R U' R2 U R");if(c)c.sc="R2 U' R2 U R2"}catch(e){}})();
 /* v92: every F2L case picture shows only the pair of that case (the other pieces of a tangled slot are grey) */
