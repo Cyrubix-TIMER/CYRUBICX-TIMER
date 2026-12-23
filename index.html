@@ -540,11 +540,8 @@ E|Expert · Tangled with the back slot|13|y (L F' L' U F) (L' U L)
 E|Expert · Tangled with the back slot|15|y (R U' R') (M' U' L' U l) (L' U L)
 E|Expert · Tangled with the back slot|17|y (L F' L' U F) U' (L' U L)
 E|Expert · Tangled with the back slot|18|F' U R' U2 R F
-E|Expert · Tangled with the back slot|19|R U' R2 U' (R U' R') U' R
-E|Expert · Tangled with the back slot|22|(R U' R') U (R' U' R) U' (R' U R)
 E|Expert · Tangled with the back slot|25|F' (R' U R) U' (R' U' R) F
 E|Expert · Tangled with the back slot|28|F' U' (R' U2 R) U (R' U' R) F
-E|Expert · Tangled with the back slot|31|R U' R2 U2 (R U R') U2 R
 E|Expert · Tangled with the side slot|3|y L2 U L2 U' L2
 E|Expert · Tangled with the side slot|4|y f (L U' L') f'
 E|Expert · Tangled with the side slot|7|R' F R2 U' R2 F' R
@@ -552,19 +549,8 @@ E|Expert · Tangled with the side slot|10|L F2 L' F U' F
 E|Expert · Tangled with the side slot|12|(R' F R U' F') (R U' R')
 E|Expert · Tangled with the side slot|14|(L' U L) (M' U R U' r') (R U' R')
 E|Expert · Tangled with the side slot|16|(R' F R U' F') U (R U' R')
-E|Expert · Tangled with the side slot|21|(R U' R') U' (L' U L) U (L' U' L)
-E|Expert · Tangled with the side slot|24|(R U' R') U' (L' U' L) U' (L' U L)
-E|Expert · Tangled with the side slot|27|R' F R2 U' (R' U' R) U R' U2 F'
-E|Expert · Tangled with the side slot|30|(R U R') d' (L U' L') U (L U L')
-E|Expert · Tangled with the side slot|33|(R U' R') U2 (L' U2 L) U2 (L' U L)
 E|Expert · Tangled with the opposite slot|5|L2 u' L2 u L2
-E|Expert · Tangled with the opposite slot|6|(L' u' L) U (L' u L)
-E|Expert · Tangled with the opposite slot|9|R (L U2 L') R'
-E|Expert · Tangled with the opposite slot|20|F' U (L' U L) U' (L U L') F
-E|Expert · Tangled with the opposite slot|23|(R U R') U' (R U' R') (f' L' f)
-E|Expert · Tangled with the opposite slot|26|(R U' R') U' (R U R') (L U' L')
-E|Expert · Tangled with the opposite slot|29|(R U R') (L U' L') U (L U L')
-E|Expert · Tangled with the opposite slot|32|(R U' R') d (R' U2 R) (L' U L)`;
+E|Expert · Tangled with the opposite slot|6|(L' u' L) U (L' u L)`;
 function expand(s){s=s.replace(/([RLUDFB])w/g,(m,c)=>c.toLowerCase()).replace(/([A-Za-z])2'/g,"$12");let p;while((p=/\(([^()]*)\)(\d?)/.exec(s))){const r=Number(p[2]||1);s=s.slice(0,p.index)+(" "+p[1]+" ").repeat(r)+s.slice(p.index+p[0].length)}return s.trim().split(/\s+/).filter(Boolean)}
 const EXP={r:["x","L"],l:["x'","R"],u:["y","D"],d:["y'","U"],f:["z","B"],b:["z'","F"],M:["x'","R","L'"],E:["y'","U","D'"],S:["z","B","F'"]};
 function expandSlices(t){const o=[];for(const k of t){const b=k[0],s=k.slice(1);if(!EXP[b]){o.push(k);continue}
@@ -7833,6 +7819,7 @@ function btTick(){const a=btApi();if(!a||!a.SCs.on){if(BT.on){BT.on=0;btRender(t
  const cur=btKey(a.SCs.S);if(cur===BT.cur)return;BT.cur=cur;const n=BT.tok.length;let idx=-1,gi=BT.g||0;
  const at=g=>{const K=BT.G[g]?BT.G[g].K:BT.keys;for(const c of [BT.k,BT.k+1,BT.k-1])if(c>=0&&c<=n&&K[c]===cur)return c;return K.indexOf(cur)};
  idx=at(gi);if(idx<0)for(let g=0;g<BT.G.length;g++){const i2=at(g);if(i2>idx){idx=i2;gi=g}}
+ if(idx===0&&window.__v95mvN){BT.h0=window.__v95mvN();window.__v95h0={sc:BT.sc,h0:BT.h0}}
  if(idx>=0){BT.g=gi;if(BT.G[gi]){BT.keys=BT.G[gi].K;BT.half=BT.G[gi].H}BT.k=idx;BT.st="ok";BT.fix=null;BT.okLen=a.SCs.hist.length}
  else{let hg=-1;if(BT.k<n)for(let g=0;g<BT.G.length;g++){const h=BT.G[g].H[BT.k];if(h&&h.includes(cur)){hg=g;if(g===BT.g)break}}
   if(hg>=0){BT.g=hg;BT.keys=BT.G[hg].K;BT.half=BT.G[hg].H;BT.st="half"}else{const mb=window.__v95mvTrack&&window.__v95mvTrack(BT);if(mb&&mb.ok){BT.g=mb.g;BT.keys=BT.G[mb.g].K;BT.half=BT.G[mb.g].H;BT.k=mb.k;BT.st=mb.half?"half":"ok";BT.fix=null}else{if(mb){BT.g=mb.g;BT.fix=mb.fix}BT.st="bad"}}}
@@ -14812,9 +14799,10 @@ algsGrid=function(){const g=$("agrid");if(!g)return;const k=A.set,v=visible();le
  const all=_vis(),cnt=[0,0,0];all.forEach(({c})=>cnt[stOf(k,c.n)]++);
  f.innerHTML=`<span>Train:</span>${[["all","All",all.length],["u","Not learned",cnt[0]],["l","Learning",cnt[1]],["f","Learned",cnt[2]]].map(([x,l,n])=>`<button type="button" class="chip v110f-${x} ${FLT===x?"on":""}" data-v110f="${x}">${l} <em>${n}</em></button>`).join("")}`;
  if(PK&&PKset!==k)PK=null;bkDraw(g,k,v);
- for(const{c,i}of v){if(c.grp&&c.grp!==last){last=c.grp;h+=`<div class="gh">${c.grp}</div>`}h+=tile(k,c,i)}
+ for(const{c,i}of v){if(c.grp&&c.grp!==last){last=c.grp;const gs=v.filter(o=>o.c.grp===c.grp).map(o=>stOf(k,o.c.n)),nx=gs.every(x=>x===gs[0])?(gs[0]+1)%3:2;h+=`<div class="gh v182g" role="button" tabindex="0" data-v182g="${esc(c.grp)}" title="Tap: mark all ${gs.length} as ${SN[nx]}">${c.grp} <em>${gs.length}</em></div>`}h+=tile(k,c,i)}
  g.innerHTML=h||'<p class="mu">No cases here. Pick another filter.</p>';const t=$("trn");if(t)t.textContent=`Start training (${v.length} cases)`;
  const m=document.querySelector("#algs .mu");if(m&&/learned · (\d+ learning · )?tap a case/.test(m.textContent))m.textContent=`${cnt[2]}/${all.length} learned · ${cnt[1]} learning · tap a case to change it, i to open it`};
+window.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("#agrid [data-v182g]");if(!g||pkOn())return;e.preventDefault();e.stopImmediatePropagation();const k=A.set,gp=g.dataset.v182g,names=visible().filter(o=>o.c.grp===gp).map(o=>o.c.n);if(!names.length)return;const gs=names.map(n=>stOf(k,n)),nx=gs.every(x=>x===gs[0])?(gs[0]+1)%3:2;window.__v130mark(k,names,nx)},true);
 window.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
  const fb=t.closest("[data-v110f]");if(fb){e.preventDefault();e.stopImmediatePropagation();FLT=fb.dataset.v110f;LSs("v110_flt",FLT);algsGrid();return}
  const ib=t.closest("[data-v110i]");if(ib){e.preventDefault();e.stopImmediatePropagation();const[k,i]=ib.dataset.v110i.split(":");try{detail(k,+i)}catch(x){}return}
@@ -15931,6 +15919,14 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 /* v167: smoother intro: no blur filters (expensive), GPU-only fade */
 #v27intro{will-change:opacity,transform}#v27intro.out{filter:none!important}
 .v27nm span{filter:none!important;will-change:transform,opacity}
+
+/* v182: learned / learning colour the whole case card; group titles mark the whole group */
+#v-algs .card.v110c.s1,.card.v110c.s1{background:rgba(234,179,8,.42)!important;border-color:#facc15!important}
+#v-algs .card.v110c.s2,.card.v110c.s2{background:rgba(22,163,74,.5)!important;border-color:#22c55e!important}
+.card.v110c.s1 code,.card.v110c.s2 code,.card.v110c.s1 b,.card.v110c.s2 b{color:#fff!important}
+.gh.v182g{cursor:pointer;user-select:none;border:1px solid #ffffff26;background:#ffffff12}
+.gh.v182g:hover{background:#ffffff22}
+.gh.v182g em{font-style:normal;opacity:.6;margin-left:4px}
 </style>
 <script type="module" src="vendor/cbscr/entry.js"></script>
 <script id="v173js">(function(){const M={"2x2":"222","3x3":"333","3x3 OH":"333oh","3x3 BLD":"333bf","3x3 Roux":"333","4x4":"444","5x5":"555","6x6":"666","7x7":"777","Pyraminx":"pyram","Skewb":"skewb","Megaminx":"minx","Sq-1":"sq1","Square-1":"sq1","Clock":"clock","3x3 FMC":"333fm","4x4 BLD":"444bf","5x5 BLD":"555bf","3x3 MBLD":"333bf"};
