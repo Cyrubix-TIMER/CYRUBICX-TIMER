@@ -5543,6 +5543,8 @@ function histo(v,bins){const f=v.filter(isFinite);if(f.length<3)return`<div clas
 
 /* ---------- tools ---------- */
 const box=(t,body,x="")=>`<div class="v9b"><div class="v9bh"><b>${t}</b>${x}</div>${body}</div>`;
+/* v186: every widget gets the same icon header and accent as the newer ones */
+const up185=(id,h)=>{try{const P='<div class="v9b"><div class="v9bh"><b>';if(typeof h!=="string"||!h.startsWith(P)||typeof W34I==="undefined")return h;const ic=W34I[id]||W34I.snap||"";return `<div class="v9b w34 w186" data-w="${id}" style="--wc:${W34C[id]||"var(--ac)"}"><div class="v9bh"><span class="w34i"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><b>`+h.slice(P.length)}catch(e){return h}};
 const allBtn=`<button class="v9lk" data-v9d="all">Show all times ⧉</button>`;
 const R={
  times(s){const{a,v}=s,k=DK.rows,rows=[];let pb=Infinity,pbi=new Set();v.forEach((x,i)=>{if(isFinite(x)&&x<pb){pb=x;pbi.add(i)}});
@@ -5590,7 +5592,7 @@ function render(force){if(!ensureDom())return;const b=document.body;
  const s=SNAP(),a=s.a,last=a[a.length-1],sg=[mode,cid(),a.length,last?last.ts+"|"+last.t+"|"+(last.p?1:0)+(last.d?1:0):"",JSON.stringify(DK),curSc,window.__v9cross&&window.__v9cross.k||0].join("~");
  if(!force&&sg===dkSig)return;dkSig=sg;
  const v=$("v-timer");const wd=DK.layout==="analyst"?"clamp(280px,calc(25*var(--vw)),360px)":"clamp(250px,calc(22*var(--vw)),320px)",off=DK.simple||DK.layout==="focus"||DK.layout==="stream";v.style.setProperty("--lw",DK.L.length&&!off?wd:"0px");v.style.setProperty("--rw",DK.R.length&&!off?wd:"0px");v.dataset.la=DK.la;
- for(const sl2 of SLOTS){const el=$("v9"+sl2);const list=DK[sl2];el.innerHTML=list.map((id,i)=>R[id]?`<div class="v9w1" data-s="${sl2}" data-i="${i}" data-w="${id}">${R[id](s)}<button class="v9sw1" data-v9d="swap" data-s="${sl2}" data-i="${i}" title="Change this box">⇄</button></div>`:"").join("");el.classList.toggle("em",!list.length)}
+ for(const sl2 of SLOTS){const el=$("v9"+sl2);const list=DK[sl2];el.innerHTML=list.map((id,i)=>R[id]?`<div class="v9w1" data-s="${sl2}" data-i="${i}" data-w="${id}">${up185(id,R[id](s))}<button class="v9sw1" data-v9d="swap" data-s="${sl2}" data-i="${i}" title="Change this box">⇄</button></div>`:"").join("");el.classList.toggle("em",!list.length)}
  const d=$("v9d");if(d){d.textContent=deltaText(s)}
  try{renderM(s)}catch(e){}try{const L=window.__v92L;if(L){L.apply();cancelAnimationFrame(window.__v98rf);window.__v98rf=requestAnimationFrame(()=>{try{L.fit()}catch(e){}})}}catch(e){}}
 const LAYS_CLS=Object.keys(LAYS);
@@ -6416,7 +6418,9 @@ Object.assign(R,{
  pbs(){const rows=[],all=[{n:"",v:sess().map(vv)}];
   const bestSingle=Math.min(...all.flatMap(x=>x.v.filter(isFinite)),Infinity);rows.push(`<tr><td>Single</td><td class="pb">${isFinite(bestSingle)?FM(bestSingle):"–"}</td></tr>`);
   for(const k of PBK){let b=Infinity;for(const x of all){if(x.v.length>=+k.slice(2)){const r=bestOf(x.v,k).b;if(r<b)b=r}}rows.push(`<tr><td>${KN(k)}</td><td class="${isFinite(b)?"pb":""}">${isFinite(b)?FM(b):"–"}</td></tr>`)}
-  return box("Personal bests",`<table class="v9t"><tbody>${rows.join("")}</tbody></table>`)},
+  {const T=[];T.push(`<div class="w186hero"><small>Best single</small><b>${isFinite(bestSingle)?FM(bestSingle):"–"}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8"/></svg></div>`);
+   const g=PBK.map(k=>{let b=Infinity;for(const x of all){if(x.v.length>=+k.slice(2)){const r=bestOf(x.v,k).b;if(r<b)b=r}}return `<div class="w34tl sm${isFinite(b)?"":" w186na"}"><small>${KN(k)}</small><b>${isFinite(b)?FM(b):"–"}</b></div>`}).join("");
+   return box("Personal bests",`<div class="w186pb">${T[0]}<div class="w34tg w186g">${g}</div></div>`)}},
  smart(){return box("Smart cube",`<div class="v9em" style="padding:6px 0 10px">Pair a GAN, MoYu, QiYi or Gi cube over Bluetooth to record every move.</div><button class="v9lk" data-cl="smart">Connect a cube</button>`)}
 });
 window.addEventListener("click",e=>{const b=e.target.closest("[data-v9w]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.v9w,k=b.dataset.k;
@@ -6649,7 +6653,7 @@ function midPic(){const e=$("sc3d"),h=e?e.innerHTML:"";return h.trim()&&!documen
 function renderM(s){const el=$("v9M");if(!el)return;const list=DK.M||(DK.M=[]);const off=DK.simple||DK.layout==="focus"||DK.layout==="stream";
  let pw=$("v16pw");const sc=$("sc3d"),pi=list.indexOf("pic");
  if(pw&&pw.parentElement===el)el.removeChild(pw);
- el.innerHTML=off?"":list.map((id,i)=>id==="pic"?"":(R[id]?`<div class="v9w1" data-s="M" data-i="${i}">${R[id](s)}<button class="v9sw1" data-v9d="swap" data-s="M" data-i="${i}" title="Change this box">⇄</button></div>`:"")).join("");
+ el.innerHTML=off?"":list.map((id,i)=>id==="pic"?"":(R[id]?`<div class="v9w1" data-s="M" data-i="${i}">${up185(id,R[id](s))}<button class="v9sw1" data-v9d="swap" data-s="M" data-i="${i}" title="Change this box">⇄</button></div>`:"")).join("");
  if(!off&&pi>=0&&sc){if(!pw){pw=document.createElement("div");pw.id="v16pw";pw.className="v9w1 v16pw"}pw.dataset.s="M";pw.dataset.i=pi;if(sc.parentElement!==pw)pw.appendChild(sc);el.insertBefore(pw,el.firstChild)}
  else{if(sc&&pw&&sc.parentElement===pw){const tp=$("tpad");if(tp)tp.appendChild(sc)}if(pw)pw.remove()}
  el.classList.toggle("em",!el.children.length)}
@@ -8047,6 +8051,24 @@ const W34I={
  cross:'<path d="M12 4v16M4 12h16"/>',
  coach:'<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>'};
 const W34C={times:"#7c8cff",avgs:"#22d3ee",graph:"#a78bfa",last12:"#34d399",snap:"#fbbf24",goals:"#f472b6",ladder:"#60a5fa",recent:"#c084fc",progress:"#2dd4bf",dist:"#fb923c",today:"#facc15",sessions:"#94a3b8",notes:"#fcd34d",cross:"#f87171",coach:"#a3e635"};
+Object.assign(W34I,{
+ pbs:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/>',
+ confirm:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',
+ report:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
+ scrgen:'<path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7l0 0M20 17"/>',
+ metro:'<path d="M9 3h6l4 18H5z"/><path d="M12 15l5-9"/>',
+ smart:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+ pic:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 15l5-4 4 3 3-2 6 4"/>',
+ bld:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><path d="M4 4l16 16"/>',
+ common:'<path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/>',
+ recon:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ trainst:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ stack:'<rect x="3" y="8" width="18" height="9" rx="3"/><path d="M8 12.5h3M14 12.5h2"/>',
+ compp:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>',
+ rtimes:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ qstats:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'});
+Object.assign(W34C,{pbs:"#fbbf24",trend:"#a78bfa",confirm:"#34d399",report:"#60a5fa",scrgen:"#22d3ee",metro:"#f472b6",smart:"#38bdf8",pic:"#fb923c",bld:"#c084fc",common:"#2dd4bf",recon:"#f59e0b",trainst:"#4ade80",stack:"#818cf8",compp:"#facc15"});
 const bx34=(k,t,body,x="")=>`<div class="v9b w34" data-w="${k}" style="--wc:${W34C[k]||"var(--ac)"}"><div class="v9bh"><span class="w34i"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${W34I[k]||""}</svg></span><b>${t}</b>${x}</div><div class="w34b">${body}</div></div>`;
 const em34=t=>`<div class="w34em"><span>⏱</span>${t}</div>`;
 const sec34=x=>x==null||!isFinite(x)?"–":(x/1000).toFixed(x<10000?2:x<60000?2:1);
@@ -15832,7 +15854,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v185</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v186</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -15998,6 +16020,30 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 #v8c .v9cs .v9c:nth-child(8n+6){background:linear-gradient(135deg,#16a34a,#84cc16)!important}
 #v8c .v9cs .v9c:nth-child(8n+7){background:linear-gradient(135deg,#4f46e5,#0ea5e9)!important}
 #v8c .v9cs .v9c:nth-child(8n+8){background:linear-gradient(135deg,#e11d48,#f59e0b)!important}
+
+/* v186: classic, clean widgets */
+.v9b.w186 .v9bh>b{font:650 13.5px/1.2 Inter,system-ui,sans-serif}
+.w186hero{position:relative;overflow:hidden;padding:12px 14px;border-radius:16px;margin-bottom:8px;background:linear-gradient(135deg,color-mix(in srgb,#fbbf24 26%,transparent),color-mix(in srgb,#fbbf24 6%,transparent));box-shadow:inset 0 0 0 1px #fbbf2440}
+.w186hero small{display:block;font:700 10px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fcd34d}
+.w186hero b{display:block;font-size:32px;font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums;color:#fff}
+.w186hero svg{position:absolute;right:10px;top:50%;width:46px;height:46px;transform:translateY(-50%);color:#fbbf24;opacity:.85}
+.w186g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.w186g .w34tl b{font-variant-numeric:tabular-nums}
+.w186na b{color:var(--mu)!important;opacity:.6}
+.v9b.w186 .v9t td{padding:6px 4px;border-bottom:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
+.v9b.w186 .v9cs2 button,.v9b.w186 .v9mb button{border-radius:12px;border:0;background:color-mix(in srgb,var(--tx) 7%,transparent)}
+.v9b.w186 .v9cs2 button.on{background:var(--wc);color:#0b0b12}
+.v9b.w186 .v9lk{display:block;width:100%;margin-top:8px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--wc) 18%,transparent);color:var(--tx);font-weight:650;text-align:center}
+.v9b.w186 .v9pre{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.v9b.w186 .v9sg{border-radius:10px;padding:5px 8px;margin-bottom:5px;background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.v9b.w186 .v9cf b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.v9b.w186 .v9mb b{font-size:34px;font-weight:800;color:var(--wc)}
+.w186pb{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.w186pb .w186hero{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:64px}
+.w186pb .w186g{flex:1 1 auto;grid-auto-rows:1fr}
+.w186pb .w186g .w34tl{display:flex;flex-direction:column;justify-content:center}
+.w186pb .w186g .w34tl b{font-size:19px}
+.v9b.w186 .v9cs2 button,.v9b.w186 [data-cl]{line-height:1.2}
 </style>
 <script type="module" src="../vendor/cbscr/entry.js"></script>
 <script id="v173js">(function(){const M={"2x2":"222","3x3":"333","3x3 OH":"333oh","3x3 BLD":"333bf","3x3 Roux":"333","4x4":"444","5x5":"555","6x6":"666","7x7":"777","Pyraminx":"pyram","Skewb":"skewb","Megaminx":"minx","Sq-1":"sq1","Square-1":"sq1","Clock":"clock","3x3 FMC":"333fm","4x4 BLD":"444bf","5x5 BLD":"555bf","3x3 MBLD":"333bf"};
