@@ -904,10 +904,11 @@ for(const k of DKEYS)try{lastRaw[k]=localStorage.getItem(k)}catch(e){}
 let saving=0;
 const save=()=>{if(saving)return;saving=1;try{
  try{window.__v190&&window.__v190.sync()}catch(e){}
+ if(window.__v190&&window.__v190.gone())return;
  let full=false;const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){full=true;return false}};
  for(const k of DKEYS){const v=JSON.stringify(dataOf(k));if(put(k,v))lastRaw[k]=v}
  put("cubelab_cs",JSON.stringify(CS));put("cubelab_cfg",JSON.stringify(cfg));
- if(window.__v190)window.__v190.full(full);else if(full)toast("Storage is full. Try a smaller background image.")
+ if(window.__v190){window.__v190.saved();window.__v190.full(full)}else if(full)toast("Storage is full. Try a smaller background image.")
 }finally{saving=0}};
 let mode="3x3",cur=null,hold=0,ready=false,st="idle",t0=0,raf,ir,inspT=0,onlyL=false,pool=null,view="timer",A={lvl:0,puz:"3x3",set:null,tab:"B",cat:"All",q:""},ext=null,dbg="",curSc="";
 const isTr=()=>!!TRN[mode],evs=()=>[...PZ,...CE.map(c=>[c.id,c.name])];
@@ -5300,14 +5301,19 @@ function mergeInto(r,dry){
  for(const k in(r.CS||{}))if(!(k in CS))CS[k]=r.CS[k];
  LW("v9_del",TOMB);prev=snapS();prevSS=snapN();return st}
 function afterData(msg){try{save()}catch(e){}try{if(!curSc)nextScr();else{try{evbar()}catch(e){}try{stats()}catch(e){}try{recent()}catch(e){}try{ub()}catch(e){}}}catch(e){}try{setView(view)}catch(e){}document.dispatchEvent(new CustomEvent("v9:data"));pill();mirror();if(msg)toast(msg)}
-function replaceAll(o){for(const m of[S,L,SS,CS,PB])for(const k of Object.keys(m))delete m[k];CE.length=0;Object.assign(S,o.S||{});Object.assign(SS,o.SS||{});Object.assign(L,o.L||{});Object.assign(CS,o.CS||{});Object.assign(PB,o.PB||{});(o.CE||[]).forEach(c=>CE.push(c));TOMB={...(o.del||{})};LW("v9_del",TOMB);prev=snapS();prevSS=snapN()}
+function replaceAll(o){for(const m of[S,L,SS,CS,PB])for(const k of Object.keys(m))delete m[k];CE.length=0;Object.assign(S,o.S||{});Object.assign(SS,o.SS||{});Object.assign(L,o.L||{});Object.assign(CS,o.CS||{});Object.assign(PB,o.PB||{});(o.CE||[]).forEach(c=>CE.push(c));TOMB={...(o.del||{})};LW("v9_del",TOMB);prev=snapS();prevSS=snapN();window.__v190&&window.__v190.replaced()}
 
 /* ---------- v190: several open tabs, full storage ---------- */
 window.__v190=(()=>{
  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},read=(raw,d)=>{try{return raw==null?d:JSON.parse(raw)||d}catch(e){return d}};
  const fill=(m,o)=>{if(Array.isArray(m)){m.length=0;m.push(...o)}else{for(const k of Object.keys(m))delete m[k];Object.assign(m,o)}};
  /* true when another tab saved since our last save; its solves are then in memory here too */
- const sync=()=>{const raw={},ch=DKEYS.filter(k=>{raw[k]=get(k);return raw[k]!=null&&raw[k]!==lastRaw[k]});if(!ch.length)return false;
+ /* cubelab_rev changes when a tab restores a backup ("r…") or deletes everything ("w…"): other tabs then take that over instead of merging */
+ let rev=get("cubelab_rev")||"",replaced=false,gone=false;
+ const sync=()=>{if(gone||replaced)return false;const rv=get("cubelab_rev")||"";
+  if(rv!==rev){rev=rv;if(rv[0]==="w"){gone=true;location.reload();return false}
+   for(const k of DKEYS){lastRaw[k]=get(k);fill(dataOf(k),read(lastRaw[k],k==="cubelab_ce"?[]:{}))}fill(CS,read(get("cubelab_cs"),{}));TOMB=LS("v9_del",{});prev=snapS();prevSS=snapN();return true}
+  const raw={},ch=DKEYS.filter(k=>{raw[k]=get(k);return raw[k]!=null&&raw[k]!==lastRaw[k]});if(!ch.length)return false;
   const del=LS("v9_del",{}),mine=DKEYS.some(k=>JSON.stringify(dataOf(k))!==(lastRaw[k]??(k==="cubelab_ce"?"[]":"{}")));
   if(mine){tick();mergeInto({S:read(raw.cubelab,{}),SS:read(raw.cubelab_ss,{}),L:read(raw.cubelab_l,{}),PB:read(raw.cubelab_pb,{}),CE:read(raw.cubelab_ce,[]),del})}
   else{for(const k of ch)fill(dataOf(k),read(raw[k],k==="cubelab_ce"?[]:{}));for(const k in del)if(!(TOMB[k]>=del[k]))TOMB[k]=del[k];prev=snapS();prevSS=snapN()}
@@ -5316,7 +5322,7 @@ window.__v190=(()=>{
   return true};
  let t=0;const look=()=>{clearTimeout(t);t=setTimeout(()=>{if(st!=="idle"||saving)return look();let c=false;saving=1;try{c=sync()}catch(e){}finally{saving=0}
   if(!c)return;for(const f of[evbar,stats,recent])try{f()}catch(e){}document.dispatchEvent(new CustomEvent("v9:data"))},150)};
- addEventListener("storage",e=>{if(DKEYS.includes(e.key))look()});
+ addEventListener("storage",e=>{if(DKEYS.includes(e.key)||e.key==="cubelab_rev")look()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)look()});
  /* storage full: keep everything in IndexedDB and say so until it is solved */
  let held=false;
@@ -5324,7 +5330,7 @@ window.__v190=(()=>{
   b.querySelector("button").onclick=()=>{try{saveFile("cyrubix-backup.json",JSON.stringify(dump2()),"application/json")}catch(e){toast("Could not make a backup here")}};document.body.appendChild(b)};
  const full=on=>{if(on){held=true;const d=dump2();idb.set("unsaved",{at:Date.now(),n:nAll(d.S),js:JSON.stringify(d)}).catch(()=>{})}else if(held){held=false;idb.del("unsaved").catch(()=>{})}bar(on)};
  const restore=async()=>{let u=null;try{u=await idb.get("unsaved")}catch(e){}if(!u)return;held=true;mergeInto(JSON.parse(u.js));afterData()};
- return{sync,full,restore}})();
+ return{sync,full,restore,gone:()=>gone,replaced:()=>{replaced=true},saved:()=>{if(!replaced)return;replaced=false;rev="r"+Date.now()+Math.random();try{localStorage.setItem("cubelab_rev",rev)}catch(e){}}}})();
 
 /* ---------- status pill in the header ---------- */
 const CLOUD=(()=>{const c='<path d="M7 18h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 9.04 4.5 4.5 0 0 0 7 18z"/>',w=x=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c+x+'</svg>';return{local:w('<path d="M12 16v-4M10 14l2-2 2 2"/>'),sync:w('<path d="M10 13h4"/>'),ok:w('<path d="m9.5 13.5 2 2 3.5-4"/>'),err:w('<path d="M12 11.5v2.5M12 16.5v.01"/>'),out:w('<path d="M12 11.5v2.5M12 16.5v.01"/>')}})();
@@ -7072,7 +7078,7 @@ setInterval(()=>{try{proInject()}catch(e){}},700);
 function backupNow(){try{const d=window.__v9.dump2();const txt=typeof d==="string"?d:JSON.stringify(d);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="cycube-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Backup downloaded")}catch(e){toast("Could not make a backup here")}}
 function wipeSheet(){openSheet(`<h3>Delete all data?</h3><p class="mu" style="font-size:13px;line-height:1.5">This permanently removes everything stored on this device: all sessions and solves, personal bests, badges and XP, your settings, themes and backgrounds, and any signed-in account on this device. You cannot undo it.</p><p class="mu" style="font-size:12.5px">Copies you saved to Google Drive or an account are not deleted.</p><button class="v20bk" data-v20="bk">⬇ Download a backup first</button><label class="v20cf">Type <b>DELETE</b> to confirm<input id="v20cf" type="text" autocomplete="off" autocapitalize="characters" placeholder="DELETE"></label><div class="v20bt"><button data-v20="wipex">Cancel</button><button class="v20rd" id="v20go" data-v20="wipego" disabled>Delete everything</button></div>`)}
 async function wipeAll(){try{Storage.prototype.setItem=function(){}}catch(e){}
- try{localStorage.clear();sessionStorage.clear()}catch(e){}
+ try{localStorage.clear();sessionStorage.clear();localStorage.cubelab_rev="w"+Date.now()}catch(e){}
  try{if(indexedDB.databases){const dbs=await indexedDB.databases();await Promise.all(dbs.map(d=>new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}}catch(e){}
  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
  location.reload()}
