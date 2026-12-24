@@ -2889,7 +2889,7 @@ function injectAlgs(){const a=$("algs");if(!a||view!=="algs"||A.lvl!==0)return;
  a.querySelectorAll("[data-ap]").forEach(b=>{const m={"Pyraminx":"Pyraminx","Megaminx":"Megaminx","Square-1":"Sq-1"}[b.dataset.ap];if(m&&!b.dataset.v8){b.dataset.v8="1";b.classList.remove("dis");const s=b.querySelector("small");if(s)s.textContent="Guide and training ›";b.removeAttribute("data-ap");b.dataset.v8e=m}});
  if(a.querySelector("#v8al"))return;const d=document.createElement("div");d.id="v8al";d.innerHTML=`<div class="v9ttl">Choose an event</div><p class="mu" style="margin:0 0 10px">Open an event to see every algorithm set, every case, the guide and the trainers for it.</p><div class="v8g v8g2">${EV8.map(e=>`<button class="v8t" data-v8e="${e.id}" data-tab="algs"><i>${e.icon}</i><b>${esc(e.name)}</b></button>`).join("")}</div>`;a.appendChild(d)}
 /* ---------- event page ---------- */
-function openEv(id,tab){E8.id=id;E8.tab=tab||(view==="algs"?"learn":"train");E8.sub=null;showEv()}
+function openEv(id,tab){E8.id=id;E8.tab=tab||(matchMedia("(max-width:760px)").matches?"pick":(view==="algs"?"learn":"train"));E8.sub=null;showEv()}
 function showEv(){const v=$("v-v8");setView("trainers");$("v-trainers").classList.remove("on");v.classList.add("on");$("ttl").textContent=ev8(E8.id).name;try{nav()}catch(e){}draw();$("v8c").scrollTop=0}
 function closeEv(){$("v-v8").classList.remove("on");showTrainers();try{nav()}catch(e){}}
 const sw0=window.setView;window.setView=function(v){const x=$("v-v8");if(x)x.classList.remove("on");return sw0.apply(this,arguments)};
@@ -2958,7 +2958,7 @@ function draw(top){const e=ev8(E8.id),c=$("v8c");if(!e||!c)return;if(E8.iv&&E8.s
  const scs=[];if(inSub&&!top){let n=c;while(n){if(n.scrollTop)scs.push([n,n.scrollTop]);n=n.parentElement}scs.push([null,scrollY])}
  const bk=`<button class="chip" data-v8="back">‹ Back</button>`;
  if(E8.sub==="fc")h+=bk+drawFc();else if(E8.sub==="fmc")h+=bk+drawFmc();else if(E8.sub==="memo")h+=bk+drawMemo();else if(E8.sub&&SUB9[E8.sub])h+=bk+SUB9[E8.sub](e);
- else h+=({learn:tabLearn,algs:tabAlgs,train:tabTrain,std:tabStd})[E8.tab](e);c.innerHTML=h;const on=c.querySelector(".v9ev .on");if(on){const r=on.parentElement;if(r)r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2)}
+ else h+=({learn:tabLearn,algs:tabAlgs,train:tabTrain,std:tabStd,pick:()=>`<div class="v183pk"><button data-v8="tab" data-v="algs"><i>▦</i><b>Algorithms</b><small>Every set and case</small></button><button data-v8="tab" data-v="train"><i>⏱</i><b>Trainers</b><small>Practise with drills</small></button></div>`})[E8.tab](e);c.innerHTML=h;const on=c.querySelector(".v9ev .on");if(on){const r=on.parentElement;if(r)r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2)}
  if(top){c.scrollTop=0;if(inSub){let n=c;while(n){if(n.scrollTop)n.scrollTop=0;n=n.parentElement}scrollTo(0,0)}}else scs.forEach(([n,y])=>n?n.scrollTop=y:scrollTo(0,y))}
 /* ---------- settings: merge Look + Layout + Space Studio, extra sections ---------- */
 const chips=(key,opts,cur)=>`<div class="v8cs">${opts.map(([v,l])=>`<button class="chip ${String(cur)===String(v)?"on":""}" data-v8="set" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`;
@@ -15926,6 +15926,13 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 .gh.v182g{cursor:pointer;user-select:none;border:1px solid #ffffff26;background:#ffffff12}
 .gh.v182g:hover{background:#ffffff22}
 .gh.v182g em{font-style:normal;opacity:.6;margin-left:4px}
+
+/* v183: phone opens a puzzle with a choice first */
+.v183pk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.v183pk button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 16px;border-radius:18px;border:1px solid #ffffff22;background:#ffffff10;color:inherit;text-align:left;cursor:pointer}
+.v183pk i{font-style:normal;font-size:26px}
+.v183pk b{font-size:18px}
+.v183pk small{opacity:.65;font-size:13px}
 </style>
 <script type="module" src="vendor/cbscr/entry.js"></script>
 <script id="v173js">(function(){const M={"2x2":"222","3x3":"333","3x3 OH":"333oh","3x3 BLD":"333bf","3x3 Roux":"333","4x4":"444","5x5":"555","6x6":"666","7x7":"777","Pyraminx":"pyram","Skewb":"skewb","Megaminx":"minx","Sq-1":"sq1","Square-1":"sq1","Clock":"clock","3x3 FMC":"333fm","4x4 BLD":"444bf","5x5 BLD":"555bf","3x3 MBLD":"333bf"};
