@@ -15755,6 +15755,14 @@ html body #cl-top#cl-top>#v110trb#v110trb{height:34px!important;border:1px solid
 @media (min-width:1800px){html body #cl-top #v110trb>span,html body #cl-top #v197dl>b,html body #cl-top #v197gr>b,html body #cl-top #v92cpb>b,html body #cl-top #v58bat>b{display:inline!important}html body #cl-top#cl-top>#v110trb#v110trb,html body #cl-top#cl-top>#v197dl,html body #cl-top#cl-top>#v197gr,html body #cl-top#cl-top>#v92cpb,html body #cl-top#cl-top>#v58bat{width:auto!important;padding:0 12px!important;gap:6px!important}}
 
 html body #cl-top#cl-top>#v110anb#v110anb{height:34px!important;border:1px solid #ffffff1f!important;background:linear-gradient(135deg,#7c6cff33,#2ee6c933)!important;border-radius:12px!important;flex:none!important}
+
+/* v199: closed bar hides Trainer and AI too; Edit mode shows Done */
+html body.v111tc:not(.v53edit) #cl-top#cl-top>#v110trb#v110trb#v110trb,html body.v111tc:not(.v53edit) #cl-top#cl-top>#v110anb#v110anb#v110anb{display:none!important}
+html body #cl-top#cl-top>#v110trb#v110trb{width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important}
+@media (min-width:1800px){html body #cl-top#cl-top>#v110trb#v110trb{width:auto!important;padding:0 12px!important}}
+html body.v53edit #cl-top#cl-top>#v110trb#v110trb#v110trb,html body.v53edit #cl-top#cl-top>#v110anb#v110anb#v110anb,html body.v53edit #cl-top#cl-top>#v197dl#v197dl,html body.v53edit #cl-top#cl-top>#v197gr#v197gr{display:none!important}
+html body.v53edit #cl-top#cl-top>#v53pen#v53pen{width:auto!important;min-width:0!important;padding:0 14px!important;gap:6px!important;background:var(--ac,#8b5cf6)!important;border-color:transparent!important;color:#fff!important;font-weight:800}
+html body.v53edit #cl-top#cl-top>#v53pen#v53pen>b{display:inline!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
