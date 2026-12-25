@@ -16016,6 +16016,13 @@ html body #v191.v209kb .v6bar,html body #v191.v209kb .v5seg{display:none!importa
 html body #v191.v209kb{padding-top:6px!important}
 html body #v191 #v5log .v5m{position:relative;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html body #v191 #v5log .v210sw{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;background:#ffffff22;color:#fff;opacity:0;pointer-events:none}
+
+/* v211: in a group chat nothing of the main page shows, not even behind the keyboard */
+html body #v191.v209ch{box-shadow:0 0 0 220vh #0b0c17}
+html[data-theme=light] body #v191.v209ch{box-shadow:0 0 0 220vh #f4f2fb}
+html:has(#v191.v209ch),html:has(#v191.v209ch) body{background:#0b0c17!important}
+html[data-theme=light]:has(#v191.v209ch),html[data-theme=light]:has(#v191.v209ch) body{background:#f4f2fb!important}
+html:has(#v191.v209ch) body>*:not(#v191):not(script):not(style):not([id*=toast]):not([class*=toast]){visibility:hidden!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
