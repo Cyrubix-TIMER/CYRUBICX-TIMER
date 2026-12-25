@@ -5449,31 +5449,40 @@ const FBU="https://cyrubix-eec05-default-rtdb.firebaseio.com",GIC='<svg viewBox=
 const ACC={u:null,at:LS("v205_at",0),r:LS("v205_r",0),busy:0,hooked:0,poll:0};
 const accX=()=>window.__cyFB;
 const accAuth=()=>window.__v95auth?window.__v95auth():Promise.reject(new Error("The account files did not load"));
+const accSig=d=>{try{return JSON.stringify([d.S,d.SS,d.L,d.CS,d.PB,d.CE,d.del,d.cfg])}catch(e){return ""}};
 const accOn=()=>!!(ACC.u&&!ACC.u.isAnonymous);
 const accName=()=>accOn()?(ACC.u.displayName||ACC.u.email||"Your account"):"";
 function accErrTxt(e){const c=(e&&e.code)||"";const m={"auth/invalid-email":"That email doesn't look right.","auth/missing-email":"Type your email.","auth/missing-password":"Type a password.","auth/weak-password":"Password needs at least 6 characters.","auth/email-already-in-use":"That email already has an account. Tap Log in.","auth/credential-already-in-use":"That account is already used. Tap Log in.","auth/invalid-credential":"Wrong email or password.","auth/invalid-login-credentials":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email. Tap Create account.","auth/too-many-requests":"Too many tries. Wait a minute and try again.","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/user-cancelled":"","auth/network-request-failed":"No internet connection. Try again.","auth/unauthorized-domain":"Logging in isn't switched on for this website yet.","auth/operation-not-allowed":"This way of logging in isn't switched on yet.","auth/user-disabled":"This account was switched off."};return c in m?m[c]:((e&&e.message)||"Something went wrong. Try again.")}
 async function accReq(path,o){const tok=await ACC.u.getIdToken();return fetch(FBU+"/users/"+ACC.u.uid+path+".json?auth="+encodeURIComponent(tok),o||{})}
-async function accSync(quiet){if(!accOn()||ACC.busy)return;ACC.busy=1;setSt("sync","Syncing your account");accPaint();
- try{for(let i=0;i<4;i++){const g=await accReq("",{headers:{"X-Firebase-ETag":"true"}});if(!g.ok)throw new Error(g.status===401||g.status===403?"Please log in again.":"The server answered "+g.status);
-   const et=g.headers.get("ETag"),v=await g.json();
-   if(v&&v.j){try{const o=JSON.parse(v.j);if(o&&o.S){const sk="v205_snap_"+ACC.u.uid;if(!LS(sk,0)){await snapshot("pre-account-"+Date.now(),{p:"pre-account-",n:3});LW(sk,1)}mergeInto(o)}}catch(e){}}
-   const r=Date.now(),p=await accReq("",{method:"PUT",headers:{"if-match":et||"null_etag"},body:JSON.stringify({j:JSON.stringify(dump2()),r,dev:DEV})});
-   if(p.status===412)continue;if(!p.ok)throw new Error("Could not save ("+p.status+")");
-   ACC.r=r;ACC.at=Date.now();LW("v205_r",r);LW("v205_at",ACC.at);afterData();setSt("ok","Account · synced just now");sinceBk=0;LW("v9_since",0);remind();if(!quiet)toast("Synced · your times are on all your devices");return}
+async function accSync(quiet){if(!accOn())return;if(ACC.busy){ACC.pend=1;return}ACC.busy=1;setSt("sync","Syncing your account");accPaint();
+ try{
+  if(quiet&&ACC.et&&ACC.h){const loc=dump2(),ls=accSig(loc);if(ls===ACC.h){return}const r=Date.now(),p=await accReq("",{method:"PUT",headers:{"X-Firebase-ETag":"true","if-match":ACC.et},body:JSON.stringify({j:JSON.stringify(loc),r,dev:DEV})});
+   if(p.ok){ACC.et=p.headers.get("ETag")||"";ACC.r=r;ACC.h=ls;ACC.at=Date.now();LW("v205_r",r);LW("v205_at",ACC.at);setSt("ok","Account · synced just now");sinceBk=0;LW("v9_since",0);return}ACC.et=""}
+  for(let i=0;i<4;i++){const g=await accReq("",{headers:{"X-Firebase-ETag":"true"}});if(!g.ok)throw new Error(g.status===401||g.status===403?"Please log in again.":"The server answered "+g.status);
+   const et=g.headers.get("ETag"),v=await g.json();let rs="";
+   if(v&&v.j){try{const o=JSON.parse(v.j);if(o&&o.S){rs=accSig(o);const sk="v205_snap_"+ACC.u.uid;if(!LS(sk,0)){await snapshot("pre-account-"+Date.now(),{p:"pre-account-",n:3});LW(sk,1)}mergeInto(o)}}catch(e){}}
+   const loc=dump2(),ls=accSig(loc);
+   if(rs&&ls===rs){ACC.et=et||"";ACC.r=v.r||ACC.r;ACC.h=ls;ACC.at=Date.now();LW("v205_r",ACC.r);LW("v205_at",ACC.at);afterData();setSt("ok","Account · synced just now");if(!quiet)toast("Synced · your times are on all your devices");return}
+   const r=Date.now(),p=await accReq("",{method:"PUT",headers:{"X-Firebase-ETag":"true","if-match":et||"null_etag"},body:JSON.stringify({j:JSON.stringify(loc),r,dev:DEV})});
+   if(p.status===412){ACC.et="";continue}ACC.et=p.headers.get("ETag")||"";if(!p.ok)throw new Error("Could not save ("+p.status+")");
+   ACC.r=r;ACC.h=ls;ACC.at=Date.now();LW("v205_r",r);LW("v205_at",ACC.at);afterData();setSt("ok","Account · synced just now");sinceBk=0;LW("v9_since",0);remind();if(!quiet)toast("Synced · your times are on all your devices");return}
   throw new Error("Could not sync. Try again.")}
  catch(e){setSt("err",e.message||String(e));if(!quiet)toast("Sync: "+(/fetch|network/i.test(e.message||"")?"no internet right now":(e.message||e)))}
- finally{ACC.busy=0;accPaint()}}
+ finally{ACC.busy=0;accPaint();if(ACC.pend){ACC.pend=0;setTimeout(()=>accSync(true),50)}}}
 /* check for changes made on other devices: a tiny read, no open connection */
-async function accPoll(){if(!accOn()||ACC.busy||document.hidden||document.body.classList.contains("run"))return;try{const g=await accReq("/r");if(!g.ok)return;const r=await g.json();if(r&&r!==ACC.r)accSync(true)}catch(e){}}
-let accPushT=0;const accPush=()=>{if(!accOn())return;clearTimeout(accPushT);accPushT=setTimeout(()=>{if(document.body.classList.contains("run"))return accPush();accSync(true)},5000)};
+async function accPoll(){if(!accOn()||ACC.busy||document.hidden||document.body.classList.contains("run"))return;try{const g=await accReq("/r");if(!g.ok)return;const r=await g.json();if(r&&r!==ACC.r){ACC.et="";accSync(true)}}catch(e){}}
+let accPushT=0;const accPush=()=>{if(!accOn())return;if(ACC.h&&!ACC.busy){try{if(accSig(dump2())===ACC.h)return}catch(e){}}clearTimeout(accPushT);accPushT=setTimeout(()=>{if(document.body.classList.contains("run"))return accPush();accSync(true)},150)};
 {const _ap=autoPush;autoPush=function(){_ap.apply(this,arguments);accPush()}}
+let accLiveOff=null,accLiveUid="";
+function accLive(){const want=accOn()&&!document.hidden;if(!want||(accLiveOff&&accLiveUid!==ACC.u.uid)){if(accLiveOff){try{accLiveOff()}catch(e){}accLiveOff=null;accLiveUid=""}}
+ if(!want||accLiveOff)return;const uid=ACC.u.uid;accLiveUid=uid;window.__v95fb().then(({F,R})=>{if(accLiveUid!==uid||accLiveOff)return;accLiveOff=F.onValue(R("users/"+uid+"/r"),s=>{const r=s.val();if(r&&r!==ACC.r){ACC.et="";accSync(true)}},()=>{accLiveOff=null;accLiveUid=""})}).catch(()=>{accLiveUid=""})}
 function accHook(){if(ACC.hooked)return;ACC.hooked=1;accAuth().then(a=>{const X=accX();
-  X.onAuthStateChanged(a,u=>{const was=accOn();ACC.u=u;LW("v205_in",accOn()?1:0);accPaint();if(accOn()&&!was)accSync(true)});
+  X.onAuthStateChanged(a,u=>{const was=accOn();ACC.u=u;LW("v205_in",accOn()?1:0);accPaint();accLive();if(accOn()&&!was)accSync(true)});
   if(LS("v205_redir",0)){LW("v205_redir",0);X.getRedirectResult(a).then(r=>{if(r&&r.user)accDone()}).catch(async e=>{if(e&&e.code==="auth/credential-already-in-use"){try{await X.signInWithCredential(a,X.GoogleAuthProvider.credentialFromError(e));accDone()}catch(x){toast(accErrTxt(x))}}else{const t=accErrTxt(e);if(t)toast(t)}})}
-  if(!ACC.poll)ACC.poll=setInterval(accPoll,45000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accOn()&&Date.now()-ACC.at>20000)accSync(true)})}).catch(()=>{ACC.hooked=0})}
+  if(!ACC.poll)ACC.poll=setInterval(accPoll,30000);document.addEventListener("visibilitychange",()=>{accLive();if(!document.hidden&&accOn()&&Date.now()-ACC.at>3000)accSync(true)})}).catch(()=>{ACC.hooked=0})}
 function accErr(t){const e=$("v205err");if(e){e.hidden=!t;e.textContent=t||""}else if(t)toast(t)}
 function accBusy(b){document.querySelectorAll("#sheet [data-v205]").forEach(x=>x.disabled=!!b)}
-function accDone(){LW("v205_in",1);toast("Logged in · syncing your times");accOpen();accSync(true).then(()=>{if(document.querySelector("#sheet.on .v205"))accOpen()})}
+function accDone(){LW("v205_in",1);accLive();toast("Logged in · syncing your times");accOpen();accSync(true).then(()=>{if(document.querySelector("#sheet.on .v205"))accOpen()})}
 async function accGoogle(){accErr("");accBusy(1);try{const a=await accAuth(),X=accX(),pv=new X.GoogleAuthProvider(),cur=a.currentUser;pv.setCustomParameters({prompt:"select_account"});
   try{if(cur&&cur.isAnonymous)await X.linkWithPopup(cur,pv);else await X.signInWithPopup(a,pv)}
   catch(e){if(e.code==="auth/credential-already-in-use"){await X.signInWithCredential(a,X.GoogleAuthProvider.credentialFromError(e))}
@@ -5508,7 +5517,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  ({g:accGoogle,in:()=>accEmail("in"),new:()=>accEmail("new"),reset:accReset,sync:()=>accSync(false),out:accLogout,more:()=>sheetOpen(),open:accOpen})[k]?.()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="v205p"||e.target.id==="v205e")){e.preventDefault();accEmail("in")}},true);
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v127p="full"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();accOpen()},true);
-window.__acc={on:accOn,name:accName,sync:q=>accSync(q),open:accOpen};
+window.__acc={A:ACC,live:()=>!!accLiveOff,on:accOn,name:accName,sync:q=>accSync(q),open:accOpen};
 if(LS("v205_in",0)||LS("v205_redir",0))setTimeout(accHook,1200);
 
 /* ---------- claude.ai cloud (works when this page is open inside claude.ai) ---------- */
@@ -15238,7 +15247,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v205</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v206</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
