@@ -15803,6 +15803,24 @@ html body #v191 .w2gd button.pri{background:linear-gradient(90deg,var(--g))!impo
 @media (prefers-reduced-motion:reduce){.w2gd *,.w2cube,.w2tm b{animation:none!important}}
 /* v201: never let the page frame colour cover the wallpaper (iPhone purple block) */
 html.hqon{background:transparent!important}
+
+/* v202: stickers and emojis never overlap and the picker fits on the phone */
+html body #v191 .v6pick{flex:none}
+html body #v191 .v6sg{grid-auto-rows:max-content;align-content:start;max-height:min(240px,30vh);overscroll-behavior:contain;padding:4px 2px}
+html body #v191 .v6sg button{min-height:92px;display:block}
+html body #v191 .v6eg{grid-auto-rows:42px;align-content:start;max-height:min(180px,30vh);overscroll-behavior:contain}
+
+/* v202: phone Messages button; the new-message dot shows only there */
+#v202msg{display:none}
+@media(max-width:899px){
+html body #cl-top>#v202msg{display:flex!important;position:relative;align-items:center;justify-content:center;flex:none!important;width:36px!important;height:40px!important;padding:0!important;border:1px solid #ffffff1f!important;border-radius:12px!important;background:#ffffff12!important;color:inherit}
+html body #cl-top>#v202msg em{position:absolute;top:-4px;right:-2px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font:800 10px/17px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0c17}
+html body #cl-top>#v202msg em[hidden]{display:none}
+html body #cl-top>#mbboxes{margin-left:auto!important}
+html body #cl-top>#v110mo#v110mo{margin-left:4px!important}
+html body #cl-top>.v6has:not(#v202msg)::after,html body .v6has#burger::after,html body [aria-label="Menu"].v6has::after{display:none!important}
+}
+@media(max-width:379px){html body #cl-top>.v33p svg{display:none!important}html body #cl-top>.v33p{padding-left:8px!important;padding-right:8px!important}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -16037,16 +16055,19 @@ function grpHub(code,form){chatOff();GPG=0;gs="";const f=form||(code?"join":"");
 function gform(b){const f=b.dataset.f,on=b.classList.contains("on");document.querySelectorAll('[data-v191="gform"]').forEach(x=>x.classList.toggle("on",x===b&&!on));$("v6form").innerHTML=on?"":gformHTML(f);if(!on){const i=$(f==="make"?"v1gn":"v1gc");i&&i.focus()}}
 function grpOpen(code){const g=GR.find(x=>x.c===code);if(!g)return grpHub();chatOff();gs=code;GPG=1;GT="chat";win(g.n,`<div class="v1in v6gp"><div id="v1bd">${bd()}</div></div>`,"gnew",v5av(g.n));loadBoard();gload()}
 function pickHTML(t){return`<div class="v5tabs"><button data-v191="cptab" data-t="e" class="${t==="e"?"on":""}">😊 Emoji</button><button data-v191="cptab" data-t="s" class="${t==="s"?"on":""}">🎨 Stickers</button></div>`+(t==="s"?`<div class="v6sg">${Object.keys(STK).map(k=>`<button data-v191="cstk" data-s="${k}" aria-label="${h(STK[k][0])}">${stkHTML(k)}</button>`).join("")}</div>`:`<div class="v6eg">${EMO.map(e=>`<button data-v191="cemo" data-e="${e}">${e}</button>`).join("")}</div>`)}
-function cpick(){const p=$("v6pick");if(!p)return;if(p.hidden){p.innerHTML=pickHTML(p.dataset.t||"e");p.hidden=false}else p.hidden=true}
-function cptab(b){const p=$("v6pick");if(!p)return;p.dataset.t=b.dataset.t;p.innerHTML=pickHTML(b.dataset.t)}
+const pkShow=()=>requestAnimationFrame(()=>{const f=$("v5form");if(f)f.scrollIntoView({block:"end",behavior:"smooth"})});
+function cpick(){const p=$("v6pick");if(!p)return;if(p.hidden){p.innerHTML=pickHTML(p.dataset.t||"e");p.hidden=false;pkShow()}else p.hidden=true}
+function cptab(b){const p=$("v6pick");if(!p)return;p.dataset.t=b.dataset.t;p.innerHTML=pickHTML(b.dataset.t);pkShow()}
 function cemo(b){const i=$("v5msg");if(!i)return;const a=i.selectionStart==null?i.value.length:i.selectionStart,z=i.selectionEnd==null?a:i.selectionEnd;i.value=(i.value.slice(0,a)+b.dataset.e+i.value.slice(z)).slice(0,300);const q=a+b.dataset.e.length;try{i.setSelectionRange(q,q)}catch(e){}}
 function cstk(b){const p=$("v6pick");if(p)p.hidden=true;csend(":s:"+b.dataset.s)}
 async function csend(raw){const i=$("v5msg"),g=gs;if(!g)return;const t=String(raw!=null?raw:(i?i.value:"")).replace(/\s+/g," ").trim().slice(0,300);if(!t)return;if(/(https?:|www\.|\.(com|net|org|io|gg|ly)\b)/i.test(t)){T("Links can't be sent in group chat.");return}
  const m=GM[g]||{};try{const c=await lim(window.__v95fb(),12e3),nm=String(m[c.uid]||nmNow()||"Cuber").slice(0,18);if(m[c.uid]==null){T("Join the group again to chat.");return}if(raw==null&&i)i.value="";await lim(c.F.push(c.R("groups/"+g+"/c/d"+dayN()),{u:c.uid,nm,t,ts:c.F.serverTimestamp()}),12e3);const e=$("v5log");if(e)e.scrollTop=e.scrollHeight}catch(e){if(raw==null&&i)i.value=t;T(/permission/i.test(String(e&&(e.code||e.message)))?"Chat is not switched on yet.":"Can't send right now. Check your internet.")}}
 /* new messages: counted on this device only */
 function seenNow(){if(!gs||GT!=="chat")return;let mx=0,last=null;for(const k of chKeys())for(const m of Object.values(CH[k]||{}))if(m&&+m.ts>mx){mx=+m.ts;last=m}if(!mx)return;const S=LSg("v196_seen",{});if((S[gs]||0)<mx){S[gs]=mx;LSs("v196_seen",S)}UNR[gs]={n:0,last};v6badge()}
-function v6badge(){const n=Object.values(UNR).reduce((a,u)=>a+(u.n||0),0);document.querySelectorAll('#nav .q6g .v6bd,#v197gr .v6bd').forEach(e=>{e.hidden=!n;e.textContent=n>9?"9+":n});for(const bg of [$("burger"),...document.querySelectorAll('[aria-label="Menu"]')]){if(!bg)continue;if(getComputedStyle(bg).position==="static")bg.style.position="relative";bg.classList.toggle("v6has",!!n)}const mo=$("v110mo");if(mo){if(getComputedStyle(mo).position==="static")mo.style.position="relative";mo.classList.toggle("v6has",!!n)}const t=document.querySelector('#v110mp [data-l="Friends groups"]');if(t){let e=t.querySelector(".v6bd");if(!e&&n){e=document.createElement("em");e.className="v6bd";if(getComputedStyle(t).position==="static")t.style.position="relative";t.appendChild(e)}if(e){e.hidden=!n;e.textContent=n>9?"9+":n}}}
+function v6badge(){const n=Object.values(UNR).reduce((a,u)=>a+(u.n||0),0);document.querySelectorAll('#nav .q6g .v6bd,#v197gr .v6bd').forEach(e=>{e.hidden=!n;e.textContent=n>9?"9+":n});for(const bg of [$("burger"),...document.querySelectorAll('[aria-label="Menu"]')]){if(!bg)continue;if(getComputedStyle(bg).position==="static")bg.style.position="relative";bg.classList.toggle("v6has",!!n)}const mo=$("v110mo");if(mo){if(getComputedStyle(mo).position==="static")mo.style.position="relative";mo.classList.toggle("v6has",!!n)}v202msg();const mg=$("v202msg");if(mg){mg.classList.toggle("v6has",!!n);let e=mg.querySelector("em");if(!e){e=document.createElement("em");mg.appendChild(e)}e.hidden=!n;e.textContent=n>9?"9+":n}const t=document.querySelector('#v110mp [data-l="Friends groups"]');if(t){let e=t.querySelector(".v6bd");if(!e&&n){e=document.createElement("em");e.className="v6bd";if(getComputedStyle(t).position==="static")t.style.position="relative";t.appendChild(e)}if(e){e.hidden=!n;e.textContent=n>9?"9+":n}}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#v110mo"))setTimeout(v6badge,80)},true);
+function v202msg(){const tb=$("cl-top"),tr=$("v110trb");if(!tb||!tr||$("v202msg"))return;const b=document.createElement("button");b.id="v202msg";b.type="button";b.setAttribute("aria-label","Messages");b.title="Messages";b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg><em hidden></em>';b.onclick=()=>{try{grpHub()}catch(e){}};tr.after(b)}
+setInterval(()=>{if(!$("v202msg")){v202msg();v6badge()}},1500);
 let chkAt=0;
 async function chkUnread(force){if(!GR.length||(!force&&Date.now()-chkAt<6e4))return;chkAt=Date.now();let c;try{c=await lim(window.__v95fb(),12e3)}catch(e){return}const S=LSg("v196_seen",{}),N=dayN();
  for(const g of GR.slice()){let n=0,last=null;for(const k of["d"+(N-1),"d"+N]){try{const v=(await lim(c.F.get(c.R("groups/"+g.c+"/c/"+k)),12e3)).val()||{};for(const m of Object.values(v)){if(!m||!m.t)continue;if(!last||+m.ts>+last.ts)last=m;if(m.u!==c.uid&&+m.ts>(S[g.c]||0))n++}}catch(e){}}
