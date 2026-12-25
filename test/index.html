@@ -5853,9 +5853,9 @@ PAT.none={n:"None",anim:0,init:()=>({}),draw:()=>{}};
 
 /* ---------- canvas engine ---------- */
 const BGE={cv:null,cx:null,w:0,h:0,id:"",st:null,t:0,last:0,raf:0,col:"139,123,255",a:.7};
-function bgSize(cv,cx){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=/^hq_/.test(BGE.id)?(PAT[BGE.id]&&PAT[BGE.id].anim?Math.min(devicePixelRatio||1,1.5):Math.min(devicePixelRatio||1,3,Math.max(1,Math.sqrt(5e6/(w*h))))):Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);return[w,h]}
+function bgSize(cv,cx){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=/^hq_/.test(BGE.id)?(PAT[BGE.id]&&PAT[BGE.id].anim?Math.min(devicePixelRatio||1,3):Math.min(devicePixelRatio||1,3,Math.max(1,Math.sqrt(5e6/(w*h))))):Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);return[w,h]}
 function bgDraw(cx,w,h,id,st,t,col,a){cx.clearRect(0,0,w,h);cx.save();try{PAT[id].draw(cx,w,h,t,st,col,a)}catch(e){}cx.restore()}
-function bgLoop(ts){BGE.raf=requestAnimationFrame(bgLoop);if(document.hidden||!BGE.cv)return;const dt=Math.min(.1,(ts-BGE.last)/1000);if(ts-BGE.last<32)return;BGE.last=ts;
+function bgLoop(ts){BGE.raf=requestAnimationFrame(bgLoop);if(document.hidden||!BGE.cv)return;const dt=Math.min(.1,(ts-BGE.last)/1000);if(ts-BGE.last<(/^hq_/.test(BGE.id)?40:32))return;BGE.last=ts;
  const sp=LK.motion==="off"?0:LK.motion==="reduced"?.4:1,run=document.body.classList.contains("run")&&LK.pause;if(run||!PAT[BGE.id].anim||sp===0)return;BGE.t+=dt*sp*(LK.spd/60);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}
 function bgSet(id,col,a){document.documentElement.classList.toggle("hqon",/^hq_/.test(id||""));document.documentElement.classList.toggle("wqlt",!!(window.__bxDay&&__bxDay(id)));if(BGE.cv&&BGE.id&&(id!==BGE.id||col!==BGE.col)&&window.__v48fade)window.__v48fade(BGE.cv);if(!id||id==="none"||!PAT[id]){if(BGE.cv)BGE.cv.style.display="none";cancelAnimationFrame(BGE.raf);BGE.id="";document.body.classList.remove("v9-pat");return}
  if(!BGE.cv){BGE.cv=document.createElement("canvas");BGE.cv.id="v9bg";document.body.insertBefore(BGE.cv,document.body.firstChild);BGE.cx=BGE.cv.getContext("2d");window.addEventListener("resize",()=>{if(BGE.id){[BGE.w,BGE.h]=bgSize(BGE.cv,BGE.cx);BGE.st=PAT[BGE.id].init(BGE.w,BGE.h);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}})}
@@ -8548,11 +8548,11 @@ function calm(x,w,h,ink,Z){if(!Z.length)return;const pc=w>h,a=pc?36:18,b=Math.ma
   const o=mk(Math.min(w,a*16),Math.min(h,b*16)),z=o.getContext("2d"),m2=mk(a,b);z.imageSmoothingQuality=x.imageSmoothingQuality="high";z.drawImage(up(t,o.width),0,0,o.width,o.height);z.globalCompositeOperation="destination-in";m2.getContext("2d").drawImage(m,0,0,a,b);z.drawImage(up(m2,o.width),0,0,o.width,o.height);x.drawImage(o,0,0,w,h)};
  layer(Z.filter(z=>z[5]));const im=g.getImageData(0,0,a,b),q=im.data;for(let i=0;i<q.length;i+=4){const L=.2126*lin(q[i]/255)+.7152*lin(q[i+1]/255)+.0722*lin(q[i+2]/255);if(!ink&&L>.07){const f=(.07/L)**.45;for(let j=0;j<3;j++)q[i+j]*=f}else if(ink&&L<.5){const f=Math.min(1,(.5-L)*1.3);for(let j=0;j<3;j++)q[i+j]+=(255-q[i+j])*f}}g.putImageData(im,0,0);layer(Z.filter(z=>!z[5]))}
 let last="";
-const MOV={nebula:2.2,water:1,stars:1,thread:1,planet:1,rain:1},GONE={wind:1};let zAt=0,zLast=[];
+const MOV={nebula:.9,water:.45,stars:.45,thread:.4,planet:.4,rain:.5},GONE={wind:1};let zAt=0,zLast=[];
 D.forEach((d,n)=>!GONE[d[0]]&&P("hq_"+d[0],d[1],MOV[d[0]]?1:0,()=>({}),(c,w,h,t)=>{const mv=MOV[d[0]],T0=mv?20+(t||0)*mv:20;const main=c.canvas&&c.canvas.id==="v9bg",tile=()=>{const a=256,b=160,s=Math.min(a/w,b/h),sw=w*s,sh=h*s;c.drawImage(TILE,(n%5)*a+(a-sw)*(w>h?.5:.72),(n/5|0)*b+(b-sh)/2,sw,sh,0,0,w,h)};
  /* small pictures in the menus come from one ready-made sheet */
  if(!main&&w<400){if(TILE.complete&&TILE.naturalWidth)tile();else TILE.addEventListener("load",tile,{once:true});return}
- const W=c.canvas.width,H=c.canvas.height,z=Math.min(1,Math.sqrt((mv&&main?7e5:HEAVY.test(d[0])?1.6e6:5e6)/(W*H))),p=paint(d,Math.round(W*z),Math.round(H*z),T0);
+ const W=c.canvas.width,H=c.canvas.height,z=Math.min(1,Math.sqrt((mv&&main?(HEAVY.test(d[0])?1.4e6:2.4e6):HEAVY.test(d[0])?1.6e6:5e6)/(W*H))),p=paint(d,Math.round(W*z),Math.round(H*z),T0);
  if(!p){if(TILE.complete&&TILE.naturalWidth){c.imageSmoothingQuality="high";tile()}else TILE.addEventListener("load",()=>dispatchEvent(new Event("resize")),{once:true});return}
  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingQuality="high";c.drawImage(p,0,0,W,H);/* v195: no soft squares behind the scramble and the time */c.restore()}));
 /* the soft places follow the scramble, the time and the picture when they move */
@@ -15169,7 +15169,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v195</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v196</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -15625,6 +15625,79 @@ body.run #w5toast{display:none}
 #v191 .w5menu i:nth-child(2){animation-delay:.1s}#v191 .w5menu i:nth-child(3){animation-delay:.2s}#v191 .w5menu i:nth-child(4){animation-delay:.3s}#v191 .w5menu i:nth-child(5){animation-delay:.4s}#v191 .w5menu i:nth-child(6){animation-delay:.5s}
 #v191 .w5clean b{font-size:46px;color:#fff;font-weight:800;letter-spacing:-.02em;text-shadow:0 6px 20px #0004}
 @media (prefers-reduced-motion:reduce){#v191 .w5 *,#w5toast,#w5toast *{animation:none!important}}
+
+/* v196: side menu, page icons, friends groups, chat stickers, new-message notice */
+#nav .v6nh{margin:12px 16px 2px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu,#9aa)}
+#nav .v6n{position:relative}
+#nav .v6n>span{border-radius:11px;color:#fff!important;box-shadow:0 6px 14px -6px #0009}
+#nav .v6n>span svg{stroke:#fff}
+.v6hi.q6d,#nav .q6d>span{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.v6hi.q6g,#nav .q6g>span{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+.v6hi.q6w,#nav .q6w>span{background:linear-gradient(135deg,#22d3ee,#6366f1)}
+#nav .v6n.q6d,#nav .v6n.q6g,#nav .v6n.v6w{background:none}
+.v6bd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font:800 12px/1 Inter,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #0b0c17}
+.v6bd[hidden]{display:none}
+#nav .v6n>span{position:relative}#nav .v6n .v6bd{position:absolute;right:-9px;top:-7px;min-width:18px;height:18px;font-size:11px}
+#v110mp .v6bd{position:absolute;top:4px;right:4px}
+#v110mo.v6has::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0b0c17;pointer-events:none}
+#v191 .v6ht{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}
+#v191 .v6ht>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v191 .v6hi{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;color:#fff}
+#v191 .v6hi svg{width:18px;height:18px;stroke:#fff}
+#v191 .v6ht .v5av{width:30px;height:30px;font-size:14px}
+#v191 .v6hub,#v191 .v6gp{display:grid;gap:14px;max-width:760px;margin:0 auto}
+#v191 .v6top{display:flex;gap:14px;align-items:center;padding:18px;border-radius:24px;color:#fff;background:radial-gradient(100% 120% at 100% 0%,#22d3ee55,transparent 55%),linear-gradient(135deg,#db2777,#8b5cf6);box-shadow:0 18px 40px -18px #db2777aa}
+#v191 .v6big{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:18px;background:#ffffff2e}
+#v191 .v6big svg{width:32px;height:32px;stroke:#fff}
+#v191 .v6top h2{margin:0;font-size:22px;line-height:1.2}#v191 .v6top p{margin:4px 0 0;opacity:.9;font-size:14px}
+#v191 .v6act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v191 .v6act button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;min-height:110px;border-radius:20px;text-align:left;border:2px solid transparent;color:#fff}
+#v191 .v6act .v6a1{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+#v191 .v6act .v6a2{background:linear-gradient(135deg,#0891b2,#2563eb)}
+#v191 .v6act button.on{border-color:#fff;box-shadow:0 0 0 3px #a78bfa66}
+#v191 .v6act i{font-style:normal;font-size:26px;margin-bottom:4px}#v191 .v6act b{font-size:17px}#v191 .v6act small{font-size:13px;opacity:.85;font-weight:500}
+#v191 .v6my h3{margin:4px 2px 8px;font-size:18px}
+#v191 #v6gl{display:grid;gap:8px}
+#v191 .v6gc{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;text-align:left}
+#v191 .v6gc .v5av{width:46px;height:46px;font-size:18px}
+#v191 .v6gc span{flex:1;min-width:0;display:flex;flex-direction:column}
+#v191 .v6gc b{font-size:16px}#v191 .v6gc small{color:var(--m1);font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v191 .v6gc>i{font-style:normal;font-size:24px;color:var(--m1)}
+#v191 .v6f{animation:w5up .3s ease both}
+#v191 .v6bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#v191 .v6mem{display:flex;align-items:center}
+#v191 .v6mem .v5av{width:30px;height:30px;font-size:13px;margin-right:-8px;box-shadow:0 0 0 2px #0b0c17}
+#v191 .v6mem span{margin-left:16px;color:var(--m1);font-size:13px;font-weight:600}
+#v191 .v6gp .v5log{max-height:none;height:calc(100dvh - 300px);min-height:260px}
+#v191 .v6emo{width:48px;padding:0!important;font-size:22px!important;flex:none}
+#v191 .v6pick{border-radius:18px;padding:10px;background:var(--c1);border:1px solid var(--c2);display:grid;gap:8px;animation:w5up .2s ease both}
+#v191 .v6pick[hidden]{display:none}
+#v191 .v6eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:180px;overflow:auto}
+#v191 .v6eg button{min-height:42px;padding:0;font-size:24px;border:0;background:transparent}
+#v191 .v6sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:240px;overflow:auto}
+#v191 .v6sg button{padding:0;min-height:0;border:0;background:transparent}
+#v191 .v6stk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:86px;padding:8px 6px;border-radius:18px;background:linear-gradient(135deg,var(--g));color:#fff;transform:rotate(-3deg);box-shadow:0 6px 14px -6px #000a,inset 0 0 0 3px #ffffff55}
+#v191 .v6sg button:nth-child(even) .v6stk{transform:rotate(3deg)}
+#v191 .v6stk i{font-style:normal;font-size:30px;line-height:1}
+#v191 .v6stk b{font:900 14px/1.05 Inter,system-ui,sans-serif;text-align:center;letter-spacing:.02em;text-shadow:0 2px 0 #0004;text-transform:uppercase}
+#v191 .v5m.q6sk>div{background:none!important;padding:0}
+#v191 .v5m.q6sk .v6stk{width:130px;min-height:110px}
+#v191 .v5m.q6sk .v6stk i{font-size:40px}#v191 .v5m.q6sk .v6stk b{font-size:16px}
+#v191 .v5m.q6sk small{padding:0 4px}
+#v191 .v5m.q6bg>div{background:none!important;padding:0}#v191 .v5m.q6bg p{font-size:44px;line-height:1.1}
+#v191 .v5m.mine.q6sk small,#v191 .v5m.mine.q6bg small{color:var(--m1)}
+#v6toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);z-index:2147479000;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:999px;background:linear-gradient(135deg,#db2777,#8b5cf6);color:#fff;box-shadow:0 14px 34px -10px #db2777cc,0 0 0 1px #ffffff30 inset;font:14px/1.3 Inter,system-ui,sans-serif;animation:v6in .5s cubic-bezier(.2,1.3,.4,1) both;max-width:calc(100vw - 24px);white-space:nowrap}
+#v6toast.out{animation:v6out .3s ease both}
+#v6toast button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px}
+#v6toast .w5go{padding:4px 8px 4px 2px;min-width:0}
+#v6toast .w5go>span:last-child{min-width:0;overflow:hidden}
+#v6toast .w5sp{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff2e;font-size:18px;animation:w5sp 2.4s ease-in-out infinite}
+#v6toast b,#v6toast small{display:block;overflow:hidden;text-overflow:ellipsis}#v6toast small{font-size:12px;opacity:.88}
+#v6toast .w5x{flex:none;width:32px;height:32px;justify-content:center;border-radius:50%;background:#00000026;font-size:13px}
+body.run #v6toast{display:none}
+@keyframes v6in{from{opacity:0;transform:translate(-50%,-24px) scale(.9)}}
+@keyframes v6out{to{opacity:0;transform:translate(-50%,-16px) scale(.95)}}
+@media (max-width:420px){#v191 .v6act button{min-height:96px;padding:14px}#v191 .v6act b{font-size:16px}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -15711,8 +15784,8 @@ const S=typeof scr==="string"?G(X.mkS(3),scr):scr;const out=[];const add=(k,note
 
 /* ---------- the window ---------- */
 let W=null,cube=null,onKey=null,tok=0,slow=LSg("v191_slow",0),prog=LSg("v191_learn",{});const T=m=>{try{toast(m)}catch(e){}};
-function win(title,html,back){tok++;camOff();if(!W){W=document.createElement("div");W.id="v191";W.setAttribute("role","dialog");W.setAttribute("aria-modal","true");document.body.appendChild(W)}onKey=null;cube&&cube.stop();cube=null;W.setAttribute("aria-label",title);
- W.innerHTML=`<div class="v1h"><button data-v191="${back||"x"}" aria-label="${back?"Back":"Close"}">${back?"‹":"✕"}</button><b>${title}</b>${back?`<button data-v191="x" aria-label="Close">✕</button>`:"<i></i>"}</div><div class="v1b">${html}</div>`;W.scrollTop=0;try{closeSheet()}catch(e){}return W}
+function win(title,html,back,ic){if(ic===undefined)ic=({"Daily challenge":`<span class="v6hi q6d">${I2}</span>`,"Friends groups":`<span class="v6hi q6g">${IG}</span>`,"What's new":`<span class="v6hi q6w">${I3}</span>`})[title]||"";tok++;camOff();if(!W){W=document.createElement("div");W.id="v191";W.setAttribute("role","dialog");W.setAttribute("aria-modal","true");document.body.appendChild(W)}onKey=null;cube&&cube.stop();cube=null;W.setAttribute("aria-label",title);
+ W.innerHTML=`<div class="v1h"><button data-v191="${back||"x"}" aria-label="${back?"Back":"Close"}">${back?"‹":"✕"}</button><b class="v6ht">${ic}<span>${h(title)}</span></b>${back?`<button data-v191="x" aria-label="Close">✕</button>`:"<i></i>"}</div><div class="v1b">${html}</div>`;W.scrollTop=0;try{closeSheet()}catch(e){}return W}
 function shut(){tok++;camOff();try{chatOff()}catch(e){}onKey=null;cube&&cube.stop();cube=null;if(W){W.remove();W=null}}
 window.addEventListener("keydown",e=>{if(!W)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key!=="Escape"){e.stopPropagation();return}if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut();return}if(e.key==="Tab"||(e.key==="Enter"&&!onKey))return;e.stopImmediatePropagation();if(onKey)onKey(e,1);else if(e.key===" "&&!(e.target&&e.target.tagName==="BUTTON"))e.preventDefault()},true);
 window.addEventListener("keyup",e=>{if(!W)return;e.stopImmediatePropagation();if(onKey)onKey(e,0)},true);
@@ -15753,7 +15826,7 @@ function fctl(){const e=$("v1ct"),[k,n]=FS.r[fi],end=ti>=TK.length,last=fi===FS.
 const dayN=()=>Math.floor(Date.now()/864e5),dkey=()=>new Date().toISOString().slice(0,10),hist=()=>LSg("cl_daily",{}),f2=v=>v==null||v<0||!isFinite(v)?"DNF":fmt(v);
 const ao5=t=>{const s=t.map(v=>v<0?Infinity:v).sort((a,b)=>a-b).slice(1,4),m=s.reduce((a,b)=>a+b,0)/3;return isFinite(m)?Math.round(m):-1};
 const cur=()=>{const d=LSg("v191_dly",null);return d&&d.k===dkey()?d:{k:dkey(),t:[]}};let board=null,bErr="",dt0=0,dSt="",dRaf=0,dHold=0;
-function daily(){cancelAnimationFrame(dRaf);dSt="";chatOff();const d=cur(),n=d.t.length;if(n>=5){const H=hist();H[d.k]={t:d.t.map(v=>v<0?null:v),a:ao5(d.t)<0?null:ao5(d.t),v:1};LSs("cl_daily",H)}const H=hist(),old=H[d.k]&&!H[d.k].v,left=864e5-Date.now()%864e5,done=n>=5;
+function daily(){cancelAnimationFrame(dRaf);dSt="";chatOff();GPG=0;const d=cur(),n=d.t.length;if(n>=5){const H=hist();H[d.k]={t:d.t.map(v=>v<0?null:v),a:ao5(d.t)<0?null:ao5(d.t),v:1};LSs("cl_daily",H)}const H=hist(),old=H[d.k]&&!H[d.k].v,left=864e5-Date.now()%864e5,done=n>=5;
  const dl=new Date().toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"});
  const past=Object.entries(H).sort().reverse().slice(0,7).reverse(),vals=past.map(([,r])=>r.a).filter(v=>v!=null&&isFinite(v)),mx=Math.max(...vals,1),mn=Math.min(...vals,mx);
  win("Daily challenge",`<div class="v1in v5d">
@@ -15771,7 +15844,7 @@ function daily(){cancelAnimationFrame(dRaf);dSt="";chatOff();const d=cur(),n=d.t
 const v5hue=t=>{let x=0;for(const c of String(t))x=(x*31+c.charCodeAt(0))%360;return x},v5av=t=>`<i class="v5av" style="--h:${v5hue(t)}" aria-hidden="true">${h((String(t).trim()[0]||"?").toUpperCase())}</i>`;
 function v5list(rows,me){if(!rows.length)return"";const md=["🥇","🥈","🥉"],top=rows.slice(0,3),pod=[top[1],top[0],top[2]].filter(Boolean);
  return`<div class="v5pod">${pod.map(r=>{const k=rows.indexOf(r);return`<div class="p${k+1} ${r.u===me?"me":""}">${v5av(r.nm)}<span>${h(r.nm)}</span><b>${r.a==null?"not yet":f2(r.a)}</b><em>${md[k]}</em></div>`}).join("")}</div>${rows.length>3?`<ol class="v5ls">${rows.slice(3,50).map((r,i)=>`<li class="${r.u===me?"me":""}"><i class="v5n">${r.a==null?"–":i+4}</i>${v5av(r.nm)}<span>${h(r.nm)}${r.u===me?" <small>you</small>":""}</span><b class="${r.a==null?"v1d":""}">${r.a==null?"not yet":f2(r.a)}</b></li>`).join("")}</ol>`:""}`}
-function bd(){const d=cur(),N=(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim();let s="";
+function bd(){if(GPG&&gs)return gboard(board&&board.me);const d=cur(),N=(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim();let s="";
  if(d.t.length>=5&&!d.up)s+=`<div class="v1nm v5nm"><label for="v1n">🎉 All five done! Pick the name people will see</label><input id="v1n" maxlength="18" value="${h(N)}" placeholder="A nickname, not your full name" autocomplete="off"><button class="pri" data-v191="dup">Put my result on the leaderboard</button></div>`;
  if(bErr)return s+`<p class="v1d">${h(bErr)}</p><button data-v191="dre">Try again</button>`;if(!board||board.k!==d.k)return s+'<p class="v1d">Loading…</p>';if(gs)return s+gboard(board.me);if(!board.r.length)return s+'<div class="v5empty"><i>🏁</i><b>Nobody is on it yet today</b><small>Finish your five solves and be the first!</small></div>';
  const rk=board.r.findIndex(r=>r.u===board.me);setTimeout(()=>{const e=$("v5rk");if(e)e.textContent=rk>=0?"#"+(rk+1)+" of "+board.r.length+" in the world":""},0);
@@ -15822,42 +15895,73 @@ function remgo(){const v=($("v1rt").value||"18:00"),p=v.split(":"),d=new Date(),
  const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})),a=document.createElement("a");a.href=u;a.download="cyrubix-reminder.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);daily();T("Open the file to add the reminder")}
 /* ---------- friends: a private group with a code ---------- */
 let GR=LSg("v191_g",[]),gs="",GM={};const nmNow=()=>(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim();
-const gtabs=()=>`<div class="v5tabs" role="tablist"><button role="tab" data-v191="gsel" data-g="" class="${gs?"":"on"}">🌍 World</button>${GR.map(g=>`<button role="tab" data-v191="gsel" data-g="${g.c}" class="${gs===g.c?"on":""}">👥 ${h(g.n)}</button>`).join("")}<button class="v5add" data-v191="gnew">＋ New group</button></div>`;
+const gtabs=()=>`<div class="v5tabs" role="tablist"><button role="tab" data-v191="gsel" data-g="" class="${gs?"":"on"}">🌍 World</button>${GR.map(g=>`<button role="tab" data-v191="gsel" data-g="${g.c}" class="${gs===g.c?"on":""}">👥 ${h(g.n)}</button>`).join("")}</div>`;
 const newCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));return[...r].map(x=>A[x%32]).join("")};
-function grpPage(code){chatOff();win("Friends groups",`<div class="v1in v5gp">
- <section class="v5hero v5ghero"><h2>Race your friends 👥</h2><p>Make a private group for your friends, school or club. Everyone does the daily challenge, you see who is fastest, and you can <b>chat</b> together.</p>
-  <div class="v5how v5in"><div><i>1</i><b>Make or join</b><small>Share the 8-letter code</small></div><div><i>2</i><b>Solve daily</b><small>Same five scrambles</small></div><div><i>3</i><b>Compare &amp; chat</b><small>Only members see it</small></div></div></section>
- <section class="v5card"><label for="v1gm" class="v5lb">Your nickname</label><div class="v5me">${v5av(nmNow()||"?")}<input id="v1gm" maxlength="18" value="${h(nmNow())}" placeholder="A nickname, not your full name" autocomplete="off"></div></section>
- <div class="v5two">${code?"":`<section class="v5card"><h3>✨ Start a group</h3><input id="v1gn" maxlength="24" aria-label="Name of the group" placeholder="For example: Cube Club" autocomplete="off"><button class="pri v5wide" data-v191="gmake">Make the group</button></section>`}
- <section class="v5card"><h3>🔑 Join with a code</h3><input id="v1gc" class="v5code" maxlength="8" aria-label="Code of the group" placeholder="ABCD2345" value="${h(code||"")}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="${code?"pri ":""}v5wide" data-v191="gjoin">Join the group</button></section></div>
- <p class="v1d" id="v1ge" role="alert"></p><p class="v5fine">Use a nickname only. Groups are private: only people with the code can see the names, times and chat.</p></div>`,"daily")}
+const grpPage=c=>grpHub(c);
 const gErr=m=>{const e=$("v1ge");if(e)e.textContent=m;else T(m)},gNm=()=>{const n=$("v1gm").value.trim().slice(0,18);if(!n){gErr("Type a nickname first.");$("v1gm").focus();return""}try{localStorage.setItem("v95_bnm",n)}catch(e){}return n};
 const gWhy=e=>/permission/i.test(String(e&&(e.code||e.message)||e))?"Friends groups are not switched on yet.":"Can't reach the server. Check your internet and try again.";
-const gAdd=(c,n)=>{GR=GR.filter(g=>g.c!==c).concat([{c,n}]).slice(-8);LSs("v191_g",GR);gs=c;daily()};
+const gAdd=(c,n)=>{GR=GR.filter(g=>g.c!==c).concat([{c,n}]).slice(-8);LSs("v191_g",GR);grpOpen(c)};
 async function gmake(){const me=gNm(),n=$("v1gn").value.trim().slice(0,24);if(!me)return;if(!n){gErr("Give the group a name.");return}gErr("Making the group…");try{const c=await lim(window.__v95fb(),12e3),code=newCode();await lim(c.F.set(c.R("groups/"+code+"/n"),n),12e3);await lim(c.F.set(c.R("groups/"+code+"/m/"+c.uid),me),12e3);gAdd(code,n)}catch(e){gErr(gWhy(e))}}
 async function gjoin(){const me=gNm(),code=$("v1gc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!me)return;if(!/^[A-Z2-9]{8}$/.test(code)){gErr("The code has 8 letters and numbers.");return}gErr("Looking for the group…");try{const c=await lim(window.__v95fb(),12e3),s=await lim(c.F.get(c.R("groups/"+code+"/n")),12e3);if(!s.exists()){gErr("There is no group with this code.");return}await lim(c.F.set(c.R("groups/"+code+"/m/"+c.uid),me),12e3);gAdd(code,String(s.val()).slice(0,24))}catch(e){gErr(gWhy(e))}}
-async function gleave(){const g=gs;if(!g)return;try{const c=await lim(window.__v95fb(),12e3);await lim(c.F.remove(c.R("groups/"+g+"/m/"+c.uid)),12e3)}catch(e){T(gWhy(e));return}GR=GR.filter(x=>x.c!==g);LSs("v191_g",GR);gs="";daily()}
+async function gleave(){const g=gs;if(!g)return;try{const c=await lim(window.__v95fb(),12e3);await lim(c.F.remove(c.R("groups/"+g+"/m/"+c.uid)),12e3)}catch(e){T(gWhy(e));return}GR=GR.filter(x=>x.c!==g);LSs("v191_g",GR);gs="";grpHub()}
 const gLink=()=>location.origin+location.pathname+"#g="+gs;
 function gshare(){const g=GR.find(x=>x.c===gs);if(!g)return;const t="Join my Cyrubix group "+g.n+". Code: "+g.c;if(navigator.share)navigator.share({title:"Cyrubix",text:t,url:gLink()}).catch(()=>{});else try{navigator.clipboard.writeText(t+" "+gLink()).then(()=>T("Invitation copied"),()=>T("Code: "+g.c))}catch(e){T("Code: "+g.c)}}
 async function gload(){const g=gs;if(!g)return;try{const c=await lim(window.__v95fb(),12e3),s=await lim(c.F.get(c.R("groups/"+g+"/m")),12e3);GM[g]=s.val()||{}}catch(e){GM[g]=null}paintB()}
-let GT="lb",CH={},chUn=[],chG="";
-function gboard(me){const m=GM[gs],g=GR.find(x=>x.c===gs)||{n:"Group"};if(m===undefined)return'<p class="v1d">Loading…</p>';if(m===null)return'<p class="v1d">Can\'t load this group right now.</p>';
- const n=Object.keys(m).length,head=`<div class="v5gh"><div><b>${h(g.n)}</b><small>${n} ${n===1?"member":"members"}</small></div><button class="v5cdb" data-v191="gshare" title="Invite friends">🔗 ${gs}</button></div><div class="v5seg"><button data-v191="gtab" data-t="lb" class="${GT==="lb"?"on":""}">🏆 Leaderboard</button><button data-v191="gtab" data-t="chat" class="${GT==="chat"?"on":""}">💬 Chat</button></div>`;
- if(GT==="chat"){setTimeout(chatOn,0);return head+`<div class="v5chat"><div class="v5log" id="v5log">${chatHTML()}</div><form id="v5form" class="v5send" autocomplete="off"><input id="v5msg" maxlength="300" placeholder="Message ${h(g.n)}…" aria-label="Message" enterkeyhint="send"><button class="pri" type="submit" aria-label="Send">➤</button></form><p class="v5fine">Be kind. Only group members can read this. Links can't be sent. Messages stay for 7 days.</p></div>`}
- const got=(board&&board.r||[]).filter(r=>m[r.u]!=null).map(r=>Object.assign({},r,{nm:String(m[r.u])})),no=Object.keys(m).filter(u=>!got.some(r=>r.u===u)).map(u=>({u,nm:String(m[u]),a:null}));
- return head+v5list(got.concat(no),me)+`<div class="v5row v5gb"><button data-v191="gshare">📨 Invite friends</button><button data-v191="gleave">Leave group</button></div>`}
+let GT="chat",CH={},chUn=[],chG="",GPG=0,UNR={};
+const STK={pb:["PB!!","🏆","#f59e0b,#ef4444"],gg:["GG","🤝","#8b5cf6,#ec4899"],go:["LET'S GO","🔥","#ef4444,#f59e0b"],p2:["+2","😭","#64748b,#334155"],dnf:["DNF","💀","#374151,#7f1d1d"],sub:["SUB-10 WHEN?","⏱️","#06b6d4,#3b82f6"],skip:["LUCKY SKIP","🍀","#10b981,#047857"],pop:["POP!","💥","#f97316,#dc2626"],la:["LOOK AHEAD","👀","#0ea5e9,#6366f1"],one:["ONE MORE","🔁","#a855f7,#6366f1"],oll:["OLL SKIP","🤯","#14b8a6,#2563eb"],cube:["CUBE TIME","🧊","#3b82f6,#8b5cf6"],lag:["SO LAGGY","🐢","#84cc16,#15803d"],wr:["WORLD RECORD?","👑","#facc15,#d97706"],ez:["TOO EASY","😎","#ec4899,#8b5cf6"],help:["HELP","🆘","#ef4444,#991b1b"]};
+const EMO="😀 😂 🤣 😅 😎 🤯 😭 💀 🔥 💯 👏 🙌 👍 👎 🤝 🎉 🏆 ⏱️ 🧊 🍀 👀 😤 🥶 🤔 😴 ❤️ 💪 🚀 ⚡ 🐢 🎯 🥇 🥈 🥉 😈 🤡 🫡 🙏 ✨ 😱".split(" ");
+const BIGE=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,12}$/u;
+const stkHTML=id=>{const k=STK[id];return`<div class="v6stk" style="--g:${k[2]}"><i>${k[1]}</i><b>${k[0]}</b></div>`};
+const prev=t=>/^:s:\w+$/.test(t||"")?"sent a sticker":String(t||"").slice(0,40);
+function gboard(me){const m=GM[gs],g=GR.find(x=>x.c===gs)||{n:"Group"};if(m===undefined)return'<p class="v1d">Loading…</p>';if(m===null)return`<p class="v1d">Can't load this group right now.</p>`;
+ const n=Object.keys(m).length,got=(board&&board.r||[]).filter(r=>m[r.u]!=null).map(r=>Object.assign({},r,{nm:String(m[r.u])})),no=Object.keys(m).filter(u=>!got.some(r=>r.u===u)).map(u=>({u,nm:String(m[u]),a:null})),lb=v5list(got.concat(no),me);
+ if(!GPG)return`<div class="v5gh"><div><b>${h(g.n)}</b><small>Today's averages in your group</small></div><button class="v5cdb" data-v191="gopen" data-g="${gs}">💬 Open group</button></div>`+lb;
+ const head=`<div class="v6bar"><div class="v6mem">${Object.values(m).slice(0,5).map(x=>v5av(String(x))).join("")}<span>${n} ${n===1?"member":"members"}</span></div><button class="v5cdb" data-v191="gshare">📨 Invite</button></div><div class="v5seg"><button data-v191="gtab" data-t="chat" class="${GT==="chat"?"on":""}">💬 Chat</button><button data-v191="gtab" data-t="lb" class="${GT==="lb"?"on":""}">🏆 Today's race</button></div>`;
+ if(GT==="chat"){setTimeout(chatOn,0);return head+`<div class="v5chat"><div class="v5log" id="v5log">${chatHTML()}</div><div id="v6pick" class="v6pick" hidden></div><form id="v5form" class="v5send" autocomplete="off"><button type="button" class="v6emo" data-v191="cpick" aria-label="Emojis and stickers">😊</button><input id="v5msg" maxlength="300" placeholder="Message ${h(g.n)}…" aria-label="Message" enterkeyhint="send"><button class="pri" type="submit" aria-label="Send">➤</button></form><p class="v5fine">Be kind. Only members can read this. Links can't be sent. Messages stay for 7 days.</p></div>`}
+ return head+`<p class="v5cnt">Everyone does the same 5 daily scrambles. Lowest average wins.</p>`+lb+`<div class="v5row v5gb"><button class="pri" data-v191="daily">🏆 Do today's challenge</button></div><div class="v5row v5gb"><button data-v191="gshare">📨 Invite friends</button><button data-v191="gleave">Leave group</button></div>`}
+function gformHTML(f,code){if(!f)return"";return`<section class="v5card v6f"><label for="v1gm" class="v5lb">Your nickname</label><div class="v5me">${v5av(nmNow()||"?")}<input id="v1gm" maxlength="18" value="${h(nmNow())}" placeholder="A nickname, not your full name" autocomplete="off"></div>
+ ${f==="make"?`<label for="v1gn" class="v5lb">Name of the group</label><input id="v1gn" maxlength="24" placeholder="For example: Cube Club" autocomplete="off"><button class="pri v5wide" data-v191="gmake">✨ Make the group</button>`:`<label for="v1gc" class="v5lb">Code of the group</label><input id="v1gc" class="v5code" maxlength="8" placeholder="ABCD2345" value="${h(code||"")}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pri v5wide" data-v191="gjoin">🔑 Join the group</button>`}<p class="v1d" id="v1ge" role="alert"></p></section>`}
+function gcard(g){const u=UNR[g.c]||{};return`<button class="v6gc" data-v191="gopen" data-g="${g.c}">${v5av(g.n)}<span><b>${h(g.n)}</b><small>${u.last?h(u.last.nm+": "+prev(u.last.t)):"Tap to open the chat"}</small></span>${u.n?`<em class="v6bd">${u.n>9?"9+":u.n}</em>`:""}<i>›</i></button>`}
+function grpHub(code,form){chatOff();GPG=0;gs="";const f=form||(code?"join":"");
+ win("Friends groups",`<div class="v1in v6hub">
+ <section class="v6top"><div class="v6big">${IG}</div><div><h2>Chat &amp; race your friends</h2><p>Private groups with chat, stickers and a daily race.</p></div></section>
+ <div class="v6act"><button class="v6a1 ${f==="make"?"on":""}" data-v191="gform" data-f="make"><i>✨</i><b>New group</b><small>Make one, invite friends</small></button><button class="v6a2 ${f==="join"?"on":""}" data-v191="gform" data-f="join"><i>🔑</i><b>Join a group</b><small>Got a code? Type it in</small></button></div>
+ <div id="v6form">${gformHTML(f,code)}</div>
+ <section class="v6my"><h3>My groups</h3><div id="v6gl">${GR.length?GR.slice().reverse().map(gcard).join(""):`<div class="v5empty"><i>👥</i><b>No groups yet</b><small>Make a new group or join one with a code.</small></div>`}</div></section>
+ <p class="v5fine">Use a nickname only. Only people with the code can see your group.</p></div>`);
+ if(f){const i=$(f==="make"?"v1gn":"v1gc");i&&setTimeout(()=>i.focus(),50)}chkUnread(1)}
+function gform(b){const f=b.dataset.f,on=b.classList.contains("on");document.querySelectorAll('[data-v191="gform"]').forEach(x=>x.classList.toggle("on",x===b&&!on));$("v6form").innerHTML=on?"":gformHTML(f);if(!on){const i=$(f==="make"?"v1gn":"v1gc");i&&i.focus()}}
+function grpOpen(code){const g=GR.find(x=>x.c===code);if(!g)return grpHub();chatOff();gs=code;GPG=1;GT="chat";win(g.n,`<div class="v1in v6gp"><div id="v1bd">${bd()}</div></div>`,"gnew",v5av(g.n));loadBoard();gload()}
+function pickHTML(t){return`<div class="v5tabs"><button data-v191="cptab" data-t="e" class="${t==="e"?"on":""}">😊 Emoji</button><button data-v191="cptab" data-t="s" class="${t==="s"?"on":""}">🎨 Stickers</button></div>`+(t==="s"?`<div class="v6sg">${Object.keys(STK).map(k=>`<button data-v191="cstk" data-s="${k}" aria-label="${h(STK[k][0])}">${stkHTML(k)}</button>`).join("")}</div>`:`<div class="v6eg">${EMO.map(e=>`<button data-v191="cemo" data-e="${e}">${e}</button>`).join("")}</div>`)}
+function cpick(){const p=$("v6pick");if(!p)return;if(p.hidden){p.innerHTML=pickHTML(p.dataset.t||"e");p.hidden=false}else p.hidden=true}
+function cptab(b){const p=$("v6pick");if(!p)return;p.dataset.t=b.dataset.t;p.innerHTML=pickHTML(b.dataset.t)}
+function cemo(b){const i=$("v5msg");if(!i)return;const a=i.selectionStart==null?i.value.length:i.selectionStart,z=i.selectionEnd==null?a:i.selectionEnd;i.value=(i.value.slice(0,a)+b.dataset.e+i.value.slice(z)).slice(0,300);const q=a+b.dataset.e.length;try{i.setSelectionRange(q,q)}catch(e){}}
+function cstk(b){const p=$("v6pick");if(p)p.hidden=true;csend(":s:"+b.dataset.s)}
+async function csend(raw){const i=$("v5msg"),g=gs;if(!g)return;const t=String(raw!=null?raw:(i?i.value:"")).replace(/\s+/g," ").trim().slice(0,300);if(!t)return;if(/(https?:|www\.|\.(com|net|org|io|gg|ly)\b)/i.test(t)){T("Links can't be sent in group chat.");return}
+ const m=GM[g]||{};try{const c=await lim(window.__v95fb(),12e3),nm=String(m[c.uid]||nmNow()||"Cuber").slice(0,18);if(m[c.uid]==null){T("Join the group again to chat.");return}if(raw==null&&i)i.value="";await lim(c.F.push(c.R("groups/"+g+"/c/d"+dayN()),{u:c.uid,nm,t,ts:c.F.serverTimestamp()}),12e3);const e=$("v5log");if(e)e.scrollTop=e.scrollHeight}catch(e){if(raw==null&&i)i.value=t;T(/permission/i.test(String(e&&(e.code||e.message)))?"Chat is not switched on yet.":"Can't send right now. Check your internet.")}}
+/* new messages: counted on this device only */
+function seenNow(){if(!gs||GT!=="chat")return;let mx=0,last=null;for(const k of chKeys())for(const m of Object.values(CH[k]||{}))if(m&&+m.ts>mx){mx=+m.ts;last=m}if(!mx)return;const S=LSg("v196_seen",{});if((S[gs]||0)<mx){S[gs]=mx;LSs("v196_seen",S)}UNR[gs]={n:0,last};v6badge()}
+function v6badge(){const n=Object.values(UNR).reduce((a,u)=>a+(u.n||0),0);document.querySelectorAll('#nav .q6g .v6bd').forEach(e=>{e.hidden=!n;e.textContent=n>9?"9+":n});const mo=$("v110mo");if(mo){if(getComputedStyle(mo).position==="static")mo.style.position="relative";mo.classList.toggle("v6has",!!n)}const t=document.querySelector('#v110mp [data-l="Friends groups"]');if(t){let e=t.querySelector(".v6bd");if(!e&&n){e=document.createElement("em");e.className="v6bd";if(getComputedStyle(t).position==="static")t.style.position="relative";t.appendChild(e)}if(e){e.hidden=!n;e.textContent=n>9?"9+":n}}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#v110mo"))setTimeout(v6badge,80)},true);
+let chkAt=0;
+async function chkUnread(force){if(!GR.length||(!force&&Date.now()-chkAt<6e4))return;chkAt=Date.now();let c;try{c=await lim(window.__v95fb(),12e3)}catch(e){return}const S=LSg("v196_seen",{}),N=dayN();
+ for(const g of GR.slice()){let n=0,last=null;for(const k of["d"+(N-1),"d"+N]){try{const v=(await lim(c.F.get(c.R("groups/"+g.c+"/c/"+k)),12e3)).val()||{};for(const m of Object.values(v)){if(!m||!m.t)continue;if(!last||+m.ts>+last.ts)last=m;if(m.u!==c.uid&&+m.ts>(S[g.c]||0))n++}}catch(e){}}
+  if(gs===g.c&&GT==="chat"&&$("v5log"))n=0;UNR[g.c]={n,last}}
+ v6badge();const l=$("v6gl");if(l&&GR.length)l.innerHTML=GR.slice().reverse().map(gcard).join("");if(!W)chatToast()}
+function chatToast(){if($("w5toast")){setTimeout(chatToast,13e3);return}const Nt=LSg("v196_ntf",{}),g=GR.find(x=>{const u=UNR[x.c];return u&&u.n&&u.last&&+u.last.ts>(Nt[x.c]||0)});if(!g||$("v6toast")||document.body.classList.contains("run"))return;const u=UNR[g.c];Nt[g.c]=+u.last.ts;LSs("v196_ntf",Nt);
+ const t=document.createElement("div");t.id="v6toast";t.setAttribute("role","status");t.innerHTML=`<button class="w5go" data-v191="gopen" data-g="${g.c}"><span class="w5sp">💬</span><span><b>${u.n} new ${u.n===1?"message":"messages"} · ${h(g.n)}</b><small>${h(u.last.nm)}: ${h(prev(u.last.t))}</small></span></button><button class="w5x" aria-label="Close">✕</button>`;document.body.appendChild(t);
+ const bye=()=>{t.classList.add("out");setTimeout(()=>t.remove(),300)};t.querySelector(".w5x").onclick=bye;t.querySelector(".w5go").addEventListener("click",()=>t.remove());setTimeout(()=>t.isConnected&&bye(),12e3)}
+setTimeout(()=>chkUnread(),6e3);setInterval(()=>{if(!document.hidden&&!document.body.classList.contains("run"))chkUnread()},9e4);
 const chKeys=()=>{const N=dayN();return[6,5,4,3,2,1,0].map(i=>"d"+(N-i))};
 function chatHTML(){const L=[];for(const k of chKeys())for(const [id,m] of Object.entries(CH[k]||{}))if(m&&m.t)L.push(Object.assign({id,k},m));L.sort((a,b)=>(+a.ts||0)-(+b.ts||0));const me=board&&board.me||(window.__v5uid||"");
  if(!L.length)return'<div class="v5empty"><i>💬</i><b>No messages yet</b><small>Say hi to your group!</small></div>';let last="",o="";
  for(const x of L){const d=new Date(+x.ts||Date.now()),day=d.toDateString(),lab=day===new Date().toDateString()?"Today":day===new Date(Date.now()-864e5).toDateString()?"Yesterday":d.toLocaleDateString("en",{weekday:"long"});if(day!==last){o+=`<div class="v5day">${lab}</div>`;last=day}
-  const mine=x.u===me;o+=`<div class="v5m ${mine?"mine":""}">${mine?"":v5av(x.nm)}<div><small>${mine?"You":h(x.nm)} · ${d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"})}</small><p>${h(x.t)}</p>${mine?`<button data-v191="cdel" data-k="${x.k}" data-id="${h(x.id)}" aria-label="Delete message">Delete</button>`:""}</div></div>`}return o}
-function paintChat(){const e=$("v5log");if(!e)return;const atEnd=e.scrollHeight-e.scrollTop-e.clientHeight<80;e.innerHTML=chatHTML();if(atEnd)e.scrollTop=e.scrollHeight}
+  const mine=x.u===me,sk=/^:s:(\w+)$/.exec(x.t),big=!sk&&BIGE.test(x.t);o+=`<div class="v5m ${mine?"mine":""} ${sk?"q6sk":big?"q6bg":""}">${mine?"":v5av(x.nm)}<div><small>${mine?"You":h(x.nm)} · ${d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"})}</small>${sk&&STK[sk[1]]?stkHTML(sk[1]):`<p>${h(x.t)}</p>`}${mine?`<button data-v191="cdel" data-k="${x.k}" data-id="${h(x.id)}" aria-label="Delete message">Delete</button>`:""}</div></div>`}return o}
+function paintChat(){const e=$("v5log");if(!e)return;const atEnd=e.scrollHeight-e.scrollTop-e.clientHeight<80;e.innerHTML=chatHTML();if(atEnd)e.scrollTop=e.scrollHeight;seenNow()}
 function chatOff(){chUn.forEach(f=>{try{f()}catch(e){}});chUn=[];chG=""}
 async function chatOn(){const g=gs;if(!g||GT!=="chat"||chG===g)return;chatOff();chG=g;CH={};try{const c=await lim(window.__v95fb(),12e3);window.__v5uid=c.uid;if(chG!==g)return;
   for(const k of chKeys()){const r=c.R("groups/"+g+"/c/"+k);chUn.push(c.F.onValue(r,s=>{CH[k]=s.val()||{};paintChat()},()=>{CH[k]={};paintChat()}))}
   setTimeout(()=>{const e=$("v5log");if(e)e.scrollTop=e.scrollHeight},300)}catch(e){const l=$("v5log");if(l)l.innerHTML=`<p class="v1d">${h(gWhy(e))}</p>`}}
-async function csend(){const i=$("v5msg"),g=gs;if(!i||!g)return;const t=i.value.replace(/\s+/g," ").trim().slice(0,300);if(!t)return;if(/(https?:|www\.|\.(com|net|org|io|gg|ly)\b)/i.test(t)){T("Links can't be sent in group chat.");return}
- const m=GM[g]||{};try{const c=await lim(window.__v95fb(),12e3),nm=String(m[c.uid]||nmNow()||"Cuber").slice(0,18);if(m[c.uid]==null){T("Join the group again to chat.");return}i.value="";await lim(c.F.push(c.R("groups/"+g+"/c/d"+dayN()),{u:c.uid,nm,t,ts:c.F.serverTimestamp()}),12e3);const e=$("v5log");if(e)e.scrollTop=e.scrollHeight}catch(e){i.value=t;T(/permission/i.test(String(e&&(e.code||e.message)))?"Chat is not switched on yet.":"Can't send right now. Check your internet.")}}
 async function cdel(b){const g=gs;if(!g)return;try{const c=await lim(window.__v95fb(),12e3);await lim(c.F.remove(c.R("groups/"+g+"/c/"+b.dataset.k+"/"+b.dataset.id)),12e3)}catch(e){T("Can't delete right now.")}}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="v5form"){e.preventDefault();csend()}},true);
 /* ---------- my week ---------- */
@@ -15918,10 +16022,13 @@ function pb(k,old,now){pbO={top:"NEW PERSONAL BEST",sub:ev()+" "+KN[k],time:fmt(
 let gi=0;const GD=[["Mix your cube","These letters tell you how to mix it. Every solve gets a new mix.",`<div class="v1sc">R U2 F' L D2 B</div>`],["Hold, then let go","Hold the screen or the space bar. When the time turns green, let go and solve. Touch again to stop.",`<div class="v1dm"><b>0.00</b></div>`],["Your times are safe","Every time is saved on this device, with no account. Your averages are under the timer, everything else is in the ☰ menu.",`<div class="v1five"><span class="dn"><small>1</small><b>24.10</b></span><span class="dn"><small>2</small><b>22.85</b></span><span class="dn"><small>3</small><b>21.40</b></span></div>`]];
 function guide(i){gi=i||0;const g=GD[gi],end=gi===GD.length-1;win("Welcome to Cyrubix",`<div class="v1in v1gd">${g[2]}<h2>${g[0]}</h2><p class="v1p">${g[1]}</p><div class="v1dots">${GD.map((_,j)=>`<i class="${j===gi?"on":""}"></i>`).join("")}</div>${end?`<button class="pri" data-v191="x">Start timing</button><button data-v191="learn">I can't solve a cube yet. Teach me</button>`:`<button class="pri" data-v191="gnext">Next</button><button class="v1tx" data-v191="x">Skip</button>`}</div>`)}
 const NEWS=[["Learn to solve","Lessons with a moving cube, from your first solve to under 30 seconds.","learn","Open"],["Solve my cube","Scan a mixed cube with the camera and follow the moves.","scan","Scan"],["Daily leaderboard","Same five scrambles for everyone, every day.","daily","Play"],["Share your best","A new personal best makes a picture you can post."],["New backgrounds","Seventeen new pictures that stay clear of the scramble, sharp on phone and computer."],["Friends","A private leaderboard for your friends or club.","daily","Open"],["Smoother and calmer","The app opens without flashes, the timer runs lighter, and the light theme is easy to read."]];
-const NV=195,NEWS5=[
+const NV=196,NEWS5=[
+ {c:"#ec4899,#8b5cf6",e:"👥",t:"Friends groups, their own home",d:"Make or join a group in one tap. Each group has a chat and a daily race.",a:"gnew",b:"Open groups",p:`<div class="w5p w5chat"><span>Who's racing today?</span><span class="me">Me! Sub-12 🔥</span><span>GG 🤝</span></div>`},
+ {c:"#f59e0b,#ec4899",e:"🎨",t:"Stickers and emojis",d:"Send big cube stickers like PB!!, +2 and GG, and emojis in group chat.",p:`<div class="w5p w5daily"><i class="on">🏆</i><i class="nw">GG</i><i class="on">💥</i></div>`},
+ {c:"#ef4444,#f97316",e:"🔔",t:"New message alerts",d:"When friends write while you're away, you see it the moment you open Cyrubix.",p:`<div class="w5p w5clean"><b>💬 3</b></div>`},
  {c:"#7c3aed,#c026d3",e:"🏆",t:"Daily challenge, new look",d:"A bright new page with a podium for the top 3, your streak and a 7-day chart.",a:"daily",b:"Play today's",p:`<div class="w5p w5daily"><i class="on">12.4</i><i class="on">11.0</i><i class="nw">Next</i><i></i><i></i></div>`},
  {c:"#db2777,#7c3aed",e:"💬",t:"Chat with your friends",d:"Every friends group now has its own chat. Only members can read it.",a:"gnew",b:"Open groups",p:`<div class="w5p w5chat"><span>Who's racing today?</span><span class="me">Me! Sub-12 🔥</span><span>Good luck 🍀</span></div>`},
- {c:"#0ea5e9,#6366f1",e:"🌌",t:"Moving backgrounds",d:"Space, rain, water and more now gently move. Pick Still or Moving.",a:"bg",b:"Choose one",p:`<div class="w5p w5bg"><b></b><b></b><b></b><b></b><b></b><b></b></div>`},
+ {c:"#0ea5e9,#6366f1",e:"🌌",t:"Sharper, calmer backgrounds",d:"Moving backgrounds are now much sharper and move slowly and smoothly.",a:"bg",b:"Choose one",p:`<div class="w5p w5bg"><b></b><b></b><b></b><b></b><b></b><b></b></div>`},
  {c:"#f59e0b,#ef4444",e:"⚡",t:"Everything in one tap",d:"The blue square menu now has Daily challenge and Friends groups too.",p:`<div class="w5p w5menu"><i style="--k:#3b82f6"></i><i style="--k:#10b981"></i><i style="--k:#f59e0b"></i><i style="--k:#ec4899"></i><i style="--k:#8b5cf6"></i><i style="--k:#ef4444"></i></div>`},
  {c:"#10b981,#14b8a6",e:"✨",t:"Cleaner timer screen",d:"No more blurry boxes behind the scramble and the time.",p:`<div class="w5p w5clean"><b>0.00</b></div>`}];
 function news(){const t=$("w5toast");t&&t.remove();win("What's new",`<div class="v1in w5">
@@ -15932,12 +16039,13 @@ function newsToast(){if($("w5toast"))return;const t=document.createElement("div"
  t.querySelector(".w5x").onclick=()=>{t.classList.add("out");setTimeout(()=>t.remove(),300)};setTimeout(()=>{if(t.isConnected){t.classList.add("out");setTimeout(()=>t.remove(),300)}},12e3)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-w5]");if(!b)return;const k=b.dataset.w5;if(k==="bg"){shut();setTimeout(()=>{try{window.__c30lab("bg")}catch(x){}},120)}else if(A[k])A[k](b)},true);
 function first(){try{const B=document.body.classList;if(document.documentElement.classList.contains("v28pre")||$("v27intro")||(document.documentElement.classList.contains("v190lt")===false&&$("v190bt"))||$("v190bt")){return setTimeout(first,400)}if(W||B.contains("run")||B.contains("v9-stream")||B.contains("v95bon")||/[#?]./.test(location.hash.replace(/^#g=.*/,"")+location.search)||($("sheet")&&$("sheet").classList.contains("on")))return;
- const gm=/^#g=([A-Za-z0-9]{8})$/.exec(location.hash);if(gm){try{history.replaceState(null,"",location.pathname)}catch(e){}LSs("v191_v",NV);return grpPage(gm[1].toUpperCase())}
+ const gm=/^#g=([A-Za-z0-9]{8})$/.exec(location.hash);if(gm){try{history.replaceState(null,"",location.pathname)}catch(e){}LSs("v191_v",NV);return grpHub(gm[1].toUpperCase())}
  const any=Object.keys(S).some(k=>S[k]&&S[k].length),v=LSg("v191_v",0);if(v>=NV)return;LSs("v191_v",NV);any?newsToast():guide(0)}catch(e){}}
 setTimeout(first,1500);
 /* ---------- clicks ---------- */
+const IG=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.9 0 5 1.9 5 4.9"/></svg>`;
 const IC=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`,I1=IC("M12 3l9 5v8l-9 5-9-5V8zM12 12l9-4M12 12v9M12 12L3 8"),I2=IC("M8 4h8v5a4 4 0 01-8 0zM12 13v4M8 21h8M10 17h4"),I4=IC("M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M9 9h6v6H9z"),I3=IC("M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18");
-const A={x:shut,learn,daily,scan,cam:camera,hand:()=>{FX=blank();paintNet(0)},shot,reshot:()=>{if(shotN){shotN--;ask()}},pcol:b=>{pcol=+b.dataset.c;W.querySelectorAll(".v1pl button").forEach(q=>{const on=q===b;q.classList.toggle("on",on);q.setAttribute("aria-checked",on)})},pt:b=>{FX[b.dataset.f][+b.dataset.n]=pcol;badS=null;const k=[b.dataset.f,b.dataset.n];net();const q=W.querySelector(`.v1nt [data-f="${k[0]}"][data-n="${k[1]}"]`);q&&q.focus({preventScroll:true})},sgo:()=>scanGo(0),sfast:()=>scanGo(1),week,rem:remind,remgo,gsel:b=>{gs=b.dataset.g;GT="lb";daily()},gtab:b=>{GT=b.dataset.t;if(GT!=="chat")chatOff();const e=$("v1bd");if(e)e.innerHTML=bd()},cdel,gnew:()=>grpPage(),gmake,gjoin,gleave,gshare,guide:()=>guide(0),news,gnext:()=>guide(gi+1),les:b=>lesson(+b.dataset.i,0,b.dataset.k||"b"),case:b=>lesson(KK.indexOf(L),+b.dataset.j),nextcase:()=>{lesson(KK.indexOf(L),ci+1);A.try()},nextles:()=>{const i=KK.indexOf(L);if(!prog[L.id]&&!L.c[0].a){prog[L.id]=1;LSs("v191_learn",prog)}i<KK.length-1?lesson(i+1):KK===LES?full(1):learn()},
+const A={x:shut,learn,daily,scan,cam:camera,hand:()=>{FX=blank();paintNet(0)},shot,reshot:()=>{if(shotN){shotN--;ask()}},pcol:b=>{pcol=+b.dataset.c;W.querySelectorAll(".v1pl button").forEach(q=>{const on=q===b;q.classList.toggle("on",on);q.setAttribute("aria-checked",on)})},pt:b=>{FX[b.dataset.f][+b.dataset.n]=pcol;badS=null;const k=[b.dataset.f,b.dataset.n];net();const q=W.querySelector(`.v1nt [data-f="${k[0]}"][data-n="${k[1]}"]`);q&&q.focus({preventScroll:true})},sgo:()=>scanGo(0),sfast:()=>scanGo(1),week,rem:remind,remgo,gsel:b=>{gs=b.dataset.g;GT="lb";daily()},gtab:b=>{GT=b.dataset.t;if(GT!=="chat")chatOff();const e=$("v1bd");if(e)e.innerHTML=bd()},cdel,gnew:()=>grpHub(),gopen:b=>grpOpen(b.dataset.g),gform,cpick,cptab,cemo,cstk,gmake,gjoin,gleave,gshare,guide:()=>guide(0),news,gnext:()=>guide(gi+1),les:b=>lesson(+b.dataset.i,0,b.dataset.k||"b"),case:b=>lesson(KK.indexOf(L),+b.dataset.j),nextcase:()=>{lesson(KK.indexOf(L),ci+1);A.try()},nextles:()=>{const i=KK.indexOf(L);if(!prog[L.id]&&!L.c[0].a){prog[L.id]=1;LSs("v191_learn",prog)}i<KK.length-1?lesson(i+1):KK===LES?full(1):learn()},
  mv:b=>{cube.lt=b.dataset.m;cube.turn(b.dataset.m,slow?900:430);ctl();prog.moves=1;LSs("v191_learn",prog)},play:()=>{if(playing){playing=0;tok++;re()}else play().then(re)},step:()=>{playing=0;tok++;step().then(re);re()},prev:()=>{back1();re()},slow:()=>{slow=slow?0:1;LSs("v191_slow",slow);re()},try:()=>{resetCase();md="t";ctl()},watch:()=>{md="w";resetCase();play().then(re)},again:()=>{resetCase();md="t";ctl()},tap:b=>tap(b.dataset.m),
  full:()=>full(),newfull:()=>full(1),fprev:()=>chunk(fi-1),fnext:()=>{chunk(fi+1);play().then(re)},fgo:b=>chunk(FS.r.findIndex(r=>r[0]===b.dataset.k)),
  dsolve,dfin,dup:upload,dre:()=>{bErr="";paintB();loadBoard()},dtype:()=>{shut();window.__v191old()},dpen:b=>{const d=cur(),p=+b.dataset.p,w=b.parentNode,ms=+w.dataset.ms;d.t[d.t.length-1]=p===2?-1:p?ms+2000:ms;LSs("v191_dly",d);w.querySelectorAll("[data-p]").forEach(q=>q.classList.toggle("on",q===b));$("v1tm").textContent=f2(d.t[d.t.length-1])},
@@ -15947,7 +16055,10 @@ const re=()=>{if(W&&cube&&$("v1ct"))ctl()};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v191]");if(!b||b.disabled)return;const f=A[b.dataset.v191];if(!f)return;e.preventDefault();e.stopPropagation();if(b.closest("#nav,#drawer"))try{$("drawer").classList.remove("on");typeof drawer==="function"&&drawer(false)}catch(x){}f(b)},true);
 window.__v191={FAST,streak,week,scan,readCube:o=>{FX=o;return readCube()},spot,sortCols,v191solve,learn,daily,news,guide,share,pb,LES,Cube,
  hub:()=>`<div class="v191h"><button data-v191="learn">${I1}<span><b>Learn to solve</b><small>${doneN()?doneN()+" of "+LES.length+" steps done":"Never solved a cube? Start here"}</small></span></button><button data-v191="daily">${I2}<span><b>Daily challenge</b><small>${(n=>n>1?n+" days in a row":"Five solves, world and friends")(streak().n)}</small></span></button><button data-v191="scan">${I4}<span><b>Solve my cube</b><small>Scan it with the camera</small></span></button></div>`,
- nav:n=>{if(!n||n.querySelector(".v191n"))return;const a=n.querySelector(".v55fbn");for(const[k,i,t,s]of[["learn",I1,"Learn to solve","Step by step, for beginners"],["scan",I4,"Solve my cube","Scan it with the camera"],["daily",I2,"Daily challenge","Leaderboard and friends"],["news",I3,"What's new","Changes in this version"]]){const b=document.createElement("button");b.type="button";b.className="v191n";b.dataset.v191=k;b.innerHTML=`<span>${i}</span><div><b>${t}</b><small>${s}</small></div>`;n.insertBefore(b,a)}}};
+ nav:n=>{if(!n||n.querySelector(".v191n"))return;const a=n.querySelector(".v55fbn"),sp=n.querySelector(".cl-sep")||a;
+  const hd=document.createElement("div");hd.className="v191n v6nh";hd.textContent="Play together";n.insertBefore(hd,sp);
+  for(const[k,i,t,s,c]of[["daily",I2,"Daily challenge","Same 5 scrambles for everyone","d"],["gnew",IG,"Friends groups","Chat and race your friends","g"]]){const b=document.createElement("button");b.type="button";b.className="v191n v6n q6"+c;b.dataset.v191=k;b.innerHTML=`<span>${i}${k==="gnew"?'<em class="v6bd" hidden></em>':""}</span><div><b>${t}</b><small>${s}</small></div>`;n.insertBefore(b,sp)}
+  const b=document.createElement("button");b.type="button";b.className="v191n v6n q6w";b.dataset.v191="news";b.innerHTML=`<span>${I3}</span><div><b>What's new</b><small>Changes in this version</small></div>`;n.insertBefore(b,a);setTimeout(v6badge,0)}};
 })();
 </script>
 </body></html>
