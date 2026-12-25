@@ -5444,6 +5444,73 @@ async function acctSync(){const a=AC.get();if(!a||!a.token)return;if(syncing)ret
 async function acctOut(){const a=AC.get();try{if(a&&a.token)await api("/api/logout",{method:"POST",token:a.token})}catch(e){}AC.set(null);setSt("local");sheetOpen()}
 let pushT=0;function autoPush(){const a=AC.get(),g=GD.get();clearTimeout(pushT);if(!((a&&a.token&&a.auto!==false)||(g&&g.on&&g.auto&&gTok&&Date.now()<gExp)))return;pushT=setTimeout(()=>{const a2=AC.get();if(a2&&a2.token&&a2.auto!==false)acctSync();else driveSync()},8000)}
 
+/* ---------- v205: Cyrubix account (Firebase). Log in once on each device; solves and settings sync by themselves ---------- */
+const FBU="https://cyrubix-eec05-default-rtdb.firebaseio.com",GIC='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const ACC={u:null,at:LS("v205_at",0),r:LS("v205_r",0),busy:0,hooked:0,poll:0};
+const accX=()=>window.__cyFB;
+const accAuth=()=>window.__v95auth?window.__v95auth():Promise.reject(new Error("The account files did not load"));
+const accOn=()=>!!(ACC.u&&!ACC.u.isAnonymous);
+const accName=()=>accOn()?(ACC.u.displayName||ACC.u.email||"Your account"):"";
+function accErrTxt(e){const c=(e&&e.code)||"";const m={"auth/invalid-email":"That email doesn't look right.","auth/missing-email":"Type your email.","auth/missing-password":"Type a password.","auth/weak-password":"Password needs at least 6 characters.","auth/email-already-in-use":"That email already has an account. Tap Log in.","auth/credential-already-in-use":"That account is already used. Tap Log in.","auth/invalid-credential":"Wrong email or password.","auth/invalid-login-credentials":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email. Tap Create account.","auth/too-many-requests":"Too many tries. Wait a minute and try again.","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/user-cancelled":"","auth/network-request-failed":"No internet connection. Try again.","auth/unauthorized-domain":"Logging in isn't switched on for this website yet.","auth/operation-not-allowed":"This way of logging in isn't switched on yet.","auth/user-disabled":"This account was switched off."};return c in m?m[c]:((e&&e.message)||"Something went wrong. Try again.")}
+async function accReq(path,o){const tok=await ACC.u.getIdToken();return fetch(FBU+"/users/"+ACC.u.uid+path+".json?auth="+encodeURIComponent(tok),o||{})}
+async function accSync(quiet){if(!accOn()||ACC.busy)return;ACC.busy=1;setSt("sync","Syncing your account");accPaint();
+ try{for(let i=0;i<4;i++){const g=await accReq("",{headers:{"X-Firebase-ETag":"true"}});if(!g.ok)throw new Error(g.status===401||g.status===403?"Please log in again.":"The server answered "+g.status);
+   const et=g.headers.get("ETag"),v=await g.json();
+   if(v&&v.j){try{const o=JSON.parse(v.j);if(o&&o.S){const sk="v205_snap_"+ACC.u.uid;if(!LS(sk,0)){await snapshot("pre-account-"+Date.now(),{p:"pre-account-",n:3});LW(sk,1)}mergeInto(o)}}catch(e){}}
+   const r=Date.now(),p=await accReq("",{method:"PUT",headers:{"if-match":et||"null_etag"},body:JSON.stringify({j:JSON.stringify(dump2()),r,dev:DEV})});
+   if(p.status===412)continue;if(!p.ok)throw new Error("Could not save ("+p.status+")");
+   ACC.r=r;ACC.at=Date.now();LW("v205_r",r);LW("v205_at",ACC.at);afterData();setSt("ok","Account · synced just now");sinceBk=0;LW("v9_since",0);remind();if(!quiet)toast("Synced · your times are on all your devices");return}
+  throw new Error("Could not sync. Try again.")}
+ catch(e){setSt("err",e.message||String(e));if(!quiet)toast("Sync: "+(/fetch|network/i.test(e.message||"")?"no internet right now":(e.message||e)))}
+ finally{ACC.busy=0;accPaint()}}
+/* check for changes made on other devices: a tiny read, no open connection */
+async function accPoll(){if(!accOn()||ACC.busy||document.hidden||document.body.classList.contains("run"))return;try{const g=await accReq("/r");if(!g.ok)return;const r=await g.json();if(r&&r!==ACC.r)accSync(true)}catch(e){}}
+let accPushT=0;const accPush=()=>{if(!accOn())return;clearTimeout(accPushT);accPushT=setTimeout(()=>{if(document.body.classList.contains("run"))return accPush();accSync(true)},5000)};
+{const _ap=autoPush;autoPush=function(){_ap.apply(this,arguments);accPush()}}
+function accHook(){if(ACC.hooked)return;ACC.hooked=1;accAuth().then(a=>{const X=accX();
+  X.onAuthStateChanged(a,u=>{const was=accOn();ACC.u=u;LW("v205_in",accOn()?1:0);accPaint();if(accOn()&&!was)accSync(true)});
+  if(LS("v205_redir",0)){LW("v205_redir",0);X.getRedirectResult(a).then(r=>{if(r&&r.user)accDone()}).catch(async e=>{if(e&&e.code==="auth/credential-already-in-use"){try{await X.signInWithCredential(a,X.GoogleAuthProvider.credentialFromError(e));accDone()}catch(x){toast(accErrTxt(x))}}else{const t=accErrTxt(e);if(t)toast(t)}})}
+  if(!ACC.poll)ACC.poll=setInterval(accPoll,45000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accOn()&&Date.now()-ACC.at>20000)accSync(true)})}).catch(()=>{ACC.hooked=0})}
+function accErr(t){const e=$("v205err");if(e){e.hidden=!t;e.textContent=t||""}else if(t)toast(t)}
+function accBusy(b){document.querySelectorAll("#sheet [data-v205]").forEach(x=>x.disabled=!!b)}
+function accDone(){LW("v205_in",1);toast("Logged in · syncing your times");accOpen();accSync(true).then(()=>{if(document.querySelector("#sheet.on .v205"))accOpen()})}
+async function accGoogle(){accErr("");accBusy(1);try{const a=await accAuth(),X=accX(),pv=new X.GoogleAuthProvider(),cur=a.currentUser;pv.setCustomParameters({prompt:"select_account"});
+  try{if(cur&&cur.isAnonymous)await X.linkWithPopup(cur,pv);else await X.signInWithPopup(a,pv)}
+  catch(e){if(e.code==="auth/credential-already-in-use"){await X.signInWithCredential(a,X.GoogleAuthProvider.credentialFromError(e))}
+   else if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"||e.code==="auth/web-storage-unsupported"){LW("v205_redir",1);if(cur&&cur.isAnonymous)await X.linkWithRedirect(cur,pv);else await X.signInWithRedirect(a,pv);return}
+   else throw e}
+  ACC.u=a.currentUser;accDone()}catch(e){accErr(accErrTxt(e))}finally{accBusy(0)}}
+async function accEmail(kind){const em=(($("v205e")||{}).value||"").trim(),pw=($("v205p")||{}).value||"";if(!em)return accErr("Type your email.");if(pw.length<6)return accErr("Password needs at least 6 characters.");
+ accErr("");accBusy(1);try{const a=await accAuth(),X=accX(),cur=a.currentUser;
+  if(kind==="new"){if(cur&&cur.isAnonymous)await X.linkWithCredential(cur,X.EmailAuthProvider.credential(em,pw));else await X.createUserWithEmailAndPassword(a,em,pw)}
+  else await X.signInWithEmailAndPassword(a,em,pw);
+  ACC.u=a.currentUser;accDone()}catch(e){accErr(accErrTxt(e))}finally{accBusy(0)}}
+async function accReset(){const em=(($("v205e")||{}).value||"").trim();if(!em)return accErr("Type your email above, then tap Forgot password again.");try{const a=await accAuth();await accX().sendPasswordResetEmail(a,em);accErr("");toast("Password reset email sent. Check your inbox (and spam).")}catch(e){accErr(accErrTxt(e))}}
+async function accLogout(){try{const a=await accAuth(),X=accX();await X.signOut(a);try{await X.signInAnonymously(a)}catch(e){}}catch(e){}ACC.u=null;LW("v205_in",0);LW("v205_at",0);LW("v205_r",0);ACC.r=0;ACC.at=0;setSt("local");toast("Logged out. Your times stay on this device.");accOpen()}
+function accPaint(){const n=accName();document.querySelectorAll(".v205who").forEach(e=>e.textContent=n?"✓ "+n:"Log in / Create account");const s=document.querySelector("#sheet.on .v205st");if(s)s.textContent=ACC.busy?"Syncing…":(ACC.at?"Synced "+when(ACC.at):"Not synced yet")}
+function accOpen(){accHook();const u=ACC.u,on=accOn();
+ if(on){const nm=u.displayName||"",em=u.email||"",ph=u.photoURL||"",ini=(nm||em||"?").trim()[0].toUpperCase();
+  openSheet(`<div class="v205"><h3>Your account</h3><div class="v205me">${ph?`<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini)}</span>`}<div><b>${esc(nm||em)}</b>${nm&&em?`<small>${esc(em)}</small>`:""}<small class="v205st">${ACC.busy?"Syncing…":(ACC.at?"Synced "+when(ACC.at):"Not synced yet")}</small></div></div>
+   <p class="v205ok">✓ Your times, sessions and settings sync by themselves on every device where you log in.</p>
+   <div class="v205row"><button class="pri" data-v205="sync">⟳ Sync now</button><button data-v205="out">Log out</button></div>
+   <button class="v205lnk" data-v205="more">More backup options (Google Drive, files)</button></div>`)}
+ else openSheet(`<div class="v205"><h3>Log in or create an account</h3><p class="mu v205sub">Log in on your phone, computer and tablet. Your times sync by themselves, no uploading.</p>
+   <button class="v205g" data-v205="g">${GIC}<span>Continue with Google</span></button>
+   <div class="v205or"><span>or with email</span></div>
+   <input id="v205e" class="cl-in" type="email" inputmode="email" autocomplete="email" placeholder="Email" maxlength="120">
+   <input id="v205p" class="cl-in" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" maxlength="128">
+   <p class="v205err" id="v205err" role="alert" hidden></p>
+   <div class="v205row"><button class="pri" data-v205="in">Log in</button><button data-v205="new">Create account</button></div>
+   <button class="v205lnk" data-v205="reset">Forgot password?</button>
+   <p class="mu v205fine">No account needed to use the timer. Times already on this device are kept and added to your account. Passwords are handled by Google Firebase; Cyrubix never sees them.</p>
+   <button class="v205lnk" data-v205="more">More backup options (Google Drive, files)</button></div>`)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v205]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v205;
+ ({g:accGoogle,in:()=>accEmail("in"),new:()=>accEmail("new"),reset:accReset,sync:()=>accSync(false),out:accLogout,more:()=>sheetOpen(),open:accOpen})[k]?.()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="v205p"||e.target.id==="v205e")){e.preventDefault();accEmail("in")}},true);
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v127p="full"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();accOpen()},true);
+window.__acc={on:accOn,name:accName,sync:q=>accSync(q),open:accOpen};
+if(LS("v205_in",0)||LS("v205_redir",0))setTimeout(accHook,1200);
+
 /* ---------- claude.ai cloud (works when this page is open inside claude.ai) ---------- */
 async function claudeSync(){try{const db=window.claude&&await window.claude.use("db"),us=window.claude&&await window.claude.use("user");if(!db||!us)return toast("Claude cloud sync works when this page is opened from claude.ai while signed in");
  setSt("sync","Syncing with Claude");const col=db.collection("data/users/"+await us.id());const q=await col.get();let meta=null;const parts={};q.docs.forEach(x=>{const d=x.data();if(!d)return;if(x.id==="v9meta")meta=JSON.parse(d.js);else if(x.id.startsWith("v9s"))parts[x.id]=d.js});
@@ -5546,7 +5613,7 @@ window.__v9={dump2,mergeInto,snapshot,tick,idb,sheetOpen,TOMB:()=>TOMB,acctSync,
  let busy=0,lastAuto=0;
  const mark=s=>document.querySelectorAll(".v162sy").forEach(b=>{b.classList.toggle("spin",s==="sync");b.classList.toggle("ok",s==="ok");b.classList.toggle("err",s==="err")});
  const newest=()=>{const o={};for(const k in S){const ev=k.split("#")[0];for(const t of S[k]||[]){const ts=t.ts||0;if(!o[ev]||ts>o[ev].ts)o[ev]={ts,id:k.slice(ev.length+1)}}}return o};
- const sync=async(quiet)=>{const g=GD.get()||{};if(!gcid()){if(!quiet)sheetOpen();return}if(busy)return;busy=1;mark("sync");window.__v162m=null;const before=newest();
+ const sync=async(quiet)=>{if(window.__acc){if(window.__acc.on())return window.__acc.sync(quiet);if(!quiet)return window.__acc.open()}const g=GD.get()||{};if(!gcid()){if(!quiet)sheetOpen();return}if(busy)return;busy=1;mark("sync");window.__v162m=null;const before=newest();
   try{await driveSync()}catch(e){}busy=0;const ok=VS.st==="ok";mark(ok?"ok":"err");setTimeout(()=>mark(""),2200);
   if(!ok){if(!quiet)toast("Sync did not finish. Tap the sync button to try again.");return}
   const g2=GD.get()||{};if(g2.on&&!g2.auto){g2.auto=true;GD.set(g2)}
@@ -11961,19 +12028,19 @@ function presence(on){on=!!on;if(on===onOn)return;onOn=on;if(!on){if(onUn){try{o
 function onPaint(){const e=$("v100on");if(!e)return;if(onN==null){e.hidden=true;return}e.hidden=false;e.classList.toggle("solo",onN<=1);e.lastChild.textContent=onN<=1?"Only you":onN+" online";e.title=onN<=1?"No one else has Battles open right now":onN+" cubers have Battles open right now"}
 
 let fbI=null;
-function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=95";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
+function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=205";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
   const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");
   if(!fbI){const app=X.initializeApp(FBC,"cyrubix-battles");let auth;
-   try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence]})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
+   try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence],popupRedirectResolver:X.browserPopupRedirectResolver})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
    const emu=localStorage.getItem("v95_emu");const db0=X.getDatabase(app);if(emu){try{X.connectAuthEmulator(auth,"http://"+emu+":9099",{disableWarnings:true})}catch(e){}try{X.connectDatabaseEmulator(db0,emu,9000)}catch(e){}}
    fbI={app,auth,db:db0}}
   const auth=fbI.auth,db=fbI.db;
   const u=await new Promise(r=>{const un=X.onAuthStateChanged(auth,x=>{un();r(x)})});
-  UID=u?u.uid:(await X.signInAnonymously(auth)).user.uid;F=X;DB=db;
+  UID=u?u.uid:(await X.signInAnonymously(auth)).user.uid;F=X;DB=db;X.onAuthStateChanged(auth,x=>{if(x)UID=x.uid});
   try{X.onValue(X.ref(db,".info/serverTimeOffset"),s=>{SKEW=+s.val()||0})}catch(e){}
   try{X.onValue(X.ref(db,".info/connected"),s=>{BT.online=!!s.val();if(BT.online&&onOn)onSet();bpStatus()})}catch(e){}
   return X})().catch(e=>{fbP=null;throw e});return fbP}
-window.__v95fb=()=>fbLoad().then(()=>({F,R,uid:UID}));
+window.__v95fb=()=>fbLoad().then(()=>({F,R,uid:UID}));window.__v95auth=()=>fbLoad().then(()=>fbI.auth);
 const BT={pg:"home",ev:LG("v95_bev","3x3"),kind:null,base:null,id:null,d:null,unsub:null,rd:0,sc:"",L0:0,myT:null,prevMode:null,online:false,err:"",sr:null,seen:{},adv:0,joinT:0,busy:0,over:null,lastRd:0,flash:null};
 const myName=()=>{let n="";try{n=(localStorage.getItem("v95_bnm")||localStorage.getItem("cl_name")||"").trim()}catch(e){}return(n||"Cuber").slice(0,18)};
 const colOf=u=>{let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
@@ -14693,7 +14760,7 @@ function overview(){const D=data(),evs=Object.keys(D).sort((a,b)=>D[b].flat().le
    chart=`<svg class="v127ch" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="${w.map(pt).join(" ")}" class="a"/>${rl?`<polyline points="${rl}" class="b"/>`:""}</svg><div class="v127lg"><span><i class="a"></i>Each solve</span><span><i class="b"></i>Mean of 5</span><span>Fastest ${F(mn)} · slowest ${F(mx)}</span></div>`}}
  return `<h3>Your profile</h3>
  <i class="v53pf" hidden></i><div class="v127hd"><button type="button" class="v53pic" data-v53p="photo" title="Change photo" aria-label="Change photo">${av}</button><div class="v127nm"><input id="v53name" maxlength="28" placeholder="Your name" value="${esc(nm)}" autocomplete="nickname" aria-label="Your name"><small>${esc(lv)}</small></div>
-  <button type="button" class="v127si" data-v127p="full">${signed?"✓ "+signed:"Sign in / Import"}</button>${signed?'<button type="button" class="v127si v159sy" data-v162sync="1">⟳ Sync now</button>':""}</div>
+  <button type="button" class="v127si v205who" data-v127p="full">${window.__acc&&window.__acc.on()?"✓ "+esc(window.__acc.name()):signed?"✓ "+signed:"Log in / Create account"}</button>${signed||(window.__acc&&window.__acc.on())?'<button type="button" class="v127si v159sy" data-v162sync="1">⟳ Sync now</button>':""}</div>
  <div class="sec">Overview</div><div class="v127kp"><div><small>Solves</small><b>${n.toLocaleString()}</b></div><div><small>Time solving</small><b>${tot>=3600?(tot/3600).toFixed(1)+" h":Math.round(tot/60)+" min"}</b></div><div><small>Sessions</small><b>${ses}</b></div><div><small>Day streak</small><b>${st}</b></div></div>
  ${EV?`<div class="sec">Personal bests · real solves</div>${evs.length>1?`<div class="v127ev">${evs.map(e=>`<button type="button" class="${e===EV?"on":""}" data-v127e="${esc(e)}">${esc(evName(e))}</button>`).join("")}</div>`:""}${pbs}
  <div class="sec">Analysis · ${esc(evName(EV))}</div>${chart}<div class="v127an">${an}</div>`:`<p class="mu" style="margin:14px 0">No solves yet. Time a few solves and your bests and analysis show here. Trainer solves are not counted.</p>`}
@@ -15834,6 +15901,28 @@ html body #v197gr .v6bd,html body .v6has#burger::after,html body [aria-label="Me
 #v191:has(.v1sh){z-index:2147483000!important}
 @media(min-width:900px){html body #cl-top>:not(.cl-eye):not(.cl-eye~*):not(#v202msg){order:-2}html body #cl-top>#v202msg#v202msg{order:-1}}
 html body #v191 .v1sh img{display:block;width:auto!important;max-width:100%;max-height:min(68vh,760px);margin:0 auto;border-radius:18px}
+
+/* v205: account sheet */
+#sheet .v205 h3{margin:0 0 6px}
+#sheet .v205sub{margin:0 0 14px;font-size:14px}
+#sheet .v205g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 14px;border-radius:14px;border:1px solid #ffffff2e;background:#fff;color:#1f1f1f;font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+#sheet .v205g:disabled{opacity:.6}
+#sheet .v205or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--mu);font-size:13px}
+#sheet .v205or::before,#sheet .v205or::after{content:"";flex:1;height:1px;background:#ffffff22}
+#sheet .v205 .cl-in{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px}
+#sheet .v205row{display:flex;gap:8px;margin-top:6px}
+#sheet .v205row button{flex:1;padding:12px;border-radius:12px;font-weight:700}
+#sheet .v205row .pri{background:linear-gradient(135deg,#8b5cf6,#6366f1)!important;color:#fff!important;border:0!important}
+#sheet .v205lnk{display:block;margin:10px auto 0;background:none!important;border:0!important;color:var(--ac,#a78bfa)!important;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px}
+#sheet .v205err{margin:2px 0 6px;padding:9px 12px;border-radius:10px;background:#ef44441f;color:#fca5a5;font-size:14px}
+#sheet .v205fine{font-size:12px;margin:12px 0 0;line-height:1.45}
+#sheet .v205me{display:flex;align-items:center;gap:14px;margin:8px 0 12px}
+#sheet .v205me img,#sheet .v205me>span{width:56px;height:56px;border-radius:50%;flex:none;object-fit:cover}
+#sheet .v205me>span{display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff;font:800 24px Inter,system-ui,sans-serif}
+#sheet .v205me div{display:grid;gap:2px;min-width:0}
+#sheet .v205me b{font-size:17px;overflow-wrap:anywhere;line-height:1.25}
+#sheet .v205me small{color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#sheet .v205ok{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#22c55e1a;color:#86efac;font-size:14px;line-height:1.4}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
