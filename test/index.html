@@ -4486,6 +4486,11 @@ body[data-v33nt="1"] #v9U>.v9w1:nth-child(n+2),body[data-v33nt="2"] #v9U>.v9w1:n
 #v28wh[data-d=down] b[data-d=down]{background:#e5484d;transform:scale(1.18)}
 .v28dl{background:#e5484d!important;color:#fff!important}
 
+@media(max-width:899px),(max-height:500px){html body.v9-stream:has(#v11sw>*) #v28line#v28line{display:none!important}}
+@media(max-width:560px){html body.v110nt #v110bt#v110bt{top:auto!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
+html body.v190l #v28line#v28line{gap:0!important}html body.v190l #v28line#v28line .v28st{font-size:clamp(14px,calc(2.1*var(--vw)),18px)!important;padding:0 6px!important;flex-wrap:nowrap!important}html body.v190l #v28line#v28line .v28ls{font-size:13px!important;padding:0 8px!important}
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){html body.v9-stream #v11sw#v11sw{left:auto!important;right:16px!important;top:auto!important;bottom:12px!important;transform:none!important}}
+@media(max-height:500px) and (min-width:900px) and (pointer:coarse){html body.v9-stream #tm#tm{font-size:96px!important}html body.v9-stream #v-timer.on#v-timer{justify-content:flex-start!important;padding-top:56px!important}}
 body:has(#sheet.on) #v28line,body.c5e #v28line,body.q19bw #v28line,body.q19bs #v28line,body:has(#q19p.on) #v28line{visibility:hidden!important}
 
 body.v28min #stats,body.v28min #v28line,body.v28min #acts,body.v28min #scrbox,body.v28min #cl-under{touch-action:none}
@@ -5216,7 +5221,7 @@ shApply();
 window.__v9sh={SHL,shSet,shApply};
 /* phones: the layout follows the screen, not only the window width */
 (()=>{const sw=Math.min(screen.width||9999,screen.height||9999),coarse=matchMedia("(pointer:coarse)").matches,ph=sw<=600&&coarse;document.documentElement.classList.toggle("v9-phone",ph);
- setTimeout(()=>{if(SHL.devx||!ph||Math.min(innerWidth,screen.width)<900)return;const d=document.createElement("div");d.id="v9dev";d.innerHTML='<div><b>Your browser is showing the desktop site</b>Cyrubix switched to its phone layout anyway. For the sharpest text, turn off "Desktop site" in your browser menu.</div><button data-v9s="devx">OK</button>';document.body.appendChild(d)},1800)})();
+ setTimeout(()=>{if(SHL.devx||!ph||Math.min(innerWidth,screen.width)<900||innerWidth>innerHeight)return;const d=document.createElement("div");d.id="v9dev";d.innerHTML='<div><b>Your browser is showing the desktop site</b>Cyrubix switched to its phone layout anyway. For the sharpest text, turn off "Desktop site" in your browser menu.</div><button data-v9s="devx">OK</button>';document.body.appendChild(d)},1800)})();
 
 /* =====================================================================
    v9 VAULT: local-first storage, snapshots, merge, optional sync
@@ -7690,7 +7695,7 @@ function c102pack(){const de=document.documentElement;if(!de.classList.contains(
  let bx=0;extra.forEach(o=>{const c=M[o.k];c.x=bx%2?50.2:26.6;c.w=23.2;c.y=70;bx++});c30save();try{c30apply()}catch(e){}return true}
 if(document.documentElement.classList.contains("v101sq")){const pk=()=>{try{if(localStorage.getItem("v102_sqpk3"))return;if(c102pack())setTimeout(()=>{try{c102pack();localStorage.setItem("v102_sqpk3","1")}catch(e){}},900)}catch(e){}};setTimeout(pk,1600)}
 /* v104: PC: no widget sits on the top bar. Phone: the timer sits halfway between the scramble and the scramble picture */
-function c104tick(){const b=document.body;if(!b||b.classList.contains("v30e")||b.classList.contains("v50on")||!b.classList.contains("v30c")||b.classList.contains("run")||b.classList.contains("v55insp"))return;
+function c104tick(){const b=document.body;if(!b||b.classList.contains("v190l")||b.classList.contains("v30e")||b.classList.contains("v50on")||!b.classList.contains("v30c")||b.classList.contains("run")||b.classList.contains("v55insp"))return;
  const H=innerHeight,M=C30.map;let ch=0;
  if(innerWidth>899){const t=document.getElementById("cl-top");if(!t)return;const tr=t.getBoundingClientRect();if(!tr.height||getComputedStyle(t).visibility==="hidden")return;const lim=tr.bottom+8;
   document.querySelectorAll(".v9w1[data-v30]").forEach(el=>{const k=el.dataset.v30,c=M[k];if(!c||el.id==="v16pw")return;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return;if(r.top<lim&&r.right>tr.left&&r.left<tr.right){c.y=+((lim/H)*100).toFixed(2);el.style.setProperty("--cy",c.y);ch=1}});
@@ -7705,6 +7710,23 @@ function c104tick(){const b=document.body;if(!b||b.classList.contains("v30e")||b
  const tr=tm.getBoundingClientRect();if(!tr.height||pt<=sb)return;const ink=tr.top+tr.height*.475,want=(sb+pt)/2,d=want-ink;
  if(Math.abs(d)<2&&!dflt)return;c.y=+(c.y+d/H*100).toFixed(2);c.a104=c.y;el.style.setProperty("--cy",c.y);c30save()}
 setInterval(()=>{try{c104tick()}catch(e){}},700);
+/* v190: phones: boxes never cover the averages line or each other. Upright: three or more boxes get smaller rows under a smaller picture.
+   Sideways: boxes go left and right of the time. Boxes the owner moved by hand stay where they are */
+function c190pack(){const b=document.body;if(!b)return;const M=C30.map,H=innerHeight,W=innerWidth,ed=b.classList.contains("v30e"),land=W>H&&H<=500&&W<=1000,set={};
+ let st=document.getElementById("v190pk");if(!st){st=document.createElement("style");st.id="v190pk";document.head.appendChild(st)}
+ const near=(a,z)=>Math.abs(a-z)<=.8,ks=c30boxes().filter(e=>e.offsetWidth>3).map(wKey).filter(k=>k&&k!=="pic"&&M[k]);
+ ks.sort((a,z)=>Math.round((M[a].y-M[z].y)/3)||M[a].x-M[z].x);const n=ks.length,r=Math.ceil(n/2);
+ if(b.classList.contains("v30c")&&W>4&&!(land&&ed)){
+  if(land){Object.assign(set,{scr:{x:3,y:14,w:94,h:15},tm:{x:29,y:30,w:42,h:27},pic:{x:35,y:58,w:30,h:23},ln:{x:3,y:82,w:94,h:17}});const h=(50-(r-1)*1.5)/Math.max(1,r);ks.forEach((k,i)=>{set[k]={x:i%2?72:1.5,y:30+Math.floor(i/2)*(h+1.5),w:26.5,h}})}
+  else if(W<=899&&n>2&&n<9){const c=M.pic,l=M.ln,sg=c=>[c.x,c.y,c.w,c.h].join(),auto=c=>c.p190===sg(c)||(!c.p190&&(near(c.x,2)||near(c.x,51))&&near(c.w,47)&&c.y>74&&near((c.y-74.5)%13,.4)),ok=ks.every(k=>auto(M[k]))&&(!l||(near(l.y,88)&&near(l.h,10)))&&(!c||c.p190===sg(c)||(!c.p190&&near(c.x,25)&&near(c.y,45)&&near(c.w,50)&&near(c.h,28)));
+   if(ok){const ph=r===2?17:r===3?11:8,top=45+ph+1,h=((H<720?86.7:87.3)-top-(r-1)*.8)/r;set.pic={x:25,y:45,w:50,h:ph};ks.forEach((k,i)=>{set[k]={x:i%2?51:2,y:+(top+Math.floor(i/2)*(h+.8)).toFixed(2),w:47,h:+h.toFixed(2)}})}}}
+ /* editing starts from what is on screen */
+ if(ed&&!land&&Object.keys(set).length){if(!b.dataset.pk190){b.dataset.pk190=1;for(const k in set)if(M[k]){Object.assign(M[k],set[k],{p190:[set[k].x,set[k].y,set[k].w,set[k].h].join(),f97:1,a97:-1,v51:1})}c30save();st.textContent="";c30apply()}return}
+ if(!ed)delete b.dataset.pk190;
+ b.classList.toggle("v190l",land&&!!set.tm);
+ const css=Object.entries(set).map(([k,c])=>`html body.v30c [data-v30="${k}"][data-v30]{--cx:${c.x}!important;--cy:${(+c.y).toFixed(2)}!important;--cw:${c.w}!important;--ch:${(+c.h).toFixed(2)}!important}`).join("");
+ if(st.textContent!==css){st.textContent=css;c30apply()}}
+setInterval(()=>{try{if(!document.body.classList.contains("run"))c190pack()}catch(e){}},400);addEventListener("resize",()=>{try{c190pack()}catch(e){}});
 function c45fix(){if(innerWidth<=899||document.body.classList.contains("v30e"))return;let ch=0;const M=C30.map,cores=["scr","tm"].map(k=>M[k]||c30cdef(k));
  for(const k of Object.keys(M)){if(CORE[k]||k==="pic")continue;const c=M[k];if(!c)continue;if(cores.some(o=>c45hit(c,o))){const n=c45slot(0,k,c.x<50?"L":"R");if(!c45hit(n,cores[0])&&!c45hit(n,cores[1])){M[k]=n;ch=1}}}
  if(ch)c30save();return ch}
@@ -16157,7 +16179,7 @@ wrap();addEventListener("load",()=>{wrap();setTimeout(wrap,1500)});setInterval(w
 if(window.cbScr)go();else addEventListener("cbscr-ready",go);
 setInterval(()=>{const c=want();if(c&&ready)fill(M[c])},2500);
 window.__v173Q=Q;
-const cred=()=>{const d=document.getElementById("drawer");if(!d||document.getElementById("v173cr"))return;const p=document.createElement("div");p.id="v173cr";p.style.cssText="font-size:11px;opacity:.6;padding:10px 16px 14px;line-height:1.4";p.textContent="Scrambles: WCA-style random-state, made by cubing.js (MPL-2.0).";d.appendChild(p)};setInterval(cred,4000);
+const cred=()=>{const d=document.getElementById("drawer");if(!d||document.getElementById("v173cr"))return;const p=document.createElement("div");p.id="v173cr";p.style.cssText="order:99;flex:none;position:static;font-size:11px;opacity:.6;padding:10px 16px 14px;line-height:1.4";p.textContent="Scrambles: WCA-style random-state, made by cubing.js (MPL-2.0).";(document.getElementById("nav")||d).appendChild(p)};setInterval(cred,4000);
 })();</script>
 <script id="v170js">(function(){let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}};
 const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
