@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><style id="v190bs">html:not(.v190up){background:#0d0411!important}html.v190lt:not(.v190up){background:#f4f2fb!important}
+<html lang="en"><head><script>try{if(!localStorage.getItem("v198_neb")){var k=JSON.parse(localStorage.getItem("v9_lk")||"null");if(k&&(!k.pat||k.pat==="hq_stars")){k.pat="hq_nebula";localStorage.setItem("v9_lk",JSON.stringify(k))}localStorage.setItem("v198_neb","1")}}catch(e){}</script><style id="v190bs">html:not(.v190up){background:#0d0411!important}html.v190lt:not(.v190up){background:#f4f2fb!important}
 #v190bt{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#0d0411;transition:opacity .28s ease-out;animation:v190bx 0s 6s forwards}html.v190lt #v190bt{background:#f4f2fb}
 #v190bt svg{width:112px;height:112px}html.v190up #v190bt{opacity:0;pointer-events:none}@keyframes v190bx{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){#v190bt{transition:none}}</style><script>try{var l9=JSON.parse(localStorage.getItem("v9_lk")||"{}");if(l9.theme==="custom"&&l9.custom&&l9.custom.l)document.documentElement.classList.add("v190lt")}catch(e){}</script><script id="v101vw">/* v101: PC, Mobile or Square view. Mobile and Square (and PC on a phone) run the app inside a frame of that shape. */
 (function(){try{
@@ -5839,7 +5839,7 @@ const TH=[
  ["carbon","Carbon","Racing carbon fibre","d","#0b0b0d","#17181c","#f2f3f5","#ff3b30","#ffcc00","#00c2ff","carbon","cut"],
  ["slate","Slate","Quiet and professional","d","#0e1117","#151a23","#e8ecf3","#6d7cff","#22d3ee","#ff5fa8","none","clean"]
 ].map(a=>{const l=a[3]==="l",[id,n,v,,b1,b2,tx,ac,ac2,pk,pat,ln]=a;return{id,n,v,l,b1,b2,tx,ac,ac2,pk,pat,ln,mu:mixc(tx,b1,l?.4:.5),s1:l?"#ffffff":mixc(b1,"#ffffff",.07),s2:l?mixc(b1,"#000000",.06):mixc(b1,"#ffffff",.13),pc:rgbs(ac2===("#ffffff")?ac:ac2)}});
-const LKD={theme:"t_amethyst",pat:"hq_stars",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
+const LKD={theme:"t_amethyst",pat:"hq_nebula",ln:"",int:70,spd:60,motion:"full",pause:1,gl:1,
  stream:{key:"#00b140",scale:1.5,pic:0,scr:1,hint:0,outline:3,frame:"fit",pos:"center",guides:0,exit:1,col:"#ffffff"}};
 let LK=Object.assign({},LKD,LS("v9_lk",{}));LK.stream=Object.assign({},LKD.stream,LK.stream||{});
 const saveLK=()=>LW("v9_lk",LK);
@@ -15734,6 +15734,27 @@ body.run #v6toast{display:none}
 .v191h button[data-v191="scan"]>svg{background:linear-gradient(135deg,#38bdf8,#4f46e5)}
 
 #nav [data-c5="settings"]>span{display:grid!important;place-items:center;width:34px!important;height:34px!important;border-radius:11px!important;color:#fff!important;font-size:18px;background:linear-gradient(135deg,#a78bfa,#6d28d9)!important;box-shadow:0 6px 14px -6px #0009}
+
+/* v198: PC top bar fits on one line: short icon buttons */
+#cl-top #v33tb>b,#cl-top #v53pen>b,#cl-top #v110trb>span,#cl-top #v197dl>b,#cl-top #v197gr>b,#cl-top #v92cpb>b,#cl-top #v58bat>b{display:none!important}
+#cl-top #v33tb,#cl-top #v53pen,#cl-top #v110trb,#cl-top #v197dl,#cl-top #v197gr,#cl-top #v92cpb,#cl-top #v58bat{width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important;gap:0!important}
+#cl-top #v110anb{padding:0 11px!important;gap:5px!important;font-weight:800!important;letter-spacing:.04em}
+#cl-top #v110anb>span{display:inline!important}
+#cl-top #v110trb,#cl-top #v110anb{flex:none!important}
+#cl-top .v33p b#clt-s{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1500px){#cl-top .v33p>small{display:none!important}#cl-top .v33p{padding-left:10px!important;padding-right:10px!important}}
+@media (max-width:1365px){html body #cl-top #v140rf{display:none!important}}@media (max-width:1180px){html body #cl-top #v162tb{display:none!important}}
+
+@media (max-width:1500px){html body #cl-top button.v33p>small,html body #cl-top .v33p.v33p>small{display:none!important}}
+@media (max-width:1439px){html body #cl-top .v9tb2 [title="Style and layout"]{width:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;font-size:0!important;justify-content:center!important;overflow:hidden}html body #cl-top .v9tb2 [title="Style and layout"]::after,html body #cl-top .v9tb2 [title="Style and layout"]::before{display:none!important}html body #cl-top .v9tb2 [title="Style and layout"] svg{margin:0!important;font-size:16px}}
+
+@media (max-width:1500px){html body #cl-top#cl-top>.v33p.v33p.v33p>small{display:none!important}html body #cl-top#cl-top>.v33p.v33p.v33p{padding-left:10px!important;padding-right:10px!important}}
+@media (max-width:1365px){html body #cl-top#cl-top>#v140rf#v140rf#v140rf{display:none!important}}
+
+html body #cl-top#cl-top>#v110trb#v110trb{height:34px!important;border:1px solid #ffffff1f!important;background:#ffffff0d!important;border-radius:12px!important;display:inline-flex!important;align-items:center!important}
+@media (min-width:1800px){html body #cl-top #v110trb>span,html body #cl-top #v197dl>b,html body #cl-top #v197gr>b,html body #cl-top #v92cpb>b,html body #cl-top #v58bat>b{display:inline!important}html body #cl-top#cl-top>#v110trb#v110trb,html body #cl-top#cl-top>#v197dl,html body #cl-top#cl-top>#v197gr,html body #cl-top#cl-top>#v92cpb,html body #cl-top#cl-top>#v58bat{width:auto!important;padding:0 12px!important;gap:6px!important}}
+
+html body #cl-top#cl-top>#v110anb#v110anb{height:34px!important;border:1px solid #ffffff1f!important;background:linear-gradient(135deg,#7c6cff33,#2ee6c933)!important;border-radius:12px!important;flex:none!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -16007,7 +16028,7 @@ function topBtns(){const top=$("cl-top"),cp=$("v92cpb");if(!top||!cp)return;let 
  if(!d){d=document.createElement("button");d.id="v197dl";d.type="button";d.dataset.v191="daily";d.title="Daily challenge";d.setAttribute("aria-label","Daily challenge");d.innerHTML=`${I2}<b>Daily</b>`}
  if(!g){g=document.createElement("button");g.id="v197gr";g.type="button";g.dataset.v191="gnew";g.title="Friends groups";g.setAttribute("aria-label","Friends groups");g.innerHTML=`${IG}<b>Groups</b><em class="v6bd" hidden></em>`}
  if(cp.previousElementSibling!==g)top.insertBefore(g,cp);if(g.previousElementSibling!==d)top.insertBefore(d,g)}
-setInterval(topBtns,700);setTimeout(topBtns,60);
+setInterval(topBtns,700);setInterval(()=>{const a=$("v110anb");if(a&&a.dataset.v198!=="1"){a.dataset.v198="1";a.innerHTML=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor" stroke="none"/></svg><span>AI</span>`;a.title="Analyze · AI Coach: your progress and a training plan"}},700);setTimeout(topBtns,60);
 const chKeys=()=>{const N=dayN();return[6,5,4,3,2,1,0].map(i=>"d"+(N-i))};
 function chatHTML(){const L=[];for(const k of chKeys())for(const [id,m] of Object.entries(CH[k]||{}))if(m&&m.t)L.push(Object.assign({id,k},m));L.sort((a,b)=>(+a.ts||0)-(+b.ts||0));const me=board&&board.me||(window.__v5uid||"");
  if(!L.length)return'<div class="v5empty"><i>💬</i><b>No messages yet</b><small>Say hi to your group!</small></div>';let last="",o="";
