@@ -1308,7 +1308,7 @@ async function bluetooth(){
  catch(e){out.textContent="Connection not completed: "+(e.message||e.name)}
 }
 document.addEventListener("click",e=>{
- const k=e.target.closest("[data-k]")?.dataset.k;
+ const k=e.target.closest("#v110an")?null:e.target.closest("[data-k]")?.dataset.k;
  if(k==="pro"||k==="report"||k==="lab"||k==="smart"){e.preventDefault();e.stopImmediatePropagation();setPro(k==="pro"?"home":k);return}
  if(k && ["timer","trainers","track","algs"].includes(k) && !e.target.closest("#nav")){e.preventDefault();e.stopImmediatePropagation();if(k==="timer")showTimer();else go(k);proNav();return}
  const p=e.target.closest("[data-pro]")?.dataset.pro;if(p){setPro(p);return}
@@ -3033,6 +3033,7 @@ document.addEventListener("click",e=>{const eb=e.target.closest("[data-v8e]");if
  if(a==="orient"){const[t,f]=v.split("-").map(Number);CF.top=t;CF.front=f;normOr();refresh();return}
  if(a==="stx"){const k=b.dataset.k;CF.stx[k]=CF.stx[k]?0:1;refresh();return}
  if(a==="look"){const sel=v==="look"?'#c5sn [data-p="look"]':v==="layout"?'#c5sn [data-p="layout"]':'#c5sn [data-v6="studio"]';const t=document.querySelector(sel);if(t)t.click();return}
+ if(a==="tab"&&v==="learn"&&E8.id==="3x3"&&window.__v191&&window.__v191.learn){window.__v191.learn();return}
  if(a==="tab"){E8.tab=v;E8.sub=null;draw();$("v8c").scrollTop=0;return}
  if(a==="back"){E8.sub=null;draw();return}
  if(a==="time"){mode=b.dataset.id;pool=null;$("ttl").textContent="Timer";try{closeSheet()}catch(x){}setView("timer");nextScr();try{evbar()}catch(x){}try{nav()}catch(x){}return}
@@ -14206,7 +14207,7 @@ let AN={tab:"home"};
 function anOpen(tab){if(tab)AN.tab=tab;let o=$("v110an");if(!o){o=document.createElement("div");o.id="v110an";document.body.appendChild(o);o.addEventListener("click",anClick)}o.classList.add("on");document.body.classList.add("v110anon");anDraw()}
 window.__v110an=anOpen;
 function anClose(){const o=$("v110an");if(o){o.classList.remove("on");try{VA.vid&&VA.vid.pause()}catch(e){}}document.body.classList.remove("v110anon")}
-function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><div class="v111tt"><b>Analyze</b><span>AI COACH</span></div><div class="v110at"><button type="button" data-a="tab" data-k="home" class="${AN.tab==="home"?"on":""}">Coach</button><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab${AN.tab==="home"?" v111hb":""}">${AN.tab==="home"?homeHTML():AN.tab==="smart"?smartHTML():videoHTML()}</div>`;if(AN.tab==="video")vaMount();if(AN.tab==="home")homeAnim()}
+function anDraw(){const o=$("v110an");if(!o)return;o.innerHTML=`<div class="v110ah"><button type="button" data-a="x" class="v110ax">‹ Back</button><div class="v111tt"><b>Analyze</b><span>AI COACH</span></div><div class="v110at"><button type="button" data-a="tab" data-k="home" class="${AN.tab==="home"?"on":""}">Coach</button><button type="button" data-a="tab" data-k="smart" class="${AN.tab==="smart"?"on":""}">Smart cube</button><button type="button" data-a="tab" data-k="video" class="${AN.tab==="video"?"on":""}">Video</button></div></div><div class="v110ab${AN.tab==="home"?" v111hb":""}">${AN.tab==="home"?homeHTML()+'<button type="button" class="v200scan" onclick="try{window.__v191.scan()}catch(e){}"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></i><span><b>Scan my cube</b><small>Point the camera at your cube and get the moves to solve it</small></span><em>›</em></button>':AN.tab==="smart"?(()=>{let on=0;try{on=!!(window.__sc&&window.__sc.SCs&&window.__sc.SCs.on)}catch(e){}const h=smartHTML();return (on||h.indexOf("v110ae")>=0?"":'<div class="v200nc">Smart cube not connected. Connect it to add new solves.<button type="button" onclick="try{window.__sc.smart()}catch(e){}">Connect</button></div>')+h})():videoHTML()}</div>`;if(AN.tab==="video")vaMount();if(AN.tab==="home")homeAnim()}
 /* v111: the live demo on the Analyze home: the time counts up and each step fills in turn */
 let HA=0;function homeAnim(){const id=++HA,d=document.querySelector("#v110an .v111demo");if(!d)return;const c=d.querySelector(".v111cnt"),ch=d.querySelector(".v111chip"),sg=[...d.querySelectorAll(".v111sp>div")],rw=[...d.querySelectorAll(".v111rows>div")],tp=d.querySelector(".v111tip");
  const T=[1.42,5.31,1.96,2.46],N=["Cross","F2L","OLL","PLL"],C=["#5ab0ff","#22c55e","#f59e0b","#ff5fa8"],E=[];let a=0;T.forEach(t=>E.push(a+=t));const tot=a,run=3.8,hold=3.4;let t0=performance.now();
@@ -14239,7 +14240,7 @@ const ACache=new Map();
 function smartData(){const out=[];try{for(const k in S){const a=S[k];if(!Array.isArray(a))continue;for(const l of a){if(!l||!l.smart||!Array.isArray(l.mv)||!l.mv.length||l.d)continue;const key=l.ts+"|"+l.t;let an=ACache.get(key);if(an===undefined){try{an=window.clAnalyze(l.scx||l.sc,l.mv)}catch(x){an=null}if(an&&an.fail)an=null;ACache.set(key,an)}if(an&&an.ph)out.push({l,an})}}}catch(e){}return out.sort((a,b)=>a.l.ts-b.l.ts).slice(-300)}
 const PN=["Cross","F2L","OLL","PLL"],PC=["#5ab0ff","#22c55e","#f59e0b","#ff5fa8"],IDEAL=[.13,.5,.16,.21];
 function smartHTML(){const D=smartData();
- if(!D.length)return `<div class="v110ae"><h3>No smart-cube solves yet</h3><p>Connect a smart cube (Input → Smart cube) and solve on the timer as usual. Every solve is saved with its moves, and this page turns them into step times, slow cases and what to train next.</p><button type="button" class="v110pri" onclick="try{window.__sc.smart()}catch(e){}">Connect a smart cube</button></div>`;
+ if(!D.length)return `<div class="v110ae"><h3>No smart-cube solves yet</h3><p>Connect a smart cube (Input → Smart cube) and solve on the timer as usual. Every solve is saved with its moves, and this page turns them into step times, slow cases and what to train next.</p><button type="button" class="v110pri" onclick="try{window.__sc.smart()}catch(e){}">Connect a smart cube</button><button type="button" class="v200scan" onclick="try{window.__v191.scan()}catch(e){}"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></i><span><b>Scan my cube</b><small>Point the camera at your cube and get the moves to solve it</small></span><em>›</em></button></div>`;
  const R=D.slice(-100),tot=R.map(x=>x.l.t+(x.l.p?2000:0)),ph=PN.map((_,i)=>R.map(x=>x.an.ph[i]&&x.an.ph[i].t).filter(v=>v!=null&&isFinite(v)));
  const pa=ph.map(avg),sum=pa.reduce((a,b)=>a+(b||0),0)||1,share=pa.map(v=>(v||0)/sum);
  const over=share.map((s,i)=>s-IDEAL[i]),worst=over.indexOf(Math.max(...over));
@@ -15763,6 +15764,13 @@ html body #cl-top#cl-top>#v110trb#v110trb{width:36px!important;min-width:36px!im
 html body.v53edit #cl-top#cl-top>#v110trb#v110trb#v110trb,html body.v53edit #cl-top#cl-top>#v110anb#v110anb#v110anb,html body.v53edit #cl-top#cl-top>#v197dl#v197dl,html body.v53edit #cl-top#cl-top>#v197gr#v197gr{display:none!important}
 html body.v53edit #cl-top#cl-top>#v53pen#v53pen{width:auto!important;min-width:0!important;padding:0 14px!important;gap:6px!important;background:var(--ac,#8b5cf6)!important;border-color:transparent!important;color:#fff!important;font-weight:800}
 html body.v53edit #cl-top#cl-top>#v53pen#v53pen>b{display:inline!important}
+
+.v200scan{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:14px 16px;border-radius:18px;border:1px solid #ffffff1a;background:linear-gradient(135deg,#2563eb26,#06b6d41f);color:var(--tx,#fff);text-align:left;cursor:pointer}
+.v200scan>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#3b82f6,#06b6d4);color:#fff}
+.v200scan b{display:block;font-size:15px}.v200scan small{display:block;font-size:12px;color:var(--mu);margin-top:2px}.v200scan em{margin-left:auto;font-style:normal;font-size:22px;color:var(--mu)}
+.v200nc{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#f59e0b1a;border:1px solid #f59e0b40;font-size:13px}.v200nc button{margin-left:auto;padding:7px 12px;border-radius:10px;background:var(--ac,#8b5cf6);color:#fff;font-weight:700;border:0}
+
+.v110ab>.v200scan{box-sizing:border-box;max-width:1200px;width:100%;margin:16px auto 30px}@media (max-width:1320px){.v110ab>.v200scan{margin-left:0;margin-right:0}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
