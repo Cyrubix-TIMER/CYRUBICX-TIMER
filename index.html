@@ -16126,6 +16126,11 @@ html.v213lite *,html.v213lite *::before,html.v213lite *::after{backdrop-filter:n
 
 /* v214: drag gesture on the time works on tablets and PCs too (browser must not take the drag for scrolling) */
 html body:not(.v33nogest):not(.run) #tpad#tpad{touch-action:none!important}
+
+/* v215: battle and competition screens are fully solid: the timer page never shows through (blur may be off on slower phones) */
+html body #v95bp#v95bp{background:radial-gradient(900px 420px at 78% -8%,#8b5cf61f,transparent 70%),radial-gradient(800px 520px at -6% 112%,#6e76ff14,transparent 70%),var(--bg,#0b0d12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #v94cp#v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),var(--bg,#0b0d12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94cp{background-color:var(--bg,#f6f7fb)!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
