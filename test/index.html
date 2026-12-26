@@ -12156,20 +12156,22 @@ ${sr&&el>=30?`<p class="cpmu v95sug">No one found yet. Create a room and send th
 <p class="v95st" id="v95st"></p></div>`}
 function matchHTML(){const d=BT.d,room=BT.kind==="room";
  const title=room?`Room<span class="v109tn"> ${E(BT.id)}</span>`:"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
- const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn();
+ const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+`<button class="cpb v216chb" data-bt="chat" title="Chat" aria-label="Open chat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><i class="v216bd" hidden></i></button>`+inpBtn();
  return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m v109m ${room?"v109room":"v109duel"}"><div class="cpl"><div id="v109ar" class="v109ar"></div><div class="cpsc v109sc nopic"><div class="v109sch"><small id="v95rl">Round ${BT.rd}</small><span>${E(evName(d.ev))}</span></div><div class="v109scb"><div id="v95sc"></div><div id="v109pic" aria-label="Scramble picture"></div></div></div>
 <div id="v95z"><div id="v95tm">0.00</div><div id="v95ta"></div><p id="v95h"></p></div></div>
 <div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div>
-<div class="cpcard v215ch" id="v215ch"><div class="cpch"><b>${room?"Room chat":"Chat"}</b><small>only people in this ${room?"room":"match"}</small></div><div id="v215ml" aria-live="polite"></div><form id="v215f" autocomplete="off"><input id="v215in" maxlength="200" placeholder="${room?"Message the room…":"Message your opponent…"}" enterkeyhint="send"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></div></div></div>`}
+<div class="cpcard v215ch" id="v215ch"><div class="cpch"><b>${room?"Room chat":"Chat"}</b><small>only people in this ${room?"room":"match"}</small><button class="v216x" data-bt="chatx" aria-label="Close chat">✕</button></div><div id="v215ml" aria-live="polite"></div><form id="v215f" autocomplete="off"><input id="v215in" maxlength="200" placeholder="${room?"Message the room…":"Message your opponent…"}" enterkeyhint="send"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></div></div></div>`}
 /* v215: chat inside a battle room (rooms/PIN/m). Separate from group chats; gone when the room closes */
 const CH={k:"",ps:null,sys:[],sig:""};
-function chatUpd(){const ml=$("v215ml");if(!ml||!BT.d)return;const d=BT.d,k=BT.kind+BT.id;if(CH.k!==k){CH.k=k;CH.ps=null;CH.sys=[];CH.sig=""}
+function chatUpd(){const ml=$("v215ml");if(!ml||!BT.d)return;const d=BT.d,k=BT.kind+BT.id;if(CH.k!==k){CH.k=k;CH.ps=null;CH.sys=[];CH.sig="";CH.seen=Object.values(d.m||{}).filter(m=>m&&m.u!==UID).length}
  const pp=d.p||{},now0=Date.now();
  if(CH.ps){for(const u in pp)if(!CH.ps[u]&&u!==UID)CH.sys.push({t:now0,x:(pp[u].nm||"Cuber")+" joined"});for(const u in CH.ps)if(!pp[u]&&u!==UID)CH.sys.push({t:now0,x:(CH.ps[u].nm||"Cuber")+" left"})}
  CH.ps=Object.fromEntries(Object.entries(pp).map(([u,v])=>[u,{nm:(v&&v.nm)||"Cuber"}]));
  const raw=d.m||{},msgs=Object.entries(raw).map(([id,m])=>({id,u:m&&m.u,nm:m&&m.nm,x:String((m&&m.x)||"").slice(0,200),t:typeof(m&&m.t)==="number"?m.t:now0})).filter(m=>m.x).sort((a,b)=>a.t-b.t);
  const all=msgs.concat(CH.sys.map(s=>({sys:1,x:s.x,t:s.t-SKEW}))).sort((a,b)=>a.t-b.t).slice(-80);
  const sig=all.map(m=>(m.id||"s")+m.t).join();if(sig===CH.sig)return;CH.sig=sig;
+ {const others=msgs.filter(m=>m.u!==UID),bp=$("v95bp"),open=bp&&(innerWidth>899||bp.classList.contains("v216chat"));  if(open)CH.seen=others.length;else if(others.length>CH.seen){const l=others[others.length-1];if(CH.last!==l.id){CH.last=l.id;if(!document.body.classList.contains("run"))T((l.nm||"Cuber")+": "+l.x.slice(0,60))}}
+  const bd=document.querySelector("#v95bp .v216bd");if(bd){const n=Math.max(0,others.length-CH.seen);bd.hidden=!n;bd.textContent=n>9?"9+":n}}
  const near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<60;
  ml.innerHTML=all.length?all.map(m=>m.sys?`<div class="v215sy">${E(m.x)}</div>`:`<div class="v215m ${m.u===UID?"me":""}"><i style="--c:${colOf(m.u)}">${m.u===UID?"You":E(m.nm||"Cuber")}</i><span>${E(m.x)}</span></div>`).join(""):`<div class="v215sy">Say hi 👋 Messages here are only for this ${BT.kind==="room"?"room":"match"}.</div>`;
  if(near||!ml.dataset.on){ml.scrollTop=ml.scrollHeight;ml.dataset.on=1}
@@ -12226,7 +12228,7 @@ function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room
  /* your result + penalties, or the typing box */
  const ta=$("v95ta"),mine=myRes();let th="";
  if(BT.over){const sc=duelScore(),won=BT.over===UID;th=`<div class="v95ov ${won?"win":"lose"}"><b>${BT.over==="left"?"Your opponent left · you win":won?"You win! 🏆":"You lose"}</b>${sc?`<span>${sc.w[UID]||0} – ${sc.w[oppId()]||0}</span>`:""}<div class="v95ovb"><button class="cpgo v95go" data-bt="again">Find a new opponent</button><button class="cpb2" data-bt="home">Battles home</button></div></div>`}
- else if(mine)th=`<div class="cpseg v95pen"><button data-bt="pen" data-k="ok" class="${!mine.p&&!mine.d?"on":""}">OK</button><button data-bt="pen" data-k="p2" class="${mine.p&&!mine.d?"on":""}">+2</button><button data-bt="pen" data-k="dnf" class="${mine.d?"on":""}">DNF</button></div>`;
+ else if(mine)th=`<div class="cpseg v95pen"><button data-bt="pen" data-k="ok" class="${!mine.p&&!mine.d?"on":""}">OK</button><button data-bt="pen" data-k="p2" class="${mine.p&&!mine.d?"on":""}">+2</button><button data-bt="pen" data-k="dnf" class="${mine.d?"on":""}">DNF</button>${players().every(p=>resOf(BT.rd)[p.u])?"":`<button data-bt="undo" class="v216un" title="Cancel this solve and do it again">↺ Redo</button>`}</div>`;
  else if(tyOn())th=`<div class="v95tyw"><input id="v95ty" inputmode="decimal" autocomplete="off" placeholder="15.47" aria-label="Type your time"><button class="cpb2" data-bt="tysend">Enter</button></div>`;
  if(ta&&ta.dataset.h!==th){const keep=$("v95ty")&&th.includes("v95ty")?$("v95ty").value:null;ta.innerHTML=th;ta.dataset.h=th;if(keep!=null&&$("v95ty"))$("v95ty").value=keep}
  /* side cards */
@@ -12272,6 +12274,12 @@ setInterval(()=>{if(BT.sr&&B().contains("v95bon")&&!inMatch()){const el=Math.flo
 function submit(t){BT.myT=t;try{t.bt=BT.kind==="room"?"room "+BT.id:"1v1"}catch(e){}const r={t:Math.round(t.t),p:t.p?1:0,d:t.d?1:0};
  F.set(R(BT.base+"/r/k"+BT.rd+"/"+UID),r).catch(e=>T("Could not send your time · check your internet"));
  BT.d=Object.assign({},BT.d,{r:Object.assign({},BT.d.r,{["k"+BT.rd]:Object.assign({},resOf(BT.rd),{[UID]:r})})});render()}
+/* v216: cancel my solve for this round (misstart, wrong scramble…) and solve again */
+async function undoSolve(){const m=myRes();if(!m||BT.over||!BT.base)return;const rd=BT.rd;
+ try{await F.remove(R(BT.base+"/r/k"+rd+"/"+UID))}catch(e){T("Could not cancel · check your internet");return}
+ try{const a=sess(),t=BT.myT,i=t?a.lastIndexOf(t):-1;if(i>=0){a.splice(i,1);save();stats();recent();if(window.__upd)window.__upd()}BT.L0=a.length}catch(e){}
+ BT.myT=null;try{const r=Object.assign({},resOf(rd));delete r[UID];BT.d=Object.assign({},BT.d,{r:Object.assign({},BT.d.r,{["k"+rd]:r})})}catch(e){}
+ try{if(typeof curSc!=="undefined"&&curSc!==BT.sc)applyScr(false)}catch(e){}render();T("Solve cancelled · solve again")}
 function setPen(k){const m=myRes();if(!m||BT.over)return;const r={t:m.t,p:k==="p2"?1:0,d:k==="dnf"?1:0};F.set(R(BT.base+"/r/k"+BT.rd+"/"+UID),r).catch(()=>{});
  const t=BT.myT;if(t){if(k==="p2"){t.p=true;delete t.d}else if(k==="dnf"){t.d=true;delete t.p}else{delete t.p;delete t.d}try{save();stats();recent()}catch(e){}}}
 function tyParse(s){s=String(s||"").trim().toLowerCase();if(!s)return null;if(/^dnf$/.test(s))return{d:1,t:0};let ms;
@@ -12297,7 +12305,7 @@ async function leave(quiet){const base=BT.base,kind=BT.kind;if(BT.unsub){try{BT.
  if(base&&F){const me=R(base+"/p/"+UID);try{F.onDisconnect(me).cancel()}catch(e){}try{const ps=players().filter(p=>p.u!==UID);if(!ps.length)await F.remove(R(base));else await F.remove(me)}catch(e){}}
  BT.kind=null;BT.base=null;BT.d=null;BT.id=null;BT.rd=0;BT.sc="";BT.over=null;B().remove("v95wait","v95over");
  try{if(BT.prevMode!=null&&mode!==BT.prevMode){mode=BT.prevMode;pool=null;save();nextScr();try{stats();recent()}catch(x){}}else if(curSc&&typeof st!=="undefined"&&st!=="run")nextScr()}catch(e){}BT.prevMode=null;
- BT.pg="home";const e=$("v95bp");if(e)e.dataset.k="";render();if(!quiet)T(kind==="room"?"You left the room":"You left the match")}
+ BT.pg="home";const e=$("v95bp");if(e){e.dataset.k="";e.classList.remove("v216chat")}render();if(!quiet)T(kind==="room"?"You left the room":"You left the match")}
 /* quick 1 vs 1: everyone proposes to the longest-waiting free cuber; that cuber accepts the earliest proposal */
 async function findOpp(ev){ev=ev||BT.ev;if(BT.sr)return;setErr("");try{await fbLoad()}catch(e){setErr(errMsg(e));render();return}
  const k=evk(ev),me=R("queue/"+k+"/"+UID);BT.sr={ev,k,t0:Date.now(),w:null,wt:0,bad:{},q:{},un:null,done:false,n:Math.random().toString(36).slice(2,10)};render();
@@ -12327,6 +12335,9 @@ function onClick(ev){const b=ev.target.closest&&ev.target.closest("[data-bt]");i
  else if(k==="find")findOpp(BT.ev);
  else if(k==="cancel")cancelSearch(false);
  else if(k==="pen")setPen(b.dataset.k);
+ else if(k==="undo")undoSolve();
+ else if(k==="chat"){const bp=$("v95bp"),ml=$("v215ml");if(innerWidth<=899){bp.classList.add("v216chat");CH.sig="";try{chatUpd()}catch(x){}if(ml)ml.scrollTop=ml.scrollHeight}else{const c=$("v215ch");c&&c.scrollIntoView({block:"nearest",behavior:"smooth"})}setTimeout(()=>{const i=$("v215in");i&&i.focus()},120)}
+ else if(k==="chatx"){const bp=$("v95bp");bp.classList.remove("v216chat");const i=$("v215in");i&&i.blur()}
  else if(k==="tysend"){const i=$("v95ty");if(i)typeSubmit(i)}
  else if(k==="share")share();
  else if(k==="again"){const ev=BT.d&&BT.d.ev;leave(true).then(()=>findOpp(ev))}
@@ -15317,7 +15328,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v215</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v216</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -16162,6 +16173,22 @@ html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94c
 #v95bp #v215in{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx,#fff);padding:0 12px;font:500 16px Inter,system-ui,sans-serif;outline:none}
 #v95bp #v215in:focus{border-color:#a78bfa}
 #v95bp #v215f button{width:44px;height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;display:grid;place-items:center}
+
+/* v216: chat button in the room header (phone + PC), full chat sheet on phones, Redo button */
+#v95bp .v216chb{position:relative;display:inline-grid;place-items:center;width:40px;min-width:40px;padding:0!important}
+#v95bp .v216bd{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg,#0b0d12)}
+#v95bp .v216bd[hidden]{display:none}
+#v95bp .v216x{display:none;margin-left:8px;width:32px;height:32px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx,#fff);font-size:14px}
+#v95bp .v95pen .v216un{color:#fbbf24}
+@media (max-width:899px){
+ #v95bp.v216chat #v215ch{position:fixed;left:0;right:0;bottom:0;top:auto;height:min(78vh,640px);max-height:none;z-index:50;margin:0;border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg,#0b0d12);box-shadow:0 -20px 60px #000c;border:1px solid #ffffff1a;animation:v216up .22s ease-out}
+ #v95bp.v216chat::after{content:"";position:fixed;inset:0;background:#0009;z-index:49}
+ #v95bp.v216chat .v216x{display:inline-grid;place-items:center}
+ #v95bp.v216chat #v215ch .cpch{display:flex;align-items:center}
+ #v95bp.v216chat #v215ch .cpch small{margin-left:auto}
+ body.run #v95bp.v216chat #v215ch{display:none}
+}
+@keyframes v216up{from{transform:translateY(40px);opacity:.4}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
