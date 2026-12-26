@@ -12159,7 +12159,25 @@ function matchHTML(){const d=BT.d,room=BT.kind==="room";
  const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+inpBtn();
  return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m v109m ${room?"v109room":"v109duel"}"><div class="cpl"><div id="v109ar" class="v109ar"></div><div class="cpsc v109sc nopic"><div class="v109sch"><small id="v95rl">Round ${BT.rd}</small><span>${E(evName(d.ev))}</span></div><div class="v109scb"><div id="v95sc"></div><div id="v109pic" aria-label="Scramble picture"></div></div></div>
 <div id="v95z"><div id="v95tm">0.00</div><div id="v95ta"></div><p id="v95h"></p></div></div>
-<div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div></div></div>`}
+<div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div>
+<div class="cpcard v215ch" id="v215ch"><div class="cpch"><b>${room?"Room chat":"Chat"}</b><small>only people in this ${room?"room":"match"}</small></div><div id="v215ml" aria-live="polite"></div><form id="v215f" autocomplete="off"><input id="v215in" maxlength="200" placeholder="${room?"Message the room…":"Message your opponent…"}" enterkeyhint="send"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></div></div></div>`}
+/* v215: chat inside a battle room (rooms/PIN/m). Separate from group chats; gone when the room closes */
+const CH={k:"",ps:null,sys:[],sig:""};
+function chatUpd(){const ml=$("v215ml");if(!ml||!BT.d)return;const d=BT.d,k=BT.kind+BT.id;if(CH.k!==k){CH.k=k;CH.ps=null;CH.sys=[];CH.sig=""}
+ const pp=d.p||{},now0=Date.now();
+ if(CH.ps){for(const u in pp)if(!CH.ps[u]&&u!==UID)CH.sys.push({t:now0,x:(pp[u].nm||"Cuber")+" joined"});for(const u in CH.ps)if(!pp[u]&&u!==UID)CH.sys.push({t:now0,x:(CH.ps[u].nm||"Cuber")+" left"})}
+ CH.ps=Object.fromEntries(Object.entries(pp).map(([u,v])=>[u,{nm:(v&&v.nm)||"Cuber"}]));
+ const raw=d.m||{},msgs=Object.entries(raw).map(([id,m])=>({id,u:m&&m.u,nm:m&&m.nm,x:String((m&&m.x)||"").slice(0,200),t:typeof(m&&m.t)==="number"?m.t:now0})).filter(m=>m.x).sort((a,b)=>a.t-b.t);
+ const all=msgs.concat(CH.sys.map(s=>({sys:1,x:s.x,t:s.t-SKEW}))).sort((a,b)=>a.t-b.t).slice(-80);
+ const sig=all.map(m=>(m.id||"s")+m.t).join();if(sig===CH.sig)return;CH.sig=sig;
+ const near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<60;
+ ml.innerHTML=all.length?all.map(m=>m.sys?`<div class="v215sy">${E(m.x)}</div>`:`<div class="v215m ${m.u===UID?"me":""}"><i style="--c:${colOf(m.u)}">${m.u===UID?"You":E(m.nm||"Cuber")}</i><span>${E(m.x)}</span></div>`).join(""):`<div class="v215sy">Say hi 👋 Messages here are only for this ${BT.kind==="room"?"room":"match"}.</div>`;
+ if(near||!ml.dataset.on){ml.scrollTop=ml.scrollHeight;ml.dataset.on=1}
+ if(msgs.length>90&&msgs[0].u===UID){const up={};msgs.slice(0,msgs.length-70).forEach(m=>{if(m.u===UID)up["m/"+m.id]=null});if(Object.keys(up).length)F.update(R(BT.base),up).catch(()=>{})}}
+async function chatSend(){const i=$("v215in");if(!i||!BT.base||!F)return;const x=i.value.trim().slice(0,200);if(!x)return;i.value="";
+ try{await F.push(R(BT.base+"/m"),{u:UID,nm:myName().slice(0,24),x,t:F.serverTimestamp()})}catch(e){i.value=x;T("Message not sent · check your connection")}}
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="v215f"){e.preventDefault();e.stopPropagation();chatSend();const i=$("v215in");i&&i.focus()}},true);
+["keydown","keyup","keypress"].forEach(t=>window.addEventListener(t,e=>{if(e.target&&e.target.id==="v215in"){e.stopImmediatePropagation();if(t==="keydown"&&e.key==="Escape")e.target.blur()}},true));
 /* v109: scramble picture, the arena strip (1 vs 1 card or the room's players) and the round effects */
 function picUpd(){const d=$("v109pic");if(!d)return;const sc=BT.sc||"";let key="";try{key=mode+"|"+sc}catch(e){key=sc}if(d.__k===key)return;let h="";try{if(sc&&window.__v99pic)h=window.__v99pic(sc)||""}catch(e){h=""}
  d.__k=key;if(d.__h!==h){d.__h=h;d.innerHTML=h;const p=d.closest(".cpsc");if(p)p.classList.toggle("nopic",!h);scFit()}}
@@ -12188,7 +12206,7 @@ function fxTick(ps,res){const pgE=$("v95bp");if(!pgE||!pgE.classList.contains("o
   if(w){const me=w.u===UID;fxShow("won"+(me?" me":""),`<small>Round ${rd}</small><b>${me?"You win the round!":E(w.nm||"Cuber")+" wins the round"}</b><span>${E(fmT(res[w.u]))}</span>`,2200);if(me)confetti()}
   else fxShow("won",`<small>Round ${rd}</small><b>No winner</b><span>Everyone DNF</span>`,2000)}}
 function render(){const e=pg();if(!e.classList.contains("on"))return;e.dataset.pg=inMatch()?"m":"h";
- if(inMatch()){if(e.dataset.k!==BT.kind+BT.id){e.innerHTML=matchHTML();e.dataset.k=BT.kind+BT.id}upd()}
+ if(inMatch()){if(e.dataset.k!==BT.kind+BT.id){e.innerHTML=matchHTML();e.dataset.k=BT.kind+BT.id}upd();try{chatUpd()}catch(x){}}
  else{e.dataset.k="";const f=document.activeElement&&document.activeElement.id,pv=$("v95pin")&&$("v95pin").value;e.innerHTML=homeHTML();if(pv&&$("v95pin"))$("v95pin").value=pv;if(f&&$(f))try{$(f).focus()}catch(x){}bpStatus()}}
 function bpStatus(){onPaint();const s=$("v95st");if(!s)return;s.textContent=BT.err&&!F?"":F?(BT.online?"● Online":"○ Connecting…"):"";s.className="v95st"+(BT.online?" on":"")}
 function setErr(m){BT.err=m||"";const e=$("v95err");if(e)e.textContent=BT.err}
@@ -16131,6 +16149,19 @@ html body:not(.v33nogest):not(.run) #tpad#tpad{touch-action:none!important}
 html body #v95bp#v95bp{background:radial-gradient(900px 420px at 78% -8%,#8b5cf61f,transparent 70%),radial-gradient(800px 520px at -6% 112%,#6e76ff14,transparent 70%),var(--bg,#0b0d12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body #v94cp#v94cp{background:radial-gradient(1000px 480px at 82% -12%,rgba(245,185,66,.11),transparent 70%),radial-gradient(800px 520px at -6% 112%,rgba(110,118,255,.09),transparent 70%),var(--bg,#0b0d12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94cp{background-color:var(--bg,#f6f7fb)!important}
+
+/* v215: battle room chat */
+#v95bp .v215ch{display:flex;flex-direction:column;min-height:220px;max-height:min(46vh,420px)}
+#v95bp #v215ml{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px 8px;min-height:120px;overscroll-behavior:contain}
+#v95bp .v215m{max-width:86%;align-self:flex-start;background:#ffffff0f;border:1px solid #ffffff14;border-radius:14px 14px 14px 4px;padding:6px 10px 7px;line-height:1.3;word-break:break-word}
+#v95bp .v215m.me{align-self:flex-end;background:linear-gradient(135deg,#8b5cf6cc,#ec4899aa);border-color:transparent;border-radius:14px 14px 4px 14px;color:#fff}
+#v95bp .v215m i{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--c,#c4b5fd);margin-bottom:1px}
+#v95bp .v215m.me i{color:#fff;opacity:.8}
+#v95bp .v215sy{align-self:center;font-size:11.5px;color:var(--mu,#9aa);background:#ffffff0a;border-radius:999px;padding:3px 10px}
+#v95bp #v215f{display:flex;gap:8px;margin-top:6px}
+#v95bp #v215in{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--tx,#fff);padding:0 12px;font:500 16px Inter,system-ui,sans-serif;outline:none}
+#v95bp #v215in:focus{border-color:#a78bfa}
+#v95bp #v215f button{width:44px;height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;display:grid;place-items:center}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
