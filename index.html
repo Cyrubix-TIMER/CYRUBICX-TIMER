@@ -16189,6 +16189,28 @@ html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94c
  body.run #v95bp.v216chat #v215ch{display:none}
 }
 @keyframes v216up{from{transform:translateY(40px);opacity:.4}}
+
+/* v217: round banner on a solid centred card (no clipped italic), designed battle background, scramble picture fits short PC screens */
+.v109x.rd{top:50%!important;padding:26px 60px 24px;border-radius:30px;background:linear-gradient(160deg,#1a1430f2,#0f0c1cf5);border:1px solid #a78bfa55;box-shadow:0 30px 90px #000c,0 0 0 100vmax #05040a8c,0 0 60px #8b5cf640;gap:8px!important}
+.v109x.rd b{padding:0 .14em .06em;margin:0 -.04em;overflow:visible;white-space:nowrap}
+.v109x.big b,.v109x.won b{padding:0 .1em}
+@media (max-width:600px){.v109x.rd{padding:20px 30px 18px;border-radius:24px}}
+html body #v95bp#v95bp,html body #v94cp#v94cp{background-attachment:fixed!important}
+html body #v95bp#v95bp{background:
+ radial-gradient(circle at 1px 1px,#ffffff12 1px,transparent 1.6px) 0 0/26px 26px,
+ linear-gradient(115deg,transparent 0 46%,#8b5cf60d 46% 47.5%,transparent 47.5% 58%,#ec48990a 58% 59%,transparent 59%),
+ radial-gradient(700px 380px at 82% -6%,#8b5cf633,transparent 70%),
+ radial-gradient(620px 460px at -4% 108%,#ec48991f,transparent 70%),
+ radial-gradient(520px 300px at 50% 120%,#6e76ff1c,transparent 70%),
+ linear-gradient(180deg,#0d0b16,#090a10 60%,#0b0912)!important}
+html body #v94cp#v94cp{background:
+ radial-gradient(circle at 1px 1px,#ffffff10 1px,transparent 1.6px) 0 0/26px 26px,
+ linear-gradient(115deg,transparent 0 46%,#fbbf240b 46% 47.5%,transparent 47.5%),
+ radial-gradient(700px 380px at 82% -6%,#fbbf2426,transparent 70%),
+ radial-gradient(620px 460px at -4% 108%,#8b5cf61c,transparent 70%),
+ linear-gradient(180deg,#0e0c10,#090a10)!important}
+html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94cp{background:radial-gradient(circle at 1px 1px,#0000000f 1px,transparent 1.6px) 0 0/26px 26px,radial-gradient(700px 380px at 82% -6%,#8b5cf622,transparent 70%),radial-gradient(620px 460px at -4% 108%,#ec489914,transparent 70%),var(--bg,#f6f7fb)!important}
+@media (min-width:900px){#v95bp #v109pic svg{max-height:clamp(90px,calc(100vh - 620px),210px)}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
