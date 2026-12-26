@@ -12225,7 +12225,7 @@ function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room
  const rl=$("v95rl");if(rl)rl.textContent=(BT.over?"Match over":"Round "+rd)+(BT.sc?"":" · getting the scramble…");
  const s=$("v95sc");if(s&&s.textContent!==BT.sc){s.textContent=BT.sc;scFit()}
  {const box=document.querySelector("#v95bp .v109sc"),dn=!!myRes()&&!BT.over;if(box&&box.classList.contains("v218done")!==dn){box.classList.toggle("v218done",dn);if(!dn)scFit()}
-  const w=$("v218w");if(w&&dn){const left=ps.filter(p=>!res[p.u]).length;w.innerHTML=left?`<b>✓ Done</b><span>Waiting for ${left} more · the next scramble shows when the next round starts</span>`:`<b>✓ Everyone finished</b><span>Next round starting…</span>`}}
+  const w=$("v218w");if(w&&dn){const left=ps.filter(p=>!res[p.u]).length;const du=BT.kind==="duel";w.innerHTML=left?`<b>✓ Done</b><span>Waiting for ${du?"your opponent":left+" more"} · the next scramble shows when the next round starts</span>`:`<b>✓ ${du?"Both":"Everyone"} finished</b><span>Next round starting…</span>`}}
  B().toggle("v95wait",!!myRes()||!!BT.over);B().toggle("v95over",!!BT.over);
  /* your result + penalties, or the typing box */
  const ta=$("v95ta"),mine=myRes();let th="";
