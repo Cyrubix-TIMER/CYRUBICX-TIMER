@@ -2922,7 +2922,7 @@ function paint(sc){const e=$("sc3d");if(!e)return;e.querySelectorAll(".v8p").for
  if(want2||(want3&&!old))h+=`<div class="v8im">${want2?`<div class="v8n">${NX.net(S,pl)}</div>`:""}${want3&&!old?`<div class="v8i">${iso(S,pl)}</div>`:""}</div>`;
  w.innerHTML=h;e.insertBefore(w,e.firstChild);if(!(old&&want3))e.classList.add("v8h")}
 const sc0=window.sc3d;window.sc3d=function(sc){const r=sc0.apply(this,arguments);try{paint(sc)}catch(e){}return r};
-window.__v99pic=sc=>{try{const n=nOf(mode);sc=sc||curSc;if(!n||!sc)return"";const S=NX.run(NX.mkS(n),sc),pl=pal(),m=CF.pic;return (m!=="3d"?NX.net(S,pl):"")+(m==="3d"||m==="both"?iso(S,pl):"")}catch(e){return""}};
+window.__v99pic=(sc,std)=>{try{const n=nOf(mode);sc=sc||curSc;if(!n||!sc)return"";const S=NX.run(NX.mkS(n),sc),pl=std?SCH.wca.slice():pal(),m=CF.pic;return (m!=="3d"?NX.net(S,pl):"")+(m==="3d"||m==="both"?iso(S,pl):"")}catch(e){return""}};
 /* ---------- extra statistics under the timer ---------- */
 function solvesOf(id){const o=[];for(const s of sl(id))for(const t of(S[id+"#"+s.id]||[]))o.push(t);return o}
 const meanOf=(a,n)=>{if(a.length<n)return null;const w=a.slice(-n).map(val);return w.reduce((x,y)=>x+y,0)/n};
@@ -12157,7 +12157,7 @@ ${sr&&el>=30?`<p class="cpmu v95sug">No one found yet. Create a room and send th
 function matchHTML(){const d=BT.d,room=BT.kind==="room";
  const title=room?`Room<span class="v109tn"> ${E(BT.id)}</span>`:"1 vs 1",sub=E(evName(d.ev))+(room?" · up to "+MAXP+" players":" · first to "+WIN);
  const right=(room?`<button class="v95pinb" data-bt="share" title="Share the PIN">PIN <b>${E(BT.id)}</b></button>`:"")+`<button class="cpb v216chb" data-bt="chat" title="Chat" aria-label="Open chat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><i class="v216bd" hidden></i></button>`+inpBtn();
- return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m v109m ${room?"v109room":"v109duel"}"><div class="cpl"><div id="v109ar" class="v109ar"></div><div class="cpsc v109sc nopic"><div class="v109sch"><small id="v95rl">Round ${BT.rd}</small><span>${E(evName(d.ev))}</span></div><div class="v109scb"><div id="v95sc"></div><div id="v109pic" aria-label="Scramble picture"></div></div></div>
+ return head(title,sub,right,"leave")+`<div class="cpm cprnd v95m v109m ${room?"v109room":"v109duel"}"><div class="cpl"><div id="v109ar" class="v109ar"></div><div class="cpsc v109sc nopic"><div class="v109sch"><small id="v95rl">Round ${BT.rd}</small><span>${E(evName(d.ev))}</span></div><div class="v109scb"><div id="v218w"></div><div id="v95sc"></div><div id="v109pic" aria-label="Scramble picture"></div></div></div>
 <div id="v95z"><div id="v95tm">0.00</div><div id="v95ta"></div><p id="v95h"></p></div></div>
 <div class="cpr"><div class="cpcard" id="v95c1"></div><div class="cpcard" id="v95c2"></div>
 <div class="cpcard v215ch" id="v215ch"><div class="cpch"><b>${room?"Room chat":"Chat"}</b><small>only people in this ${room?"room":"match"}</small><button class="v216x" data-bt="chatx" aria-label="Close chat">✕</button></div><div id="v215ml" aria-live="polite"></div><form id="v215f" autocomplete="off"><input id="v215in" maxlength="200" placeholder="${room?"Message the room…":"Message your opponent…"}" enterkeyhint="send"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></div></div></div>`}
@@ -12181,7 +12181,7 @@ async function chatSend(){const i=$("v215in");if(!i||!BT.base||!F)return;const x
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="v215f"){e.preventDefault();e.stopPropagation();chatSend();const i=$("v215in");i&&i.focus()}},true);
 ["keydown","keyup","keypress"].forEach(t=>window.addEventListener(t,e=>{if(e.target&&e.target.id==="v215in"){e.stopImmediatePropagation();if(t==="keydown"&&e.key==="Escape")e.target.blur()}},true));
 /* v109: scramble picture, the arena strip (1 vs 1 card or the room's players) and the round effects */
-function picUpd(){const d=$("v109pic");if(!d)return;const sc=BT.sc||"";let key="";try{key=mode+"|"+sc}catch(e){key=sc}if(d.__k===key)return;let h="";try{if(sc&&window.__v99pic)h=window.__v99pic(sc)||""}catch(e){h=""}
+function picUpd(){const d=$("v109pic");if(!d)return;const sc=BT.sc||"";let key="";try{key=mode+"|"+sc}catch(e){key=sc}if(d.__k===key)return;let h="";try{if(sc&&window.__v99pic)h=window.__v99pic(sc,1)||""}catch(e){h=""}
  d.__k=key;if(d.__h!==h){d.__h=h;d.innerHTML=h;const p=d.closest(".cpsc");if(p)p.classList.toggle("nopic",!h);scFit()}}
 const ini=n=>{const w=String(n||"?").trim().split(/\s+/).filter(Boolean);return E(((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase())};
 function arenaHTML(ps,res,lead){const d=BT.d,mine=myRes(),rd=BT.rd;
@@ -12224,6 +12224,8 @@ let LEAD=null;
 function upd(){const d=BT.d;if(!d||!$("v95c1"))return;const room=BT.kind==="room",ps=players(),rd=BT.rd,res=resOf(rd);
  const rl=$("v95rl");if(rl)rl.textContent=(BT.over?"Match over":"Round "+rd)+(BT.sc?"":" · getting the scramble…");
  const s=$("v95sc");if(s&&s.textContent!==BT.sc){s.textContent=BT.sc;scFit()}
+ {const box=document.querySelector("#v95bp .v109sc"),dn=!!myRes()&&!BT.over;if(box&&box.classList.contains("v218done")!==dn){box.classList.toggle("v218done",dn);if(!dn)scFit()}
+  const w=$("v218w");if(w&&dn){const left=ps.filter(p=>!res[p.u]).length;w.innerHTML=left?`<b>✓ Done</b><span>Waiting for ${left} more · the next scramble shows when the next round starts</span>`:`<b>✓ Everyone finished</b><span>Next round starting…</span>`}}
  B().toggle("v95wait",!!myRes()||!!BT.over);B().toggle("v95over",!!BT.over);
  /* your result + penalties, or the typing box */
  const ta=$("v95ta"),mine=myRes();let th="";
@@ -16211,6 +16213,13 @@ html body #v94cp#v94cp{background:
  linear-gradient(180deg,#0e0c10,#090a10)!important}
 html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94cp{background:radial-gradient(circle at 1px 1px,#0000000f 1px,transparent 1.6px) 0 0/26px 26px,radial-gradient(700px 380px at 82% -6%,#8b5cf622,transparent 70%),radial-gradient(620px 460px at -4% 108%,#ec489914,transparent 70%),var(--bg,#f6f7fb)!important}
 @media (min-width:900px){#v95bp #v109pic svg{max-height:clamp(90px,calc(100vh - 620px),210px)}}
+
+/* v218: scramble hidden after you finish until the next round starts */
+#v95bp #v218w{display:none}
+#v95bp .v218done #v95sc,#v95bp .v218done #v109pic{display:none!important}
+#v95bp .v218done #v218w{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:90px}
+#v95bp #v218w b{font:900 22px Inter,system-ui,sans-serif;color:#4ade80;letter-spacing:-.01em}
+#v95bp #v218w span{font:600 13.5px Inter,system-ui,sans-serif;color:var(--mu,#9aa3b2);max-width:420px}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
