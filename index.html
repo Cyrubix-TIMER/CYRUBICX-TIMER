@@ -1,5 +1,32 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>try{if(!localStorage.getItem("v198_neb")){var k=JSON.parse(localStorage.getItem("v9_lk")||"null");if(k&&(!k.pat||k.pat==="hq_stars")){k.pat="hq_nebula";localStorage.setItem("v9_lk",JSON.stringify(k))}localStorage.setItem("v198_neb","1")}}catch(e){}</script><style id="v190bs">html:not(.v190up){background:#0d0411!important}html.v190lt:not(.v190up){background:#f4f2fb!important}
+<html lang="en"><head><script>
+/* v214: one smooth confetti for the whole app. Ribbons, circles and stars that flip in 3D, flutter and fade.
+   Time-based physics (same speed on every phone), sharp on any screen, fewer pieces on slower phones. */
+window.__cfx=function(o){try{o=o||{};if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const q=window.__v213q||0,host=o.host||document.body,dpr=Math.min(devicePixelRatio||1,q>=2?1:2),W=innerWidth,H=innerHeight;
+ const c=document.createElement("canvas");c.className="v214cf";c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);host.appendChild(c);const x=c.getContext("2d");x.scale(dpr,dpr);
+ const cols=o.colors||["#a78bfa","#f472b6","#fbbf24","#34d399","#60a5fa","#fb7185","#fde68a","#c4b5fd"],N=Math.round((o.count||150)*(q>=3?.35:q>=2?.55:q>=1?.8:1)),P=[];
+ const R=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<N;i++){const side=i%2,cx=side?W+6:-6,cy=H*R(.72,.9),ang=side?R(-2.15,-1.65):R(-1.5,-.99),sp=R(1.15,1.75)*H;
+  const k=Math.random(),sh=k<.55?0:k<.85?1:2;
+  P.push({x:cx,y:cy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,sh,w:sh?R(7,11):R(9,14),h:sh?0:R(18,30),c:cols[Math.random()*cols.length|0],cd:0,ro:R(0,6.28),vr:R(-6,6),fl:R(0,6.28),vf:R(6,14),sw:R(0,6.28),vs:R(2,4),dl:Math.random()*.25,cu:R(-1,1)})}
+ const star=(r)=>{x.beginPath();for(let j=0;j<10;j++){const a=j*Math.PI/5-Math.PI/2,rr=j%2?r*.45:r;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill()};
+ const T=o.ms||3400;let t0=0,lt=0,raf=0;
+ const f=ts=>{if(!c.isConnected)return;if(!t0){t0=lt=ts}const dt=Math.min(.033,(ts-lt)/1000),el=ts-t0;lt=ts;x.clearRect(0,0,W,H);
+  const fade=el>T-700?Math.max(0,(T-el)/700):1;let alive=0;
+  for(const p of P){if(el/1000<p.dl){alive++;continue}
+   p.vx*=Math.pow(.4,dt);p.vy=p.vy*Math.pow(.45,dt)+620*dt;if(p.vy>260+p.w*6)p.vy=260+p.w*6;
+   p.sw+=p.vs*dt;p.x+=(p.vx+Math.sin(p.sw)*60)*dt;p.y+=p.vy*dt;p.ro+=p.vr*dt;p.fl+=p.vf*dt;
+   if(p.y>H+40)continue;alive++;
+   const s=Math.cos(p.fl);x.save();x.globalAlpha=fade;x.translate(p.x,p.y);x.rotate(p.ro);x.scale(1,Math.abs(s)<.12?.12*Math.sign(s||1):s);
+   x.fillStyle=p.c;if(s<0)x.globalAlpha=fade*.72;
+   if(p.sh===0){x.beginPath();const w=p.w/2,h=p.h/2,b=p.cu*h*.6;x.moveTo(-w,-h);x.quadraticCurveTo(-w+b,0,-w,h);x.lineTo(w,h);x.quadraticCurveTo(w+b,0,w,-h);x.closePath();x.fill()}
+   else if(p.sh===1){x.beginPath();x.arc(0,0,p.w/2,0,6.283);x.fill()}else star(p.w*.7);
+   x.restore()}
+  if(el<T&&alive)raf=requestAnimationFrame(f);else c.remove()};
+ raf=requestAnimationFrame(f)}catch(e){}};
+
+try{if(!localStorage.getItem("v198_neb")){var k=JSON.parse(localStorage.getItem("v9_lk")||"null");if(k&&(!k.pat||k.pat==="hq_stars")){k.pat="hq_nebula";localStorage.setItem("v9_lk",JSON.stringify(k))}localStorage.setItem("v198_neb","1")}}catch(e){}</script><style id="v190bs">html:not(.v190up){background:#0d0411!important}html.v190lt:not(.v190up){background:#f4f2fb!important}
 #v190bt{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#0d0411;transition:opacity .28s ease-out;animation:v190bx 0s 6s forwards}html.v190lt #v190bt{background:#f4f2fb}
 #v190bt svg{width:112px;height:112px}html.v190up #v190bt{opacity:0;pointer-events:none}@keyframes v190bx{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){#v190bt{transition:none}}</style><script>try{var l9=JSON.parse(localStorage.getItem("v9_lk")||"{}");if(l9.theme==="custom"&&l9.custom&&l9.custom.l)document.documentElement.classList.add("v190lt")}catch(e){}</script><script id="v101vw">/* v101: PC, Mobile or Square view. Mobile and Square (and PC on a phone) run the app inside a frame of that shape. */
 (function(){try{
@@ -1534,7 +1561,7 @@ function injTrk(){const c=$("trk");if(!c||c.querySelector(".cl-trk")||!c.childre
 const v=ok.map(x=>x.v),b=Math.min(...v),s=streak(a),act=Object.keys(cnt).length;
 c.insertAdjacentHTML("afterbegin",`<div class="cl-trk"><div class="cl-rec"><div><small>BEST EVER</small><b>${b.toFixed(2)}s</b></div><div><small>TOTAL SOLVES</small><b>${a.length}</b></div><div><small>CURRENT STREAK</small><b>\uD83D\uDD25 ${s}</b></div><div><small>ACTIVE DAYS</small><b>${act}</b></div></div><div class="cl-c" style="margin-bottom:14px"><h4>Practice calendar</h4><small>last 12 weeks \u00b7 brighter = more solves</small><div class="cl-hm2">${cells.join("")}</div></div></div>`)}
 function injTrl(){const c=$("trl");if(!c||c.querySelector(".cl-arc")||!/Quizzes/.test(c.querySelector(".sec")?.textContent||""))return;const s=stats();c.insertAdjacentHTML("afterbegin",`<div class="cl-arc">${cubi()}<div><h2>Training Arcade</h2><p>Level ${s.lv} \u00b7 ${RANK[Math.min(s.lv-1,9)]} \u00b7 \uD83D\uDD25 ${s.st}-day streak. Pick a mission and earn XP!</p></div></div>`)}
-function boom(){if(window.clNoConf||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext("2d"),P=[...Array(130)].map(()=>({x:c.width/2,y:c.height/2.4,vx:(Math.random()-.5)*15,vy:-Math.random()*13-3,s:5+Math.random()*7,c:COL[Math.random()*6|0],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});++t<110?requestAnimationFrame(f):c.remove()})()}
+function boom(){if(window.clNoConf)return;window.__cfx&&__cfx({count:160})}
 let last=null;function pb(){try{const a=sess(),k=evName(mode)+sname(),v=a.map(val).filter(isFinite),n=a.length,b=v.length?Math.min(...v):null;if(last&&last.k===k&&n===last.n+1&&last.b!=null&&val(a[n-1])<last.b){boom();toast("\uD83C\uDF89 New personal best!")}last={k,n,b}}catch(e){}}
 /* learn hub */
 const tabs=[["p","Puzzles"],["m","Methods"],["g","Guides"]];let lt="p",lq="";
@@ -2379,7 +2406,7 @@ layout:()=>{const cl=window.clU?(clU().lay||"normal"):"normal";return sec("Quick
 +sec("On the timer page","Switch each item on or off",R("boxes")+R("goal")+R("last")+R("btns")+R("panels")+R("stats")+R("recent")+R("hint"))
 +sec("Scramble on screen","Text, picture and 3D cube",R("scr")+R("img")+R("scrz")+R("imgz")+row("3D scramble cube","Drag the picture to turn it",`<label class="cl-sw"><input type="checkbox" data-c5="t3" ${on3?"checked":""}><i></i></label>`))
 +sec("Widgets","Drag, resize, add or remove anything",row("Arrange on the timer","Drag and resize each item",Bt("Arrange…",'data-c5="edit"'))+row("Add or remove","Choose which widgets show",Bt("Widgets…",'data-c5="add"')))},
-timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("insbt")+R("hold")+R("dec")+R("upd")+R("zen")+R("zens")+row("Try the solving screen","See how it looks",Bt("Preview",'data-v84="zprev"'))+R("split")+R("sfx")+row("My own solve sound",(localStorage.getItem("v170_snd")?"Saved: "+(localStorage.getItem("v170_sndn")||"sound"):"Pick an audio file (up to 1 MB)"),Bt("Choose…",'data-v170="pick"')+" "+Bt("▶ Test",'data-v170="test"')))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
+timer:()=>sec("While you solve","How the timer behaves",R("ins")+R("insbt")+R("hold")+R("dec")+R("upd")+R("zen")+R("zens")+row("Drag on the time after a solve","Press the time and slide: up +2, left DNF, right OK, down delete. Touch or mouse",`<label class="cl-sw"><input type="checkbox" data-v33o="gest" ${window.__v214go&&__v214go()?"checked":""}><i></i></label>`)+row("Try the solving screen","See how it looks",Bt("Preview",'data-v84="zprev"'))+R("split")+R("sfx")+row("My own solve sound",(localStorage.getItem("v170_snd")?"Saved: "+(localStorage.getItem("v170_sndn")||"sound"):"Pick an audio file (up to 1 MB)"),Bt("Choose…",'data-v170="pick"')+" "+Bt("▶ Test",'data-v170="test"')))+sec("Goals & manual times","",row("Daily solve goal","Used by the goal bar",Bt("Change…",'data-v3="goaln"'))),
 scramble:()=>sec("Scrambles","Generate and look at scrambles",row("Scramble generator","Any puzzle",Bt("Open",'data-v3="t-gen"')))+sec("Scramble display","Text, picture and 3D cube live under Layout.",row("Go to display options","",Bt("Layout ›",'data-c5="pg" data-p="layout"'))),
 devices:()=>sec("Connect","Timers and smart cubes",row("Timer input and connections","Touch or keyboard, Bluetooth timer, smart cube, Stackmat and typing a time",Bt("Choose…",'data-cl="inp"')))+sec("After a solve","",R("autoan")+R("autocoach"))+sec("Practice","",row("Competition round","5 solves with inspection",Bt("Start",'data-v3="comp"'))+row("Daily challenge","Today's five scrambles",Bt("Open",'data-cl="daily"'))+row("Analyze last solve","Cross, F2L, OLL, PLL",Bt("Open",'data-c5="clast"'))),
 tools:()=>{const cd=(at,ic,t,d)=>`<button class="v9tk" ${at}><span>${ic}</span><b>${t}</b><small>${d}</small></button>`;return `<section class="c5s v9tp"><h4>Put tools on the timer page</h4><p>Every tool below can also sit on the timer page as a box. Widgets include time trend, distribution, daily stats, confirm time, metronome, statistics report and more.</p><button class="v9tw" data-v9d="arrange"><b>Add or arrange widgets</b><small>Pick what the left, right and under-timer boxes show</small></button></section>
@@ -7725,7 +7752,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 /* ---------- v33: csTimer style options. Tools page replaced; timer, scramble and statistics extras ---------- */
 const O33={d:{img:15,anim:0,ntools:4,prog:0,kbd:1,gest:1,tpos:"bottom",dprec:"auto",mouse:1,stopby:"any",invert:0,summary:1,sum:0,clk:"copy",opac:100,bpa:0,wpa:0,sess:0},v:null};
 O33.v=Object.assign({},O33.d,LS("v33_op",{})||{});
-const o33=k=>O33.v[k],s33=(k,v)=>{O33.v[k]=v;LW("v33_op",O33.v);a33()};
+window.__v214go=()=>+O33.v.gest?1:0;const o33=k=>O33.v[k],s33=(k,v)=>{O33.v[k]=v;LW("v33_op",O33.v);a33()};
 /* ---- effects ---- */
 function a33(){const b=document.body;
  let st=$("v33css");if(!st){st=document.createElement("style");st.id="v33css";document.head.appendChild(st)}
@@ -7890,7 +7917,7 @@ function m28del(){const s=sess();if(!s.length)return;s.pop();try{save();stats();
 function m28sheet(){openSheet(`<h3>Timer view</h3>
  <div class="cl-s2"><div><b>Minimal view</b><small>Scramble, time, averages and quick buttons only</small></div><label class="cl-sw"><input type="checkbox" data-v28c="min" ${M28.on()?"checked":""}><i></i></label></div>
  <div class="cl-s2"><div><b>Show boxes under the time</b><small>Your scramble picture, times list and other widgets</small></div><label class="cl-sw"><input type="checkbox" data-v28c="pic" ${M28.pic()?"checked":""}><i></i></label></div>
- <p class="mu" style="font-size:12.5px;margin:8px 0 0">After a solve, press the time and slide your finger: up is +2, left is DNF, right is OK, down deletes.</p>
+ <p class="mu" style="font-size:12.5px;margin:8px 0 0">After a solve, press the time and slide (finger or mouse): up is +2, left is DNF, right is OK, down deletes. Turn it off in Settings › While you solve.</p>
  <div class="v28g"><button data-v28="q" data-q="open">Style</button><button data-v28="q" data-q="qbg">Background</button><button data-v28="q" data-q="qwd">Widgets</button><button data-v28="q" data-q="qed">Edit box</button></div>
  <button class="v28w2" data-v28="hist">All times and averages</button>`)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v28]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v28;
@@ -7907,7 +7934,7 @@ function m28wheel(show,x,y){let w=$("v28wh");if(!show){if(w)w.classList.remove("
  if(!w){w=document.createElement("div");w.id="v28wh";w.innerHTML=`<b data-d="up">+2</b><b data-d="left">DNF</b><b data-d="right">OK</b><b data-d="down">${M28IC.del}</b><b data-d="note">✎</b><i></i>`;document.body.appendChild(w)}
  const px=Math.max(90,Math.min(innerWidth-90,x)),py=Math.max(110,Math.min(innerHeight-110,y));w.style.left=px+"px";w.style.top=py+"px";w.className="on";w.dataset.d=""}
 function m28hl(d){const w=$("v28wh");if(!w)return;w.dataset.d=d}
-document.addEventListener("pointerdown",e=>{if(!(M28.pho()||matchMedia("(pointer:coarse)").matches)||LS("v33_gest",1)===0)return;if(typeof st==="undefined"||st!=="idle")return;if(!e.target.closest("#tpad,#stats,#v28line,#acts,#cl-under,#scrbox")||e.target.closest("#recent,button,a,input,select,textarea,#mbcar,#sheet"))return;if(!sess().length)return;G28.on=1;G28.act=0;G28.x=e.clientX;G28.y=e.clientY;G28.dir=""},true);
+document.addEventListener("pointerdown",e=>{/* v214: works with touch, pen and mouse on every screen size */if(LS("v33_gest",1)===0||(e.pointerType==="mouse"&&e.button!==0))return;if(typeof st==="undefined"||st!=="idle")return;if(!e.target.closest("#tpad,#stats,#v28line,#acts,#cl-under,#scrbox")||e.target.closest("#recent,button,a,input,select,textarea,#mbcar,#sheet"))return;if(!sess().length)return;G28.on=1;G28.act=0;G28.x=e.clientX;G28.y=e.clientY;G28.dir=""},true);
 window.addEventListener("pointermove",e=>{if(!G28.on)return;const dx=e.clientX-G28.x,dy=e.clientY-G28.y,dist=Math.hypot(dx,dy);
  if(!G28.act){if(dist<18)return;G28.act=1;try{clearTimeout(hold);st="idle";ready=false;$("tm").className=""}catch(x){}m28wheel(true,G28.x,G28.y)}
  const d=dist<38?"":(dx<0&&dy<0&&Math.abs(Math.abs(dx)/Math.abs(dy)-1)<.5?"note":(Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down")));if(d!==G28.dir){G28.dir=d;m28hl(d);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
@@ -12149,9 +12176,7 @@ function arenaHTML(ps,res,lead){const d=BT.d,mine=myRes(),rd=BT.rd;
 const FX={k:"",rd:0,w:0,f:{},over:null};
 function fxEl(){let f=$("v109fx");if(!f){f=document.createElement("div");f.id="v109fx";f.setAttribute("aria-live","polite");document.body.appendChild(f)}return f}
 function fxShow(cls,html,ms){const f=fxEl();if(/\b(rd|won|big)\b/.test(cls))f.querySelectorAll(".v109x.rd,.v109x.won,.v109x.big").forEach(x=>x.remove());const n=document.createElement("div");n.className="v109x "+cls;n.innerHTML=html;f.appendChild(n);setTimeout(()=>{n.classList.add("out");setTimeout(()=>n.remove(),500)},ms||1600)}
-function confetti(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}const f=fxEl(),c=document.createElement("div");c.className="v109cf";const cols=["#a78bfa","#f472b6","#fbbf24","#34d399","#60a5fa","#f87171"];let h="";
- for(let i=0;i<70;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};--d:${(1.7+Math.random()*1.4).toFixed(2)}s;--x:${Math.round(Math.random()*180-90)}px;--r:${Math.round(Math.random()*900-450)}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`;
- c.innerHTML=h;f.appendChild(c);setTimeout(()=>c.remove(),3800)}
+function confetti(){window.__cfx&&__cfx({count:140})}
 function fxTick(ps,res){const pgE=$("v95bp");if(!pgE||!pgE.classList.contains("on"))return;const k=BT.kind+BT.id;if(FX.k!==k){FX.k=k;FX.rd=0;FX.w=0;FX.f={};FX.over=null}
  const rd=BT.rd;
  if(BT.over){if(FX.over!==BT.over){FX.over=BT.over;const won=BT.over===UID||BT.over==="left";fxShow("big "+(won?"win":"lose"),won?`<b>VICTORY</b><small>${BT.over==="left"?"Your opponent left":"You won the match"} 🏆</small>`:"<b>DEFEAT</b><small>Good battle · go again!</small>",2800);if(won)confetti()}return}
@@ -16095,6 +16120,12 @@ html body #cl-top#cl-top>.v33p.v33p>svg{margin-right:2px!important}
 
 /* v213: smoothness guard, light mode for slower phones */
 html.v213lite *,html.v213lite *::before,html.v213lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* v214: confetti canvas */
+.v214cf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483600}
+
+/* v214: drag gesture on the time works on tablets and PCs too (browser must not take the drag for scrolling) */
+html body:not(.v33nogest):not(.run) #tpad#tpad{touch-action:none!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -16249,7 +16280,7 @@ function reward(){const e=$("v212rw"),d=cur();if(!e||d.t.length<5||!board||board
  else if(g>0&&grp[0]){const gap=my>0&&grp[0].a>0?(my-grp[0].a)/1000:0;html=`<div class="v212win v212lose"><i>🔥</i><div><b>#${g+1} in your group</b><small>${h(grp[0].nm)} leads with ${f2(grp[0].a)}${gap>0?" · only "+gap.toFixed(2)+"s away":""}. Beat them tomorrow!</small></div></div>`}
  else if(w>0)html=`<div class="v212win v212lose"><i>⭐</i><div><b>#${w+1} of ${wr.length} in the world</b><small>Finish top of the world or your group to win a crown 👑</small></div></div>`;
  e.innerHTML=html}
-function boom(host){if(!host)return;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}const c=document.createElement("div");c.className="v212cf";const cols=["#a78bfa","#f472b6","#fbbf24","#34d399","#60a5fa","#f87171"];let x="";for(let i=0;i<80;i++)x+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};--d:${(1.6+Math.random()*1.5).toFixed(2)}s;--x:${Math.round(Math.random()*200-100)}px;--r:${Math.round(Math.random()*900-450)}deg;animation-delay:${(Math.random()*.5).toFixed(2)}s"></i>`;c.innerHTML=x;host.appendChild(c);setTimeout(()=>c.remove(),3800)}
+function boom(host){if(!host)return;window.__cfx&&__cfx({count:170,host})}
 const v5hue=t=>{let x=0;for(const c of String(t))x=(x*31+c.charCodeAt(0))%360;return x},v5av=t=>`<i class="v5av" style="--h:${v5hue(t)}" aria-hidden="true">${h((String(t).trim()[0]||"?").toUpperCase())}</i>`;
 function v5list(rows,me){if(!rows.length)return"";const md=["🥇","🥈","🥉"],top=rows.slice(0,3),pod=[top[1],top[0],top[2]].filter(Boolean);
  return`<div class="v5pod">${pod.map(r=>{const k=rows.indexOf(r);return`<div class="p${k+1} ${r.u===me?"me":""}">${v5av(r.nm)}<span>${h(r.nm)}</span><b>${r.a==null?"not yet":f2(r.a)}</b><em>${md[k]}</em></div>`}).join("")}</div>${rows.length>3?`<ol class="v5ls">${rows.slice(3,50).map((r,i)=>`<li class="${r.u===me?"me":""}"><i class="v5n">${r.a==null?"–":i+4}</i>${v5av(r.nm)}<span>${h(r.nm)}${r.u===me?" <small>you</small>":""}</span><b class="${r.a==null?"v1d":""}">${r.a==null?"not yet":f2(r.a)}</b></li>`).join("")}</ol>`:""}`}
