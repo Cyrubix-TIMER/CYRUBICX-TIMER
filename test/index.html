@@ -15267,7 +15267,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v212</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v213</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -16064,6 +16064,27 @@ html body #v191 .v212cf i{position:absolute;top:-20px;width:10px;height:16px;bor
 @keyframes v212fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 
 @media (min-width:900px){html body #v191.v212d .v5d{max-width:860px;margin-left:auto;margin-right:auto}}
+
+/* v213: refresh button always visible on PC/tablet top bar */
+@media (min-width:900px){html body #cl-top#cl-top>#v140rf#v140rf#v140rf#v140rf{display:grid!important}}
+
+/* v213: tablet landscape (900-1179px): open top bar fits on screen */
+@media (min-width:900px) and (max-width:1179px){
+html body #cl-top#cl-top{gap:3px!important}
+html body #cl-top#cl-top>button:not(.v33p):not(#v110anb){width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;padding:0!important}
+html body #cl-top#cl-top>#v140rf#v140rf#v140rf#v140rf{width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;margin:0!important}
+html body #cl-top#cl-top>.v33p.v33p{padding-left:7px!important;padding-right:7px!important}
+html body #cl-top#cl-top>.v33p.v33p b{max-width:56px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #cl-top#cl-top>#v110anb#v110anb{width:34px!important;min-width:34px!important;max-width:34px!important;padding:0!important;justify-content:center!important}
+html body #cl-top#cl-top>#v110anb#v110anb>span{display:none!important}
+html body .v9tb2 button,html body .v9tb2 [title]{width:31px!important;min-width:31px!important;height:31px!important}
+html body .v9tb2{gap:3px!important}
+html body #cl-top#cl-top>#v162tb#v162tb{display:none!important}
+html body #cl-top#cl-top>.v33p.v33p b{max-width:42px!important}
+html body #cl-top#cl-top>.v33p.v33p>svg{margin-right:2px!important}
+}
+@media (min-width:900px) and (max-width:1179px){html body #cl-top#cl-top>#v110trb#v110trb#v110trb,html body #cl-top#cl-top>#v110anb#v110anb#v110anb,html body .v9tb2.v9tb2>button.v9ar.v9ar,html body #cl-top .v9tb2 [title="Style and layout"][title]{width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;padding:0!important}}
+@media (min-width:900px) and (max-width:1023px){html body #cl-top#cl-top>.v107st,html body #cl-top#cl-top>.v59inp{display:none!important}html body #cl-hdr #ttl#ttl{font-size:0!important}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

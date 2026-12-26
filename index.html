@@ -16064,6 +16064,27 @@ html body #v191 .v212cf i{position:absolute;top:-20px;width:10px;height:16px;bor
 @keyframes v212fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 
 @media (min-width:900px){html body #v191.v212d .v5d{max-width:860px;margin-left:auto;margin-right:auto}}
+
+/* v213: refresh button always visible on PC/tablet top bar */
+@media (min-width:900px){html body #cl-top#cl-top>#v140rf#v140rf#v140rf#v140rf{display:grid!important}}
+
+/* v213: tablet landscape (900-1179px): open top bar fits on screen */
+@media (min-width:900px) and (max-width:1179px){
+html body #cl-top#cl-top{gap:3px!important}
+html body #cl-top#cl-top>button:not(.v33p):not(#v110anb){width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;padding:0!important}
+html body #cl-top#cl-top>#v140rf#v140rf#v140rf#v140rf{width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;margin:0!important}
+html body #cl-top#cl-top>.v33p.v33p{padding-left:7px!important;padding-right:7px!important}
+html body #cl-top#cl-top>.v33p.v33p b{max-width:56px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #cl-top#cl-top>#v110anb#v110anb{width:34px!important;min-width:34px!important;max-width:34px!important;padding:0!important;justify-content:center!important}
+html body #cl-top#cl-top>#v110anb#v110anb>span{display:none!important}
+html body .v9tb2 button,html body .v9tb2 [title]{width:31px!important;min-width:31px!important;height:31px!important}
+html body .v9tb2{gap:3px!important}
+html body #cl-top#cl-top>#v162tb#v162tb{display:none!important}
+html body #cl-top#cl-top>.v33p.v33p b{max-width:42px!important}
+html body #cl-top#cl-top>.v33p.v33p>svg{margin-right:2px!important}
+}
+@media (min-width:900px) and (max-width:1179px){html body #cl-top#cl-top>#v110trb#v110trb#v110trb,html body #cl-top#cl-top>#v110anb#v110anb#v110anb,html body .v9tb2.v9tb2>button.v9ar.v9ar,html body #cl-top .v9tb2 [title="Style and layout"][title]{width:31px!important;min-width:31px!important;max-width:31px!important;height:31px!important;padding:0!important}}
+@media (min-width:900px) and (max-width:1023px){html body #cl-top#cl-top>.v107st,html body #cl-top#cl-top>.v59inp{display:none!important}html body #cl-hdr #ttl#ttl{font-size:0!important}}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
