@@ -119,6 +119,7 @@ function enter(){on=1;sel=null;B().classList.add("v69se");ui();try{toast("Drag a
 function exit(){on=0;sel=null;dr=null;pts.clear();B().classList.remove("v69se");closeOp();wr(PK(),P);ui()}
 window.__v69se=t=>{const b=B();if(!b||!b.classList.contains("v50on"))return false;if(on&&t){exit();return true}if(!on)enter();return true};
 window.__v69op=(m,k)=>openOp(m,k);
+window.__v69get=k=>Object.assign({},ST.n[k]||{});window.__v69set=(k,f,v)=>{const s=ST.n[k]||(ST.n[k]={});if(v===""||v==null)delete s[f];else s[f]=v;if(!Object.keys(s).length)delete ST.n[k];wr(SK,ST);css()};
 /* ---------- the colour panel ---------- */
 function opHTML(){const {m,k}=cur,s=ST[m][k]||{},nm=m==="s"?NM[k]:(window.__c30nm?window.__c30nm(k):k);
  const sw=(a,v)=>SW.map(c=>`<button type="button" class="v69dot${v===c?" on":""}" data-v69="${a}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("");
@@ -129,7 +130,7 @@ function opHTML(){const {m,k}=cur,s=ST[m][k]||{},nm=m==="s"?NM[k]:(window.__c30n
 <div class="v69os">Text colour</div><div class="v69row"><button type="button" class="v69ch${!s.tx?" on":""}" data-v69="tx" data-c="">Default</button>${sw("tx",s.tx)}<label class="v69pick" title="Any colour"><input type="color" data-v69i="tx" value="${/^#[0-9a-f]{6}$/i.test(s.tx||"")?s.tx:"#ffffff"}"></label></div>
 <div class="v69row v69ft"><button type="button" class="v69ch" data-v69="sz" data-d="-1">− Smaller</button><button type="button" class="v69ch" data-v69="sz" data-d="1">＋ Bigger</button><button type="button" class="v69ch" data-v69="rs">Reset</button>${isW?`<button type="button" class="v69ch" data-v69="more">More…</button>`:""}<button type="button" class="v69ch ok" data-v69="opx">Done</button></div>`}
 function place(){const p=$("v69op");if(!p||!cur)return;const el=cur.m==="s"?elOf(cur.k):document.querySelector(`.v34c[data-v30="${cur.k}"],.v9w1[data-v30="${cur.k}"]`);let top=false;if(el){const r=el.getBoundingClientRect();top=(r.top+r.bottom)/2>innerHeight*.5}p.classList.toggle("top",top)}
-function openOp(m,k){if(!k)return;cur={m,k};ST[m]=ST[m]||{};let p=$("v69op");if(!p){p=mk("v69op")}p.innerHTML=opHTML();place()}
+function openOp(m,k){if(!k)return;/* v221: one editor for every widget */if(m==="n"&&!(window.__c30core?window.__c30core(k):["scr","tm","ln"].includes(k))&&window.__qpOpen){closeOp();try{window.__qpOpen("widget",k);return}catch(e){}}cur={m,k};ST[m]=ST[m]||{};let p=$("v69op");if(!p){p=mk("v69op")}p.innerHTML=opHTML();place()}
 function closeOp(){cur=null;const p=$("v69op");if(p)p.remove()}
 function setS(f,v){const {m,k}=cur,s=ST[m][k]||(ST[m][k]={});if(v===""||v==null)delete s[f];else s[f]=v;if(!Object.keys(s).length)delete ST[m][k];wr(SK,ST);css()}
 function act(b){const a=b.dataset.v69;
@@ -1093,6 +1094,8 @@ $("tpad").addEventListener("pointerdown",e=>{if(e.target.closest("#recent"))retu
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 addEventListener("keydown",e=>{if(typing(e))return;if(e.ctrlKey&&"123".includes(e.key)){const s=sess(),l=s[s.length-1];if(l){e.preventDefault();if(e.key==="1"){l.p=false;l.d=false}if(e.key==="2"){l.p=!l.p;l.d=false}if(e.key==="3"){l.d=!l.d;l.p=false}save();stats();recent()}return}if(e.code==="Space"&&!e.repeat&&view==="timer"&&!$("sheet").classList.contains("on")){e.preventDefault();try{const a=document.activeElement;if(a&&a!==document.body&&a.closest&&a.closest("button,a,summary,[role=button]"))a.blur()}catch(x){}down()}if(e.code==="Escape")goBack()});addEventListener("keyup",e=>{if(e.code==="Space"&&!typing(e)){if(view==="timer"&&!$("sheet").classList.contains("on")&&e.target&&e.target.closest&&e.target.closest("button,a,summary,[role=button]"))e.preventDefault();up()}});
 document.addEventListener("pointerdown",e=>{if(st==="run"){e.stopPropagation();e.preventDefault();tapRun()}},true);
+/* v221: with keyboard timing, any key stops the timer (Space already does) */
+window.addEventListener("keydown",e=>{if(st!=="run"||e.repeat||e.code==="Space")return;try{const q=window.__cq,k=q&&q.input?q.input()[0]:"key";if(k&&!/^(key|touch|tap)/.test(k))return}catch(x){}try{if(typeof ext!=="undefined"&&ext)return}catch(x){}e.preventDefault();e.stopImmediatePropagation();tapRun()},true);
 $("bt").onclick=()=>openSheet(`<h3>Connect a timer</h3><p class="mu">${ext?"Connected: "+ext.name+". ":""}Both options are experimental and untested on real hardware. They need Chrome or Edge, and the page may have to be opened directly, not inside another app.</p><div style="display:grid;gap:8px"><button class="pri" data-bt="gan">GAN Halo / GAN Timer (Bluetooth)</button><button class="pri" data-bt="sm">Stackmat (mic / line-in cable)</button>${ext?'<button data-bt="off">Disconnect</button>':""}</div><p class="mu" style="font-size:12px;word-break:break-all">Last timer data: ${dbg||"none yet"}</p>`);
 function setExt(x){ext=x;$("bt").classList.toggle("on",!!x);$("hint").textContent=x?x.name+" connected · start and stop on the timer":"Hold until green, release to start · tap to stop"}
 function disconnectExt(){try{ext&&ext.stop&&ext.stop()}catch(e){}setExt(null);closeSheet();toast("Disconnected")}
@@ -5211,7 +5214,7 @@ function v29GL(el,cfg){
   el.addEventListener("pointerdown",end);window.addEventListener("keydown",key,true);
   if(rm){el.querySelector(".v27nm").classList.add("go");setTimeout(end,900);return}
   if(!/freeze/.test(location.hash)){try{const k0=.86,sp=k0/K,TT=560*k0,TF=(960+138*6)*k0,TE=TF+900*k0;const st=el.querySelector(".v28stage");if(st)st.remove();
-   el.classList.add("v176vid");const v=document.createElement("video");v.className="v175v";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.src="intro/intro.mp4?v=177";el.insertBefore(v,el.firstChild.nextSibling);
+   el.classList.add("v176vid");const v=document.createElement("video");v.className="v175v";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.src="intro/intro.mp4?v=221";el.insertBefore(v,el.firstChild.nextSibling);
    let go=0,fin=0,fb=0,t0=0;el.style.setProperty("--v43d",Math.round(TE/sp)+"ms");
    const tick=()=>{if(done)return;const ms=v.currentTime*1000;if(!go&&ms>=TT){go=1;el.classList.add("go")}if(!fin&&ms>=TF){fin=1;el.classList.add("fin");setTimeout(unpre,60)}if(!v.ended)raf=requestAnimationFrame(tick)};
    const fallback=()=>{if(fb||done||t0)return;fb=1;try{v.remove()}catch(e){}const im=new Image();im.className="v175v v175i";im.src="intro/intro_end.jpg";el.insertBefore(im,el.firstChild.nextSibling);el.classList.add("go");setTimeout(()=>{el.classList.add("fin");setTimeout(unpre,60)},250);setTimeout(end,1500)};
@@ -5360,7 +5363,9 @@ function mergeInto(r,dry){
  for(const c of(r.CE||[]))if(!CE.find(x=>x.id===c.id))CE.push(c);
  for(const k in(r.CS||{}))if(!(k in CS))CS[k]=r.CS[k];
  LW("v9_del",TOMB);prev=snapS();prevSS=snapN();return st}
-function afterData(msg){try{save()}catch(e){}try{if(!curSc)nextScr();else{try{evbar()}catch(e){}try{stats()}catch(e){}try{recent()}catch(e){}try{ub()}catch(e){}}}catch(e){}try{setView(view)}catch(e){}document.dispatchEvent(new CustomEvent("v9:data"));pill();mirror();if(msg)toast(msg)}
+/* v221: a refresh keeps an open trainer page open */
+function v221rv(){const x=document.getElementById("v-v8"),on=x&&x.classList.contains("on");setView(view);if(on){x.classList.add("on");const t=document.getElementById("v-trainers");if(t)t.classList.remove("on")}}
+function afterData(msg){try{save()}catch(e){}try{if(!curSc)nextScr();else{try{evbar()}catch(e){}try{stats()}catch(e){}try{recent()}catch(e){}try{ub()}catch(e){}}}catch(e){}try{v221rv()}catch(e){}document.dispatchEvent(new CustomEvent("v9:data"));pill();mirror();if(msg)toast(msg)}
 function replaceAll(o){for(const m of[S,L,SS,CS,PB])for(const k of Object.keys(m))delete m[k];CE.length=0;Object.assign(S,o.S||{});Object.assign(SS,o.SS||{});Object.assign(L,o.L||{});Object.assign(CS,o.CS||{});Object.assign(PB,o.PB||{});(o.CE||[]).forEach(c=>CE.push(c));TOMB={...(o.del||{})};LW("v9_del",TOMB);prev=snapS();prevSS=snapN();window.__v190&&window.__v190.replaced()}
 
 /* ---------- v190: several open tabs, full storage ---------- */
@@ -5842,7 +5847,7 @@ function ovBody(){const T=OV.tab;
 function ovOpen(){let o=$("v9ov");if(!o){o=document.createElement("div");o.id="v9ov";document.body.appendChild(o)}o.className="on";ovDraw()}
 function ovDraw(){const o=$("v9ov");if(!o)return;const fp=document.activeElement&&document.activeElement.id==="v9q";o.innerHTML=`<div class="v9mp"><div class="v9mh"><b>All times</b><span>${esc9(evName(mode))} · ${esc9((sl(mode).find(x=>x.id===cid())||{}).name||"")}</span><button data-v9o="close" aria-label="Close">×</button></div><div class="v9mt">${[["times","Times"],["avgs","Averages"],["check","Check"],["deleted","Deleted"]].map(([k,l])=>`<button data-v9o="tab" data-k="${k}" class="${OV.tab===k?"on":""}">${l}${k==="check"&&OV.tab!=="check"?(()=>{try{const n=outliers().length;return n?` <em>${n}</em>`:""}catch(e){return""}})():""}</button>`).join("")}</div><div class="v59ob">${ovBody()}</div></div>`;if(fp){const q=$("v9q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
 function delSolve(k,i){const a=S[k];if(!a||!a[i])return;a.splice(i,1);save();afterSolveChange()}
-window.__v9asc=()=>afterSolveChange();function afterSolveChange(){try{setView(view)}catch(e){}dkSig="";render(1);if($("v9ov")&&$("v9ov").classList.contains("on"))ovDraw();try{sched()}catch(e){}}
+window.__v9asc=()=>afterSolveChange();function afterSolveChange(){try{v221rv()}catch(e){}dkSig="";render(1);if($("v9ov")&&$("v9ov").classList.contains("on"))ovDraw();try{sched()}catch(e){}}
 function setPen(t,k){t.p=k==="p2";t.d=k==="dnf"}
 
 /* ---------- Analytics ---------- */
@@ -6367,10 +6372,14 @@ function tyFonts(){try{if(!document.getElementById("v9tyall")){const q=[...new S
  <label class="v9rg"><span>Scramble colour</span><input type="color" data-v9ts="scol" value="${/^#[0-9a-f]{6}$/i.test(TY.scol||"")?TY.scol:"#ffffff"}"></label>${window.__v59sbgHTML?window.__v59sbgHTML():""}</div>
  <div class="sec">Menus and buttons</div><div class="v9ctl"><label class="v9rg"><span>Interface font</span><select data-v9ts="ifont">${ifs}</select></label></div>
  <button class="v9go2" data-v9t="rf">Reset fonts</button>`}
+function v221wl(){const seen=new Set(),L=[];document.querySelectorAll(".v9w1").forEach(el=>{if(!el.offsetWidth)return;let k=null;try{k=wKey(el)}catch(e){}k=k||el.dataset.v30;if(!k||seen.has(k))return;seen.add(k);let n=k;try{n=wsName(k)}catch(e){}L.push([k,n])});
+ return L.length?`<div class="sec" style="margin-top:14px">Widgets</div><p class="v9nt2" style="margin-top:0">Background, text colour and size of each box. It is the same editor as the one in Edit layout.</p><div class="v221wl">${L.map(([k,n])=>`<button data-v221w="${String(k).replace(/"/g,"")}"><i></i>${esc9(n)}<b>›</b></button>`).join("")}</div>`:""}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v221w]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v221w;try{c30close()}catch(x){}try{closeSheet()}catch(x){}setTimeout(()=>{try{qpOpen("widget",k)}catch(x){}},80)},true);
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="q19tx"&&typeof QP!=="undefined"&&QP&&QP.key){try{window.__v69set(QP.key,"tx",e.target.value)}catch(x){}}},true);
 function tyCols(){const col=(k,l,v,src)=>`<label class="v9rg"><span>${l}</span><span class="v9cw"><input type="color" value="${v||"#ffffff"}" data-v9tc="${src}:${k}"><button class="v9x" data-v9t="clr" data-k="${src}:${k}" ${v?"":"disabled"}>Default</button></span></label>`;
  return `<p class="v9nt2" style="margin-top:0">Pick your own colours on top of the theme. Press Default to go back to the theme colour.</p><div class="v9ctl">
  ${col("tcol","Time colour",clU().tcol,"u")}${col("rcol","Ready colour (when you hold)",clU().rcol,"u")}${col("scol","Scramble text colour",TY.scol,"ty")}</div>
- <button class="v9go2" data-v9t="rc">Reset colours</button>`}
+ <button class="v9go2" data-v9t="rc">Reset colours</button>${v221wl()}`}
 document.addEventListener("input",e=>{const t=e.target,a=t.dataset&&(t.dataset.v9ti||t.dataset.v9tc);if(!a)return;const[src,k]=a.split(":"),v=t.value;
  if(src==="cf"){cfg.tsize=+v/100;applyCfg();save();try{c30fit()}catch(_){}}else if(src==="op"){OP[k]=+v;saveOP();applyOP()}else if(src==="ty"&&t.dataset.v9ti){if(k==="ss")try{ssBox(TY.ss||100,+v)}catch(_){}TY[k]=+v;saveTY();tyApply();try{c30fit()}catch(_){}}
  else if(src==="ty"){TY[k]=v;saveTY();tyApply();const b=t.parentNode.querySelector(".v9x");if(b)b.disabled=false}else if(src==="u"){clU()[k]=v;clSaveU();try{clApplyU()}catch(_){}const b=t.parentNode.querySelector(".v9x");if(b)b.disabled=false}
@@ -6698,6 +6707,7 @@ function qpWidget(){const k=QP.key,st=WS[k]||{},b=st.b||"glass",x=wsCalc(st),o=s
  <div class="q19s">Background</div><div class="q19sw">${WBG.map(([id,l,c])=>`<button class="q19sc ${b===id?"on":""}" data-q19="wbg" data-k="${id}"><i style="background:${id==="glass"?"linear-gradient(135deg,#ffffff55,#ffffff12)":id==="clear"?"repeating-conic-gradient(#ffffff30 0 25%,#ffffff08 0 50%) 0 0/10px 10px":id==="acc"?"var(--ac)":c}"></i><small>${l}</small></button>`).join("")}<label class="q19sc ${b==="custom"?"on":""}" id="q19cu"><i style="background:conic-gradient(#f43,#fd3,#4e6,#3df,#74f,#f4b,#f43)"></i><small>Colour</small><input type="color" id="q19c" value="${st.c||"#33407a"}"></label></div>
  <div class="q19r"><span>See-through</span><input type="range" id="q19o" min="0" max="100" value="${o}"><span>Solid</span></div>
  <div class="q19r"><span>Sharp</span><input type="range" id="q19bl" min="0" max="30" value="${bl}"><span>Frosted</span></div>
+ ${(()=>{const tx=(window.__v69get?window.__v69get(k):{}).tx||"";const L=["#ffffff","#e8e6f0","#a8b0c8","#0b0d12","#f43f5e","#f59e0b","#facc15","#22c55e","#06b6d4","#3b82f6","#8b5cf6","#ec4899"];return `<div class="q19s">Text colour</div><div class="q19row v221tx"><button class="q19c ${tx?"":"on"}" data-q19="wtx" data-k="">Theme</button>${L.map(c=>`<button class="v221dot ${tx===c?"on":""}" data-q19="wtx" data-k="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<label class="v221dot v221any" title="Any colour"><input type="color" id="q19tx" value="${/^#[0-9a-f]{6}$/i.test(tx)?tx:"#ffffff"}"></label></div>`})()}
  <div class="q19s">Size</div><div class="q19row">${WSZ.map(([id,l])=>chip("wsz",id,l,sz===id)).join("")}</div>
  <div class="q19r"><span>${isP?"Small":"Small text"}</span><input type="range" id="q19z" min="${isP?50:70}" max="${isP?100:150}" value="${isP?Math.min(100,z):z}"><span>${isP?"Big":"Big text"}</span></div>
  ${k==="pic"?pcSec33():""}
@@ -6709,6 +6719,7 @@ function qpDraw(){const p=qpEl(),bd=p.querySelector(".q19bd"),sc=bd?bd.scrollTop
  document.body.classList.toggle("q19bs",QP.m==="style");document.body.classList.toggle("q19bw",QP.m==="widget");
  const nb=p.querySelector(".q19bd");if(nb&&sc)nb.scrollTop=sc;requestAnimationFrame(()=>{qpSize();if(QP&&QP.m==="widget"){const el=document.querySelector(`#mbcar .v9w1[data-q19sel]`);if(el)el.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}})}
 function qpOpen(m,key){try{closeSheet()}catch(e){}QP={m,key};if(m==="widget"&&typeof MBSEL!=="undefined"){MBSEL=key;try{mbCar()}catch(e){}}qpDraw();wsApply()}
+window.__qpOpen=qpOpen;
 function wsSet(k,f){const st=WS[k]||(WS[k]={});f(st);saveWS();wsApply();try{c30fit()}catch(e){}}
 const keyAtSel=()=>QP&&QP.key;
 window.addEventListener("click",e=>{const b=e.target.closest("[data-q19]");
@@ -6725,9 +6736,10 @@ window.addEventListener("click",e=>{const b=e.target.closest("[data-q19]");
   else if(a==="th"){LK.theme=k;LK.ln="";saveLK();applyLook();$("q19p").querySelectorAll(".q19th").forEach(x=>x.classList.toggle("on",x.dataset.k===k))}
   else if(a==="pat"){LK.pat=k;saveLK();applyLook();$("q19p").querySelectorAll('[data-q19=pat]').forEach(x=>x.classList.toggle("on",x.dataset.k===k))}
   else if(a==="ed"){const w=b.closest(".v9w1"),key=w&&wKey(w);if(key)qpOpen("widget",key)}
-  else if(a==="wbg"){wsSet(QP.key,s=>{s.b=k;s.o=null});qpDraw()}
+  else if(a==="wbg"){wsSet(QP.key,s=>{s.b=k;s.o=null});try{window.__v69set&&window.__v69set(QP.key,"bg","")}catch(e){}qpDraw()}
+  else if(a==="wtx"){try{window.__v69set(QP.key,"tx",k)}catch(e){}qpDraw()}
   else if(a==="wsz"){wsSet(QP.key,s=>{s.sz=k});qpDraw()}
-  else if(a==="wrs"){delete WS[QP.key];saveWS();wsApply();qpDraw()}
+  else if(a==="wrs"){delete WS[QP.key];saveWS();wsApply();try{window.__v69set(QP.key,"tx","");window.__v69set(QP.key,"bg","");window.__v69set(QP.key,"a","")}catch(e){}qpDraw()}
   else if(a==="wrm"){const key=QP.key,s=slotOf(key);if(s){DK[s].splice(DK[s].indexOf(key),1);saveDK();render(1)}qpClose();toast("Removed. Add it back from the ＋ button.")}
   else if(a==="wsw"){const key=QP.key,s=slotOf(key);qpClose();if(s)toolSheet(s,DK[s].indexOf(key))}
   return}
@@ -7661,7 +7673,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  else if(a==="x")c30close();
  else if(a==="tf"){C30.f=k;c30draw()}
  else if(a==="th"){LK.theme=k;LK.ln="";saveLK();applyLook();try{if(document.body.classList.contains("v48own")){const b=document.createElement("button");b.dataset.v48="off";b.hidden=true;document.body.appendChild(b);b.click();b.remove()}}catch(e){}c30draw()}
- else if(a==="pat"){LK.pat=k;saveLK();applyLook();c30draw()}
+ else if(a==="pat"){LK.pat=k;{const m=(window.__v221tc||[]).find(x=>x[0]===k);if(m){LK.theme=m[1];LK.ln=""}}saveLK();applyLook();c30draw()}
  else if(a==="lay"){if(k==="custom"){/* v188: Default = exactly the layout a new user gets (look and solves untouched) */try{const wasS=DK.layout==="stream";["v30_c","v34_pl","v34_pp","cl5_w","v34_tz","v28_min","v28_pic","v169_pre"].forEach(x=>localStorage.removeItem(x));
  const q=document.querySelector('#c5ql [data-k2="def"]');if(q&&!q.classList.contains("on"))q.click();localStorage.removeItem("cl5_ql");
  Object.keys(DK).forEach(x=>delete DK[x]);Object.assign(DK,JSON.parse(JSON.stringify(DKD)));if(innerWidth<=899){DK.L=[];DK.U=[]}else{DK.L=["times"];DK.U=["avgs"]}DK.M=["pic"];saveDK();
@@ -8684,6 +8696,12 @@ Object.keys(PAT).forEach(k=>{if(k!=="none"&&!BX.L.includes(k))delete PAT[k]});
 const BXOLD={wq_4:"hq_poly",wq_8:"hq_bunny",wq_35:"hq_water",wq_215:"hq_stars",wq_255:"hq_thread",pic_space:"hq_stars",pic_spacecat:"hq_scat",pic_aurorasky:"hq_nebula",pic_contour_blue:"hq_thread",wq_3:"hq_poly",wq_5:"hq_poly",wq_6:"hq_branch",wq_7:"hq_bunny",wq_10:"hq_bunny",wq_11:"hq_bunny",wq_13:"hq_bunny",wq_14:"hq_bunny",wq_19:"hq_bunny",wq_24:"hq_bunny",wq_46:"hq_water",wq_54:"hq_water",wq_61:"hq_poly",wq_73:"hq_planet",wq_111:"hq_poly",wq_145:"hq_burg",wq_146:"hq_emer",wq_142:"hq_emer",wq_163:"hq_branch",wq_204:"hq_branch",wq_212:"hq_water",wq_248:"hq_dew",wq_250:"hq_thread",wq_253:"hq_thread",hq_wind:"hq_thread",abyss34:"hq_dew",mv_ripples:"hq_rain",galaxy:"hq_stars",aurora34:"hq_nebula",flow:"hq_wind",mv_dial:"hq_poly",mv3_rise:"hq_dew",nebula:"hq_nebula",mv_rain:"hq_rain",mv_rainglass:"hq_rain",rainwin:"hq_rain"};
 const bxOld=k=>{for(let n=0;n<9&&k&&k!=="none"&&!PAT[k];n++)k=BXOLD[k]||(/^(pic|ws|hq)_/.test(k)?"hq_stars":"hq_dew");return k||""};
 TH.forEach(t=>{t.pat=({t_ruby:"hq_burg",samuraiT:"hq_burg",t_crimson:"hq_burg",t_emerald:"hq_emer",sakuraN:"hq_branch",toriiN:"hq_branch",fuji:"hq_water",lofi:"hq_rain",t34_rain:"hq_rain",zen:"hq_koi",pebble:"none",t34_abyss:"hq_dew"})[t.id]||bxOld(t.pat)||"none"});
+/* v221: still backgrounds in each theme's colours */
+try{window.__v221tc=[];TH.filter(t=>!t.l&&(t.g==="clean"||t.g==="calm")&&t.id&&t.id!=="custom").forEach(t=>{const id="tc_"+t.id,hx=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:null,b1=hx(t.b1)||"#0b0d12",b2=hx(t.b2)||b1,ac=hx(t.ac)||"#8b5cf6";
+ P(id,t.n,0,()=>({}),(cx,w,h)=>{const g=cx.createLinearGradient(0,0,w,h);g.addColorStop(0,b2);g.addColorStop(1,b1);cx.fillStyle=g;cx.fillRect(0,0,w,h);
+  const R0=Math.max(w,h);let r=cx.createRadialGradient(w*.82,h*.12,0,w*.82,h*.12,R0*.75);r.addColorStop(0,ac+"3a");r.addColorStop(1,ac+"00");cx.fillStyle=r;cx.fillRect(0,0,w,h);
+  r=cx.createRadialGradient(w*.08,h*.95,0,w*.08,h*.95,R0*.6);r.addColorStop(0,ac+"22");r.addColorStop(1,ac+"00");cx.fillStyle=r;cx.fillRect(0,0,w,h)});
+ BX.L.push(id);window.__v221tc.push([id,t.id])})}catch(e){}
 if(LK.pat&&LK.pat!=="none"&&!PAT[LK.pat]&&!/^(img|user|photo)/.test(LK.pat)){LK.pat=bxOld(LK.pat);saveLK()}
 if(!LK.pat){LK.pat=curPat();saveLK()}
 BGCAT.length=0;BGCAT.push(["Backgrounds",BX.L]);FEATBG.length=0;FEATBG.push(...BX.L);
@@ -8705,18 +8723,21 @@ c30themes=function(){const cur=LK.theme||"";const def={id:"",n:"Default",b1:"#0b
 /* ---- Background: one grid ---- */
 /* v194: Background has Still and Moving again; the Match button is at the top */
 const V194BG={m:null};
-c30bg=function(){const cur=curPat(),mvL=BX.M,stL=BX.L.filter(k=>!mvL.includes(k));if(!V194BG.m)V194BG.m=mvL.includes(cur)?"moving":"still";const mv=V194BG.m==="moving",t=k=>c30tile(k,esc9(PAT[k].n),"",cur===k);
+c30bg=function(){const cur=curPat(),mvL=BX.M,tcL=(window.__v221tc||[]).map(x=>x[0]),stL=BX.L.filter(k=>!mvL.includes(k)&&!tcL.includes(k));if(!V194BG.m)V194BG.m=mvL.includes(cur)?"moving":"still";const mv=V194BG.m==="moving",t=k=>c30tile(k,esc9(PAT[k].n),"",cur===k);
  return `<div class="cz30row v59mr v194mt"><button class="cz30c" data-v20="match">✨ Match the colours to my background</button></div>
  <div class="v194tabs" role="tablist"><button class="${mv?"":"on"}" data-v194bg="still" role="tab"><b>Still</b><small>${stL.length} pictures</small></button><button class="${mv?"on":""}" data-v194bg="moving" role="tab"><b>Moving</b><small>${mvL.length} animated</small></button></div>
  <div class="cz30pg">${mv?"":t("none")}${(mv?mvL:stL).map(t).join("")}</div>
+ ${mv?"":`<div class="cz30s">Colours</div><p class="mu v221note">A simple background in each theme's colours. Picking one also sets the matching app colours.</p><div class="cz30pg">${tcL.map(t).join("")}</div>`}
  ${mv?`<p class="mu v194note">Moving backgrounds pause while the timer runs if you turn that on in Settings, and stop when motion is set to Off.</p>`:""}
  <div class="cz30s">Your own picture</div>${window.__ubgHTML?window.__ubgHTML():""}
- ${bgSec()}`};
+ ${bgSec()}
+ <div class="cz30s" id="v221thh">App colours</div><p class="mu v221note">Recolour the buttons, widgets and text. Your background stays as it is.</p>${c30themes().replace('<p class="v110lead">Picking a theme sets the colours of the app. Your background stays as it is.</p>','')}`};
+/* v221: Theme lives inside Background */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v194bg]");if(!b)return;e.preventDefault();e.stopPropagation();V194BG.m=b.dataset.v194bg;try{c30draw()}catch(x){}},true);
 c30scenes=c30bg;
 const _c30body=c30body;c30body=function(){if(C30.tab==="scenes")C30.tab="bg";return _c30body()};
-c30draw=function(){if(C30.tab==="scenes")C30.tab="bg";const p=c30el(),bd=p.querySelector(".cz30b"),sc=bd&&C30.last===C30.tab?bd.scrollTop:0;C30.last=C30.tab;
- const tabs=[["themes","Themes","🎨"],["bg","Background","🌄"],["layout","Layout","🧩"],["widgets","Widgets","➕"],["edit","Edit layout","✏️"],["fonts","Fonts","🔤"],["cols","Colours","🌈"],["stream","Stream","📡"]];
+c30draw=function(){if(C30.tab==="scenes"||C30.tab==="themes")C30.tab="bg";const p=c30el(),bd=p.querySelector(".cz30b"),sc=bd&&C30.last===C30.tab?bd.scrollTop:0;C30.last=C30.tab;
+ const tabs=[["bg","Background","🌄"],["layout","Layout","🧩"],["widgets","Widgets","➕"],["edit","Edit layout","✏️"],["fonts","Fonts","🔤"],["cols","Colours","🌈"],["stream","Stream","📡"]];
  p.innerHTML=`<div class="cz30h"><i class="cz30g"></i><div class="cz30t">${tabs.map(([k,l,ic])=>(k==="edit"?`<button data-cz30="pen" data-k="edit"><i>${ic}</i><span>${l}</span></button>`:`<button class="${C30.tab===k?"on":""}" data-cz30="tab" data-k="${k}"><i>${ic}</i><span>${l}</span></button>`)).join("")}</div><button class="cz30x" data-cz30="x" aria-label="Close">✕</button></div><div class="cz30b">${c30body()}</div>`;
  const nb=p.querySelector(".cz30b");if(nb&&sc)nb.scrollTop=sc;try{miniDraw(p)}catch(e){};const on=p.querySelector(".cz30t .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})};
 
@@ -16227,6 +16248,31 @@ html.v213lite body .v9b.w34,html.v213lite body .v9b.w186{background:color-mix(in
 html body[data-card=solid] .v9b.w34,html body[data-card=solid] .v9b.w186,html body[data-card=solid].v9-zen .w34[data-w]{background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 92%,#fff 4%),var(--s1))!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 html body[data-card=outline] .v9b.w34,html body[data-card=outline] .v9b.w186,html body[data-card=outline].v9-zen .w34[data-w]{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:color-mix(in srgb,var(--tx) 18%,transparent)!important}
 html body .v9b.w34 .w34t th{background:color-mix(in srgb,var(--s1) 88%,transparent)}
+
+/* v221: Background tab holds the theme too */
+#cz30 .v221note{margin:-2px 0 10px;font-size:12.5px;line-height:1.35}
+
+/* v221: one widget editor */
+#q19p .v221tx{flex-wrap:wrap;gap:6px;align-items:center}
+#q19p .v221dot{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff2a;padding:0;flex:0 0 auto;cursor:pointer;position:relative;overflow:hidden}
+#q19p .v221dot.on{outline:2px solid var(--ac,#8b5cf6);outline-offset:2px}
+#q19p .v221any{background:conic-gradient(#f43,#fd3,#4e6,#3df,#74f,#f4b,#f43)}
+#q19p .v221any input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.v221wl{display:grid;gap:6px}
+.v221wl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tx,#fff) 10%,transparent);background:color-mix(in srgb,var(--tx,#fff) 5%,transparent);color:inherit;font:inherit;cursor:pointer}
+.v221wl button i{width:14px;height:14px;border-radius:4px;background:var(--ac,#8b5cf6);opacity:.8}
+.v221wl button b{margin-left:auto;opacity:.5}
+body.q19bw .v69sb{display:none!important}
+
+/* v221: smooth intro on every phone: only opacity and transform animate (no blur or shadow filters to redraw each frame) */
+#v27intro .v27nm,#v27intro .v69em{filter:none!important}
+#v27intro .v27nm span{filter:none!important;transform:translate3d(0,26px,0) scale(.8);background-position:0 0!important;will-change:transform,opacity}
+#v27intro.go .v27nm span{animation:v221l .45s cubic-bezier(.2,1.2,.3,1) forwards!important}
+@keyframes v221l{from{opacity:0;transform:translate3d(0,26px,0) scale(.8)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+#v27intro .v69em{will-change:transform,opacity}
+#v27intro .v28bg::after,#v27intro::before{animation:none!important}
+#v27intro .v175v{transform:translate3d(-50%,-50%,0)}
+#v27intro .v27rm .v27nm span{transform:none!important;opacity:1!important;animation:none!important}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
