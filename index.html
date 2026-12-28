@@ -5509,7 +5509,7 @@ let accLiveOff=null,accLiveUid="";
 function accLive(){const want=accOn()&&!document.hidden;if(!want||(accLiveOff&&accLiveUid!==ACC.u.uid)){if(accLiveOff){try{accLiveOff()}catch(e){}accLiveOff=null;accLiveUid=""}}
  if(!want||accLiveOff)return;const uid=ACC.u.uid;accLiveUid=uid;window.__v95fb().then(({F,R})=>{if(accLiveUid!==uid||accLiveOff)return;accLiveOff=F.onValue(R("users/"+uid),s=>{ACC.lv=Date.now();const v=s.val();if(v&&v.r&&v.r!==ACC.r)accApply(v)},()=>{accLiveOff=null;accLiveUid="";setTimeout(accLive,1500)})}).catch(()=>{accLiveUid="";setTimeout(accLive,3000)})}
 function accHook(){if(ACC.hooked)return;ACC.hooked=1;accAuth().then(a=>{const X=accX();
-  X.onAuthStateChanged(a,u=>{const was=accOn();ACC.u=u;LW("v205_in",accOn()?1:0);accPaint();accLive();if(accOn()&&!was)accSync(true)});
+  X.onAuthStateChanged(a,u=>{const was=accOn(),had=LS("v205_in",0);ACC.u=u;ACC.ready=1;if(accOn()){LW("v205_in",1);LW("v205_nm",accName());try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}else{LW("v205_in",0);if(had&&!ACC.out)setTimeout(()=>toast("You are logged out on this device · open your profile to log in again"),400)}accPaint();accLive();if(accOn()&&!was)accSync(true)});
   if(LS("v205_redir",0)){LW("v205_redir",0);X.getRedirectResult(a).then(r=>{if(r&&r.user)accDone()}).catch(async e=>{if(e&&e.code==="auth/credential-already-in-use"){try{await X.signInWithCredential(a,X.GoogleAuthProvider.credentialFromError(e));accDone()}catch(x){toast(accErrTxt(x))}}else{const t=accErrTxt(e);if(t)toast(t)}})}
   if(!ACC.poll)ACC.poll=setInterval(()=>{accLive();accPoll()},10000);document.addEventListener("visibilitychange",()=>{accLive();if(!document.hidden&&accOn()&&Date.now()-ACC.at>3000)accSync(true)})}).catch(()=>{ACC.hooked=0})}
 function accErr(t){const e=$("v205err");if(e){e.hidden=!t;e.textContent=t||""}else if(t)toast(t)}
@@ -5527,8 +5527,8 @@ async function accEmail(kind){const em=(($("v205e")||{}).value||"").trim(),pw=($
   else await X.signInWithEmailAndPassword(a,em,pw);
   ACC.u=a.currentUser;accDone()}catch(e){accErr(accErrTxt(e))}finally{accBusy(0)}}
 async function accReset(){const em=(($("v205e")||{}).value||"").trim();if(!em)return accErr("Type your email above, then tap Forgot password again.");try{const a=await accAuth();await accX().sendPasswordResetEmail(a,em);accErr("");toast("Password reset email sent. Check your inbox (and spam).")}catch(e){accErr(accErrTxt(e))}}
-async function accLogout(){try{const a=await accAuth(),X=accX();await X.signOut(a);try{await X.signInAnonymously(a)}catch(e){}}catch(e){}ACC.u=null;LW("v205_in",0);LW("v205_at",0);LW("v205_r",0);ACC.r=0;ACC.at=0;setSt("local");toast("Logged out. Your times stay on this device.");accOpen()}
-function accPaint(){const n=accName();document.querySelectorAll(".v205who").forEach(e=>e.textContent=n?"✓ "+n:"Log in / Create account");const s=document.querySelector("#sheet.on .v205st");if(s)s.textContent=ACC.busy?"Syncing…":(ACC.at?"Synced "+when(ACC.at):"Not synced yet")}
+async function accLogout(){ACC.out=1;LW("v205_nm","");try{const a=await accAuth(),X=accX();await X.signOut(a);try{await X.signInAnonymously(a)}catch(e){}}catch(e){}ACC.u=null;LW("v205_in",0);LW("v205_at",0);LW("v205_r",0);ACC.r=0;ACC.at=0;setSt("local");toast("Logged out. Your times stay on this device.");accOpen()}
+function accPaint(){const n=accName()||(!ACC.ready&&LS("v205_in",0)?LS("v205_nm","")||"Your account":"");document.querySelectorAll(".v205who").forEach(e=>e.textContent=n?"✓ "+n:"Log in / Create account");const s=document.querySelector("#sheet.on .v205st");if(s)s.textContent=ACC.busy?"Syncing…":(ACC.at?"Synced "+when(ACC.at):"Not synced yet")}
 function accOpen(){accHook();const u=ACC.u,on=accOn();
  if(on){const nm=u.displayName||"",em=u.email||"",ph=u.photoURL||"",ini=(nm||em||"?").trim()[0].toUpperCase();
   openSheet(`<div class="v205"><h3>Your account</h3><div class="v205me">${ph?`<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini)}</span>`}<div><b>${esc(nm||em)}</b>${nm&&em?`<small>${esc(em)}</small>`:""}<small class="v205st">${ACC.busy?"Syncing…":(ACC.at?"Synced "+when(ACC.at):"Not synced yet")}</small></div></div>
@@ -5550,7 +5550,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="v205p"||e.target.id==="v205e")){e.preventDefault();accEmail("in")}},true);
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-v127p="full"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();accOpen()},true);
 window.__acc={A:ACC,live:()=>!!accLiveOff,on:accOn,name:accName,sync:q=>accSync(q),open:accOpen};
-if(LS("v205_in",0)||LS("v205_redir",0))setTimeout(accHook,1200);
+if(LS("v205_in",0)||LS("v205_redir",0))setTimeout(accHook,600);else{try{indexedDB.databases&&indexedDB.databases().then(l=>{if(l.some(d=>d&&d.name==="firebaseLocalStorageDb"))setTimeout(accHook,1500)}).catch(()=>{})}catch(e){}}setTimeout(()=>{try{accPaint()}catch(e){}},50);
 
 /* ---------- claude.ai cloud (works when this page is open inside claude.ai) ---------- */
 async function claudeSync(){try{const db=window.claude&&await window.claude.use("db"),us=window.claude&&await window.claude.use("user");if(!db||!us)return toast("Claude cloud sync works when this page is opened from claude.ai while signed in");
@@ -12094,7 +12094,7 @@ let fbI=null;
 function fbLoad(){if(fbP)return fbP;fbP=(async()=>{if(!window.__cyFB)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="fb.js?v=205";s.async=true;s.onload=res;s.onerror=()=>rej(new Error("The battle files did not load"));document.head.appendChild(s)});
   const X=window.__cyFB;if(!X)throw new Error("The battle files did not load");
   if(!fbI){const app=X.initializeApp(FBC,"cyrubix-battles");let auth;
-   try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence],popupRedirectResolver:X.browserPopupRedirectResolver})}catch(e){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}
+   try{auth=X.initializeAuth(app,{persistence:[X.indexedDBLocalPersistence,X.browserLocalPersistence,X.inMemoryPersistence],popupRedirectResolver:X.browserPopupRedirectResolver})}catch(e){try{auth=X.initializeAuth(app,{persistence:X.browserLocalPersistence})}catch(e2){auth=X.initializeAuth(app,{persistence:X.inMemoryPersistence})}}
    const emu=localStorage.getItem("v95_emu");const db0=X.getDatabase(app);if(emu){try{X.connectAuthEmulator(auth,"http://"+emu+":9099",{disableWarnings:true})}catch(e){}try{X.connectDatabaseEmulator(db0,emu,9000)}catch(e){}}
    fbI={app,auth,db:db0}}
   const auth=fbI.auth,db=fbI.db;
@@ -16220,6 +16220,13 @@ html[data-theme=light] body #v95bp#v95bp,html[data-theme=light] body #v94cp#v94c
 #v95bp .v218done #v218w{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:90px}
 #v95bp #v218w b{font:900 22px Inter,system-ui,sans-serif;color:#4ade80;letter-spacing:-.01em}
 #v95bp #v218w span{font:600 13.5px Inter,system-ui,sans-serif;color:var(--mu,#9aa3b2);max-width:420px}
+
+/* v220: every widget follows the theme and the Card style (Glass / Solid / Outline), Times included */
+html body .v9b.w34,html body .v9b.w186,html body.v9-zen .w34[data-w]{background:color-mix(in srgb,var(--s1) 58%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-color:color-mix(in srgb,var(--tx) 9%,transparent)!important}
+html.v213lite body .v9b.w34,html.v213lite body .v9b.w186{background:color-mix(in srgb,var(--s1) 82%,transparent)!important}
+html body[data-card=solid] .v9b.w34,html body[data-card=solid] .v9b.w186,html body[data-card=solid].v9-zen .w34[data-w]{background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 92%,#fff 4%),var(--s1))!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body[data-card=outline] .v9b.w34,html body[data-card=outline] .v9b.w186,html body[data-card=outline].v9-zen .w34[data-w]{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:color-mix(in srgb,var(--tx) 18%,transparent)!important}
+html body .v9b.w34 .w34t th{background:color-mix(in srgb,var(--s1) 88%,transparent)}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
