@@ -6095,7 +6095,7 @@ function labBody(){const T=LAB.tab,s=LK.stream;
   <label class="v9rg"><span>Show frame guides (9:16 and 16:9)</span><input type="checkbox" data-v9s="sgd" ${s.guides?"checked":""}></label>
   <label class="v9rg"><span>Show the small × to leave</span><input type="checkbox" data-v9s="sex" ${s.exit?"checked":""}></label></div>
   ${s.pic&&/^#00[bf]/i.test(s.key)?`<p class="v9nt2" style="color:var(--gd,#ffc83d)">The cube picture has green stickers, and a green key will cut holes in them. Use the blue or magenta key if you show the picture.</p>`:""}
-  ${typeof stUI==="function"?stUI():""}<button class="big v8pri v9go" data-v9l="${on?"stop":"go"}"><b>${on?"Leave stream mode":"Go to stream mode"}</b></button>`}
+  ${typeof stUI==="function"?stUI():""}<button class="big v9go v223pop" data-v223="pop"><b>⧉ Pop out stream window</b><small>Only the stream window shows the green or blue screen. You keep your own background here, and TikTok captures the stream window.</small></button><button class="big v8pri v9go" data-v9l="${on?"stop":"go"}"><b>${on?"Leave stream mode":"Go to stream mode"}</b></button>`}
  return ""}
 function labOpen(tab){if(window.__c30lab&&window.__c30lab(tab))return;if(tab)LAB.tab=tab;openSheet(`<h3>Style Lab</h3>${pvHTML()}<div class="v9mt v9lt">${[["themes","Themes"],["layout","Layouts"],["bg","Backgrounds"],["ln","Line styles"],["font","Fonts"],["col","Colours"],["stream","Stream"]].map(([k,l])=>`<button data-v9l="tab" data-k="${k}" class="${LAB.tab===k?"on":""}">${l}</button>`).join("")}</div><div id="v9lab">${labBody()}</div>`);setTimeout(()=>{miniDraw($("v9lab")||document);pvStart()},30)}
 function labDraw(){const b=$("v9lab");if(!b)return labOpen();b.innerHTML=labBody();document.querySelectorAll(".v9lt button").forEach(x=>x.classList.toggle("on",x.dataset.k===LAB.tab));miniDraw(b);pvRefresh()}
@@ -6527,6 +6527,19 @@ function swEnsure(){const on=document.body.classList.contains("v9-stream");let e
  el.dataset.pos=SW.pos;const h=swHTML();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.style.display=SW.on.length?"":"none"}
 function swFont(){const f=SW.font,m=f.match(/^'([^']+)'/);if(!m)return;const id="v11swf";let l=document.getElementById(id);if(!l){l=document.createElement("link");l.id=id;l.rel="stylesheet";document.head.appendChild(l)}l.href="https://fonts.googleapis.com/css2?family="+m[1].replace(/ /g,"+")+"&display=swap"}
 swFont();setInterval(swEnsure,400);
+/* v223: pop-out stream window. It shows only the chroma screen (time, scramble, averages, list) and follows this window live,
+   so you can look at your own background here while TikTok / OBS captures the stream window. */
+{const ch=("BroadcastChannel" in window)?new BroadcastChannel("cyx-stream"):null;let last="",lastT="",live=0;
+ const box=k=>{const sv=SW.on;SW.on=[k];try{return swHTML()}catch(e){return""}finally{SW.on=sv}};
+ const tmS=()=>{const t=document.getElementById("tm");return t?{tm:t.innerHTML,cls:t.className}:{tm:"",cls:""}};
+ const full=()=>{const sc=((document.getElementById("scr")||{}).textContent||"").trim();let pic="";try{pic=window.__v99pic?window.__v99pic(sc,0)||"":""}catch(e){}
+  return Object.assign(tmS(),{scr:sc,pic,b:{avgs:box("avgs"),list:box("list"),stats:box("stats"),pb:box("pb"),goal:box("goal")}})};
+ const send=f=>{if(!ch||!live)return;const s=full(),j=JSON.stringify(s);if(!f&&j===last)return;last=j;lastT=s.tm+s.cls;ch.postMessage(s)};
+ if(ch){ch.onmessage=e=>{if(e.data==="hello"){live=1;send(true)}};
+  setInterval(()=>send(),300);
+  const hook=()=>{const t=document.getElementById("tm");if(!t)return setTimeout(hook,500);new MutationObserver(()=>{if(!live)return;const x=tmS();if(x.tm+x.cls!==lastT){lastT=x.tm+x.cls;ch.postMessage(x)}}).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]})};hook()}
+ window.__v223pop=()=>{const w=window.open("stream.html","cyxstream","popup,width=480,height=854");if(!w){try{toast("Your browser blocked the window · allow pop-ups for this site")}catch(e){}return}live=1;setTimeout(()=>send(true),600)};
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v223=pop]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.__v223pop()},true)}
 function stUI(){return `<div class="v9ctl v11sc"><div class="v9sh" style="margin-top:4px">Widgets on screen</div><p class="v9nt2" style="margin:0 0 8px">Choose what to show next to your time. It also shows on the stream preview.</p><div class="v11chips">${Object.entries(SWL).map(([k,t])=>`<button data-v11s="tg" data-k="${k}" class="${SW.on.includes(k)?"on":""}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join("")}</div>
  <label class="v9rg"><span>Where</span><select data-v11s="pos">${[["bottom","Under the time"],["left","Left side"],["right","Right side"],["top","Top"]].map(([k,l])=>`<option value="${k}" ${SW.pos===k?"selected":""}>${l}</option>`).join("")}</select></label>
  <label class="v9rg"><span>Size</span><input type="range" min="60" max="220" step="10" value="${Math.round(SW.size*100)}" data-v11s="size"><b>${Math.round(SW.size*100)}%</b></label>
@@ -7708,7 +7721,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 window.addEventListener("click",e=>{if(c30isOpen()&&e.target.closest&&e.target.closest("#cz30 [data-v16=bgp]"))setTimeout(c30draw,60)},false);
 /* phone top bar: one Customize button, one Settings button; old entry points go to the new page */
 function arrangeSheet(){return c30open("widgets")}
-window.__c30lab=tab=>{const m={themes:"themes",layout:"layout",bg:"bg",font:"fonts",col:"cols",stream:"stream",ln:"themes"};c30open(m[tab]||"themes");return true};
+window.__c30lab=tab=>{const m={themes:"themes",layout:"layout",bg:"bg",font:"fonts",col:"cols",stream:"stream",ln:"themes"};/* v223: a redraw keeps the tab you are on */if(!tab&&c30isOpen()&&C30.tab){try{c30draw()}catch(e){}return true}c30open(m[tab]||"themes");return true};
 setInterval(()=>{try{c30apply();const sh=$("sheet");if(c30isOpen()&&((sh&&sh.classList.contains("on"))||document.body.classList.contains("run")||(typeof QP!=="undefined"&&QP)))c30close();}catch(e){}},400);
 
 /* swipe down on a panel header to close it */
@@ -15360,7 +15373,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v222</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v223</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -16288,6 +16301,8 @@ body.q19bw .v69sb{display:none!important}
 #v222tint::before,#v222tint::after{content:"";position:absolute;inset:0}
 #v222tint::before{background:var(--ta);mix-blend-mode:color;opacity:.42}
 #v222tint::after{background:radial-gradient(130% 100% at 50% 45%,transparent 35%,var(--t1) 100%),linear-gradient(160deg,color-mix(in srgb,var(--t2) 40%,transparent),color-mix(in srgb,var(--t1) 55%,transparent));opacity:.55}
+
+.v223pop{display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;margin-bottom:8px}.v223pop small{font-weight:500;opacity:.75;font-size:12px;line-height:1.35}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

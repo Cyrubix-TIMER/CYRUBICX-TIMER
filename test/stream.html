@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cyrubix · Stream window</title>
+<style>
+:root{--k:#00b140;--f:calc(min(100vh,177.8vw)/60)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--k);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;font-size:var(--f);-webkit-user-select:none;user-select:none}
+.it{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;cursor:grab;touch-action:none;white-space:nowrap}
+.it.off{display:none}
+.it:active{cursor:grabbing}
+body.ui .it{outline:2px dashed rgba(255,255,255,.55);outline-offset:6px}
+body.ui .it.sel{outline:2px solid #fff;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+#tm{font-size:7.5em;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;text-shadow:var(--ol)}
+#tm.rd{color:#ffd23f}#tm.hd{color:#ff4d6d}
+#tm small{font-size:.6em}
+#scr{max-width:none;white-space:normal;width:24em;text-align:center;background:#0d0d10;border:.12em solid #ffffff66;border-radius:.7em;padding:.5em .8em;font:700 1.25em/1.45 ui-monospace,Menlo,Consolas,monospace;word-spacing:.15em}
+#pic svg{display:block;height:9em;width:auto}
+.b{background:#0d0d10;border:.12em solid #ffffff66;border-radius:.8em;padding:.55em .9em;min-width:8.5em;font-size:1.05em}
+.b small{display:block;font-size:.7em;letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-bottom:.25em}
+.b span{display:flex;justify-content:space-between;gap:1.2em;line-height:1.5}
+.b i{font-style:normal;opacity:.7}.b b{font-variant-numeric:tabular-nums}.b em{opacity:.6;font-style:normal}
+.b .v11bar{height:.4em;border-radius:1em;background:#ffffff33;margin-top:.3em;overflow:hidden}.b .v11bar i{display:block;height:100%;background:#ffd23f;opacity:1}
+#bar{position:fixed;left:8px;right:8px;top:8px;z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(12,14,24,.92);font:600 12px/1.2 system-ui,sans-serif;color:#eef0ff;box-shadow:0 6px 24px #0008;transition:opacity .25s;opacity:0;pointer-events:none}
+body.ui #bar{opacity:1;pointer-events:auto}
+#bar button,#bar label{border:1px solid #ffffff2a;background:#ffffff12;color:inherit;font:inherit;border-radius:8px;padding:6px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+#bar button.on{background:#8b5cf6;border-color:#8b5cf6}
+#bar .sw{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff6}
+#bar .sw.on{outline:2px solid #fff;outline-offset:2px}
+#bar input[type=color]{width:22px;height:22px;border:0;padding:0;background:none}
+#bar .g{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#bar .t{opacity:.6;margin-right:2px}
+#bar p{margin:2px 2px 0;width:100%;opacity:.7;font-weight:500}
+#wait{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 14px;border-radius:10px;font:500 13px/1.4 system-ui,sans-serif;text-align:center;display:none}
+body.nolink #wait{display:block}
+</style></head><body class="ui">
+<div id="bar">
+ <div class="g"><span class="t">Screen</span><button class="sw" data-k="#00b140" style="background:#00b140" title="Green"></button><button class="sw" data-k="#0047bb" style="background:#0047bb" title="Blue"></button><button class="sw" data-k="#ff00ff" style="background:#ff00ff" title="Magenta"></button><label title="Any colour"><input type="color" id="kc"></label></div>
+ <div class="g"><span class="t">Shape</span><button data-r="0.5625">9:16</button><button data-r="0.75">3:4</button><button data-r="0.8">4:5</button><button data-r="1">1:1</button></div>
+ <div class="g" id="sh"><span class="t">Show</span></div>
+ <div class="g"><span class="t">Size</span><button data-z="-1">−</button><button data-z="1">＋</button><button id="rs">Reset layout</button></div>
+ <p>Drag anything to move it. Click it, then − / ＋ (or the mouse wheel) to resize. This bar hides by itself when the mouse leaves.</p>
+</div>
+<div class="it" id="scr" data-k="scr">Scramble</div>
+<div class="it" id="pic" data-k="pic"></div>
+<div class="it" id="tm" data-k="tm">0.00</div>
+<div class="it b" id="avgs" data-k="avgs"></div>
+<div class="it b" id="list" data-k="list"></div>
+<div class="it b" id="stats" data-k="stats"></div>
+<div class="it b" id="pb" data-k="pb"></div>
+<div class="it b" id="goal" data-k="goal"></div>
+<div id="wait">Open Cyrubix in another window or tab of this browser.<br>The time, scramble and averages appear here by themselves.</div>
+<script>
+(()=>{"use strict";
+const NM={scr:"Scramble",pic:"Picture",tm:"Time",avgs:"Averages",list:"Last 5",stats:"Session",pb:"Best",goal:"Today"};
+const DEF={key:"#00b140",it:{scr:{x:50,y:9,s:1,on:1},pic:{x:80,y:27,s:1,on:0},tm:{x:50,y:45,s:1,on:1},avgs:{x:20,y:84,s:1,on:1},list:{x:50,y:84,s:1,on:1},stats:{x:80,y:84,s:1,on:1},pb:{x:25,y:66,s:1,on:0},goal:{x:75,y:66,s:1,on:0}}};
+const KEY="cyx_v223_stream";let C;try{C=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+C=Object.assign({},DEF,C||{});C.it=Object.assign({},JSON.parse(JSON.stringify(DEF.it)),C.it||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+const $=id=>document.getElementById(id),B=document.body;let sel=null;
+const ol=()=>{const o=.06,sh=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;sh.push(`${(Math.cos(a)*o).toFixed(3)}em ${(Math.sin(a)*o).toFixed(3)}em 0 #000`)}sh.push("0 .05em .12em rgba(0,0,0,.45)");return sh.join(",")};
+document.documentElement.style.setProperty("--ol",ol());
+function paint(){document.documentElement.style.setProperty("--k",C.key);$("kc").value=/^#[0-9a-f]{6}$/i.test(C.key)?C.key:"#00b140";
+ document.querySelectorAll("#bar .sw").forEach(b=>b.classList.toggle("on",b.dataset.k.toLowerCase()===C.key.toLowerCase()));
+ document.querySelectorAll(".it").forEach(e=>{const p=C.it[e.dataset.k];e.style.left=p.x+"%";e.style.top=p.y+"%";e.style.setProperty("--s",p.s);e.classList.toggle("off",!p.on);e.classList.toggle("sel",e===sel)});
+ $("sh").querySelectorAll("button").forEach(b=>b.classList.toggle("on",!!C.it[b.dataset.k].on))}
+$("sh").insertAdjacentHTML("beforeend",Object.keys(NM).map(k=>`<button data-k="${k}">${NM[k]}</button>`).join(""));
+/* toolbar: visible while the mouse moves over the window, hidden 2.5 s later so it is not on the stream */
+let ht=0;const ui=()=>{B.classList.add("ui");clearTimeout(ht);ht=setTimeout(()=>{if(!drag)B.classList.remove("ui")},2500)};
+addEventListener("pointermove",ui);document.addEventListener("mouseleave",()=>{clearTimeout(ht);B.classList.remove("ui")});ui();
+/* drag and resize */
+let drag=null;
+document.addEventListener("pointerdown",e=>{const it=e.target.closest(".it");if(!it||e.target.closest("#bar"))return;e.preventDefault();sel=it;const p=C.it[it.dataset.k];drag={it,p,x0:e.clientX,y0:e.clientY,px:p.x,py:p.y};try{it.setPointerCapture(e.pointerId)}catch(x){}paint()});
+document.addEventListener("pointermove",e=>{if(!drag)return;drag.p.x=Math.max(0,Math.min(100,drag.px+(e.clientX-drag.x0)/innerWidth*100));drag.p.y=Math.max(0,Math.min(100,drag.py+(e.clientY-drag.y0)/innerHeight*100));drag.it.style.left=drag.p.x+"%";drag.it.style.top=drag.p.y+"%"});
+const endDrag=()=>{if(drag){drag=null;save();ui()}};document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+const zoom=d=>{if(!sel)return;const p=C.it[sel.dataset.k];p.s=Math.max(.3,Math.min(4,+(p.s*(d>0?1.1:1/1.1)).toFixed(3)));save();paint()};
+addEventListener("wheel",e=>{if(!sel||!e.target.closest(".it"))return;e.preventDefault();zoom(-e.deltaY)},{passive:false});
+document.addEventListener("click",e=>{const b=e.target.closest("#bar button");if(!b)return;
+ if(b.classList.contains("sw")){C.key=b.dataset.k;save();paint();return}
+ if(b.dataset.r){const r=+b.dataset.r,h=Math.min(screen.availHeight-40,outerHeight),w=Math.round((h-(outerHeight-innerHeight))*r)+(outerWidth-innerWidth);try{resizeTo(w,h)}catch(x){}return}
+ if(b.dataset.z){zoom(+b.dataset.z);return}
+ if(b.id==="rs"){if(confirm("Put everything back where it started?")){C=JSON.parse(JSON.stringify(DEF));save();paint()}return}
+ if(b.dataset.k&&C.it[b.dataset.k]){C.it[b.dataset.k].on=C.it[b.dataset.k].on?0:1;save();paint()}});
+$("kc").addEventListener("input",e=>{C.key=e.target.value;save();paint()});
+addEventListener("keydown",e=>{if(e.key==="+"||e.key==="=")zoom(1);if(e.key==="-")zoom(-1)});
+/* live data from the app window */
+let seen=0;const ch="BroadcastChannel" in window?new BroadcastChannel("cyx-stream"):null;
+const set=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+const strip=h=>String(h||"").replace(/^<div class="v11sb">([\s\S]*)<\/div>$/,"$1");
+if(ch){ch.onmessage=e=>{const d=e.data;if(!d||typeof d!=="object")return;seen=Date.now();B.classList.remove("nolink");
+ if(d.tm!=null){const t=$("tm");if(t.innerHTML!==d.tm)t.innerHTML=d.tm;t.className="it"+(C.it.tm.on?"":" off")+(t===sel?" sel":"")+(/\brd\b/.test(d.cls||"")?" rd":"")+(/\bhd\b/.test(d.cls||"")?" hd":"")}
+ if(d.scr!=null)set("scr",d.scr.replace(/[<>&]/g,""));
+ if(d.pic!=null)set("pic",d.pic);
+ if(d.b)for(const k in d.b)set(k,strip(d.b[k]))};
+ const hi=()=>ch.postMessage("hello");hi();setInterval(()=>{if(Date.now()-seen>3000){B.classList.add("nolink");hi()}},1500)}
+else B.classList.add("nolink");
+paint();
+})();
+</script></body></html>
