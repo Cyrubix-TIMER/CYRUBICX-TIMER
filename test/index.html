@@ -5970,13 +5970,14 @@ PAT.none={n:"None",anim:0,init:()=>({}),draw:()=>{}};
 /* v213: smoothness guard. Watches the frame rate; on a phone that struggles it steps down:
    0 full, 1 lower background resolution, 2 fewer background frames + no glass blur, 3 lowest, 4 still background. Saved per device. */
 window.__v213q=(()=>{try{const v=localStorage.getItem("v213_q");if(v!==null)return Math.max(0,Math.min(4,+v||0))}catch(e){}return ((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)?1:0})();
-const QD=[2,1.5,1,.75,.75],QI=[0,50,66,100,1e9];
+const QD=[2,1.5,1,.75,.75],QI=[0,50,66,80,1e9];
+/* v222: an old automatic "still" level made moving backgrounds stop for good: undo it once */try{if(!localStorage.getItem("v222_qr")){localStorage.setItem("v222_qr","1");if(__v213q>=2){__v213q=1;localStorage.setItem("v213_q","1")}}}catch(e){}
 const v213lite=()=>document.documentElement.classList.toggle("v213lite",__v213q>=2);v213lite();
 const BGE={lt:0,ema:16,warm:0,cv:null,cx:null,w:0,h:0,id:"",st:null,t:0,last:0,raf:0,col:"139,123,255",a:.7};
 function bgSize(cv,cx){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=Math.min(QD[__v213q],/^hq_/.test(BGE.id)?(PAT[BGE.id]&&PAT[BGE.id].anim?Math.min(devicePixelRatio||1,3):Math.min(devicePixelRatio||1,3,Math.max(1,Math.sqrt(5e6/(w*h))))):Math.min(devicePixelRatio||1,1.5));cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);return[w,h]}
 function bgDraw(cx,w,h,id,st,t,col,a){cx.clearRect(0,0,w,h);cx.save();try{PAT[id].draw(cx,w,h,t,st,col,a)}catch(e){}cx.restore()}
 function bgLoop(ts){BGE.raf=requestAnimationFrame(bgLoop);if(document.hidden||!BGE.cv){BGE.lt=0;return}
- {const g=ts-BGE.lt;BGE.lt=ts;if(g>0&&g<400&&PAT[BGE.id]&&PAT[BGE.id].anim&&__v213q<4){BGE.ema=BGE.ema*.95+g*.05;if(performance.now()>4000&&(BGE.warm+=g)>1500&&BGE.ema>(__v213q>=3?45:30)){__v213q++;BGE.warm=0;BGE.ema=16;try{localStorage.setItem("v213_q",__v213q)}catch(e){}v213lite();[BGE.w,BGE.h]=bgSize(BGE.cv,BGE.cx);BGE.st=PAT[BGE.id].init(BGE.w,BGE.h);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}}}const dt=Math.min(.1,(ts-BGE.last)/1000);if(ts-BGE.last<Math.max(QI[__v213q],/^hq_/.test(BGE.id)?40:32))return;BGE.last=ts;
+ {const g=ts-BGE.lt;BGE.lt=ts;if(g>0&&g<400&&PAT[BGE.id]&&PAT[BGE.id].anim&&__v213q<3){BGE.ema=BGE.ema*.95+g*.05;if(performance.now()>4000&&(BGE.warm+=g)>1500&&BGE.ema>(__v213q>=3?45:30)){__v213q++;BGE.warm=0;BGE.ema=16;try{localStorage.setItem("v213_q",__v213q)}catch(e){}v213lite();[BGE.w,BGE.h]=bgSize(BGE.cv,BGE.cx);BGE.st=PAT[BGE.id].init(BGE.w,BGE.h);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}}}const dt=Math.min(.1,(ts-BGE.last)/1000);if(ts-BGE.last<Math.max(QI[__v213q],/^hq_/.test(BGE.id)?40:32))return;BGE.last=ts;
  const sp=LK.motion==="off"?0:LK.motion==="reduced"?.4:1,run=document.body.classList.contains("run")&&LK.pause;if(run||!PAT[BGE.id].anim||sp===0)return;BGE.t+=dt*sp*(LK.spd/60);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}
 function bgSet(id,col,a){document.documentElement.classList.toggle("hqon",/^hq_/.test(id||""));document.documentElement.classList.toggle("wqlt",!!(window.__bxDay&&__bxDay(id)));if(BGE.cv&&BGE.id&&(id!==BGE.id||col!==BGE.col)&&window.__v48fade)window.__v48fade(BGE.cv);if(!id||id==="none"||!PAT[id]){if(BGE.cv)BGE.cv.style.display="none";cancelAnimationFrame(BGE.raf);BGE.id="";document.body.classList.remove("v9-pat");return}
  if(!BGE.cv){BGE.cv=document.createElement("canvas");BGE.cv.id="v9bg";document.body.insertBefore(BGE.cv,document.body.firstChild);BGE.cx=BGE.cv.getContext("2d");window.addEventListener("resize",()=>{if(BGE.id){[BGE.w,BGE.h]=bgSize(BGE.cv,BGE.cx);BGE.st=PAT[BGE.id].init(BGE.w,BGE.h);bgDraw(BGE.cx,BGE.w,BGE.h,BGE.id,BGE.st,BGE.t,BGE.col,BGE.a)}})}
@@ -6013,6 +6014,14 @@ function applyLook(){const t=thOf(LK.theme),b=document.body,de=document.document
  bgSet(pat,col,Math.min(1.4,LK.int/70*.9));
  b.dataset.v33th=t?t.id:"";
  b.classList.toggle("v9-th",!!t)}
+/* v222: the theme visibly tints picture and moving backgrounds */
+{let sig="";const hx=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:null;
+ const tint=()=>{try{const t=thOf(LK.theme),p=curPat()||"none",ub=document.getElementById("v48ubg"),pic=!!(ub&&ub.offsetParent!==null&&getComputedStyle(ub).display!=="none");
+  const on=!!(t&&t.id&&t.id!=="custom"&&!/^tc_/.test(p)&&(p!=="none"||pic));const k=on?[t.id,p,__v213q].join("|"):"";if(k===sig)return;sig=k;
+  let d=document.getElementById("v222tint");if(!on){if(d)d.remove();document.body.classList.remove("v222t");return}
+  if(!d){d=document.createElement("div");d.id="v222tint";d.setAttribute("aria-hidden","true");document.body.appendChild(d)}
+  const ac=hx(t.ac)||"#8b5cf6",b1=hx(t.b1)||"#0b0d12",b2=hx(t.b2)||b1;d.style.setProperty("--ta",ac);d.style.setProperty("--t1",b1);d.style.setProperty("--t2",b2);document.body.classList.add("v222t")}catch(e){}};
+ setInterval(tint,400);setTimeout(tint,50)}
 
 /* ---------- stream (chroma key) ---------- */
 let stSig="";
@@ -15351,7 +15360,7 @@ document.addEventListener("click",e=>{if(!phone()||!onTimer()||!toff())return;co
 }catch(e){}})();
 
 </script>
-<div id="v58test">TEST PAGE · v221</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+<div id="v58test">TEST PAGE · v222</div><style>#v58test{position:fixed;left:8px;bottom:8px;z-index:99999;background:#e11d48;color:#fff;font:700 11px system-ui;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:.85}</style><style id="v158css">body.v48own #wq150{display:none!important}.v158m{margin-top:14px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:8px}.v158m small{opacity:.7;font-size:12px}.v158r{display:flex;gap:8px;align-items:center}.v158r select{flex:1;min-width:0;padding:8px;border-radius:10px}</style><style>.v159sy{margin-top:8px}</style><style id="v161css">#v45t .v161pz,#v45t .v161vw{display:inline-flex;align-self:center;padding:3px;gap:2px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(255,255,255,.08)}#v45t .v161pz button,#v45t .v161vw button{border:0;background:none;color:inherit;font:600 13px inherit;padding:7px 14px;border-radius:999px;cursor:pointer;opacity:.7}#v45t .v161pz button.on,#v45t .v161vw button.on{background:var(--ac,#7c6cff);color:#fff;opacity:1}#v45t .v161opt{display:flex;justify-content:center}#v45t .v161pz{flex-wrap:wrap;justify-content:center}#v45t .v161c .pic.v1613d{width:min(84vw,360px,48vh)}@media(max-width:600px){#v45t .v161pz{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#v45t .v161pz button{padding:6px 9px;font-size:12.5px;white-space:nowrap}}#v45t .v161cs span.v1613d{width:62px;height:62px}#v45t .v161ctl .v161vw button{padding:6px 12px}#v45t .v161w{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #v45t .v161lead{margin:0;text-align:center;font-size:13.5px}
 #v45t .v161sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #v45t .v161sets .chip.on{background:var(--ac,#7c6cff);color:#fff;border-color:transparent}
@@ -16273,6 +16282,12 @@ body.q19bw .v69sb{display:none!important}
 #v27intro .v28bg::after,#v27intro::before{animation:none!important}
 #v27intro .v175v{transform:translate3d(-50%,-50%,0)}
 #v27intro .v27rm .v27nm span{transform:none!important;opacity:1!important;animation:none!important}
+
+/* v222: theme tint over picture backgrounds */
+#v222tint{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#v222tint::before,#v222tint::after{content:"";position:absolute;inset:0}
+#v222tint::before{background:var(--ta);mix-blend-mode:color;opacity:.42}
+#v222tint::after{background:radial-gradient(130% 100% at 50% 45%,transparent 35%,var(--t1) 100%),linear-gradient(160deg,color-mix(in srgb,var(--t2) 40%,transparent),color-mix(in srgb,var(--t1) 55%,transparent));opacity:.55}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
