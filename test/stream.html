@@ -13,15 +13,24 @@ body.ui .it.sel{outline:2px solid #fff;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
 #tm{font-size:7.5em;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;text-shadow:var(--ol)}
 #tm.rd{color:#ffd23f}#tm.hd{color:#ff4d6d}
 #tm small{font-size:.6em}
+body.zen .it:not(#tm){visibility:hidden}
+body.solving #tm{font-size:5.2em;letter-spacing:.02em}
 #scr{max-width:none;white-space:normal;width:24em;text-align:center;background:#0d0d10;border:.12em solid #ffffff66;border-radius:.7em;padding:.5em .8em;font:700 1.25em/1.45 ui-monospace,Menlo,Consolas,monospace;word-spacing:.15em}
+#pic{background:#0d0d10;border:.12em solid #ffffff66;border-radius:.8em;padding:.5em}
 #pic svg{display:block;height:9em;width:auto}
 .b{background:#0d0d10;border:.12em solid #ffffff66;border-radius:.8em;padding:.55em .9em;min-width:8.5em;font-size:1.05em}
 .b small{display:block;font-size:.7em;letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-bottom:.25em}
 .b span{display:flex;justify-content:space-between;gap:1.2em;line-height:1.5}
 .b i{font-style:normal;opacity:.7}.b b{font-variant-numeric:tabular-nums}.b em{opacity:.6;font-style:normal}
 .b .v11bar{height:.4em;border-radius:1em;background:#ffffff33;margin-top:.3em;overflow:hidden}.b .v11bar i{display:block;height:100%;background:#ffd23f;opacity:1}
-#bar{position:fixed;left:8px;right:8px;top:8px;z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(12,14,24,.92);font:600 12px/1.2 system-ui,sans-serif;color:#eef0ff;box-shadow:0 6px 24px #0008;transition:opacity .25s;opacity:0;pointer-events:none}
-body.ui #bar{opacity:1;pointer-events:auto}
+#bar{position:fixed;left:8px;right:8px;top:8px;z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(12,14,24,.92);font:600 12px/1.2 system-ui,sans-serif;color:#eef0ff;box-shadow:0 6px 24px #0008;display:none}
+body.ui #bar{display:flex}
+#ed{position:fixed;right:8px;top:8px;z-index:10;border:1px solid #ffffff55;background:rgba(12,14,24,.85);color:#fff;font:600 13px system-ui,sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;display:none}
+body.hov:not(.ui) #ed{display:block}
+#bar .done{background:#22c55e;border-color:#22c55e;color:#04150a}
+#bar .mv{cursor:move;touch-action:none}
+#note{display:none;width:100%;margin:2px;padding:6px 8px;border-radius:8px;background:#f59e0b22;border:1px solid #f59e0b66;font-weight:500}
+body.picnote #note{display:block}
 #bar button,#bar label{border:1px solid #ffffff2a;background:#ffffff12;color:inherit;font:inherit;border-radius:8px;padding:6px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 #bar button.on{background:#8b5cf6;border-color:#8b5cf6}
 #bar .sw{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff6}
@@ -32,13 +41,17 @@ body.ui #bar{opacity:1;pointer-events:auto}
 #bar p{margin:2px 2px 0;width:100%;opacity:.7;font-weight:500}
 #wait{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 14px;border-radius:10px;font:500 13px/1.4 system-ui,sans-serif;text-align:center;display:none}
 body.nolink #wait{display:block}
-</style></head><body class="ui">
+</style></head><body>
+<button id="ed" type="button">⚙ Edit</button>
 <div id="bar">
  <div class="g"><span class="t">Screen</span><button class="sw" data-k="#00b140" style="background:#00b140" title="Green"></button><button class="sw" data-k="#0047bb" style="background:#0047bb" title="Blue"></button><button class="sw" data-k="#ff00ff" style="background:#ff00ff" title="Magenta"></button><label title="Any colour"><input type="color" id="kc"></label></div>
  <div class="g"><span class="t">Shape</span><button data-r="0.5625">9:16</button><button data-r="0.75">3:4</button><button data-r="0.8">4:5</button><button data-r="1">1:1</button></div>
  <div class="g" id="sh"><span class="t">Show</span></div>
  <div class="g"><span class="t">Size</span><button data-z="-1">−</button><button data-z="1">＋</button><button id="rs">Reset layout</button></div>
- <p>Drag anything to move it. Click it, then − / ＋ (or the mouse wheel) to resize. This bar hides by itself when the mouse leaves.</p>
+ <div class="g"><span class="t">Window</span><button class="mv" id="mv" title="Hold and drag to move this window">✥ Drag window</button><button id="os">⇄ Other screen</button></div>
+ <div class="g"><button class="done" id="dn">✓ Done</button></div>
+ <div id="note">The picture has green and blue stickers, so a green or blue screen cuts holes in them. The screen is now magenta: set the chroma key colour in TikTok Live Studio to magenta once.</div>
+ <p>Drag anything to move it. Click it, then − / ＋ (or the mouse wheel) to resize. Press ✓ Done when you finish. Nothing moves until you press ⚙ Edit again.</p>
 </div>
 <div class="it" id="scr" data-k="scr">Scramble</div>
 <div class="it" id="pic" data-k="pic"></div>
@@ -65,21 +78,33 @@ function paint(){document.documentElement.style.setProperty("--k",C.key);$("kc")
  $("sh").querySelectorAll("button").forEach(b=>b.classList.toggle("on",!!C.it[b.dataset.k].on))}
 $("sh").insertAdjacentHTML("beforeend",Object.keys(NM).map(k=>`<button data-k="${k}">${NM[k]}</button>`).join(""));
 /* toolbar: visible while the mouse moves over the window, hidden 2.5 s later so it is not on the stream */
-let ht=0;const ui=()=>{B.classList.add("ui");clearTimeout(ht);ht=setTimeout(()=>{if(!drag)B.classList.remove("ui")},2500)};
-addEventListener("pointermove",ui);document.addEventListener("mouseleave",()=>{clearTimeout(ht);B.classList.remove("ui")});ui();
+/* v224: the edit bar opens only when you press ⚙ Edit (it shows on hover for 2.5 s), and stays until ✓ Done */
+let ht=0;const ui=()=>{B.classList.add("hov");clearTimeout(ht);ht=setTimeout(()=>B.classList.remove("hov"),2500)};
+addEventListener("pointermove",ui);document.addEventListener("mouseleave",()=>{clearTimeout(ht);B.classList.remove("hov")});
+$("ed").addEventListener("click",()=>{B.classList.add("ui");paint()});
+$("dn").addEventListener("click",()=>{B.classList.remove("ui");sel=null;paint()});
+/* move the window itself: drag the handle, or jump to the other screen */
+{let m=null;const h=$("mv");
+ h.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();m={x:e.screenX,y:e.screenY};try{h.setPointerCapture(e.pointerId)}catch(x){}});
+ h.addEventListener("pointermove",e=>{if(!m)return;const dx=e.screenX-m.x,dy=e.screenY-m.y;if(dx||dy){try{moveBy(dx,dy)}catch(x){}m={x:e.screenX-dx,y:e.screenY-dy}}});
+ const up=()=>{m=null};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)}
+$("os").addEventListener("click",async()=>{try{if(window.getScreenDetails){const d=await getScreenDetails(),cur=d.currentScreen,o=d.screens.find(x=>x!==cur&&(x.left!==cur.left||x.top!==cur.top));
+  if(o){moveTo(o.availLeft+40,o.availTop+40);return}alert("Only one screen found.");return}}catch(x){}
+ try{moveTo(screenX+screen.availWidth,screenY)}catch(x){}});
 /* drag and resize */
 let drag=null;
-document.addEventListener("pointerdown",e=>{const it=e.target.closest(".it");if(!it||e.target.closest("#bar"))return;e.preventDefault();sel=it;const p=C.it[it.dataset.k];drag={it,p,x0:e.clientX,y0:e.clientY,px:p.x,py:p.y};try{it.setPointerCapture(e.pointerId)}catch(x){}paint()});
+document.addEventListener("pointerdown",e=>{const it=e.target.closest(".it");if(!it||e.target.closest("#bar")||!B.classList.contains("ui"))return;e.preventDefault();sel=it;const p=C.it[it.dataset.k];drag={it,p,x0:e.clientX,y0:e.clientY,px:p.x,py:p.y};try{it.setPointerCapture(e.pointerId)}catch(x){}paint()});
 document.addEventListener("pointermove",e=>{if(!drag)return;drag.p.x=Math.max(0,Math.min(100,drag.px+(e.clientX-drag.x0)/innerWidth*100));drag.p.y=Math.max(0,Math.min(100,drag.py+(e.clientY-drag.y0)/innerHeight*100));drag.it.style.left=drag.p.x+"%";drag.it.style.top=drag.p.y+"%"});
-const endDrag=()=>{if(drag){drag=null;save();ui()}};document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+const endDrag=()=>{if(drag){drag=null;save()}};document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 const zoom=d=>{if(!sel)return;const p=C.it[sel.dataset.k];p.s=Math.max(.3,Math.min(4,+(p.s*(d>0?1.1:1/1.1)).toFixed(3)));save();paint()};
-addEventListener("wheel",e=>{if(!sel||!e.target.closest(".it"))return;e.preventDefault();zoom(-e.deltaY)},{passive:false});
+addEventListener("wheel",e=>{if(!B.classList.contains("ui")||!sel||!e.target.closest(".it"))return;e.preventDefault();zoom(-e.deltaY)},{passive:false});
 document.addEventListener("click",e=>{const b=e.target.closest("#bar button");if(!b)return;
  if(b.classList.contains("sw")){C.key=b.dataset.k;save();paint();return}
  if(b.dataset.r){const r=+b.dataset.r,h=Math.min(screen.availHeight-40,outerHeight),w=Math.round((h-(outerHeight-innerHeight))*r)+(outerWidth-innerWidth);try{resizeTo(w,h)}catch(x){}return}
  if(b.dataset.z){zoom(+b.dataset.z);return}
  if(b.id==="rs"){if(confirm("Put everything back where it started?")){C=JSON.parse(JSON.stringify(DEF));save();paint()}return}
- if(b.dataset.k&&C.it[b.dataset.k]){C.it[b.dataset.k].on=C.it[b.dataset.k].on?0:1;save();paint()}});
+ if(b.dataset.k&&C.it[b.dataset.k]){C.it[b.dataset.k].on=C.it[b.dataset.k].on?0:1;
+  if(b.dataset.k==="pic"&&C.it.pic.on&&!/^#ff00ff$/i.test(C.key)){C.key="#ff00ff";B.classList.add("picnote")}else B.classList.remove("picnote");save();paint()}});
 $("kc").addEventListener("input",e=>{C.key=e.target.value;save();paint()});
 addEventListener("keydown",e=>{if(e.key==="+"||e.key==="=")zoom(1);if(e.key==="-")zoom(-1)});
 /* live data from the app window */
@@ -87,6 +112,8 @@ let seen=0;const ch="BroadcastChannel" in window?new BroadcastChannel("cyx-strea
 const set=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
 const strip=h=>String(h||"").replace(/^<div class="v11sb">([\s\S]*)<\/div>$/,"$1");
 if(ch){ch.onmessage=e=>{const d=e.data;if(!d||typeof d!=="object")return;seen=Date.now();B.classList.remove("nolink");
+ /* v224: follow the app while solving: "Solving" instead of the time, and everything else hidden, as the app is set */
+ if(d.run!=null){const solving=!!(d.run&&(d.zen||d.uh));B.classList.toggle("zen",!!(d.run&&d.zen));if(d.tm!=null){d.tm=solving?"Solving":d.run&&d.us?String(d.tm).replace(/<[^>]*>/g,"").replace(/[.,]\d+$/,""):d.tm}B.classList.toggle("solving",solving)}
  if(d.tm!=null){const t=$("tm");if(t.innerHTML!==d.tm)t.innerHTML=d.tm;t.className="it"+(C.it.tm.on?"":" off")+(t===sel?" sel":"")+(/\brd\b/.test(d.cls||"")?" rd":"")+(/\bhd\b/.test(d.cls||"")?" hd":"")}
  if(d.scr!=null)set("scr",d.scr.replace(/[<>&]/g,""));
  if(d.pic!=null)set("pic",d.pic);

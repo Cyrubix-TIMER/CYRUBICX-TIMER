@@ -6531,13 +6531,13 @@ swFont();setInterval(swEnsure,400);
    so you can look at your own background here while TikTok / OBS captures the stream window. */
 {const ch=("BroadcastChannel" in window)?new BroadcastChannel("cyx-stream"):null;let last="",lastT="",live=0;
  const box=k=>{const sv=SW.on;SW.on=[k];try{return swHTML()}catch(e){return""}finally{SW.on=sv}};
- const tmS=()=>{const t=document.getElementById("tm");return t?{tm:t.innerHTML,cls:t.className}:{tm:"",cls:""}};
+ const tmS=()=>{const t=document.getElementById("tm"),c=document.body.classList,f={run:c.contains("run")?1:0,zen:c.contains("v83zon")?1:0,uh:c.contains("u-hide")?1:0,us:c.contains("u-sec")?1:0};return Object.assign(t?{tm:t.innerHTML,cls:t.className}:{tm:"",cls:""},f)};
  const full=()=>{const sc=((document.getElementById("scr")||{}).textContent||"").trim();let pic="";try{pic=window.__v99pic?window.__v99pic(sc,0)||"":""}catch(e){}
   return Object.assign(tmS(),{scr:sc,pic,b:{avgs:box("avgs"),list:box("list"),stats:box("stats"),pb:box("pb"),goal:box("goal")}})};
- const send=f=>{if(!ch||!live)return;const s=full(),j=JSON.stringify(s);if(!f&&j===last)return;last=j;lastT=s.tm+s.cls;ch.postMessage(s)};
+ const send=f=>{if(!ch||!live)return;const s=full(),j=JSON.stringify(s);if(!f&&j===last)return;last=j;lastT=s.tm+s.cls+s.run;ch.postMessage(s)};
  if(ch){ch.onmessage=e=>{if(e.data==="hello"){live=1;send(true)}};
   setInterval(()=>send(),300);
-  const hook=()=>{const t=document.getElementById("tm");if(!t)return setTimeout(hook,500);new MutationObserver(()=>{if(!live)return;const x=tmS();if(x.tm+x.cls!==lastT){lastT=x.tm+x.cls;ch.postMessage(x)}}).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]})};hook()}
+  const hook=()=>{const t=document.getElementById("tm");if(!t)return setTimeout(hook,500);new MutationObserver(()=>{if(!live)return;const x=tmS();const sg=x.tm+x.cls+x.run;if(sg!==lastT){lastT=sg;ch.postMessage(x)}}).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]})};hook()}
  window.__v223pop=()=>{const w=window.open("stream.html","cyxstream","popup,width=480,height=854");if(!w){try{toast("Your browser blocked the window · allow pop-ups for this site")}catch(e){}return}live=1;setTimeout(()=>send(true),600)};
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v223=pop]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.__v223pop()},true)}
 function stUI(){return `<div class="v9ctl v11sc"><div class="v9sh" style="margin-top:4px">Widgets on screen</div><p class="v9nt2" style="margin:0 0 8px">Choose what to show next to your time. It also shows on the stream preview.</p><div class="v11chips">${Object.entries(SWL).map(([k,t])=>`<button data-v11s="tg" data-k="${k}" class="${SW.on.includes(k)?"on":""}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join("")}</div>
