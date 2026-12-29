@@ -124,7 +124,7 @@ if(ch){ch.onmessage=e=>{const d=e.data;if(!d||typeof d!=="object")return;seen=Da
  if(d.scr!=null)set("scr",d.scr.replace(/[<>&]/g,""));
  if(d.pic!=null)set("pic",d.pic);
  if(d.b)for(const k in d.b)set(k,strip(d.b[k]))};
- const hi=()=>ch.postMessage("hello");hi();setInterval(()=>{if(Date.now()-seen>3000){B.classList.add("nolink");hi()}},1500)}
+ const hi=()=>ch.postMessage("hello");hi();setInterval(()=>{const q=Date.now()-seen;if(q>3000)hi();if(q>7000)B.classList.add("nolink")},1500)}
 else B.classList.add("nolink");
 paint();
 })();
