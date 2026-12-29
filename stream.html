@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Cyrubix · Stream window</title>
 <style>
-:root{--k:#00b140;--f:calc(min(100vh,177.8vw)/60)}
+:root{--th:max(30px,env(titlebar-area-height,0px));--k:#00b140;--f:calc(min(100vh,177.8vw)/60)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--k);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;font-size:var(--f);-webkit-user-select:none;user-select:none}
 .it{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;cursor:grab;touch-action:none;white-space:nowrap}
@@ -23,9 +23,9 @@ body.solving #tm{font-size:5.2em;letter-spacing:.02em}
 .b span{display:flex;justify-content:space-between;gap:1.2em;line-height:1.5}
 .b i{font-style:normal;opacity:.7}.b b{font-variant-numeric:tabular-nums}.b em{opacity:.6;font-style:normal}
 .b .v11bar{height:.4em;border-radius:1em;background:#ffffff33;margin-top:.3em;overflow:hidden}.b .v11bar i{display:block;height:100%;background:#ffd23f;opacity:1}
-#bar{position:fixed;left:8px;right:8px;top:8px;z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(12,14,24,.92);font:600 12px/1.2 system-ui,sans-serif;color:#eef0ff;box-shadow:0 6px 24px #0008;display:none}
+#bar{-webkit-app-region:no-drag;app-region:no-drag;position:fixed;left:8px;right:8px;top:calc(var(--th) + 6px);z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(12,14,24,.92);font:600 12px/1.2 system-ui,sans-serif;color:#eef0ff;box-shadow:0 6px 24px #0008;display:none}
 body.ui #bar{display:flex}
-#ed{position:fixed;right:8px;top:8px;z-index:10;border:1px solid #ffffff55;background:rgba(12,14,24,.85);color:#fff;font:600 13px system-ui,sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;display:none}
+#ed{position:fixed;left:8px;top:calc(var(--th) + 6px);z-index:10;-webkit-app-region:no-drag;app-region:no-drag;border:1px solid #ffffff55;background:rgba(12,14,24,.85);color:#fff;font:600 13px system-ui,sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;display:none}
 body.hov:not(.ui) #ed{display:block}
 #bar .done{background:#22c55e;border-color:#22c55e;color:#04150a}
 #bar .mv{cursor:move;touch-action:none}
@@ -39,9 +39,15 @@ body.picnote #note{display:block}
 #bar .g{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 #bar .t{opacity:.6;margin-right:2px}
 #bar p{margin:2px 2px 0;width:100%;opacity:.7;font-weight:500}
+/* v225: a strip along the top you can grab to move the window (the installed app has no normal title bar) */
+#drag{position:fixed;left:0;right:0;top:0;height:var(--th);z-index:8;-webkit-app-region:drag;app-region:drag;display:flex;align-items:center;padding-left:10px;font:600 11px system-ui,sans-serif;color:#fff;letter-spacing:.04em}
+#drag span{display:none;background:rgba(12,14,24,.8);padding:3px 8px;border-radius:6px}
+body.hov #drag span,body.ui #drag span{display:inline}
+body.ui #drag{background:rgba(12,14,24,.55)}
 #wait{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 14px;border-radius:10px;font:500 13px/1.4 system-ui,sans-serif;text-align:center;display:none}
 body.nolink #wait{display:block}
 </style></head><body>
+<div id="drag"><span>✥ Drag here to move this window</span></div>
 <button id="ed" type="button">⚙ Edit</button>
 <div id="bar">
  <div class="g"><span class="t">Screen</span><button class="sw" data-k="#00b140" style="background:#00b140" title="Green"></button><button class="sw" data-k="#0047bb" style="background:#0047bb" title="Blue"></button><button class="sw" data-k="#ff00ff" style="background:#ff00ff" title="Magenta"></button><label title="Any colour"><input type="color" id="kc"></label></div>
