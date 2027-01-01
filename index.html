@@ -7161,7 +7161,7 @@ function g25inject(){const sh=document.getElementById("sheet");if(!sh||document.
  <p class="mu" style="font-size:12px;margin:0 0 6px">The cube picture turns with your hands on cubes that have a gyroscope (most GAN cubes, MoYu V10 AI). Keyboard test: the arrow keys turn the cube. The cube keeps sending data while connected, so press Disconnect when you finish to really save its battery.</p></div>`)}
 new MutationObserver(()=>{try{g25inject()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 function g26why(){const ua=navigator.userAgent||"";const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
- if(!navigator.bluetooth)return ios?"Bluetooth cubes do not work on iPhone or iPad. Please use Chrome or Edge on a PC, or Chrome on Android.":"This browser cannot use Bluetooth. Please open the app in Chrome or Edge.";
+ if(!navigator.bluetooth)return ios?"On iPhone and iPad, Apple makes every browser (Chrome too) use Safari inside, and Safari has no Bluetooth for websites. Install the free Bluefy browser from the App Store and open cyrubix.com in it, or use Chrome on a PC or Android.":"This browser cannot use Bluetooth. Please open the app in Chrome or Edge.";
  return ""}
 function g26note(){const sh=document.getElementById("sheet");if(!sh||document.getElementById("v26bt"))return;const h=sh.querySelector("h3");if(!h||!/^Smart cube/.test(h.textContent))return;const w=g26why();if(!w)return;
  h.insertAdjacentHTML("afterend",'<div id="v26bt" class="v26bt"><b>Bluetooth not available</b><span>'+w+'</span></div>');
@@ -10311,7 +10311,7 @@ function friendly(msg){const m=String(msg||"");BT.raw=m;
 async function v56conn(){const s=window.__sc;if(!s)return;
  if((BT.st==="loading"||BT.st==="connecting"||BT.st==="mac")&&Date.now()-(BT.ts||0)<25000)return;try{BT.ac&&BT.ac.abort()}catch(e){}BT.ts=Date.now();
  if(!navigator.bluetooth){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  BT.st="err";BT.msg=ios?"Bluetooth cubes cannot connect on iPhone or iPad.":"This browser cannot use Bluetooth.";BT.tips=["Open Cyrubix in Chrome or Edge on a computer, or in Chrome on an Android phone."];BT.raw="";panel();toast(BT.msg);return}
+  BT.st="err";BT.msg=ios?"This iPhone browser has no Bluetooth (Chrome on iPhone too).":"This browser cannot use Bluetooth.";BT.tips=ios?["Install the free \u201cBluefy\u201d browser from the App Store, open cyrubix.com in it, then press Connect.","Or use Chrome on a computer or an Android phone."]:["Open Cyrubix in Chrome or Edge on a computer, or in Chrome on an Android phone."];BT.raw="";panel();toast(BT.msg);return}
  if(BT.cube){try{s.disc()}catch(e){}}
  BT.st="loading";BT.msg="";BT.raw="";panel();LG("Connect pressed (built-in GAN / MoYu / QiYi driver)");
  let m;try{m=await loadDrv()}catch(e){BT.st="err";BT.msg="The cube driver could not load.";BT.tips=["Reload the page and try again.","If you uploaded the website yourself, make sure the file cubebt.js is uploaded next to index.html."];BT.raw=String(e&&e.message||e);panel();return}
