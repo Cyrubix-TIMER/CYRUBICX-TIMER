@@ -7922,6 +7922,30 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  else if(k==="tag"){const c=$("v33cm"),g=b.dataset.g;if(!c.value.includes(g))c.value=(c.value+" "+g).trim();t.cm=c.value.trim();rf33()}
  else if(k==="copy"||k==="share"){const tx=`${fm33(t)}  ${t.sc||""}${t.cm?"  // "+t.cm:""}`;
   if(k==="share"&&navigator.share){navigator.share({text:tx}).catch(()=>{})}else{try{navigator.clipboard.writeText(tx);toast(k==="share"?"Solve copied to share":"Copied")}catch(x){toast("Could not copy")}}}},true);
+/* v232: tap any average (Mo3, Ao5, Ao12, best...) to see its solves with scrambles and copy them */
+(()=>{const e3=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),RX=/^(best\s*)?(ao|mo)\s?(\d+)$/i,ST={n:5,mo:0};
+ const fA=(w,n,mo)=>{if(w.length<n)return null;if(!mo)return avgv(w,n);const v=w.slice(-n).map(val);return v.reduce((x,y)=>x+y,0)/n},fV=v=>v==null?"–":v===Infinity?"DNF":fmt(v);
+ const best=(a,n,mo)=>{let bi=-1,bv=null;for(let i=n;i<=a.length;i++){const v=fA(a.slice(i-n,i),n,mo);if(v==null)continue;if(bi<0||v<bv){bi=i-n;bv=v}}return bi};
+ const trim=(w,n,mo)=>{const v=w.map(val),k=mo?0:Math.ceil(n*.05),o=v.map((x,i)=>i).sort((x,y)=>v[x]-v[y]||x-y);return new Set(o.slice(0,k).concat(o.slice(n-k)))};
+ const lab=(n,mo)=>(mo?"Mo":"Ao")+n;
+ const sN=()=>{try{return(sl(mode).find(x=>x.id===cid())||{}).name||""}catch(e){return""}};
+ const dt=t=>t&&t.ts?new Date(t.ts).toLocaleDateString([], {day:"2-digit",month:"short",year:"numeric"}):"";
+ const txt=(a,s,n,mo,isB)=>{const w=a.slice(s,s+n),tr=trim(w,n,mo),L=(isB?"Best ":"")+lab(n,mo)+": "+fV(fA(w,n,mo));
+  const d1=dt(w[0]),d2=dt(w[w.length-1]);return ["Cyrubix · "+evName(mode)+(sN()?" · "+sN():""),L+(d1?"  ("+(d1===d2?d1:d1+" – "+d2)+")":""),"",...w.map((t,i)=>{const f=fm33(t);return (i+1)+". "+(tr.has(i)?"("+f+")":f)+"   "+(t.sc||"")+(t.cm?"  // "+t.cm:"")})].join("\n")};
+ const cp=t=>{const ok=()=>toast("Copied"),fb=()=>{try{const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(x);x.select();document.execCommand("copy");x.remove();ok()}catch(e){toast("Could not copy")}};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
+ const sec=(a,s,n,mo,isB)=>{if(s<0)return `<div class="v232s"><div class="v232h"><b>${isB?"Best ":"Current "}${lab(n,mo)}</b><span>–</span></div><div class="mu" style="font-size:12px">Not enough solves yet (${a.length}/${n}).</div></div>`;
+  const w=a.slice(s,s+n),tr=trim(w,n,mo);return `<div class="v232s"><div class="v232h"><b>${isB?"Best ":"Current "}${lab(n,mo)}</b><span>${fV(fA(w,n,mo))}</span><button class="pri" data-v232="cp" data-s="${s}" data-b="${isB?1:0}">Copy</button></div><ol>${w.map((t,i)=>`<li><b class="${tr.has(i)?"tr":""}">${tr.has(i)?"("+fm33(t)+")":fm33(t)}</b><span>${e3(t.sc||"")}</span></li>`).join("")}</ol></div>`};
+ const draw=()=>{const a=sess(),{n,mo}=ST,b=best(a,n,mo),c=a.length>=n?a.length-n:-1,ch=[[3,1],[5,0],[12,0],[25,0],[50,0],[100,0]];
+  openSheet(`<h3>Copy averages</h3><div class="mu" style="font-size:12px;margin:-4px 0 10px">${e3(evName(mode))}${sN()?" · "+e3(sN()):""} · ${a.length} solves · copies the times and scrambles</div><div class="v232c">${ch.map(([k,m])=>`<button data-v232="n" data-n="${k}" data-m="${m}" class="${k===n&&m===mo?"on":""}">${lab(k,m)}</button>`).join("")}</div>${sec(a,b,n,mo,1)}${c!==b?sec(a,c,n,mo,0):""}<button class="big" data-v232="x" style="margin-top:10px">Close</button>`)};
+ window.__v232open=(n,mo)=>{ST.n=n;ST.mo=mo?1:0;draw()};window.__v232txt=(isB)=>{const a=sess(),{n,mo}=ST,s=isB?best(a,n,mo):a.length-n;return s<0?"":txt(a,s,n,mo,isB)};
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-v232]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.v232,a=sess();
+  if(k==="x")closeSheet();else if(k==="n"){ST.n=+b.dataset.n;ST.mo=+b.dataset.m;draw()}else if(k==="cp")cp(txt(a,+b.dataset.s,ST.n,ST.mo,b.dataset.b==="1"))},true);
+ const hit=e=>{try{if(document.body.classList.contains("v53edit"))return null;const sh=document.getElementById("sheet");if(sh&&sh.contains(e.target))return null;let el=e.target;
+   if(el.closest("th")){const t=el.closest("th").textContent.trim();const m=RX.exec(t);if(m)return[+m[3],/mo/i.test(m[2])?1:0]}
+   const td=el.closest("#stats td");if(td){const r=td.parentElement.cells[0].textContent.trim(),m=RX.exec(r);if(m)return[+m[3],/mo/i.test(m[2])?1:0]}
+   for(let i=0;i<4&&el&&el!==document.body;i++,el=el.parentElement){const s=el.querySelector&&el.querySelector(":scope>small");if(s){const m=RX.exec(s.textContent.trim());if(m)return[+m[3],/mo/i.test(m[2])?1:0]}}}catch(x){}return null};
+ window.addEventListener("click",e=>{const h=hit(e);if(!h)return;if(h[0]<3||h[0]>1000)return;e.preventDefault();e.stopImmediatePropagation();window.__v232open(h[0],h[1])},true);
+})();
 /* every tap on a solve opens this sheet (times list, last solve, all times) */
 /* all times sheet */
 let TQ33="";
@@ -16330,6 +16354,10 @@ body.q19bw .v69sb{display:none!important}
 
 /* v227: the colour you pick for a widget always wins (also in the light mode the app switches to when the PC is busy) */
 html body .v9w1[data-w19]>.v9b,html.v213lite body .v9w1[data-w19]>.v9b,html body.v9-zen .v9w1[data-w19]>.v9b[data-w],html body .v9w1.v16pw[data-w19]{background:var(--w19bg)!important}
+.v232c{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.v232c button{padding:6px 12px;border-radius:999px;font-size:13px}.v232c button.on{background:var(--ac,#7c5cff);color:#fff}
+.v232s{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px;margin-top:8px}.v232h{display:flex;align-items:center;gap:10px}.v232h b{flex:1}.v232h span{font-weight:700;font-variant-numeric:tabular-nums}.v232h button{padding:6px 14px;border-radius:10px}
+.v232s ol{margin:8px 0 0;padding-left:22px;max-height:260px;overflow:auto}.v232s li{font-size:12.5px;margin:4px 0;display:flex;gap:10px;align-items:baseline}.v232s li b{min-width:62px;font-variant-numeric:tabular-nums}.v232s li b.tr{opacity:.6}.v232s li span{opacity:.75;font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-word}
+[data-w="avg"] .w34tl,#v8st>div,.w34tl{cursor:pointer}
 </style>
 <script id="v191js">/* ===== v191: Learn to solve (lessons with a moving cube), daily leaderboard, share picture, first-time guide, what's new ===== */
 (()=>{const $=id=>document.getElementById(id),X=window.NX,LSg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
